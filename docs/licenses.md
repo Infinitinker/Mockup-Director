@@ -6,7 +6,7 @@ Mockup Director is released under the [MIT license](../LICENSE).
 
 Dependencies may only use permissive licenses (MIT, Apache-2.0, BSD, ISC, Zlib, Unicode and similar) or MPL-2.0, a weak copyleft that covers only the library's own files, not the app's code. GPL, AGPL and LGPL dependencies are not allowed.
 
-CI enforces this: the **Licenses** job of the Checks workflow fails when any npm or Rust dependency has a license outside the allow list. The allow lists are in `tools/licenses.mjs` (npm) and `src-tauri/deny.toml` (Rust, checked by cargo-deny for the Windows, macOS and Linux targets); `src-tauri/about.toml` must accept the same licenses. Change all three together.
+CI enforces this: the **Licenses** job of the Checks workflow fails when any npm or Rust dependency has a license outside the allow list. The allow lists are in `tools/licenses.mjs` (npm) and `src-tauri/deny.toml` (Rust, checked by cargo-deny for the Windows, macOS and Linux targets); `tools/notices.mjs` gives cargo-about the licenses and targets of `deny.toml`, so they are listed once. Change the two lists together.
 
 Check the npm part locally with:
 
@@ -26,7 +26,7 @@ The MIT, BSD and Apache licenses require their notices to come with every copy o
 
 - **The Windows app's runtime parts**, which come from no package manager: their texts are in `tools/licenses/` (see below).
 - **The npm packages bundled into the web UI** (the production dependencies), with the license files each contains. A package that contains none gets its text from `tools/licenses/<package>.txt` (`@scope/name` is `scope-name.txt`), copied from the package's source at the installed version; `@tauri-apps/plugin-dialog` is one.
-- **The Rust crates**, through cargo-about (`src-tauri/about.toml`, `src-tauri/about.hbs`).
+- **The Rust crates**, through cargo-about, with the template `src-tauri/about.hbs` and the allowed licenses and targets of `src-tauri/deny.toml`.
 
 It ends with a note that the AppImage's system libraries are listed in a file of their own (see [The Linux AppImage](#the-linux-appimage)). It stops when something the app ships has no license text, and when a text in `tools/licenses/` is no longer needed. Each entry names its source code, as the MPL-2.0 asks for its libraries (mediabunny, and a few Rust crates).
 

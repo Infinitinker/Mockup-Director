@@ -201,7 +201,8 @@ src-tauri/      the Tauri v2 shell (Rust): main.rs starts lib.rs, which sets up 
                             devtools shortcut in builds run from source
   icons/                    the app icons that bundle.icon lists, written by tools/draw-icon.mjs
   deny.toml                 allowed licenses of Rust dependencies, and the advisory rules (cargo-deny)
-  about.toml, about.hbs     the Rust part of the third-party notices (cargo-about)
+  about.hbs                 the template of the Rust part of the third-party notices (cargo-about,
+                            which tools/notices.mjs gives deny.toml's licenses and targets)
 .github/
   dependabot.yml     a monthly pull request with new versions of the actions the workflows and the
                      shared actions use

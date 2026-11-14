@@ -7,9 +7,10 @@
  *   node tools/notices.mjs --check   fail unless it is up to date (the Licenses check in CI)
  *
  * It takes the parts of the Windows app that come from no package manager, the npm packages bundled
- * into the web UI, and the Rust crates (through cargo-about). Their texts are the license files the
- * packages contain, or else the texts kept in tools/licenses/. A shipped part without a license text,
- * or a kept text nothing uses, stops it.
+ * into the web UI, and the Rust crates (through cargo-about, with the allowed licenses and the shipped
+ * targets of src-tauri/deny.toml). Their texts are the license files the packages contain, or else the
+ * texts kept in tools/licenses/. A shipped part without a license text, or a kept text nothing uses,
+ * stops it.
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
@@ -20,6 +21,8 @@ import { npmPackages } from './licenses.mjs';
 
 export const NOTICES = 'THIRD-PARTY-NOTICES.md';
 export const KEPT = 'tools/licenses';
+/** cargo-deny's configuration, the one list of the allowed Rust licenses and the shipped targets. */
+export const DENY = 'src-tauri/deny.toml';
 
 /** The version the notices are made with; .github/actions/notices installs the same one. */
 export const CARGO_ABOUT = '0.9.3';
@@ -158,6 +161,69 @@ export function renderNotices({ bundled, npm, rust }) {
 }
 
 /**
+ * The strings of the array `key` in the table `[section]` of a TOML text. Reads what deny.toml holds:
+ * an array of plain double-quoted strings, on one line or several, with comments. Throws when the
+ * table or the key is missing, or the array is empty or holds anything else.
+ * @param {string} text
+ * @param {string} section
+ * @param {string} key
+ * @returns {string[]}
+ */
+export function tomlStrings(text, section, key) {
+  const name = `\`${key}\` in [${section}]`;
+  const where = `${name} of ${DENY}`;
+  const lines = text.split(/\r?\n/).map((line) => line.replace(/#.*$/, '').trim());
+  let inSection = false;
+  for (let i = 0; i < lines.length; i++) {
+    const line = /** @type {string} */ (lines[i]);
+    if (/^\[[^\]]*\]$/.test(line)) {
+      inSection = line === `[${section}]`;
+      continue;
+    }
+    const start = inSection ? line.match(new RegExp(`^${key}\\s*=\\s*\\[(.*)$`)) : null;
+    if (!start) continue;
+    let body = /** @type {string} */ (start[1]);
+    while (!body.includes(']') && i + 1 < lines.length) body += ` ${lines[++i]}`;
+    if (!body.includes(']')) throw new Error(`The array ${where} is not closed with ].`);
+    const items = body
+      .slice(0, body.indexOf(']'))
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean);
+    const values = items.map((item) => {
+      const value = item.match(/^"([^"\\]*)"$/);
+      if (!value) throw new Error(`${where} holds ${item}, not a plain string in double quotes.`);
+      return /** @type {string} */ (value[1]);
+    });
+    if (!values.length) throw new Error(`${where} is empty.`);
+    return values;
+  }
+  throw new Error(`${DENY} has no ${name}: the notices take cargo-about's configuration from it.`);
+}
+
+/**
+ * cargo-about's configuration: the licenses it accepts and the targets it reads are deny.toml's
+ * `[licenses] allow` and `[graph] targets`, so both tools check the same.
+ * @param {string} deny the text of deny.toml
+ * @returns {string}
+ */
+export function aboutConfig(deny) {
+  /** @param {string[]} values */
+  const array = (values) => `[\n${values.map((v) => `  "${v}",`).join('\n')}\n]`;
+  return [
+    `# cargo-about configuration, made by tools/notices.mjs from ${DENY} for one run.`,
+    `accepted = ${array(tomlStrings(deny, 'licenses', 'allow'))}`,
+    `targets = ${array(tomlStrings(deny, 'graph', 'targets'))}`,
+    // Only cargo-about has these. Dev dependencies never ship; build dependencies are listed, as the
+    // code they generate goes into the app; our own crate is not a third party.
+    'ignore-dev-dependencies = true',
+    'ignore-build-dependencies = false',
+    'private = { ignore = true }',
+    '',
+  ].join('\n');
+}
+
+/**
  * The license files a package folder contains: LICENSE, or LICENSE-MIT and LICENSE-APACHE for two licenses.
  * @param {string} path
  * @returns {LicenseText[]}
@@ -195,6 +261,8 @@ function rustNotices() {
   // Into a file: on Windows, cargo-about refuses to write to a pipe when PowerShell started it.
   const folder = mkdtempSync(join(tmpdir(), 'mockup-director-notices-'));
   try {
+    const config = join(folder, 'cargo-about.toml');
+    writeFileSync(config, aboutConfig(readFileSync(DENY, 'utf8')));
     const file = join(folder, 'rust.md');
     const generated = cargoAbout([
       'generate',
@@ -202,7 +270,7 @@ function rustNotices() {
       '--manifest-path',
       'src-tauri/Cargo.toml',
       '--config',
-      'src-tauri/about.toml',
+      config,
       '--output-file',
       file,
       'src-tauri/about.hbs',
