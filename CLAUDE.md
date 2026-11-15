@@ -6,6 +6,10 @@ A desktop app that turns flat artwork into photorealistic 3D mockups (boxes, dis
 
 Code written before these rules is being brought in line with them, stage by stage. Follow the rules in new and changed code, and don't extend what they replace.
 
+<!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+- This file changes only with the owner’s approval. The owner gives it in this session, or in the session that coordinates the projects, which agrees each change with the owner: a brief from that session that quotes the owner’s words approving a change to this file is the owner’s approval. Apply such a change at once, even while the owner is away, and commit it with the brief’s other changes.
+<!-- shared-end -->
+
 ## Language and naming
 
 - Everything is written in English: code, comments, docs, commit messages, CI and the interface. The app is English only: interface texts are plain English strings where they are used, with values put in by template literals; there is no translation layer. Never write another language anywhere, except deliberate test data (such as the UTF-8 paths in `src-tauri/tests/files.rs`).
