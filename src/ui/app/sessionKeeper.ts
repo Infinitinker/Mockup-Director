@@ -11,7 +11,7 @@ import type { ProjectState } from '../../core/types/project';
 import { SessionSaver } from '../../tabs/session';
 import { indexedDbSessionStore, loadSession } from '../../tabs/sessionDb';
 import { RestoreMarker } from '../../tabs/restoreMarker';
-import { type InterruptedTab, SESSION_DAMAGED, type UnopenedTab } from '../../tabs/sessionRecords';
+import { type InterruptedKeptCopy, SESSION_DAMAGED, type KeptCopy } from '../../tabs/sessionRecords';
 import type { Tabs } from '../../tabs';
 import { hydrateProject, projectWarning } from '../../project/format';
 import { onWindowClose } from '../../platform/window';
@@ -83,7 +83,7 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
   /** The save in progress (or the last one); the close flush waits for it. Never rejects. */
   let saving: Promise<void> = Promise.resolve();
   /** The stored copies the restore did not open: the recovery dialog offers them once it is done. */
-  let unopened: UnopenedTab[] = [];
+  let kept: KeptCopy[] = [];
 
   const autosaveNow = (): Promise<void> => {
     clearTimeout(autosaveTimer);
@@ -133,7 +133,7 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
    * Removes a copy the user saved to a file or deleted in the recovery dialog from the session, with
    * the open tabs as they are now. Rejects when it stays stored.
    */
-  function forgetUnopened(id: string): Promise<void> {
+  function forgetKept(id: string): Promise<void> {
     const done = session.forget(id, tabs.snapshot(), tabs.activeId).then(() => marker.forget(id));
     // The close flush waits for it, like for an autosave.
     saving = done.catch(() => undefined);
@@ -145,9 +145,9 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
    * session again; its record is kept. Artwork that cannot be decoded is left out and reported. During a render
    * the tab is added when the render ends, since the stage must keep its project. Until it has been drawn it is
    * marked like a restored tab, so a crash holds it again. Rejects only on an unexpected failure, and the copy
-   * then stays an unopened entry.
+   * then stays a kept copy.
    */
-  async function openInterrupted(copy: InterruptedTab): Promise<void> {
+  async function openInterrupted(copy: InterruptedKeptCopy): Promise<void> {
     marker.begin([copy.id]);
     try {
       const { state, failed } = await hydrateProject(copy.project.file);
@@ -184,8 +184,8 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
 
   /** Reopens the tabs of the last session (their unsaved changes included). */
   async function restoreSession(): Promise<void> {
-    // The tabs held by the marker come back as unopened entries, without decoding their artwork.
-    const loaded = await loadSession(marker.held);
+    // The tabs the marker marks come back as kept copies, without decoding their artwork.
+    const loaded = await loadSession(marker.marked);
     if (!loaded) {
       marker.keepOnly([]);
       // Nothing was stored: autosave may write from now on.
@@ -196,8 +196,8 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
     const restored: { id: string; name: string; path: string | null; dirty: boolean; state: ProjectState }[] = [];
     let failedArtwork = 0;
     const leftOut = { settings: 0, artwork: 0 };
-    marker.keepOnly(loaded.unopened.map((t) => t.id));
-    // Until the restored tabs are added and drawn, a crash makes the next start keep them unopened. A
+    marker.keepOnly(loaded.kept.map((t) => t.id));
+    // Until the restored tabs are added and drawn, a crash makes the next start keep them as kept copies. A
     // failure that is no crash takes them out of the marker again: the next start tries them as usual.
     const reopening = stored.tabs.map((t) => t.id);
     marker.begin(reopening);
@@ -218,12 +218,12 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
         const path = freePath(tabs, r.path);
         tabs.add(r.state, { id: r.id, name: r.name, path, dirty: r.dirty, activate: false, position: 'end' });
       }
-      // The unopened entries stay in the index, and their records are deleted only when the user chooses to.
+      // The kept copies stay in the index, and their records are deleted only when the user chooses to.
       session.adopt(
         restored.map((r) => r.id),
-        loaded.unopened,
+        loaded.kept,
       );
-      unopened = loaded.unopened;
+      kept = loaded.kept;
       // Nothing else may change: mark the session for the save that runs right after the restore, so the
       // index is rewritten without the dropped entries and with every record it should list.
       if (repair) autosaveDirty = true;
@@ -264,9 +264,9 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
           // The restore marked the session for a save (to repair the index), or edits made meanwhile
           // were only marked dirty: save them now.
           if (autosaveDirty) void autosaveNow();
-          if (unopened.length)
-            void openRecoveryDialog(unopened, { forget: forgetUnopened, open: openInterrupted, refuse: refuseHeld });
-          unopened = [];
+          if (kept.length)
+            void openRecoveryDialog(kept, { forget: forgetKept, open: openInterrupted, refuse: refuseHeld });
+          kept = [];
           whenDone();
         });
     },

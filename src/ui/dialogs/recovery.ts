@@ -1,6 +1,6 @@
 /**
  * The recovery dialog: the stored copies of the projects that were open but could not be reopened
- * (unopened entries, ../../tabs/sessionRecords), one row each, where the user saves a copy to a project file
+ * (kept copies, ../../tabs/sessionRecords), one row each, where the user saves a copy to a project file
  * or deletes it, and opens one that Mockup Director closed while reopening. A copy the user does none of that to
  * is kept and offered again at the next start.
  */
@@ -9,7 +9,7 @@ import { panelDialog } from './modal';
 import { append, clear, h } from '../dom';
 import { errorMessage, logShownError } from '../errors';
 import { PROJECT_FILE_FILTER } from '../../project/format';
-import { type InterruptedTab, type UnopenedTab, unopenedFileName, unopenedFileText } from '../../tabs/sessionRecords';
+import { type InterruptedKeptCopy, type KeptCopy, keptCopyFileName, keptCopyFileText } from '../../tabs/sessionRecords';
 
 /** What the dialog asks the session to do with a copy. */
 export interface CopyActions {
@@ -19,7 +19,7 @@ export interface CopyActions {
    * Opens an interrupted copy in a tab; artwork that cannot be decoded is left out and reported. Rejects only on
    * an unexpected failure, and the copy then stays offered.
    */
-  open(copy: InterruptedTab): Promise<void>;
+  open(copy: InterruptedKeptCopy): Promise<void>;
   /** Why a copy must not be saved to the file at `path`, named `name` (an open tab holds it), or null. */
   refuse(path: string, name: string): string | null;
 }
@@ -27,14 +27,14 @@ export interface CopyActions {
 /** Numbers the rows, so the ids their buttons refer to stay unique however often the dialog opens. */
 let nextRowId = 0;
 
-const REASON_TEXT: Record<UnopenedTab['reason'], string> = {
+const REASON_TEXT: Record<KeptCopy['reason'], string> = {
   newer: 'From a newer Mockup Director',
   damaged: 'Damaged',
   interrupted: 'Mockup Director closed while reopening it',
 };
 
 /** Why the copy was not reopened, and when it was stored if its record says. */
-function detailText(copy: UnopenedTab): string {
+function detailText(copy: KeptCopy): string {
   const reason = REASON_TEXT[copy.reason];
   if (copy.savedAt === null) return reason;
   const when = new Date(copy.savedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
@@ -55,7 +55,7 @@ function rowButton(label: string, describedBy: string, onClick: () => void, dang
 }
 
 /** One copy: its name, why it was not reopened, its buttons and what became of it. */
-function copyRow(copy: UnopenedTab, { forget, open, refuse }: CopyActions): HTMLLIElement {
+function copyRow(copy: KeptCopy, { forget, open, refuse }: CopyActions): HTMLLIElement {
   const rowId = `recovery-copy-${nextRowId++}`;
   const nameId = `${rowId}-name`;
   const detailId = `${rowId}-detail`;
@@ -118,8 +118,8 @@ function copyRow(copy: UnopenedTab, { forget, open, refuse }: CopyActions): HTML
     setBusy(true);
     let saved: string | null;
     try {
-      const blob = new Blob([unopenedFileText(copy.record)], { type: 'application/json' });
-      saved = await saveBlob(blob, unopenedFileName(copy.name), [PROJECT_FILE_FILTER], {
+      const blob = new Blob([keptCopyFileText(copy.record)], { type: 'application/json' });
+      saved = await saveBlob(blob, keptCopyFileName(copy.name), [PROJECT_FILE_FILTER], {
         confirmed: true,
         refuse,
       });
@@ -144,7 +144,7 @@ function copyRow(copy: UnopenedTab, { forget, open, refuse }: CopyActions): HTML
     finish(`Saved as “${saved}”.`);
   };
 
-  const openCopy = async (interrupted: InterruptedTab) => {
+  const openCopy = async (interrupted: InterruptedKeptCopy) => {
     clear(status);
     setBusy(true);
     try {
@@ -180,7 +180,7 @@ function copyRow(copy: UnopenedTab, { forget, open, refuse }: CopyActions): HTML
  * Mockup Director closed while reopening; `actions.forget` removes a copy from the app's storage once it was
  * saved or deleted, `actions.open` opens one in a tab. Resolves when the dialog is closed.
  */
-export function openRecoveryDialog(copies: readonly UnopenedTab[], actions: CopyActions): Promise<void> {
+export function openRecoveryDialog(copies: readonly KeptCopy[], actions: CopyActions): Promise<void> {
   return panelDialog({
     title: 'Some projects that were open could not be reopened',
     message:

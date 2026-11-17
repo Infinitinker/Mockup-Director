@@ -1,6 +1,6 @@
 /**
  * Tests the marker of the tabs being reopened (src/tabs/restoreMarker.ts) with a fake storage:
- * what it holds at start, what keepOnly, begin, finish, cancel and forget write (for the restore, and for a held
+ * what it holds at start, what keepOnly, begin, finish, cancel and forget write (for the restore, and for a marked
  * copy opened from the recovery dialog), and that a damaged value is ignored and logged, never thrown.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -46,19 +46,19 @@ afterEach(() => {
 describe('RestoreMarker', () => {
   it('holds nothing when nothing is stored', () => {
     const marker = new RestoreMarker(fakeStorage());
-    expect([...marker.held]).toEqual([]);
+    expect([...marker.marked]).toEqual([]);
     expect(warn).not.toHaveBeenCalled();
   });
 
   it('holds the ids of the restore that did not finish', () => {
     const marker = new RestoreMarker(fakeStorage('["a","b"]'));
-    expect([...marker.held]).toEqual(['a', 'b']);
+    expect([...marker.marked]).toEqual(['a', 'b']);
   });
 
-  it('keeps only the held ids still unopened, and marks the tabs being reopened next to them until drawn', () => {
+  it('keeps only the marked ids still kept, and marks the tabs being reopened next to them until drawn', () => {
     const storage = fakeStorage('["a","gone"]');
     const marker = new RestoreMarker(storage);
-    // 'gone' was deleted meanwhile, and 'n' is kept unopened for another reason: neither was held for it.
+    // 'gone' was deleted meanwhile, and 'n' is a kept copy for another reason: neither was marked for it.
     marker.keepOnly(['a', 'n']);
     expect(storedIds(storage)).toEqual(['a']);
     marker.begin(['b', 'c']);
@@ -67,13 +67,13 @@ describe('RestoreMarker', () => {
     expect(storedIds(storage)).toEqual(['a']);
   });
 
-  it('writes nothing when every held id is still unopened', () => {
+  it('writes nothing when every marked id is still a kept copy', () => {
     const storage = fakeStorage('[ "a" ]');
     new RestoreMarker(storage).keepOnly(['a', 'b']);
     expect(storage.items.get(RESTORING_KEY)).toBe('[ "a" ]');
   });
 
-  it('removes the key when the restore is done and nothing is held', () => {
+  it('removes the key when the restore is done and nothing is marked', () => {
     const storage = fakeStorage('["gone"]');
     const marker = new RestoreMarker(storage);
     marker.keepOnly([]);
@@ -89,14 +89,14 @@ describe('RestoreMarker', () => {
     expect(storedIds(storage)).toEqual(['a', 'b']);
   });
 
-  it('marks a held copy being opened until it is drawn, then takes it out', () => {
+  it('marks a marked copy being opened until it is drawn, then takes it out', () => {
     const storage = fakeStorage('["a","b"]');
     const marker = new RestoreMarker(storage);
     marker.keepOnly(['a', 'b']);
     marker.begin(['a']);
-    // A crash now holds it again at the next start.
+    // A crash now marks it again at the next start.
     expect(storedIds(storage)).toEqual(['b', 'a']);
-    // It is no held copy any more: forgetting held copies does not take it out.
+    // It is no marked copy any more: forgetting marked copies does not take it out.
     marker.forget('a');
     expect(storedIds(storage)).toEqual(['b', 'a']);
     marker.finish(['a']);
@@ -115,7 +115,7 @@ describe('RestoreMarker', () => {
     expect(storage.items.has(RESTORING_KEY)).toBe(false);
   });
 
-  it('takes out a held id the user saved or deleted, and removes the key with the last one', () => {
+  it('takes out a marked id the user saved or deleted, and removes the key with the last one', () => {
     const storage = fakeStorage('["a","b"]');
     const marker = new RestoreMarker(storage);
     marker.keepOnly(['a', 'b']);
@@ -127,11 +127,11 @@ describe('RestoreMarker', () => {
     expect(storage.items.has(RESTORING_KEY)).toBe(false);
   });
 
-  it('takes the tabs being reopened out when the window closes first, and keeps the held ones', () => {
+  it('takes the tabs being reopened out when the window closes first, and keeps the marked ones', () => {
     const storage = fakeStorage('["a","h"]');
     const marker = new RestoreMarker(storage);
     marker.begin(['b', 'c']);
-    // A held copy being opened from the recovery dialog too.
+    // A marked copy being opened from the recovery dialog too.
     marker.begin(['h']);
     marker.cancel();
     expect(storedIds(storage)).toEqual(['a']);
@@ -159,7 +159,7 @@ describe('RestoreMarker', () => {
     expect(storage.items.get(RESTORING_KEY)).toBe('untouched');
   });
 
-  it('keeps the tabs being reopened marked when a held copy is forgotten meanwhile', () => {
+  it('keeps the tabs being reopened marked when a marked copy is forgotten meanwhile', () => {
     const storage = fakeStorage('["a","b"]');
     const marker = new RestoreMarker(storage);
     marker.begin(['c']);
@@ -174,14 +174,14 @@ describe('RestoreMarker', () => {
     for (const stored of ['not json', '{"a":1}', '"a"', 'null', '7']) {
       warn.mockClear();
       const marker = new RestoreMarker(fakeStorage(stored));
-      expect([...marker.held]).toEqual([]);
+      expect([...marker.marked]).toEqual([]);
       expect(warn).toHaveBeenCalledTimes(1);
     }
   });
 
   it('leaves out the entries that are not ids, and logs them', () => {
     const marker = new RestoreMarker(fakeStorage('["a", 7, "", null, "b"]'));
-    expect([...marker.held]).toEqual(['a', 'b']);
+    expect([...marker.marked]).toEqual(['a', 'b']);
     expect(warn).toHaveBeenCalledTimes(1);
   });
 

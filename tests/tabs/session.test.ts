@@ -1,6 +1,6 @@
 /**
  * Tests the bookkeeping of the session saver in src/tabs/session.ts, with a fake store: which tab
- * records it writes and deletes, the unopened entries, forgetting and reopening them, and saves requested while
+ * records it writes and deletes, the kept copies, forgetting and reopening them, and saves requested while
  * one runs.
  */
 import { describe, expect, it } from 'vitest';
@@ -49,7 +49,7 @@ const ids = (w: Write) => w.index.tabs.map((t) => t.id);
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('SessionSaver', () => {
-  it('lists the unopened entries in every index, after the open tabs, and never deletes their records by itself', async () => {
+  it('lists the kept copies in every index, after the open tabs, and never deletes their records by itself', async () => {
     const store = new FakeStore();
     const saver = new SessionSaver(store);
     saver.adopt(['a'], [kept]);
@@ -136,7 +136,7 @@ describe('SessionSaver', () => {
     ]);
   });
 
-  it('forgets an unopened entry: leaves it out of the index and deletes exactly its record, once', async () => {
+  it('forgets a kept copy: leaves it out of the index and deletes exactly its record, once', async () => {
     const store = new FakeStore();
     const saver = new SessionSaver(store);
     saver.adopt(['a'], [kept, other]);
@@ -183,7 +183,7 @@ describe('SessionSaver', () => {
     ]);
   });
 
-  it('reopens an unopened entry as an open tab: no write by itself, its record written by the next save', async () => {
+  it('reopens a kept copy as an open tab: no write by itself, its record written by the next save', async () => {
     const store = new FakeStore();
     const saver = new SessionSaver(store);
     saver.adopt(['a'], [kept, other]);
@@ -228,7 +228,7 @@ describe('SessionSaver', () => {
     ]);
   });
 
-  it('reopens only unopened entries', async () => {
+  it('reopens only kept copies', async () => {
     const store = new FakeStore();
     const saver = new SessionSaver(store);
     saver.adopt([], [kept]);
@@ -243,7 +243,7 @@ describe('SessionSaver', () => {
     ]);
   });
 
-  it('forgets only unopened entries', async () => {
+  it('forgets only kept copies', async () => {
     const store = new FakeStore();
     const saver = new SessionSaver(store);
     saver.adopt(['a'], [kept]);

@@ -19,8 +19,8 @@ import {
   SESSION_NEWER,
   SESSION_VERSION,
   tabIdOf,
-  unopenedFileName,
-  unopenedFileText,
+  keptCopyFileName,
+  keptCopyFileText,
 } from '../../src/tabs/sessionRecords';
 import { projectState } from '../fixtures';
 
@@ -171,7 +171,7 @@ describe('readSession', () => {
     return loaded;
   }
   const ids = (loaded: LoadedSession) => loaded.session.tabs.map((t) => t.id);
-  const unopenedIds = (loaded: LoadedSession) => loaded.unopened.map((t) => [t.id, t.reason]);
+  const keptIds = (loaded: LoadedSession) => loaded.kept.map((t) => [t.id, t.reason]);
 
   it('reads nothing when nothing is stored', () => {
     expect(readSession(undefined, new Map())).toBeNull();
@@ -187,7 +187,7 @@ describe('readSession', () => {
       ['a', 'A', file],
       ['b', 'B', file],
     ]);
-    expect(loaded).toMatchObject({ unopened: [], recovered: 0, missing: 0, indexDamaged: false, repair: false });
+    expect(loaded).toMatchObject({ kept: [], recovered: 0, missing: 0, indexDamaged: false, repair: false });
   });
 
   it('keeps the copies it cannot open, newer and damaged, with when they were stored', () => {
@@ -202,7 +202,7 @@ describe('readSession', () => {
       ['f', outOfRange],
     ]);
     expect(ids(loaded)).toEqual(['a']);
-    expect(loaded.unopened).toEqual([
+    expect(loaded.kept).toEqual([
       { ...entry('b', 'B'), reason: 'damaged', savedAt: 5, record: damaged },
       { ...entry('c', 'C'), reason: 'damaged', savedAt: null, record: 'not a record' },
       { ...entry('d', 'D'), reason: 'damaged', savedAt: null, record: undefined },
@@ -217,7 +217,7 @@ describe('readSession', () => {
     const loaded = read(index('b', 'a', 'b'), [['a', record]]);
     expect(ids(loaded)).toEqual(['a']);
     expect(loaded.session.activeId).toBe('a');
-    expect(loaded.unopened).toEqual([]);
+    expect(loaded.kept).toEqual([]);
     expect(loaded.missing).toBe(1);
     expect(loaded.repair).toBe(true);
   });
@@ -242,8 +242,8 @@ describe('readSession', () => {
       ['undated', '', true],
     ]);
     expect(loaded.session.activeId).toBe('a');
-    expect(unopenedIds(loaded)).toEqual([['newer', 'newer']]);
-    expect(loaded.unopened[0]).toMatchObject({ name: '', dirty: true });
+    expect(keptIds(loaded)).toEqual([['newer', 'newer']]);
+    expect(loaded.kept[0]).toMatchObject({ name: '', dirty: true });
     expect(loaded.recovered).toBe(3);
     expect(loaded.repair).toBe(true);
   });
@@ -260,7 +260,7 @@ describe('readSession', () => {
       ['b', '', true],
     ]);
     expect(loaded.session.activeId).toBe('a');
-    expect(unopenedIds(loaded)).toEqual([
+    expect(keptIds(loaded)).toEqual([
       ['n', 'newer'],
       ['x', 'damaged'],
     ]);
@@ -278,8 +278,8 @@ describe('readSession', () => {
     expect(errorOf(() => readSession({ version: SESSION_VERSION + 1 }, records)).message).toBe(SESSION_NEWER);
   });
 
-  it('keeps the held tabs unopened, with their records as stored and their projects to open, and restores the others', () => {
-    const held = new Set(['b', 'late', 'n', 'gone']);
+  it('keeps the marked tabs as kept copies, with their records as stored and their projects to open, and restores the others', () => {
+    const marked = new Set(['b', 'late', 'n', 'gone']);
     const loaded = readSession(
       index('b', 'a', 'b', 'n'),
       new Map<string, unknown>([
@@ -289,7 +289,7 @@ describe('readSession', () => {
         ['late', storedAt(30)],
         ['early', storedAt(10)],
       ]),
-      held,
+      marked,
     );
     if (!loaded) throw new Error('nothing was read');
     expect(loaded.session.tabs.map((t) => [t.id, t.name, t.dirty])).toEqual([
@@ -298,7 +298,7 @@ describe('readSession', () => {
     ]);
     expect(loaded.session.activeId).toBe('a');
     const project = { file, report: { settings: 0, artwork: 0 } };
-    expect(loaded.unopened).toEqual([
+    expect(loaded.kept).toEqual([
       { ...entry('b', 'B'), reason: 'interrupted', savedAt: 7, record: storedAt(7), project },
       { ...entry('n', 'N'), reason: 'newer', savedAt: 1, record: newerRecord },
       { ...entry('late', '', true), reason: 'interrupted', savedAt: 30, record: storedAt(30), project },
@@ -306,16 +306,16 @@ describe('readSession', () => {
     expect(loaded).toMatchObject({ recovered: 1, missing: 0 });
   });
 
-  it('shows no tab when every tab is held', () => {
+  it('shows no tab when every tab is marked', () => {
     const loaded = readSession(index('a', 'a'), new Map([['a', record]]), new Set(['a']));
     expect(loaded?.session).toEqual({ activeId: '', tabs: [] });
-    expect(loaded?.unopened.map((t) => [t.id, t.reason])).toEqual([['a', 'interrupted']]);
+    expect(loaded?.kept.map((t) => [t.id, t.reason])).toEqual([['a', 'interrupted']]);
   });
 
   it('shows no tab when none is restored', () => {
     const empty = read(index('a', 'a'), [['a', newerRecord]]);
     expect(empty.session).toEqual({ activeId: '', tabs: [] });
-    expect(unopenedIds(empty)).toEqual([['a', 'newer']]);
+    expect(keptIds(empty)).toEqual([['a', 'newer']]);
   });
 
   it('says that a damaged list was recovered from the stored copies, and what to do', () => {
@@ -324,7 +324,7 @@ describe('readSession', () => {
 });
 
 describe('buildIndex', () => {
-  it('lists the open tabs in tab order, then the unopened entries that are not open', () => {
+  it('lists the open tabs in tab order, then the kept copies that are not open', () => {
     const open = [{ ...entry('a', 'Box', true), revision: 3 }, entry('b')];
     expect(buildIndex(open, 'a', [entry('k'), entry('b', 'Old')])).toEqual({
       version: SESSION_VERSION,
@@ -341,20 +341,20 @@ describe('buildIndex', () => {
   });
 });
 
-describe('unopenedFileText', () => {
+describe('keptCopyFileText', () => {
   it('writes the project as stored', () => {
-    expect(JSON.parse(unopenedFileText(newerRecord))).toEqual(newerRecord.file);
+    expect(JSON.parse(keptCopyFileText(newerRecord))).toEqual(newerRecord.file);
   });
 
   it('writes the whole record when it holds no project', () => {
     for (const raw of [{ savedAt: 1, file: 'x' }, { savedAt: 1 }, 'text', [1, 2], null]) {
-      expect(JSON.parse(unopenedFileText(raw))).toEqual(raw);
+      expect(JSON.parse(keptCopyFileText(raw))).toEqual(raw);
     }
-    expect(unopenedFileText(undefined)).toBe('null');
+    expect(keptCopyFileText(undefined)).toBe('null');
   });
 
   it('refuses a record that cannot be written as JSON, and says to delete it', () => {
-    expect(errorOf(() => unopenedFileText({ savedAt: 1, file: { size: 1n } })).message).toBe(COPY_UNWRITABLE);
+    expect(errorOf(() => keptCopyFileText({ savedAt: 1, file: { size: 1n } })).message).toBe(COPY_UNWRITABLE);
   });
 
   it('refuses a copy whose artwork is over the project limit before joining the text, and keeps it', () => {
@@ -362,7 +362,7 @@ describe('unopenedFileText', () => {
     const dataUrl = 'A'.repeat(100_000_000 - 'a.png'.length);
     const artwork = { box: Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map((s) => [s, { name: 'a.png', dataUrl }])) };
     const stringify = vi.spyOn(JSON, 'stringify');
-    const error = errorOf(() => unopenedFileText({ savedAt: 1, file: { ...newerRecord.file, artwork } }));
+    const error = errorOf(() => keptCopyFileText({ savedAt: 1, file: { ...newerRecord.file, artwork } }));
     expect(error.message).toBe(copyTooLarge(500_000_000));
     expect(error.message).toBe(
       'The copy is too large to save as a project file: 500 MB, more than the 400 MB a project can hold. It is kept: Mockup Director offers it again at every start.',
@@ -372,7 +372,7 @@ describe('unopenedFileText', () => {
 
   it('refuses a copy whose text is over the project limit, and keeps it', () => {
     vi.spyOn(JSON, 'stringify').mockReturnValue({ length: MAX_PROJECT_SIZE + 1 } as unknown as string);
-    expect(errorOf(() => unopenedFileText(newerRecord)).message).toBe(copyTooLarge(MAX_PROJECT_SIZE + 1));
+    expect(errorOf(() => keptCopyFileText(newerRecord)).message).toBe(copyTooLarge(MAX_PROJECT_SIZE + 1));
   });
 
   it('turns the engine’s string limit into a message that keeps the copy', () => {
@@ -380,7 +380,7 @@ describe('unopenedFileText', () => {
     vi.spyOn(JSON, 'stringify').mockImplementation(() => {
       throw failure;
     });
-    const error = errorOf(() => unopenedFileText(newerRecord));
+    const error = errorOf(() => keptCopyFileText(newerRecord));
     expect(error.message).toBe(
       'The copy is too large to save as a project file. It is kept: Mockup Director offers it again at every start.',
     );
@@ -393,14 +393,14 @@ describe('unopenedFileText', () => {
   });
 });
 
-describe('unopenedFileName', () => {
+describe('keptCopyFileName', () => {
   it('names the file after the tab, or a recovered project when the tab has no name', () => {
-    expect(unopenedFileName('Tea box')).toBe('Tea box.mdproj');
-    expect(unopenedFileName('')).toBe('Recovered project.mdproj');
-    expect(unopenedFileName(' / ')).toBe('Recovered project.mdproj');
+    expect(keptCopyFileName('Tea box')).toBe('Tea box.mdproj');
+    expect(keptCopyFileName('')).toBe('Recovered project.mdproj');
+    expect(keptCopyFileName(' / ')).toBe('Recovered project.mdproj');
   });
 
   it('leaves out characters a file name cannot hold', () => {
-    expect(unopenedFileName('a/b:c*?"<>|\u0001d')).toBe('a b c d.mdproj');
+    expect(keptCopyFileName('a/b:c*?"<>|\u0001d')).toBe('a b c d.mdproj');
   });
 });

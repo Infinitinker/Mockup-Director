@@ -41,7 +41,7 @@ interface SaveRequest {
 /**
  * Writes the session. A tab's record is written only when its revision changed since this saver
  * last wrote it. Records of closed tabs are deleted, but only those this saver owns: written by it
- * or adopted from the restored session. The unopened entries of the restore are written into every
+ * or adopted from the restored session. The kept copies of the restore are written into every
  * index, after the open tabs, and their records are deleted only when the user chose to (`forget`), or become
  * an open tab's when the user opened the copy (`reopen`).
  * Saves never overlap: a save requested while one runs waits for it, and several such requests are
@@ -59,9 +59,9 @@ export class SessionSaver {
   private owned = new Set<string>();
 
   /** Entries of the restored session whose copy is not opened (./sessionRecords): in every index, their records kept. */
-  private unopened: readonly IndexTab[] = [];
+  private kept: readonly IndexTab[] = [];
   /**
-   * Unopened entry id -> the save that leaves it out of the index and deletes its record. The ids
+   * Kept copy id -> the save that leaves it out of the index and deletes its record. The ids
    * are taken when a write starts, so a write includes every id whose promise is that write's.
    */
   private forgetting = new Map<string, Promise<void>>();
@@ -72,24 +72,24 @@ export class SessionSaver {
 
   constructor(private readonly store: SessionStore) {}
 
-  /** Takes ownership of the records of restored tabs, and keeps the unopened entries. */
-  adopt(ids: readonly string[], unopened: readonly IndexTab[]): void {
+  /** Takes ownership of the records of restored tabs, and keeps the kept copies. */
+  adopt(ids: readonly string[], kept: readonly IndexTab[]): void {
     ids.forEach((id) => {
       this.owned.add(id);
     });
-    this.unopened = unopened.map(({ id, name, path, dirty }) => ({ id, name, path, dirty }));
+    this.kept = kept.map(({ id, name, path, dirty }) => ({ id, name, path, dirty }));
   }
 
   /**
-   * Moves an unopened entry to the open tabs, once the user opened its copy in a tab with the same id: it is
-   * no longer written as an unopened entry, and its record, kept as it is, becomes the tab's, written by the
+   * Moves a kept copy to the open tabs, once the user opened its copy in a tab with the same id: it is
+   * no longer written as a kept copy, and its record, kept as it is, becomes the tab's, written by the
    * next save and deleted when the tab is closed. A save requested before lists it as an open tab, without
-   * writing its record. Does nothing for an id that is not an unopened entry.
+   * writing its record. Does nothing for an id that is not a kept copy.
    */
   reopen(id: string): void {
-    const entry = this.unopened.find((t) => t.id === id);
+    const entry = this.kept.find((t) => t.id === id);
     if (!entry) return;
-    this.unopened = this.unopened.filter((t) => t.id !== id);
+    this.kept = this.kept.filter((t) => t.id !== id);
     this.owned.add(id);
     // The queued save read the tabs before this one was added: without it, it would delete its record as closed.
     if (this.queued && !this.queued.open.some((t) => t.id === id)) this.queued.open.push(entry);
@@ -114,12 +114,12 @@ export class SessionSaver {
   }
 
   /**
-   * Forgets an unopened entry once the user saved its copy to a file or deleted it: saves the given
+   * Forgets a kept copy once the user saved its copy to a file or deleted it: saves the given
    * tabs with an index that leaves the entry out, and deletes its record in the same transaction.
    * When that write fails, the entry and its record stay, as if nothing had been asked.
    */
   forget(id: string, tabs: readonly TabSnapshot[], activeId: string): Promise<void> {
-    if (!this.unopened.some((t) => t.id === id)) return Promise.resolve();
+    if (!this.kept.some((t) => t.id === id)) return Promise.resolve();
     const pending = this.forgetting.get(id);
     if (pending) return pending;
     const done = this.save(tabs, activeId);
@@ -139,9 +139,9 @@ export class SessionSaver {
     const index = buildIndex(
       request.open,
       request.activeId,
-      this.unopened.filter((t) => !this.forgetting.has(t.id)),
+      this.kept.filter((t) => !this.forgetting.has(t.id)),
     );
-    // The index lists the unopened entries too, so only owned records of closed tabs are deleted.
+    // The index lists the kept copies too, so only owned records of closed tabs are deleted.
     const listed = new Set(index.tabs.map((t) => t.id));
     const closedIds = [...this.owned].filter((id) => !listed.has(id));
 
@@ -155,11 +155,11 @@ export class SessionSaver {
       );
     } finally {
       this.writing.clear();
-      // Written or not, these are settled: a failed write kept their records, so they stay unopened.
+      // Written or not, these are settled: a failed write kept their records, so they stay kept copies.
       for (const id of forgotten) this.forgetting.delete(id);
     }
 
-    this.unopened = this.unopened.filter((t) => !forgotten.includes(t.id));
+    this.kept = this.kept.filter((t) => !forgotten.includes(t.id));
     const next = new Map<string, number>();
     for (const t of index.tabs) {
       const revision = this.written.get(t.id);
