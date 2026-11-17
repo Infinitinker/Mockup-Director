@@ -1,6 +1,6 @@
 //! The setting the shell makes for WebKitGTK on Linux before the web engine starts: its DMA-BUF
 //! renderer is turned off unless the user set `WEBKIT_DISABLE_DMABUF_RENDERER` themselves. With that
-//! renderer the window stays blank or shows no 3D view on many systems, most often with NVIDIA
+//! renderer the window stays blank or shows no 3D preview on many systems, most often with NVIDIA
 //! graphics or under Wayland; without it WebKitGTK still renders and runs WebGL, a little slower.
 
 use std::ffi::OsString;

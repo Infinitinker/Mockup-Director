@@ -77,7 +77,7 @@ Before each release, test the files of the trial run by hand on Windows:
 - [ ] **The ZIP:** unzipped to a folder, `mockup-director.exe` starts without installing.
 - [ ] **Uninstalling** from **Settings → Apps** removes the app and its Start menu entry.
 
-Linux and macOS are not tested by hand. There, the end-to-end tests (`tests/e2e/`, run on each system for every push to `main` and `dev` and for every pull request) start the real app, show the 3D view, switch models and save a project through the save dialog; the builds check their files (the licenses in every copy, the Linux packages' file association and the AppImage's libraries). A problem a user reports on one of them that these do not catch becomes a new end-to-end test or build check.
+Linux and macOS are not tested by hand. There, the end-to-end tests (`tests/e2e/`, run on each system for every push to `main` and `dev` and for every pull request) start the real app, show the 3D preview, switch models and save a project through the save dialog; the builds check their files (the licenses in every copy, the Linux packages' file association and the AppImage's libraries). A problem a user reports on one of them that these do not catch becomes a new end-to-end test or build check.
 
 ## Linux builds
 

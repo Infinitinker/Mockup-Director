@@ -14,7 +14,7 @@ const ARTWORK = join(IMAGES, 'screenshot-artwork');
 const TOOLBAR = 'header.toolbar';
 const model = (id: string) => `nav.sidebar-left button.gallery-item[data-model="${id}"]`;
 const card = (slot: string) => `.slot-card[data-slot="${slot}"]`;
-/** How long the 3D view gets to show a change before a screenshot. */
+/** How long the 3D preview gets to show a change before a screenshot. */
 const SETTLE_MS = 2500;
 
 /** One screenshot: the model, the artwork file of each slot, the settings and the tab it shows. */

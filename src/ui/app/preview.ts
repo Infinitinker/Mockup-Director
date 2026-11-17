@@ -61,7 +61,7 @@ export function createPreview(store: Store, host: HTMLElement, showError: (messa
   try {
     stage = createStage(host);
   } catch (e) {
-    log.error('Cannot create the 3D view', e);
+    log.error('Cannot create the 3D preview', e);
     stage = createNullStage();
     showError(
       'The 3D preview is not available: WebGL does not work on this computer. Update the graphics drivers, then restart Mockup Director.',
@@ -158,7 +158,7 @@ export function createPreview(store: Store, host: HTMLElement, showError: (messa
         } catch (e) {
           if (resizeFailed) return;
           resizeFailed = true;
-          log.warn('Cannot resize the 3D view', e);
+          log.warn('Cannot resize the 3D preview', e);
         }
       });
       if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => resize.schedule()).observe(host);

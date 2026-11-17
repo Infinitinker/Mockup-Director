@@ -1,5 +1,5 @@
 /**
- * Smoke test of the desktop app: it starts, shows the 3D view (or its message for missing WebGL),
+ * Smoke test of the desktop app: it starts, shows the 3D preview (or its message for missing WebGL),
  * switches models, and saves a project through a mocked save dialog, then again to the same file
  * without it; writes a report of the steps, their durations and the WebGL check, which the E2E
  * tests workflow shows in its job summary.
@@ -136,7 +136,7 @@ describe('Mockup Director', () => {
     await expectCleanProfile(firstTab);
   });
 
-  it('shows the 3D view or the no-WebGL message', async () => {
+  it('shows the 3D preview or the no-WebGL message', async () => {
     const probe = await browser.execute((): Probe => {
       const gl = document.createElement('canvas').getContext('webgl2');
       return {
@@ -149,7 +149,7 @@ describe('Mockup Director', () => {
     });
     report.probe = probe;
     await browser.waitUntil(async () => (await $(CANVAS).isExisting()) || (await $(NO_WEBGL).isDisplayed()), {
-      timeoutMsg: 'neither the 3D view nor the no-WebGL message appeared',
+      timeoutMsg: 'neither the 3D preview nor the no-WebGL message appeared',
     });
     if (await $(CANVAS).isExisting()) {
       const canvas = $(CANVAS);
@@ -164,10 +164,10 @@ describe('Mockup Director', () => {
       report.view = 'no-webgl';
     }
     report.probeMatchesView = probe.webgl2 === (report.view === 'webgl');
-    // The app shows the same message for any failure to create the 3D view. A canvas although the
+    // The app shows the same message for any failure to create the 3D preview. A canvas although the
     // probe found no WebGL 2 is only reported.
     if (probe.webgl2 && report.view === 'no-webgl')
-      throw new Error('The 3D view failed to start although WebGL 2 works in the page: see the app log.');
+      throw new Error('The 3D preview failed to start although WebGL 2 works in the page: see the app log.');
     expect(await errorToasts()).toEqual([]);
   });
 

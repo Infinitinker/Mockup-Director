@@ -53,7 +53,7 @@ const ECHO_TOLERANCE = 1e-6;
 const PREVIEW_SHADOW_RES = 1024;
 const EXPORT_SHADOW_RES = 2048;
 
-/** Create the 3D viewport inside `container` (fills it). */
+/** Create the 3D preview inside `container` (fills it). */
 export function createStage(container: HTMLElement): StageAPI {
   // DOM.
   const wrapper = document.createElement('div');

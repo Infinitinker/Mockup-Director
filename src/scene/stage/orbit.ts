@@ -129,7 +129,7 @@ export function attachOrbit(canvas: HTMLCanvasElement, options: OrbitOptions): O
   const captureFailure = (action: string, e: unknown) => {
     if (captureFailed) return;
     captureFailed = true;
-    log.warn(`Cannot ${action} the pointer of the 3D view`, e);
+    log.warn(`Cannot ${action} the pointer of the 3D preview`, e);
   };
   let gestureActive = false;
   let gestureLastScale = 1;
