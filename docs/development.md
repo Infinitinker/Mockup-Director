@@ -150,7 +150,7 @@ npm run e2e
 
 On Linux without a desktop, run the test in a virtual screen: `xvfb-run -a -s "-screen 0 1920x1080x24" npm run e2e`.
 
-- **The e2e build** (`tools/e2e-build.mjs`) is a debug build with the Cargo feature `e2e` and the overlay `src-tauri/tauri.e2e.conf.json`. The feature adds two test plugins to the shell, a WebDriver server inside the app (port 4445) and the bridge that lets the test answer commands; the overlay allows them in the window and loads a test build of the web part, `vite build --mode e2e`, whose entry `tests/e2e/app/entry.ts` installs the bridge before it starts the app, written to `dist-e2e/`. Release builds pass no features and use neither, so they never contain the plugins, and a release build given the feature fails to compile (`compile_error!` in `src-tauri/src/lib.rs`). The `Release safety` check (`tools/release-safety.mjs`) also proves that the web build and the dependency graph of a release carry no test code.
+- **The e2e build** (`tools/e2e-build.mjs`) is a debug build with the Cargo feature `e2e` and the overlay `src-tauri/tauri.e2e.conf.json`. The feature adds two test plugins to the shell, a WebDriver server inside the app (port 4445) and the bridge that lets the test answer commands; the overlay allows them in the window and loads a test build of the web part, `vite build --mode e2e`, whose entry `tests/e2e/app/entry.ts` installs the bridge before it starts the app, written to `dist-e2e/`. Release builds pass no features and use neither, so they never contain the plugins, and a release build given the feature fails to compile (`compile_error!` in `src-tauri/src/lib.rs`). The `Release safety` check (`tools/release-safety.mjs`) also proves that the web build and the dependency graph of a release carry no test code. It passes `--locked` to Cargo, so it builds from `Cargo.lock`.
 - **Its own Cargo target folder:** the build sets `CARGO_TARGET_DIR` to `src-tauri/target/e2e`, so `npm run app:dev` and `cargo test`, which build into `src-tauri/target/debug`, never replace it. The build is then copied to `src-tauri/target/e2e/debug/mockup-director-e2e` (`.exe` on Windows), which the test starts: on macOS the web engine keeps the data of a binary run outside an app bundle under its process name, so this name keeps the test's web data apart from that of `npm run app:dev`, which runs as `mockup-director`.
 - **Its own identifier and data folder**, `io.github.infinitinker.mockupdirector.e2e` and `Mockup Director E2E`: a running Mockup Director or `npm run app:dev` never takes its launch over, and its data stays apart. Each run deletes the app's web data first, so it starts with no restored tabs: that folder on Windows and Linux, and on macOS the folders WebKit keeps under the process name, `~/Library/WebKit/mockup-director-e2e` with its `Caches` and `HTTPStorages` counterparts. It also deletes the app's logs folder on every system, so its log holds that run only.
 - **Overrides in `package.json`:** two packages of the test setup still ask for minimatch 10, which has a denial-of-service flaw fixed in 11.0.1: mocha 12 (through `@wdio/mocha-framework`), with glob 13, and readdir-glob 3 (through webdriverio's archiver). `overrides` gives mocha glob 14 and minimatch 11, the pair glob 14 is made for (glob 13 reads minimatch 10's parsed patterns, which minimatch 11 changed), and readdir-glob minimatch 11, whose `Minimatch` and `match` it uses are unchanged. Neither ships with the app. Remove an entry once its package asks for minimatch 11 itself.
@@ -232,7 +232,7 @@ npm run build && cargo clippy --manifest-path src-tauri/Cargo.toml --features e2
 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1920x1080x24" npm run e2e
 ```
 
-**Linux build (x86_64)** (`build-linux.yml`) makes the AppImage, the .deb and the .rpm (skipped for now, see [releasing.md](releasing.md#linux-builds)) with `npm run tauri build`, and lists the AppImage's libraries with `node tools/appimage-libraries.mjs <AppImage> <list.md>`, which also runs in WSL on an AppImage built there. It builds in an `ubuntu:22.04` container, so the files run on older systems too; the same command in WSL shows that the app still builds, but its files need Ubuntu 26.04's newer glibc. **Linux release files**, which checks the files a build put on the run's page, has nothing to run locally.
+**Linux build (x86_64)** (`build-linux.yml`) makes the AppImage, the .deb and the .rpm (skipped for now, see [releasing.md](releasing.md#linux-builds)) with `npm run tauri build -- -- --locked`, and lists the AppImage's libraries with `node tools/appimage-libraries.mjs <AppImage> <list.md>`, which also runs in WSL on an AppImage built there. It builds in an `ubuntu:22.04` container, so the files run on older systems too; the same command in WSL shows that the app still builds, but its files need Ubuntu 26.04's newer glibc. **Linux release files**, which checks the files a build put on the run's page, has nothing to run locally.
 
 ## Interface texts
 
@@ -241,8 +241,10 @@ Every new or changed text of the interface follows the rules in [interface-texts
 ## Building the desktop app
 
 ```bash
-npm run tauri build
+npm run tauri build -- -- --locked
 ```
+
+npm takes the first `--`, and `tauri build` passes what follows the second to Cargo: `--locked` builds from `Cargo.lock`, as every build in CI does, and fails rather than change it.
 
 On macOS and Linux the result lands in `src-tauri/target/release/bundle/`: `.app` and `.dmg` on macOS, and `.AppImage`, `.deb` and `.rpm` on Linux. On Windows the build makes only the app, `src-tauri/target/release/mockup-director.exe`, with `WebView2Loader.dll` and the license texts next to it. The installer is made from it by [Inno Setup](https://jrsoftware.org/isinfo.php) 7, from `tools/installer.iss`:
 
@@ -259,7 +261,7 @@ rustup target add aarch64-apple-darwin x86_64-apple-darwin
 ```
 
 ```bash
-npm run tauri build -- --target universal-apple-darwin
+npm run tauri build -- --target universal-apple-darwin -- --locked
 ```
 
 GitHub Actions builds all three systems for every pull request (`build-windows.yml`, `build-macos.yml`, `build-linux.yml`), and on request: Actions > Build Windows app (or macOS, Linux) > Run workflow, on any branch. Each build's release files job (**Windows release files**, **macOS release files**, **Linux release files**) then checks that exactly the release's files of that system arrived, under the names they have in a release (`MockupDirector-<version>-windows-x64-setup.exe` and so on); they are in the run's **Artifacts**. Releases are described in [releasing.md](releasing.md).

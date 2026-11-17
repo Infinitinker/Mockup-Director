@@ -64,7 +64,7 @@ jobs:
       # The app in src-tauri/target/release, with WebView2Loader.dll and the license texts
       # (bundle.resources in tauri.conf.json) next to it.
       - name: Build the app
-        run: npm run tauri build
+        run: npm run tauri build -- -- --locked
 
       - name: Install Inno Setup
         shell: pwsh

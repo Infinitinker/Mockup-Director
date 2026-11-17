@@ -86,7 +86,7 @@ jobs:
       - name: Build the app
         uses: tauri-apps/tauri-action@v1
         with:
-          args: --target universal-apple-darwin
+          args: --target universal-apple-darwin -- --locked
 
       # The licenses come with every copy (bundle.resources in tauri.conf.json).
       - name: Check the app
