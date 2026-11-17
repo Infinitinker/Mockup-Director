@@ -52,7 +52,7 @@ fn open_saves_get_different_ids() {
     assert_ne!(first, second);
     saves.abort(first).unwrap();
     saves.abort(second).unwrap();
-    assert!(dir.names().is_empty());
+    assert_eq!(dir.names(), [] as [String; 0]);
 }
 
 #[test]
@@ -95,7 +95,7 @@ fn checks_the_path_before_opening() {
         saves.open(Path::new("export.png"), true).unwrap_err().kind,
         ErrorKind::InvalidRequest
     );
-    assert!(dir.names().is_empty());
+    assert_eq!(dir.names(), [] as [String; 0]);
 }
 
 #[test]
@@ -198,7 +198,7 @@ fn no_save_opens_after_abort_all() {
             .kind,
         ErrorKind::InvalidRequest
     );
-    assert!(dir.names().is_empty());
+    assert_eq!(dir.names(), [] as [String; 0]);
 }
 
 /// Sets its flag when dropped, also while a failed assertion unwinds.

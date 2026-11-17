@@ -11,7 +11,7 @@ use std::fmt::Display;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, OnceLock, TryLockError};
+use std::sync::{Mutex, OnceLock, PoisonError, TryLockError};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde::Deserialize;
@@ -212,9 +212,7 @@ fn log_file() -> &'static Mutex<Option<LogFile>> {
 fn write(level: Level, source: &str, message: &str) {
     let entry = format_entry(SystemTime::now(), level, source, message);
     // A panic while the lock is held must not stop later entries.
-    let mut log = log_file()
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    let mut log = log_file().lock().unwrap_or_else(PoisonError::into_inner);
     write_to(log.as_mut(), &entry);
 }
 
@@ -271,9 +269,7 @@ pub fn start(dir: Option<PathBuf>) -> Option<PathBuf> {
     let folder = match opened {
         Ok(file) => {
             let folder = file.path().parent().map(Path::to_path_buf);
-            *log_file()
-                .lock()
-                .unwrap_or_else(|poisoned| poisoned.into_inner()) = Some(file);
+            *log_file().lock().unwrap_or_else(PoisonError::into_inner) = Some(file);
             folder
         }
         Err(problem) => {
@@ -308,7 +304,7 @@ fn log_panics() {
                     break write_to(poisoned.into_inner().as_mut(), &entry)
                 }
                 Err(TryLockError::WouldBlock) if Instant::now() < deadline => {
-                    std::thread::sleep(Duration::from_millis(1))
+                    std::thread::sleep(Duration::from_millis(1));
                 }
                 Err(TryLockError::WouldBlock) => break write_to(None, &entry),
             }
@@ -317,8 +313,8 @@ fn log_panics() {
     }));
 }
 
-/// Logs an entry from the page (`src/platform/log.ts`). Messages longer than MAX_MESSAGE_BYTES are cut.
+/// Logs an entry from the page (`src/platform/log.ts`). Messages longer than `MAX_MESSAGE_BYTES` are cut.
 #[tauri::command]
-pub fn write_log(level: Level, message: String) {
-    write(level, "page", &shorten(&message, MAX_MESSAGE_BYTES));
+pub fn write_log(level: Level, message: &str) {
+    write(level, "page", &shorten(message, MAX_MESSAGE_BYTES));
 }

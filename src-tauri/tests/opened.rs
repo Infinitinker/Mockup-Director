@@ -87,7 +87,7 @@ fn hands_queued_files_out_once() {
         queue.take(),
         vec![PathBuf::from("a.mdproj"), PathBuf::from("b.mdproj")]
     );
-    assert!(queue.take().is_empty());
+    assert_eq!(queue.take(), [] as [PathBuf; 0]);
 }
 
 #[test]

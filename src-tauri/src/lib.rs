@@ -162,8 +162,9 @@ pub fn run() {
             webkit::DISABLE_DMABUF_RENDERER
         )),
         webkit::DmabufRenderer::UserChoice(value) => log::info(format_args!(
-            "Left {} as it was set: {value:?}",
-            webkit::DISABLE_DMABUF_RENDERER
+            "Left {} as it was set: “{}”",
+            webkit::DISABLE_DMABUF_RENDERER,
+            value.display()
         )),
     }
     app.run(|app_handle, event| {
