@@ -20,8 +20,8 @@ import { sizeRows, type AspectLock, type DimTarget } from './size';
 const SIZE_PRESETS = [800, 1200, 1600, 2000, 3000, 4000];
 
 const SIZING_HINT: Record<RenderSettings['sizing'], string> = {
-  canvas: 'The image has exactly the given size, with the object centered.',
-  trim: 'The image is cropped to the object plus the margin: one side is usually smaller.',
+  canvas: 'The image has exactly the given size, with the composition centered.',
+  trim: 'The image is cropped to the composition plus the margin: one side is usually smaller.',
 };
 
 /** The sections of the Image render type, and its two buttons (their busy state is the tab's). */
@@ -53,7 +53,7 @@ export function imageSections(
   );
   const sizing = add(
     segmentedControl<RenderSettings['sizing']>({
-      label: 'Framing',
+      label: 'Sizing',
       options: [
         {
           value: 'canvas',
@@ -62,7 +62,7 @@ export function imageSections(
         },
         {
           value: 'trim',
-          label: 'Trim to object',
+          label: 'Trim to composition',
           title: SIZING_HINT.trim,
         },
       ],
