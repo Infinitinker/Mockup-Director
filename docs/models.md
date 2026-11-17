@@ -68,7 +68,7 @@ Helpers that create parameters:
 | `widthParam`, `heightParam`, `depthParam` | `src/models/box/common.ts` | `width`, `height` and `depth` in millimeters, in the Dimensions group. |
 | `bevelParam`, `finishParam`, `sideColorParam`, `bleedParam`, `colorParam(id, label, default, group?)` | `src/models/box/common.ts` | Edge rounding, print finish, the color of faces without artwork, the switch for artwork with bleed, and any color, shared by the boxes. |
 | `thicknessParam`, `colorParam(id, label, default)`; `finishParam` | `src/models/print/common.ts`; `src/models/print/finishes.ts` | Paper thickness, a color and the finish, in the Material group, shared by the print models. |
-| `orientationParam`, `layoutParam`, `stackCountParam`; `poseParam`, `openAngleParam` | `src/models/print/flat/twoSided.ts`, `arrangement.ts`; `src/models/print/folded/pose.ts` | The orientation and the arrangement of the flat print models; the pose and open angle of the folded ones. |
+| `orientationParam`, `arrangementParam`, `stackCountParam`; `poseParam`, `openAngleParam` | `src/models/print/flat/twoSided.ts`, `arrangement.ts`; `src/models/print/folded/pose.ts` | The orientation and the arrangement of the flat print models; the pose and open angle of the folded ones. |
 | `discParams` | `src/models/disc/label.ts` | The disc's parameters, all prefixed `disc`, reused by the composites. |
 
 Other parameters are written as object literals (`NumberParamDef`, `SelectParamDef` and so on).
@@ -99,7 +99,7 @@ Artwork textures are `CanvasTexture`s with `flipY = true` and the sRGB color spa
 
 A print template is a PNG the user renders with the Template… button on a slot's card, to design the artwork on: the exact physical size at 300 dpi, with bleed, trim line, safe area, labeled regions and fold lines. The PNG records its resolution, so an image editor opens it at print size. It is drawn by `src/render/templates/`, and saved as `mockup-director-<model id>-template-<slot label, slugified>-<width>x<height>mm-<dpi>dpi.png` (`templateFileName` in `src/render/fileNames.ts`), with the resolution actually used. Very large templates are drawn at a lower resolution, which the legend states.
 
-`template` is a `PrintTemplate`, or a function of the parameters when the size depends on them (a box's net follows its width, height and depth). The function gets the model's complete parameters when the user renders it, and an empty object when the placeholder checks whether the template is round, so read values with `num()` and its fallbacks.
+`template` is a `PrintTemplate`, or a function of the parameters when the size depends on them (a dieline follows the box's width, height and depth). The function gets the model's complete parameters when the user renders it, and an empty object when the placeholder checks whether the template is round, so read values with `num()` and its fallbacks.
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
@@ -180,7 +180,7 @@ To add a composite, export the base model's build function from its module, defi
 
 ## Naming
 
-- **IDs** of models are kebab-case (`print-business-card`); IDs of slots and parameters are camelCase (`lidSides`, `discPlacement`). IDs, and the values of select options, are saved in project files and in the autosaved session. **They are never renamed**: a project whose active model ID is unknown is refused with a message to update Mockup Director, and unknown models, slots, parameters and option values elsewhere in it are left out and reported in one warning (see [Project file](architecture.md#project-file-mdproj)); a session tab that names an unknown model is kept for a newer version.
+- **IDs** of models are kebab-case (`print-business-card`); IDs of slots and parameters are camelCase (`lidSides`, `discPlacement`). IDs, and the values of select options, are saved in project files and in the autosaved session. **Before 1.0.0 one is renamed only when its term in [terms.md](terms.md) changes, in a breaking change; from 1.0.0 on, never.** A project whose active model ID is unknown is refused with a message to update Mockup Director, and unknown models, slots, parameters and option values elsewhere in it are left out and reported in one warning (see [Project file](architecture.md#project-file-mdproj)); a session tab that names an unknown model is kept for a newer version.
 - Related models share a prefix (`box-`, `print-`, `device-`); a composite adds `-disc` to its base model's ID.
 - **Labels**, names and option labels are in sentence case ("Label inner diameter", "DVD case with disc"), with no unit (the parameter's `unit` shows it). Hints are full sentences.
 - Format names are allowed (DVD, Blu-ray, CD, A4, ID-1). No brands, product names, logos or shapes that copy a real product: device models stay generic.

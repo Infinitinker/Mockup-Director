@@ -120,7 +120,7 @@ To make sure a download is complete and unchanged, check it as the answer “How
 
 ## Models
 
-- **Boxes:** a product box of any size in millimeters, a slim box with a lid, a box built from one die-cut net with all its artwork in one file, and a box with a disc.
+- **Boxes:** a product box of any size in millimeters, a slim box with a lid, a box printed from one dieline, with all its artwork in one file, and a box with a disc.
 - **Discs and disc cases:** DVD and Blu-ray keep cases, CD jewel cases, CD / DVD / BD discs, and each case shown with its disc.
 - **Books and notebooks:** hardcover (flat or rounded spine), paperback, and spiral-bound notebooks (double loop wire or coil, bound on the side or at the top).
 - **Print:** business cards (90 × 50, 85 × 55, 89 × 51 mm or your own size, also as a stack or front and back), flyers (A6–A4, DL), postcards, plastic cards, stapled brochures, tri-fold leaflets (roll or Z-fold), greeting cards and folders.

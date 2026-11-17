@@ -130,7 +130,7 @@ export function createSetup(d: SetupHost): { refresh(): void } {
       slotCtl.el,
       h('p', {
         class: 'ctl-note',
-        text: 'When the model has a slot for the whole cover or box (Cover wrap, Box net) with artwork, it may take precedence over the separate faces: then choose that slot.',
+        text: 'When the model has a slot for the whole cover or box (Cover wrap, Dieline) with artwork, it may take precedence over the other slots: then choose that slot.',
       }),
       h(
         'div',

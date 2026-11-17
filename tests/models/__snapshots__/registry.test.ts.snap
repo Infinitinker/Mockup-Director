@@ -51,10 +51,10 @@ exports[`the registry > shows the slots in the snapshot at the defaults, with an
   },
   "box-dieline": {
     "withArtwork": [
-      "net",
+      "dieline",
     ],
     "withoutArtwork": [
-      "net",
+      "dieline",
     ],
   },
   "box-disc": {

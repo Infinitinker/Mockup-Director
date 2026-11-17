@@ -9,7 +9,7 @@ import { clamp } from '../../../core/math';
 import { icon } from '../../icon';
 import { bool, mmParam, num, str } from '../../params';
 import { makeCanvas, modelTexture } from '../../textures';
-import { colorParam, CUSTOM_HEIGHT, CUSTOM_WIDTH, G_DIM, G_LAY, G_MAT } from '../common';
+import { colorParam, CUSTOM_HEIGHT, CUSTOM_WIDTH, G_DIM, G_ARR, G_MAT } from '../common';
 import { finishOf, finishParam, PAPER_FINISH, printedMat, solidMat } from '../finishes';
 import { BLEED, panelTemplate, TRIM } from '../templates';
 import { finishRoot } from './arrangement';
@@ -186,10 +186,10 @@ export const brochureModel: ModelDefinition = {
       default: true,
     },
     {
-      id: 'layout',
+      id: 'arrangement',
       type: 'select',
       label: 'Arrangement',
-      group: G_LAY,
+      group: G_ARR,
       options: [
         { value: 'flat', label: 'Lying flat' },
         { value: 'standing', label: 'Standing' },
@@ -323,7 +323,7 @@ export const brochureModel: ModelDefinition = {
     }
 
     let out: THREE.Object3D = root;
-    if (str(p, 'layout', 'flat') !== 'standing') {
+    if (str(p, 'arrangement', 'flat') !== 'standing') {
       const flat = new THREE.Group();
       root.position.y = -H / 2;
       flat.add(root);

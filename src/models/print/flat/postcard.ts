@@ -12,7 +12,7 @@ import { makeCanvas, modelTexture } from '../../textures';
 import { colorParam, CUSTOM_HEIGHT, CUSTOM_WIDTH, G_DIM, G_MAT, thicknessParam } from '../common';
 import { edgeMat, finishOf, finishParam, PAPER_FINISH, printedMat, solidMat } from '../finishes';
 import { FULL_RECT, trimRect } from '../templates';
-import { arrange, finishRoot, type Layout, layoutOf, layoutParam } from './arrangement';
+import { arrange, finishRoot, type Arrangement, arrangementOf, arrangementParam } from './arrangement';
 import { flatSheetGeometries, type SheetMaterials, sheetMeshes } from './sheet';
 import { orientationParam, trimSizeOf, twoSidedSlots } from './twoSided';
 
@@ -22,7 +22,7 @@ const POSTCARD_SIZES: Record<string, [number, number]> = {
   us: [152.4, 101.6],
 };
 const postcardDims = (p: ParamValues) => trimSizeOf(p, POSTCARD_SIZES, 'a6', 'landscape', [60, 300]);
-const POSTCARD_LAYOUTS: Layout[] = ['flat', 'leaning', 'pair'];
+const POSTCARD_ARRANGEMENTS: Arrangement[] = ['flat', 'leaning', 'pair'];
 
 /**
  * Neutral generic postcard back (trim size, no bleed): stock color, a vertical divider, address
@@ -105,7 +105,7 @@ export const postcardModel: ModelDefinition = {
       group: G_MAT,
       default: true,
     },
-    layoutParam(POSTCARD_LAYOUTS, 'flat'),
+    arrangementParam(POSTCARD_ARRANGEMENTS, 'flat'),
   ],
   defaultCamera: { yaw: 18, pitch: 38, fov: 24 },
   build(ctx: ModelContext): THREE.Object3D {
@@ -126,7 +126,7 @@ export const postcardModel: ModelDefinition = {
     } else back = solidMat(paper, f);
     const geos = flatSheetGeometries(w, h, t, r, rect, backRect);
     const mats: SheetMaterials = { front: printedMat(ctx.getTexture('front'), f), back, edge: edgeMat(paper) };
-    const root = arrange(() => sheetMeshes(geos, mats), layoutOf(p, POSTCARD_LAYOUTS, 'flat'), w, h, t, 1);
+    const root = arrange(() => sheetMeshes(geos, mats), arrangementOf(p, POSTCARD_ARRANGEMENTS, 'flat'), w, h, t, 1);
     return finishRoot(root, 'Postcard');
   },
 };

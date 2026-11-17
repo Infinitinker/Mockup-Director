@@ -7,7 +7,7 @@ import type { ParamDef } from '../../core/types/model';
 /** Parameter group headings. */
 export const G_DIM = 'Dimensions';
 export const G_MAT = 'Material';
-export const G_LAY = 'Layout';
+export const G_ARR = 'Arrangement';
 
 /** The thickness of the paper or card, mm. */
 export function thicknessParam(

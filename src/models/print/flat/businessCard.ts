@@ -10,7 +10,14 @@ import { mmParam, num, str } from '../../params';
 import { colorParam, CUSTOM_HEIGHT, CUSTOM_WIDTH, G_DIM, thicknessParam } from '../common';
 import { edgeMat, finishOf, finishParam, PAPER_FINISH, printedMat, solidMat } from '../finishes';
 import { trimRect } from '../templates';
-import { arrange, CARD_LAYOUTS, finishRoot, layoutOf, layoutParam, stackCountParam } from './arrangement';
+import {
+  arrange,
+  CARD_ARRANGEMENTS,
+  finishRoot,
+  arrangementOf,
+  arrangementParam,
+  stackCountParam,
+} from './arrangement';
 import { flatSheetGeometries, type SheetMaterials, sheetMeshes } from './sheet';
 import { orientationParam, trimSizeOf, twoSidedSlots } from './twoSided';
 
@@ -54,7 +61,7 @@ export const businessCardModel: ModelDefinition = {
     thicknessParam(0.4, 0.3, 0.8, 0.05),
     finishParam('matte', 'Finish'),
     colorParam('paperColor', 'Paper color (edges, empty back)', '#f7f6f2'),
-    layoutParam(CARD_LAYOUTS, 'flat'),
+    arrangementParam(CARD_ARRANGEMENTS, 'flat'),
     stackCountParam,
   ],
   defaultCamera: { yaw: 18, pitch: 38, fov: 24 },
@@ -74,7 +81,7 @@ export const businessCardModel: ModelDefinition = {
     };
     const root = arrange(
       () => sheetMeshes(geos, mats),
-      layoutOf(p, CARD_LAYOUTS, 'flat'),
+      arrangementOf(p, CARD_ARRANGEMENTS, 'flat'),
       w,
       h,
       t,

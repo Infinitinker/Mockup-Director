@@ -29,7 +29,7 @@ describe('plasticCardModel', () => {
   });
 
   it('stacks five cards by default', () => {
-    const root = build({ layout: 'stack' });
+    const root = build({ arrangement: 'stack' });
     expect(root.children).toHaveLength(5);
     expect(root.name).toBe('Plastic card');
   });

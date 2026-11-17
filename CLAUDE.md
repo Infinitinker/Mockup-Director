@@ -35,7 +35,7 @@ Code written before these rules is being brought in line with them, stage by sta
 <!-- shared-end -->
 
 - File names are camelCase in `src/` and `tests/` (`plasticCard.ts`), kebab-case in `tools/` (`draw-icon.mjs`). A module's name does not repeat its folder (`panels/looks.ts`, not `panels/looksPanel.ts`), as long as the shorter name still says what it is.
-- Model, slot and parameter ids and the values of select options are saved in project files: never rename them for style.
+- Model, slot and parameter ids and the values of select options are saved in project files: never rename them for style. Before 1.0.0 one is renamed only when its term in `docs/terms.md` changes, in a breaking change; from 1.0.0 on, never.
 
 <!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
 - Commits follow Conventional Commits. The types `build`, `ci` and `docs` take no scope; the others name the part they change, from the list below, and leave the scope out when the change spans more than one part.

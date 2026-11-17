@@ -7,10 +7,10 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import {
   arrange,
-  CARD_LAYOUTS,
+  CARD_ARRANGEMENTS,
   finishRoot,
-  layoutOf,
-  layoutParam,
+  arrangementOf,
+  arrangementParam,
   stackCountParam,
 } from '../../../../src/models/print/flat/arrangement';
 
@@ -26,19 +26,19 @@ function boxOf(o: THREE.Object3D): THREE.Box3 {
   return new THREE.Box3().setFromObject(o);
 }
 
-describe('layoutParam and layoutOf', () => {
-  it('offers the given arrangements, labeled Arrangement and saved as layout', () => {
-    const p = layoutParam(['flat', 'pair'], 'flat');
-    expect(p).toMatchObject({ id: 'layout', label: 'Arrangement', group: 'Layout', default: 'flat' });
+describe('arrangementParam and arrangementOf', () => {
+  it('offers the given arrangements, labeled Arrangement and saved as arrangement', () => {
+    const p = arrangementParam(['flat', 'pair'], 'flat');
+    expect(p).toMatchObject({ id: 'arrangement', label: 'Arrangement', group: 'Arrangement', default: 'flat' });
     expect(p.options.map((o) => o.value)).toEqual(['flat', 'pair']);
-    expect(CARD_LAYOUTS).toEqual(['flat', 'leaning', 'stack', 'pair']);
+    expect(CARD_ARRANGEMENTS).toEqual(['flat', 'leaning', 'stack', 'pair']);
     expect(stackCountParam).toMatchObject({ id: 'stackCount', min: 2, max: 12, default: 6 });
   });
 
   it('reads an offered arrangement and gives the default for any other', () => {
-    expect(layoutOf({ layout: 'pair' }, ['flat', 'pair'], 'flat')).toBe('pair');
-    expect(layoutOf({ layout: 'stack' }, ['flat', 'pair'], 'flat')).toBe('flat');
-    expect(layoutOf({}, ['flat', 'pair'], 'pair')).toBe('pair');
+    expect(arrangementOf({ arrangement: 'pair' }, ['flat', 'pair'], 'flat')).toBe('pair');
+    expect(arrangementOf({ arrangement: 'stack' }, ['flat', 'pair'], 'flat')).toBe('flat');
+    expect(arrangementOf({}, ['flat', 'pair'], 'pair')).toBe('pair');
   });
 });
 

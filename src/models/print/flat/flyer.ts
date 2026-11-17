@@ -10,7 +10,7 @@ import { mmParam, num, str } from '../../params';
 import { colorParam, CUSTOM_HEIGHT, CUSTOM_WIDTH, G_DIM, thicknessParam } from '../common';
 import { edgeMat, finishOf, finishParam, PAPER_FINISH, printedMat, solidMat } from '../finishes';
 import { trimRect } from '../templates';
-import { arrange, finishRoot, type Layout, layoutOf, layoutParam } from './arrangement';
+import { arrange, finishRoot, type Arrangement, arrangementOf, arrangementParam } from './arrangement';
 import { bentSheetGeometries, type SheetMaterials, sheetMeshes } from './sheet';
 import { orientationParam, trimSizeOf, twoSidedSlots } from './twoSided';
 
@@ -22,7 +22,7 @@ const FLYER_SIZES: Record<string, [number, number]> = {
   dl: [99, 210],
 };
 const flyerDims = (p: ParamValues) => trimSizeOf(p, FLYER_SIZES, 'a5', 'portrait', [50, 500]);
-const FLYER_LAYOUTS: Layout[] = ['flat', 'leaning', 'pair'];
+const FLYER_ARRANGEMENTS: Arrangement[] = ['flat', 'leaning', 'pair'];
 
 export const flyerModel: ModelDefinition = {
   id: 'print-flyer',
@@ -66,7 +66,7 @@ export const flyerModel: ModelDefinition = {
     thicknessParam(0.12, 0.06, 0.4, 0.01),
     finishParam('satin'),
     colorParam('paperColor', 'Paper color (edges, empty back)', '#f7f6f2'),
-    layoutParam(FLYER_LAYOUTS, 'flat'),
+    arrangementParam(FLYER_ARRANGEMENTS, 'flat'),
   ],
   defaultCamera: { yaw: 15, pitch: 40, fov: 24 },
   build(ctx: ModelContext): THREE.Object3D {
@@ -82,7 +82,7 @@ export const flyerModel: ModelDefinition = {
       back: ctx.hasArtwork('back') ? printedMat(ctx.getTexture('back'), f) : solidMat(paper, f),
       edge: edgeMat(paper),
     };
-    const root = arrange(() => sheetMeshes(geos, mats), layoutOf(p, FLYER_LAYOUTS, 'flat'), w, h, t, 1);
+    const root = arrange(() => sheetMeshes(geos, mats), arrangementOf(p, FLYER_ARRANGEMENTS, 'flat'), w, h, t, 1);
     return finishRoot(root, 'Flyer');
   },
 };

@@ -10,7 +10,14 @@ import { bool, num, str } from '../../params';
 import { colorParam, G_MAT } from '../common';
 import { edgeMat, finishOf, finishParam, PLASTIC_FINISH, printedMat, solidMat } from '../finishes';
 import { BLEED, panelTemplate, trimRect } from '../templates';
-import { arrange, CARD_LAYOUTS, finishRoot, layoutOf, layoutParam, stackCountParam } from './arrangement';
+import {
+  arrange,
+  CARD_ARRANGEMENTS,
+  finishRoot,
+  arrangementOf,
+  arrangementParam,
+  stackCountParam,
+} from './arrangement';
 import { flatSheetGeometries, type SheetMaterials, sheetMeshes } from './sheet';
 
 /** Rounded rectangle given by its corners (XY plane). */
@@ -145,7 +152,7 @@ export const plasticCardModel: ModelDefinition = {
     },
     finishParam('gloss', 'Print finish'),
     colorParam('coreColor', 'Core color (edges, empty back)', '#f3f3f0'),
-    layoutParam(CARD_LAYOUTS, 'flat'),
+    arrangementParam(CARD_ARRANGEMENTS, 'flat'),
     { ...stackCountParam, default: 5 },
   ],
   defaultCamera: { yaw: 20, pitch: 35, fov: 24 },
@@ -191,7 +198,7 @@ export const plasticCardModel: ModelDefinition = {
       if (stripe) g.add(stripe.clone());
       return g;
     };
-    const root = arrange(make, layoutOf(p, CARD_LAYOUTS, 'flat'), w, h, t, num(p, 'stackCount', 5));
+    const root = arrange(make, arrangementOf(p, CARD_ARRANGEMENTS, 'flat'), w, h, t, num(p, 'stackCount', 5));
     return finishRoot(root, 'Plastic card');
   },
 };
