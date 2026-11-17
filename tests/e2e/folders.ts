@@ -1,8 +1,8 @@
 /**
  * The folders the end-to-end tests use: the e2e build of the app, the e2e app's data folder (its
- * WebView profile and session, and on Windows its log), its web engine's folders on macOS, and its log
+ * WebView profile and session, and on Windows its log), its web engine's folders on macOS, and its logs
  * folder and file per system, the output folder for the report, the WebdriverIO logs and the
- * screenshot, and clearing the data, web engine and log folders before a run, so the app starts with no
+ * screenshot, and clearing the data, web engine and logs folders before a run, so the app starts with no
  * restored projects and a log of that run only.
  */
 import { rmSync } from 'node:fs';
@@ -46,7 +46,7 @@ function profileFolders(): string[] {
 function dataFolder(): string {
   if (process.platform === 'win32') {
     const local = process.env.LOCALAPPDATA;
-    if (!local) throw new Error('LOCALAPPDATA is not set, so the e2e app data folder cannot be found.');
+    if (!local) throw new Error('LOCALAPPDATA is not set, so the data folder of Mockup Director E2E cannot be found.');
     return join(local, E2E_DATA_FOLDER);
   }
   return join(xdgFolder('XDG_DATA_HOME', '.local/share'), E2E_DATA_FOLDER);
@@ -77,7 +77,7 @@ function logRoot(): string {
 
 /**
  * Deletes the folders of the e2e app's web data, so it starts with no restored projects and no recovery
- * dialog, and its log folder (on Windows inside the data folder), so the log holds this run only. The
+ * dialog, and its logs folder (on Windows inside the data folder), so the log holds this run only. The
  * retries cover WebView2 processes that hold files for a moment after a run.
  */
 export function clearProfile(): void {

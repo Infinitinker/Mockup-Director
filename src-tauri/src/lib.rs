@@ -11,7 +11,7 @@
 //!    project files to the running app (which opens them in tabs) and brings its window forward;
 //!    on macOS the system itself sends them to the running app, as an event,
 //!  - a close watchdog (`closing.rs`): the window closes even when the page does not answer,
-//!  - the app's per-user folders (`folders.rs`): the data, log and web engine folders,
+//!  - the app's folders (`folders.rs`): the data, logs and web engine folders,
 //!  - the log (`log.rs`), with `write_log` for the page's entries, and a native message when the
 //!    app cannot start,
 //!  - on Linux, turning off WebKitGTK's DMA-BUF renderer, which leaves the window blank on many

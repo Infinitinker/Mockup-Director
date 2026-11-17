@@ -55,7 +55,7 @@ export const config: WebdriverIO.Config = {
     } catch (e) {
       const reason = e instanceof Error ? e.message : String(e);
       throw new SevereServiceError(
-        `Cannot clear the e2e app data folder (${reason}): close the e2e app, then try again.`,
+        `Cannot clear the data folder of Mockup Director E2E (${reason}): close the e2e app, then try again.`,
       );
     }
   },

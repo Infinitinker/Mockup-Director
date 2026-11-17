@@ -1,5 +1,5 @@
 //! The app's log: one line per entry, from the shell and from the page (`write_log`, called by
-//! `src/platform/log.ts`), in `mockup-director.log` in the log folder. A file that reaches about
+//! `src/platform/log.ts`), in `mockup-director.log` in the logs folder. A file that reaches about
 //! 1 MB is renamed `mockup-director.log.1` (the one before that `.log.2`, and the oldest is
 //! deleted), so the log takes at most about 3 MB. Panics are logged too.
 //!
@@ -16,7 +16,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde::Deserialize;
 
-/// The name of the log file in the log folder.
+/// The name of the log file in the logs folder.
 pub const FILE_NAME: &str = "mockup-director.log";
 /// A log file is renamed once a write would take it past this size.
 pub const MAX_BYTES: u64 = 1024 * 1024;
@@ -253,7 +253,7 @@ pub fn error(message: impl Display) {
     write(Level::Error, "shell", &message.to_string());
 }
 
-/// Opens the log in `dir` (None when the log folder is not known) and logs panics from now on.
+/// Opens the log in `dir` (None when the logs folder is not known) and logs panics from now on.
 /// Returns the folder of the log file, or None when entries only go to the standard error output.
 /// It does not log that the app started: a second launch on Windows and Linux runs this too, before
 /// it hands its files to the running app and exits.
@@ -266,7 +266,7 @@ pub fn start(dir: Option<PathBuf>) -> Option<PathBuf> {
                 dir.display()
             )
         }),
-        None => Err("The log folder is not known: the Tauri config names no data folder, or the system has no folder for logs. Entries go to the standard error output.".to_owned()),
+        None => Err("The logs folder is not known: the Tauri config names no data folder, or the system has no folder for logs. Entries go to the standard error output.".to_owned()),
     };
     let folder = match opened {
         Ok(file) => {
