@@ -7,7 +7,7 @@
  *   node tools/notices.mjs --check   fail unless it is up to date (the Licenses check in CI)
  *
  * It takes the parts of the Windows app that come from no package manager, the npm packages bundled
- * into the web UI, and the Rust crates (through cargo-about, with the allowed licenses and the shipped
+ * into the interface, and the Rust crates (through cargo-about, with the allowed licenses and the shipped
  * targets of src-tauri/deny.toml). Their texts are the license files the packages contain, or else the
  * texts kept in tools/licenses/. A shipped part without a license text, or a kept text nothing uses,
  * stops it.

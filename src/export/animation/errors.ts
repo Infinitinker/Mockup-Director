@@ -14,7 +14,7 @@ export const MP4_UNSUPPORTED =
 export const MP4_SIZE_UNSUPPORTED =
   'This system cannot encode MP4 video at this size and frame rate. Choose a smaller size, fewer frames per second, or GIF.';
 
-/** Thrown when the user cancels a running export (AbortSignal). Not an error for the UI. */
+/** Thrown when the user cancels a running export (AbortSignal). Not an error for the interface. */
 export class AnimationCanceled extends Error {
   constructor() {
     super('The animation export was canceled.');

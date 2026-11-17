@@ -25,7 +25,7 @@ export type ParamValues = Record<string, ParamValue>;
 interface ParamBase {
   id: string;
   label: string;
-  /** Optional grouping label for the UI ("Dimensions", "Material", ...). */
+  /** Optional grouping label for the interface ("Dimensions", "Material", ...). */
   group?: string;
 }
 export interface NumberParamDef extends ParamBase {
@@ -86,13 +86,13 @@ export interface PrintTemplate {
 export interface ImageSlotDef {
   id: string;
   label: string;
-  /** Short help text shown under the slot in the UI. */
+  /** Short help text shown under the slot in the interface. */
   hint?: string;
-  /** Expected artwork aspect ratio (width / height) – used by the UI to warn about mismatches. */
+  /** Expected artwork aspect ratio (width / height) – used by the interface to warn about mismatches. */
   aspect: number;
   /**
    * The slot accepts artwork of ANY aspect ratio (e.g. a screenshot panel whose size follows the artwork).
-   * `aspect` then only shapes the placeholder and the UI shows no aspect-mismatch warning.
+   * `aspect` then only shapes the placeholder and the interface shows no aspect-mismatch warning.
    */
   anyAspect?: boolean;
   /**

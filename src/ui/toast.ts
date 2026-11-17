@@ -25,7 +25,7 @@ function toast(kind: ToastKind, title: string, detail?: string): void {
   if (recent.size > 50) recent.clear();
 
   if (!container) {
-    // UI not mounted yet – at least log it.
+    // The interface is not mounted yet – at least log it.
     log[kind === 'error' ? 'error' : kind === 'warning' ? 'warn' : 'info'](`${title}${detail ? `: ${detail}` : ''}`);
     return;
   }

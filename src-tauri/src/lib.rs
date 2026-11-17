@@ -1,8 +1,8 @@
 //! Mockup Director desktop shell (Tauri v2).
 //!
-//! The whole app is the web UI in `../src`; the Rust side only provides:
+//! The whole app is the interface in `../src`; the Rust side only provides:
 //!  - the native dialog plugin (save / open panels),
-//!  - saving (`saves.rs`, `files.rs`): writes files made by the web UI (exports, project files) to
+//!  - saving (`saves.rs`, `files.rs`): writes files made by the page (exports, project files) to
 //!    a path the user chose in the native save panel, in chunks and atomically,
 //!  - project files to open, with their paths (`opened.rs`): `take_opened_files` for those the
 //!    system asked the app to open, `pick_project_files` for those picked in the open
@@ -36,7 +36,7 @@ use std::path::{Path, PathBuf};
 use tauri::utils::config::WindowConfig;
 use tauri::{App, AppHandle, Emitter, Manager, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 
-/// Queues project files for the web UI and tells it they arrived.
+/// Queues project files for the page and tells it they arrived.
 fn hand_over(app: &AppHandle, paths: Vec<PathBuf>) {
     if paths.is_empty() {
         return;

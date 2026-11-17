@@ -1,5 +1,5 @@
 /**
- * Shared context passed to every UI component: the store, the stage and the app-level actions, and what the
+ * Shared context passed to every interface component: the store, the stage and the app-level actions, and what the
  * actions work on, among them the contract of the 3D preview.
  */
 import type { StageAPI } from '../core/types/scene';

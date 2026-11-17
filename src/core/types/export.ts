@@ -58,7 +58,7 @@ export interface ExportSettings {
   background: 'transparent' | 'scene';
   /**
    * Turntable animation settings (optional – older projects have none; see DEFAULT_ANIMATION).
-   * Never share this object between documents: copy it (it is mutated in place by the UI).
+   * Never share this object between documents: copy it (it is mutated in place by the interface).
    */
   animation?: AnimationSettings;
 }

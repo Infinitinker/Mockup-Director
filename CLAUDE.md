@@ -1,6 +1,6 @@
 # Mockup Director
 
-A desktop app that turns flat artwork into photorealistic 3D mockups (boxes, disc cases, books, print, devices) and exports stills, turntable animations and batches. Tauri v2 (Rust shell in `src-tauri/`) with a TypeScript + three.js web UI in `src/`, for Windows, macOS and Linux.
+A desktop app that turns flat artwork into photorealistic 3D mockups (boxes, disc cases, books, print, devices) and exports stills, turntable animations and batches. Tauri v2 (Rust shell in `src-tauri/`) with a TypeScript + three.js interface in `src/`, for Windows, macOS and Linux.
 
 `README.md` is for users. Developer documentation is in `docs/`: `architecture.md` (design, code map, folders, files and data), `first-model.md` (a first model, step by step, for readers new to the code), `models.md` (the model contract), `development.md` (setup and checks), `terms.md` (the one name for each concept), `interface-texts.md` (the rules for the interface's texts), `releasing.md` and `licenses.md`. Keep them current when the code changes.
 
@@ -70,13 +70,13 @@ The goal is clean code, modularity, portability, and that anyone can make a conv
 - Tests live in `tests/` (Vitest) and `src-tauri/tests/` (Rust), mirroring the source folders, together with their fakes; nothing test-only goes in `src/`. They run in Node without WebGL, a browser, IndexedDB or Tauri: code that needs those sits behind a small interface (like `StageAPI`) so it can be faked. Logic that can run in Node comes with its tests. The exception is the end-to-end tests in `tests/e2e/`, which drive the real desktop app with WebdriverIO through the test-only Cargo feature `e2e`, never in a release.
 
 ### Modularity
-- A model is a `ModelDefinition` in `src/models/`, listed in `src/models/registry.ts`; adding one must not need UI code. See `docs/models.md`.
+- A model is a `ModelDefinition` in `src/models/`, listed in `src/models/registry.ts`; adding one must not need interface code. See `docs/models.md`.
 - A model, panel or subsystem is one module until it needs several files, then a folder. Never put a file next to a folder of the same name. A folder that grows past about a dozen modules is split into subfolders by role. See "How the folders are organized" in `docs/architecture.md`.
 - Imports run one way: `core` ← `models` and `scene` ← `export` ← `project` ← `documents` ← `ui`; `models` and `scene` never import each other. Only `ui` and the entry point `main.ts` use `platform`, except the log (`platform/log.ts`), which every module may use; `platform` itself imports only `core`. `tests/layout.test.ts` checks this.
 - Logic lives in TypeScript. The Rust shell only does what the web engine cannot: native dialogs, atomic file writes, a single running app, files the system opens with the app, closing the window, the log, and the web engine's settings that must be made before it starts (its data folder, WebKitGTK's renderer on Linux).
 
 ### Portability
-- The web UI runs on three engines: WebView2, WKWebView (Safari 15+) and WebKitGTK 4.1. Use only what all of them support, or detect the feature at run time and explain in the interface when it is missing.
+- The interface runs on three engines: WebView2, WKWebView (Safari 15+) and WebKitGTK 4.1. Use only what all of them support, or detect the feature at run time and explain in the interface when it is missing.
 - Platform-specific code lives in `src/platform/` or in the Rust shell, never in models, the scene or export.
 - Follow the 3D conventions in `src/core/types/model.ts`: millimeters, floor at y = 0, front facing +Z, shared textures never modified.
 

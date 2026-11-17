@@ -138,7 +138,7 @@ export function startAnimation(host: TurntableHost, o: AnimationFramingOptions):
   const { scale, width: RW, height: RH } = renderSize(W, H, limit);
   const aspect = RW / RH;
 
-  // Snapshot: later UI changes must not leak into a running animation.
+  // Snapshot: later interface changes must not leak into a running animation.
   const snap = cloneScene(host.settings());
   const baseCam = snap.camera;
   const startModel = host.model();

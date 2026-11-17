@@ -22,7 +22,7 @@ import type { Preview } from '../context';
 /** Viewport cameras closer than this to the store's are not stored again. */
 const CAMERA_CHANGE_TOLERANCE = 1e-4;
 
-/** Used when WebGL is unavailable – keeps the rest of the UI usable. */
+/** Used when WebGL is unavailable – keeps the rest of the interface usable. */
 function createNullStage(): StageAPI {
   return {
     setModel() {},

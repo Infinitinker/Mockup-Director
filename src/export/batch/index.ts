@@ -140,7 +140,7 @@ export async function runBatch(
       }
       const item = items[i];
       callbacks.onProgress(i, item.label);
-      // Let the progress paint and keep the UI responsive between items.
+      // Let the progress paint and keep the interface responsive between items.
       await callbacks.nextFrame();
       try {
         const out = await item.render(runner);

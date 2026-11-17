@@ -35,7 +35,7 @@ let webpSupport: boolean | null = null;
 
 /**
  * Can this engine ENCODE WebP from a canvas? (Chrome/Edge/Firefox: yes; Safari / WKWebView: no –
- * toBlob silently returns PNG.) The UI should hide or disable the WebP option when false. Cached.
+ * toBlob silently returns PNG.) The interface should hide or disable the WebP option when false. Cached.
  */
 export function supportsWebpEncoding(): boolean {
   if (webpSupport !== null) return webpSupport;

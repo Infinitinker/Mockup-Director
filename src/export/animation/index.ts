@@ -8,7 +8,7 @@
  *  2. The frame is downscaled into the output canvas over the background (painted once):
  *     transparent, the scene background, or white (MP4 has no alpha).
  *  3. The output canvas goes straight into the encoder; the event loop gets a turn after every
- *     frame so the UI (progress bar, Cancel button) stays responsive.
+ *     frame so the interface (progress bar, Cancel button) stays responsive.
  * The stage is always restored (try/finally), also on errors and cancellation.
  */
 import type { AnimationFormat, AnimationSettings } from '../../core/types/export';

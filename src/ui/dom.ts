@@ -1,5 +1,5 @@
 /**
- * Tiny DOM helpers – the UI is vanilla TS, so this keeps element creation readable.
+ * Tiny DOM helpers – the interface is vanilla TS, so this keeps element creation readable.
  */
 import { isMac } from '../platform/system';
 

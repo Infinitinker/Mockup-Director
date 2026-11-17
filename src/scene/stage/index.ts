@@ -359,7 +359,7 @@ export function createStage(container: HTMLElement): StageAPI {
       if (disposed) return;
       const next = cloneScene(s);
       let camera = sanitizeCamera(next.camera);
-      // Ignore a stale echo of the camera we emitted LAST (UI sliders following a drag). Only the
+      // Ignore a stale echo of the camera we emitted LAST (interface sliders following a drag). Only the
       // most recent emission is matched: an older emitted camera arriving here is a deliberate
       // change (undo/redo, a view from the view bar) and must be applied.
       const recentlyActive = orbit.isActive() || performance.now() - lastEmitTime < 500;

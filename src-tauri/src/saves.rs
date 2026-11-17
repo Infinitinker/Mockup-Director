@@ -1,4 +1,4 @@
-//! The saves the web UI has started and not yet finished: `save_open` starts writing a file the user
+//! The saves the page has started and not yet finished: `save_open` starts writing a file the user
 //! chose, `save_write` appends a chunk of it, and `save_commit` puts it in place or `save_abort`
 //! drops it (`src/platform/files.ts` calls them). A file is sent in chunks so that a batch ZIP of
 //! several gigabytes never has to be one message, or one buffer in memory.
@@ -81,7 +81,7 @@ impl OpenSaves {
 
     /// Checks `path` and starts writing it; returns the save's id. Unless `replace` is set, a file
     /// already at `path` is refused with an `already-exists` error: the save dialog asked about
-    /// replacing another name than `path` (the web UI added the extension). The check is made only
+    /// replacing another name than `path` (the page added the extension). The check is made only
     /// here: a file another program puts at `path` while the save is written is replaced by the
     /// commit. After `abort_all`, this is an `invalid-request`.
     ///

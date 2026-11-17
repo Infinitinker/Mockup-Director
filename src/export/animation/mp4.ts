@@ -3,7 +3,7 @@
  * available) and muxed with mediabunny (MPL-2.0, loaded on demand – only when an MP4 is exported).
  *
  * Availability: Chromium / WebView2 and Safari 16.4+ (macOS 13.3+). On older WebKit (macOS 12)
- * there is no VideoEncoder – the UI hides MP4 and explains why.
+ * there is no VideoEncoder – the interface hides MP4 and explains why.
  */
 import { mp4EncodingAvailable } from '../formats';
 import { log } from '../../platform/log';

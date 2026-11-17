@@ -25,7 +25,7 @@ The MIT, BSD and Apache licenses require their notices to come with every copy o
 `tools/notices.mjs` writes the file (`npm run notices`) from three sources:
 
 - **The Windows app's runtime parts**, which come from no package manager: their texts are in `tools/licenses/` (see below).
-- **The npm packages bundled into the web UI** (the production dependencies), with the license files each contains. A package that contains none gets its text from `tools/licenses/<package>.txt` (`@scope/name` is `scope-name.txt`), copied from the package's source at the installed version; `@tauri-apps/plugin-dialog` is one.
+- **The npm packages bundled into the interface** (the production dependencies), with the license files each contains. A package that contains none gets its text from `tools/licenses/<package>.txt` (`@scope/name` is `scope-name.txt`), copied from the package's source at the installed version; `@tauri-apps/plugin-dialog` is one.
 - **The Rust crates**, through cargo-about, with the template `src-tauri/about.hbs` and the allowed licenses and targets of `src-tauri/deny.toml`.
 
 It ends with a note that the AppImage's system libraries are listed in a file of their own (see [The Linux AppImage](#the-linux-appimage)). It stops when something the app ships has no license text, and when a text in `tools/licenses/` is no longer needed. Each entry names its source code, as the MPL-2.0 asks for its libraries (mediabunny, and a few Rust crates).

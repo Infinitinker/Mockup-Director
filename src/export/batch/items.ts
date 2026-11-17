@@ -97,7 +97,7 @@ export function buildBatchItems(s: DocumentState, request: BatchRequest, readPro
       const model = getModel(s.modelId);
       if (!model.slots.some((x) => x.id === request.slotId)) return [];
       const params = completeParams(model, s.params[model.id]);
-      // The document's assets stay owned by the store (alive while the dialog blocks the UI).
+      // The document's assets stay owned by the store (alive while the dialog blocks the interface).
       const baseArtwork: Record<string, Artwork> = { ...(s.artwork[model.id] ?? {}) };
       const slot = request.slotId;
       return request.files.map((file) => ({
