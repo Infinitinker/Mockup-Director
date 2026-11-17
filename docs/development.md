@@ -1,4 +1,15 @@
+<!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+
 # Development
+
+How to set up Mockup Director from source, run it, and run the checks and tests that every pull request must pass. [architecture.md](architecture.md) explains how the code is organized.
+
+<!-- shared-end -->
+<!-- shared-start [release]: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+
+How a release is built and published is in [releasing.md](releasing.md).
+
+<!-- shared-end -->
 
 ## Requirements
 
@@ -253,9 +264,15 @@ npm run tauri build -- --target universal-apple-darwin
 
 GitHub Actions builds all three systems for every pull request (`build-windows.yml`, `build-macos.yml`, `build-linux.yml`), and on request: Actions > Build Windows app (or macOS, Linux) > Run workflow, on any branch. Each build's release files job (**Windows release files**, **macOS release files**, **Linux release files**) then checks that exactly the release's files of that system arrived, under the names they have in a release (`MockupDirector-<version>-windows-x64-setup.exe` and so on); they are in the run's **Artifacts**. Releases are described in [releasing.md](releasing.md).
 
+<!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+
 ## Branches
 
-`main` is the stable version; day-to-day work happens on `dev`. Changes reach `main` through a pull request from `dev`. Every push to `dev` and `main` (merging a pull request too) runs the Checks and the E2E tests; the apps are built for every pull request, by the release and on request.
+`main` is the stable version and the default branch; day-to-day work happens on `dev`. Work on a branch from `dev` and open the pull request to `dev`; changes reach `main` only through a pull request from `dev`, merged with a merge commit, so `main` keeps the history of `dev`.
+
+The Checks and the E2E tests run for every push to `main` and `dev`, merging a pull request too, and for every pull request; the release builds run for every pull request, for each release and on request.
+
+<!-- shared-end -->
 
 How `main` is protected on GitHub is described in [releasing.md](releasing.md#repository-settings).
 

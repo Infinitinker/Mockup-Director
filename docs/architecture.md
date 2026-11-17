@@ -292,37 +292,7 @@ Adding a model is described in [models.md](models.md).
 
 ## Terms
 
-Each concept has one name, used everywhere. Where the interface or today's code still uses another name, the last column says so.
-
-| Term | Meaning | Where it lives (other names in the code) |
-|---|---|---|
-| Model | One kind of mockup the user can pick: a DVD case, a paperback, a phone. Defined by a `ModelDefinition`. | `src/models/`, `registry.ts` |
-| Category | A group of models in the gallery: Boxes, Discs & disc cases, Books & notebooks, Print, Devices & screens. | `ModelCategory` in `src/core/types/model.ts`; labels in `src/ui/app/gallery.ts` |
-| Composite model | A model made of another model plus a disc ("DVD case with disc"); it keeps the base model's slot and parameter ids. | `src/models/composites/` |
-| Gallery | The list of models on the left, grouped under the category headings; screen readers announce it as Models. | `src/ui/app/gallery.ts` |
-| Slot | One place on a model that takes artwork: a cover, a spine, a disc label, a screen. | `ImageSlotDef` (image in the code) |
-| Artwork | The user's image in a slot. | `Artwork`, `artwork` in the state and the project file, `src/ui/panels/artwork.ts`; image in `loadImageFile`, `loadImageDataUrl` and `IMAGE_ACCEPT` (`src/core/images.ts`) and in `imageSize` (`src/core/imageSize.ts`) |
-| Placeholder | The neutral image with the slot's name shown in a slot without artwork. | `src/core/placeholder.ts` |
-| Parameter | A setting of a model: size, material, pose. The Model tab shows them grouped (Dimensions, Material …) and calls them settings ("This model has no settings."). | `ParamDef`, `params`; the Model tab in `src/ui/panels/model.ts` |
-| Arrangement | How a flat print item lies on the floor: lying flat, leaning, a small stack, or two showing the front and the back (the brochure: lying flat or standing); a parameter of the flat print models. | `src/models/print/flat/arrangement.ts`, the brochure's own parameter in `src/models/print/flat/brochure.ts`; the parameter id `layout`, the type `Layout` and the group heading Layout (`G_LAY` in `src/models/print/common.ts`) |
-| Print template | A 300 dpi PNG of a slot's artwork area with trim, bleed and fold guides, downloaded with the Template… button on the slot's card. | `PrintTemplate`, `src/export/templates/` |
-| Preview | The 3D view of the active project in the middle of the window, which the stage renders; the interface calls it "the 3D preview" or "the preview". | the `Preview` contract in `src/ui/context.ts`, made in `src/ui/app/preview.ts`; the stage (`StageAPI`, `src/scene/stage/`) renders it, inside the viewport (`src/ui/app/viewport.ts`) |
-| Scene | The camera, light, shadow, reflection and preview background of a project; the Scene tab. | `SceneSettings`; the Scene tab in `src/ui/panels/scene/` |
-| View | A preset camera direction from the view bar or the keys 1–6: Front, 3/4 left, 3/4 right, Side, Top, Back. | `VIEW_PRESETS` in `src/scene/views.ts` |
-| Light preset | A built-in lighting setup picked in the Scene tab (Studio, Soft light, Dramatic …); it sets the light and may change the shadow and reflection. | `LightPreset`, `src/scene/lightPresets.ts`; its select in `src/ui/panels/scene/light.ts` |
-| Look | Named scene settings without the artwork or the model: light, shadow, reflection, background and, if saved with it, the camera. Built-in looks ship with the app; the user's own are saved, imported and exported in the Looks tab. | `Look`, `src/project/looks.ts`, `src/ui/panels/looks.ts`, the `looks` tab id, the `mockup-director.looks` key, the looks file `mockup-director-looks.json` |
-| Size preset | One of the output sizes offered as chips in the Export tab, for the longer side: it keeps the aspect ratio. A model's paper sizes (A5, A6 …) are not size presets but options of its Size parameter. | `SIZE_PRESETS` in `src/ui/panels/export/still.ts`, `ANIM_SIZE_PRESETS` in `src/ui/panels/export/animation.ts` |
-| Aspect ratio preset | One of the aspect ratios (1:1, 4:5, 3:2, 16:9, 9:16) offered as chips in the Export tab: it keeps the longer side. | `ASPECT_PRESETS` in `src/ui/panels/export/size.ts` |
-| Inspector | The tabbed panel on the right: Artwork, Model, Scene, Export, Looks. | `src/ui/app/inspector.ts`, `src/ui/panels/` |
-| Project | One mockup: its model, the artwork and parameters of every model used in it, the scene and the export settings. Saved as a `.mdproj` file. | `ProjectFile`, `src/project/format.ts`; `DocumentState` while open |
-| Tab | One open project, in the strip above the viewport ("Open projects"). A tab is dirty while it has unsaved changes. | `src/documents/tabs.ts`, `src/ui/app/tabbar.ts` |
-| Session | The open tabs, kept between starts. The interface does not name it; its messages speak of "the projects that were open". | `src/documents/session.ts`, `src/documents/sessionRecords.ts`, `src/documents/sessionDb.ts`, `src/documents/restoreMarker.ts`; autosave and restore in `src/ui/app/sessionKeeper.ts` |
-| Unopened entry | A tab of the session whose stored copy this app does not open: it comes from a newer version, it is damaged, or the app closed while reopening it at the last start. Kept until the user saves the copy to a file or deletes it in the recovery dialog, or opens it there when the app closed while reopening it; the interface calls it a copy. | `UnopenedTab` in `src/documents/sessionRecords.ts`, `src/ui/dialogs/recovery.ts` |
-| Data folder | The folder in the user's profile where the desktop app keeps the session, the looks and the interface choices (in its `webview` subfolder) and, on Windows, the log: `Mockup Director`, or `Mockup Director Dev` and `Mockup Director E2E` for the app run from source and the end-to-end tests. The log folder on Linux and macOS has the same name, in the folder where the system keeps logs (see [Log](#log)). On macOS the web engine keeps its own store, named after the app identifier for the installed app and after the process name for a binary run outside an app bundle: `mockup-director` for the app run from source, `mockup-director-e2e` for the end-to-end tests. | `app > appDirectoriesOverride` in `src-tauri/tauri*.conf.json`, `data_folder` in `src-tauri/src/folders.rs`, `DataFolder` in `tools/installer.iss` |
-| Export | Writing the mockup to a file, in one of three ways. | `src/export/` |
-| Still | One image (PNG, JPEG or WebP); the interface calls it an image ("Export image…", export type Image). | `exporter.ts`, `ExportSettings`; the export type Image in `src/ui/panels/export/still.ts` |
-| Turntable animation | The model turning a full 360° or swinging back and forth, as GIF, WebP or MP4; the interface calls it an animation (export type Animation). | `src/export/animation/`, `AnimationSettings`; the stage's half in `src/scene/stage/turntable.ts`; the export type Animation in `src/ui/panels/export/animation.ts` |
-| Batch export | Many stills in one ZIP file, in one of three modes: Many images (artwork files into one slot), Many views, Many projects. | `src/export/batch/` (running it, and the items of each mode), the dialog in `src/ui/dialogs/batch/`; the modes `artwork`, `views` and `projects` (`BatchMode`) |
+The one name for each concept is in [terms.md](terms.md).
 
 ## Files and data
 

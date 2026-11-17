@@ -72,7 +72,7 @@ Download `MockupDirector-x.y.z-windows-x64-setup.exe` and run it. It installs Mo
 
 Rather not install anything? Download `MockupDirector-x.y.z-windows-x64.zip` instead, unzip it anywhere and start **mockup-director.exe** in the folder. It keeps its data in the same place as the installed app.
 
-Mockup Director is not code-signed, so the first time you run it, Windows warns that it doesn't know the app: see [Windows says "Windows protected your PC"](#questions).
+Mockup Director is not code-signed, so the first time you run it, Windows warns that it doesn't know the app: see [Windows says “Windows protected your PC”](#questions).
 
 ### macOS
 
@@ -116,9 +116,7 @@ The `.deb` and `.rpm` packages install the system's WebKitGTK and add Mockup Dir
 
 The first time you start it, Windows or macOS may warn you about the app, and some Linux systems need FUSE for the AppImage: see [Questions](#questions).
 
-### Check a download
-
-The notes of every release list the SHA-256 checksum of each file. To check that a download is complete and unchanged, compare its checksum with the list: `Get-FileHash <file>` in PowerShell on Windows, `shasum -a 256 <file>` on macOS, `sha256sum <file>` on Linux. With the [GitHub CLI](https://cli.github.com/), `gh attestation verify <file> --repo Infinitinker/Mockup-Director` also shows that a file was built by this repository's Release workflow.
+To make sure a download is complete and unchanged, check it as the answer “How do I check a download?” in [Questions](#questions) shows.
 
 ## Models
 
@@ -176,14 +174,21 @@ On macOS use ⌘ instead of Ctrl, except for switching tabs (Ctrl+Tab / Ctrl+Shi
 
 ## Questions
 
-**Why isn't Mockup Director signed?**
-Mockup Director is free, and the certificates that Windows and macOS trust cost money every year. So Windows and macOS warn the first time you start it, as the next two answers show. To make sure a download is the real one, compare its checksum with the list in its [release](https://github.com/Infinitinker/Mockup-Director/releases/latest), or check with the [GitHub CLI](https://cli.github.com/) that this repository built it: `gh attestation verify <file> --repo Infinitinker/Mockup-Director`.
+<!-- shared-start [unsigned]: the text up to shared-end is the same in every project; change it only where all projects change together. -->
 
-**Windows says "Windows protected your PC".**
-Windows SmartScreen warns about apps it doesn't know yet. Choose **More info**, then **Run anyway**. You only need to do this once.
+**Why is Mockup Director not signed?**
+Mockup Director is free, and the certificates that the system trusts cost money every year, so the system warns you the first time you start it: the answers below say what to do. To make sure a download is the real one, check it as the answer “How do I check a download?” shows.
+
+<!-- shared-end -->
+<!-- shared-start [windows, unsigned]: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+
+**Windows says “Windows protected your PC”.**
+Windows SmartScreen does not know Mockup Director yet, so it warns you before the first start. Choose **More info**, then **Run anyway**.
 
 **Windows says Smart App Control blocked Mockup Director.**
-Smart App Control, which is on for some Windows 11 PCs, runs only apps that are signed or that it knows, and it has no **Run anyway** button, so Mockup Director can't run while it is on. You can turn it off in **Windows Security → App & browser control → Smart App Control settings**. On some versions of Windows it can't be turned back on without reinstalling Windows, so check first what it means on yours.
+Smart App Control, which is enabled on some Windows 11 PCs, runs only apps that are signed or that Microsoft knows to be safe. It has no **Run anyway** button and no exception for a single app, so Mockup Director cannot run while it is enabled. You can disable it in the **Windows Security** app: open **App & browser control**, then **Smart App Control settings**. Recent Windows updates let you enable it again later without reinstalling Windows. On an older Windows, or if Windows does not send optional diagnostic data, enabling it again needs Windows to be reset or reinstalled, so update Windows first.
+
+<!-- shared-end -->
 
 **macOS says "Apple could not verify…" and won't open it.**
 A Mac blocks apps that are not signed with an Apple Developer ID the first time. Open Mockup Director and close the message, then open **System Settings → Privacy & Security**, scroll down, and next to the message about Mockup Director click **Open Anyway**; confirm with your password or Touch ID. On macOS 15 and later, the old "right-click → Open" trick no longer works. Or run this in Terminal:
@@ -191,6 +196,27 @@ A Mac blocks apps that are not signed with an Apple Developer ID the first time.
 ```bash
 xattr -dr com.apple.quarantine "/Applications/Mockup Director.app"
 ```
+
+<!-- shared-start [github, release]: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+
+**How do I check a download?**
+The notes of every [release](https://github.com/Infinitinker/Mockup-Director/releases) list the SHA-256 checksum of each file. To make sure a download is complete and unchanged, show its checksum and compare it with that list. To show a file’s checksum:
+
+<!-- shared-end -->
+<!-- shared-start [windows, release]: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+- on Windows, in PowerShell: `Get-FileHash <file>`
+<!-- shared-end -->
+<!-- shared-start [macos, release]: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+- on macOS, in Terminal: `shasum -a 256 <file>`
+<!-- shared-end -->
+<!-- shared-start [linux, release]: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+- on Linux, in a terminal: `sha256sum <file>`
+<!-- shared-end -->
+<!-- shared-start [github, release]: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+
+With the [GitHub CLI](https://cli.github.com/), `gh attestation verify <file> --repo Infinitinker/Mockup-Director` also shows that the file was built by this repository’s Release workflow.
+
+<!-- shared-end -->
 
 **Linux: the AppImage does not start, or says "No suitable fusermount binary found".**
 FUSE is missing: install the `fuse3` package, or start the AppImage with `--appimage-extract-and-run`.
@@ -224,12 +250,19 @@ Hold the pointer over **Mockup Director** at the left of the toolbar.
 
 ## Contributing
 
-New models, fixes and ideas are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Found a security problem? Please report it privately, as [SECURITY.md](SECURITY.md) describes.
+New models, fixes and ideas are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Further documentation, for developers:
+<!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+
+Found a security problem? Please report it privately, as [SECURITY.md](SECURITY.md) describes.
+
+Further documentation:
+
+<!-- shared-end -->
 
 - [docs/development.md](docs/development.md): building and running from source, checks, branches
 - [docs/architecture.md](docs/architecture.md): how the app is built and where the code lives
+- [docs/terms.md](docs/terms.md): the one name for each concept
 - [docs/interface-texts.md](docs/interface-texts.md): how the interface's texts are written
 - [docs/first-model.md](docs/first-model.md): your first model, step by step, with no programming experience needed
 - [docs/models.md](docs/models.md): adding a new 3D model, the full reference
@@ -240,12 +273,16 @@ Further documentation, for developers:
 
 Mockup Director is free, with no ads and no tracking. If it saves you time, you can buy me a coffee:
 
+<!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+
 <p>
   <a href="https://ko-fi.com/infinitinker"><img src="https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=kofi&logoColor=white" alt="Support on Ko-fi"></a>
   <a href="https://buycoffee.to/infinitinker"><img src="https://img.shields.io/badge/buycoffee.to-support-FFB400" alt="Support on buycoffee.to"></a>
 </p>
 
-Ko-fi takes cards and PayPal; buycoffee.to suits supporters in Poland, with BLIK and local bank transfers.
+Ko-fi takes cards and PayPal; buycoffee.to suits supporters in Poland, with BLIK and Polish bank transfers.
+
+<!-- shared-end -->
 
 ## License
 

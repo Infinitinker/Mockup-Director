@@ -1,46 +1,66 @@
+<!-- shared-start [release]: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+
 # Releasing
 
-## A new version
+How a release of Mockup Director is built and published. Setting up from source and the checks are in [development.md](development.md).
 
-1. Raise the version in `package.json`, the app's only version: `src-tauri/tauri.conf.json` reads it from there for the app, its packages and the Windows version resource, and `src-tauri/Cargo.toml` has none. Versions are `major.minor.patch`; a version with a hyphen, such as `0.3.0-beta.1`, is a pre-release.
+<!-- shared-end -->
 
-   When updating Tauri, raise the npm packages (`@tauri-apps/api`, `@tauri-apps/plugin-dialog`, `@tauri-apps/cli`) together with the `~2.x` ranges in `src-tauri/Cargo.toml`: the Tauri CLI stops the build when the Rust crates and the npm packages differ in `major.minor`.
-2. To try the release first, start **Actions → Release → Run workflow** on `dev`. It checks the version and builds and checks every file, without a release: the files are on the run's page for 90 days. Every pull request, the one from `dev` to `main` too, builds and checks the files of each system as well. Test the Windows files by hand (see [Testing the files](#testing-the-files)).
-3. Merge `dev` into `main` with a pull request, then tag the merge commit on `main` with an annotated tag and push it:
+## Publishing a release
 
-   ```bash
-   git switch main && git pull
-   ```
+<!-- shared-start [github, release]: the text up to shared-end is the same in every project; change it only where all projects change together. -->
 
-   ```bash
-   git tag -a v0.2.0 -m "Mockup Director 0.2.0"
-   ```
+The `Release` workflow (`.github/workflows/release.yml`) checks the version and calls the build of each system the release covers:
 
-   ```bash
-   git push origin v0.2.0
-   ```
+1. Raise the version.
+2. Before tagging, run the `Release` workflow by hand on `dev`, with **Run workflow** on its page in the **Actions** tab: it does everything but the draft, so a change to the workflows shows up before the tag does, and keeps the files on the run’s page.
+3. Merge `dev` into `main` with a pull request, then tag the merge commit on `main` with `v<version>`, where `<version>` is the new version, and push the tag. The workflow builds the files, records where each was built (a provenance attestation, which `gh attestation verify <file> --repo Infinitinker/Mockup-Director` checks), and drafts the release’s page with the files and their checksums. A tag that differs from the version, or a release’s tag that is not on `main`, fails before anything is built.
+4. On the draft, write the release notes for users and check the files, then publish it.
 
-   A pre-release (a tag with a hyphen) can be tagged on any branch.
-4. The tag starts the **Release** workflow (`.github/workflows/release.yml`):
-   - **Check the version:** the tag must be `v` followed by the version in `package.json`, the version must be of the form `1.2.3` or `1.2.3-beta.1`, and a release (not a pre-release) must be on `main`.
-   - **Windows, macOS, Linux:** the three build workflows, called by the release; each checks its files.
-   - **Third-party notices:** the license checks, and that `THIRD-PARTY-NOTICES.md` matches the dependencies; the release gets a copy (see [licenses.md](licenses.md)).
-   - **Advisories:** no npm package or Rust crate has an open security advisory (the Advisories workflow, `advisories.yml`, see [development.md](development.md#checks)); otherwise no release is drafted.
-   - **Draft the release:** checks that exactly these files arrived, records a build provenance attestation for each (so anyone can check a download with `gh attestation verify <file> --repo Infinitinker/Mockup-Director`), then creates a **draft** release named "Mockup Director 0.2.0" with them, marked as a pre-release when the version has a hyphen:
+<!-- shared-end -->
 
-     | File | What it is |
-     | --- | --- |
-     | `MockupDirector-<version>-windows-x64-setup.exe` | the Windows installer |
-     | `MockupDirector-<version>-windows-x64.zip` | the Windows app to unzip and run without installing, with `LICENSE.txt` and `README.txt` |
-     | `MockupDirector-<version>-macos-universal.dmg` | the macOS app, for Apple Silicon and Intel |
-     | `MockupDirector-<version>-linux-x86_64.AppImage` | the Linux app for any distribution |
-     | `MockupDirector-<version>-linux-x86_64.deb` | the package for Debian, Ubuntu and Mint |
-     | `MockupDirector-<version>-linux-x86_64.rpm` | the package for Fedora and openSUSE (skipped for now, see [Linux builds](#linux-builds)) |
-     | `MockupDirector-<version>-linux-x86_64-appimage-libraries.md` | the Ubuntu libraries the AppImage carries, with their licenses and sources (see [licenses.md](licenses.md#the-linux-appimage)) |
-     | `MockupDirector-<version>-third-party-notices.md` | the licenses of the libraries in the app |
+The version is the one in `package.json`, the app's only version: `src-tauri/tauri.conf.json` reads it from there for the app, its packages and the Windows version resource, and `src-tauri/Cargo.toml` has none. Versions are `major.minor.patch`; a version with a hyphen, such as `0.3.0-beta.1`, is a pre-release, which can be tagged on any branch.
 
-     The notes come from `tools/release-notes.md`: a download table, first-launch help, the SHA-256 checksum of every file and how to check its attestation. `tools/release.mjs` fills them in and checks the files; `tests/tools/release.test.ts` tests it.
-5. On the draft, replace the "What's new" text with the changes for users, check the files, and publish it.
+When updating Tauri, raise the npm packages (`@tauri-apps/api`, `@tauri-apps/plugin-dialog`, `@tauri-apps/cli`) together with the `~2.x` ranges in `src-tauri/Cargo.toml`: the Tauri CLI stops the build when the Rust crates and the npm packages differ in `major.minor`.
+
+The trial run's files stay on its page for 90 days. Every pull request, the one from `dev` to `main` too, builds and checks the files of each system as well. Test the Windows files by hand before tagging (see [Testing the files](#testing-the-files)).
+
+The tag is an annotated one:
+
+```bash
+git switch main && git pull
+```
+
+```bash
+git tag -a v0.2.0 -m "Mockup Director 0.2.0"
+```
+
+```bash
+git push origin v0.2.0
+```
+
+The workflow's jobs:
+
+- **Check the version:** the tag must be `v` followed by the version in `package.json`, the version must be of the form `1.2.3` or `1.2.3-beta.1`, and a release (not a pre-release) must be on `main`.
+- **Windows, macOS, Linux:** the three build workflows, called by the release; each checks its files.
+- **Third-party notices:** the license checks, and that `THIRD-PARTY-NOTICES.md` matches the dependencies; the release gets a copy (see [licenses.md](licenses.md)).
+- **Advisories:** no npm package or Rust crate has an open security advisory (the Advisories workflow, `advisories.yml`, see [development.md](development.md#checks)); otherwise no release is drafted.
+- **Draft the release:** checks that exactly these files arrived, records a build provenance attestation for each (so anyone can check a download with `gh attestation verify <file> --repo Infinitinker/Mockup-Director`), then creates a **draft** release named "Mockup Director 0.2.0" with them, marked as a pre-release when the version has a hyphen:
+
+  | File | What it is |
+  | --- | --- |
+  | `MockupDirector-<version>-windows-x64-setup.exe` | the Windows installer |
+  | `MockupDirector-<version>-windows-x64.zip` | the Windows app to unzip and run without installing, with `LICENSE.txt` and `README.txt` |
+  | `MockupDirector-<version>-macos-universal.dmg` | the macOS app, for Apple Silicon and Intel |
+  | `MockupDirector-<version>-linux-x86_64.AppImage` | the Linux app for any distribution |
+  | `MockupDirector-<version>-linux-x86_64.deb` | the package for Debian, Ubuntu and Mint |
+  | `MockupDirector-<version>-linux-x86_64.rpm` | the package for Fedora and openSUSE (skipped for now, see [Linux builds](#linux-builds)) |
+  | `MockupDirector-<version>-linux-x86_64-appimage-libraries.md` | the Ubuntu libraries the AppImage carries, with their licenses and sources (see [licenses.md](licenses.md#the-linux-appimage)) |
+  | `MockupDirector-<version>-third-party-notices.md` | the licenses of the libraries in the app |
+
+  The notes come from `tools/release-notes.md`: a download table, first-launch help, the SHA-256 checksum of every file and how to check its attestation. `tools/release.mjs` fills them in and checks the files; `tests/tools/release.test.ts` tests it.
+
+On the draft, the release notes for users replace its "What's new" text.
 
 If a build fails, fix it, delete the tag (`git push origin :v0.2.0` and `git tag -d v0.2.0`) and the draft, if there is one, and tag again.
 
@@ -48,7 +68,7 @@ The macOS jobs run on GitHub's `macos-26` runners (Apple Silicon), which are som
 
 ## Testing the files
 
-Before each release, test the files of the trial run (step 2) by hand on Windows:
+Before each release, test the files of the trial run by hand on Windows:
 
 - [ ] **The installer** (`-setup.exe`): SmartScreen warns about an unknown publisher; **More info → Run anyway** installs it, and the app starts from the Start menu.
 - [ ] **A project file:** double-clicking a `.mdproj` file opens it in the app; with the app already open, it opens in that window instead of a second one.
@@ -63,7 +83,7 @@ Linux and macOS are not tested by hand. There, the end-to-end tests (`tests/e2e/
 
 The Linux build runs in an `ubuntu:22.04` container (on the `ubuntu-26.04` runner all Linux jobs use). A Linux binary runs only on systems with the same or a newer glibc than the one it was built with, so the container sets the oldest supported systems: glibc 2.35, that is Ubuntu 22.04+, Debian 12+ and Fedora 36+. Raise the container image only when dropping old distributions, and update the list in the README.
 
-The `.rpm` package is skipped for now. The Tauri CLI (2.12.4) cannot make one for a pre-release version such as `0.1.0-beta.1`, because RPM allows no hyphen in a version; Tauri's fix ([tauri-apps/tauri#16336](https://github.com/tauri-apps/tauri/pull/16336), in tauri-bundler 2.10.5) writes it as `0.1.0~beta.1`. Once a Tauri release carries it, raise Tauri (step 1 of [A new version](#a-new-version)) and revert the commit "build: skip the .rpm package until tauri can bundle a pre-release", which brings back its build, its place among the release files and its row in the release notes.
+The `.rpm` package is skipped for now. The Tauri CLI (2.12.4) cannot make one for a pre-release version such as `0.1.0-beta.1`, because RPM allows no hyphen in a version; Tauri's fix ([tauri-apps/tauri#16336](https://github.com/tauri-apps/tauri/pull/16336), in tauri-bundler 2.10.5) writes it as `0.1.0~beta.1`. Once a Tauri release carries it, raise Tauri (see [Publishing a release](#publishing-a-release)) and revert the commit "build: skip the .rpm package until tauri can bundle a pre-release", which brings back its build, its place among the release files and its row in the release notes.
 
 ## Signing
 

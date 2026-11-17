@@ -2,7 +2,7 @@
 
 A desktop app that turns flat artwork into photorealistic 3D mockups (boxes, disc cases, books, print, devices) and exports stills, turntable animations and batches. Tauri v2 (Rust shell in `src-tauri/`) with a TypeScript + three.js web UI in `src/`, for Windows, macOS and Linux.
 
-`README.md` is for users. Developer documentation is in `docs/`: `architecture.md` (design, code map, folders, terms, files and data), `first-model.md` (a first model, step by step, for readers new to the code), `models.md` (the model contract), `development.md` (setup and checks), `interface-texts.md` (the rules for the interface's texts), `releasing.md` and `licenses.md`. Keep them current when the code changes.
+`README.md` is for users. Developer documentation is in `docs/`: `architecture.md` (design, code map, folders, files and data), `first-model.md` (a first model, step by step, for readers new to the code), `models.md` (the model contract), `development.md` (setup and checks), `terms.md` (the one name for each concept), `interface-texts.md` (the rules for the interface's texts), `releasing.md` and `licenses.md`. Keep them current when the code changes.
 
 Code written before these rules is being brought in line with them, stage by stage. Follow the rules in new and changed code, and don't extend what they replace.
 
@@ -12,9 +12,14 @@ Code written before these rules is being brought in line with them, stage by sta
 
 ## Language and naming
 
-- Everything is written in English: code, comments, docs, commit messages, CI and the interface. The app is English only: interface texts are plain English strings where they are used, with values put in by template literals; there is no translation layer. Never write another language anywhere, except deliberate test data (such as the UTF-8 paths in `src-tauri/tests/files.rs`).
-- American spelling: color, center, gray, canceled, normalize, millimeter.
-- Each concept has one name, used in the interface, code, file names, storage keys, docs and commit messages: a **look**, not a style or preset; **artwork**, not images. The names are listed in the terms table in `docs/architecture.md`.
+<!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+- Everything is written in English: code, comments, docs, commit messages, CI and the interface. Other languages appear only as deliberate data, such as test data.
+- American spelling: color, center, gray, canceled, behavior, initialize, license (the noun too), millimeter. “Dialogue” stays for spoken lines; “dialog” is a window.
+- The interface’s texts follow the rules in `docs/interface-texts.md`.
+- Each concept has one name, used in the interface, the code, file names, storage keys, the docs and commit messages: the terms in `docs/terms.md`.
+<!-- shared-end -->
+
+- The app is English only, with no translation layer. The deliberate test data includes the UTF-8 paths in `src-tauri/tests/files.rs`.
 - The name is **Mockup Director** in prose and the interface, and `MockupDirector-<version>-…` in release file names. Elsewhere:
   - `mockup-director` for the npm package, the binary Cargo builds (shipped under that name everywhere, as `mockup-director.exe` on Windows) and storage keys (`mockup-director.*`), and `mockup_director_lib` for the Rust library;
   - `io.github.infinitinker.mockupdirector` as the app identifier, with `.dev` added for the app run from source (`src-tauri/tauri.dev.conf.json`) and `.e2e` for the end-to-end tests (`src-tauri/tauri.e2e.conf.json`), and `5232673D-A21D-4A04-B4C4-6E8C5ACCFEDE` as the Windows installer's `AppId` (`tools/installer.iss`), which never changes;
@@ -24,24 +29,42 @@ Code written before these rules is being brought in line with them, stage by sta
   - on Linux, the `.deb` and `.rpm` package `mockup-director`, which installs the icons `mockup-director.png`, the MIME definition `/usr/share/mime/packages/mockup-director.xml`, and the desktop entry `Mockup Director.desktop` and the folder `/usr/lib/Mockup Director`, which Tauri names after the product name.
 
   The repository is `Infinitinker/Mockup-Director`.
+
+<!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+- Files and folders are named in words joined by hyphens, never underscores: lowercase (`interface-texts.md`), and uppercase for the documents at the root (`THIRD-PARTY-NOTICES.md`). Names that a language, a tool or the forge fixes keep their form, such as GitHub’s `.github/ISSUE_TEMPLATE` and its forms.
+<!-- shared-end -->
+
 - File names are camelCase in `src/` and `tests/` (`plasticCard.ts`), kebab-case in `tools/` (`draw-icon.mjs`). A module's name does not repeat its folder (`panels/looks.ts`, not `panels/looksPanel.ts`), as long as the shorter name still says what it is.
 - Model, slot and parameter ids and the values of select options are saved in project files: never rename them for style.
-- Commit scopes: `core`, `documents`, `export`, `models`, `platform`, `project`, `scene`, `styles`, `ui`, `shell` (the Rust side in `src-tauri/`), `release`. Commits follow Conventional Commits, such as `feat(models): add a vinyl sleeve`.
+
+<!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+- Commits follow Conventional Commits. The types `build`, `ci` and `docs` take no scope; the others name the part they change, from the list below, and leave the scope out when the change spans more than one part.
+<!-- shared-end -->
+
+- Commit scopes: `core`, `documents`, `export`, `models`, `platform`, `project`, `scene`, `styles`, `ui`, `shell`, `release`, as in `feat(models): add a vinyl sleeve`. `shell` is the Rust side in `src-tauri/`.
 
 ## Open source
 
 - MIT license. Every dependency must have a license on the allow lists: `tools/licenses.mjs` for npm, `src-tauri/deny.toml` for Rust, which the notices tool also reads for cargo-about; change them together. Allowed are permissive licenses and MPL-2.0, never GPL, AGPL or LGPL; an npm package that never ships may be accepted by exact name and version in `BUILD_ONLY_EXCEPTIONS` in `tools/licenses.mjs` (see `docs/licenses.md`). Check the license before adding a dependency; keep dependencies few and justified.
 - No third-party names, templates, artwork or logos in the app or the repository, and no shapes that copy a real product: device models stay generic. Names of formats and standards (CD, DVD, Blu-ray, A4) may name what a model is.
-- Write code, docs and history as if strangers will read them: no personal paths, secrets or machine-specific settings.
+
+<!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+- Write code, docs and commit history as if strangers will read them: no real names, personal paths, secrets or machine-specific settings anywhere in the repository or its history.
+<!-- shared-end -->
 
 ## Principles
 
 The goal is clean code, modularity, portability, and that anyone can make a convincing mockup without help.
 
 ### Clean code
-- Small modules with one job each. Every module opens with a doc comment saying what that job is (`/** */` in TypeScript and JavaScript, `//!` in Rust, `/* */` in CSS). If a file needs a section comment to separate unrelated parts, split it.
+
+<!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+- Small modules with one job each. Every module opens with a doc comment saying what that job is. If a file needs a section comment to separate unrelated parts, split it.
+- No dead code, commented-out code or speculative abstractions. Shared code is built from the cases that exist, never for imagined ones.
+<!-- shared-end -->
+
+- A module's doc comment is `/** */` in TypeScript and JavaScript, `//!` in Rust and `/* */` in CSS.
 - Strict TypeScript. Data and contracts are named types, not loose objects passed around; the contracts between modules live in `src/core/`.
-- No dead code, commented-out code or speculative abstractions. Build shared code from the cases that exist; don't design for imagined ones.
 - Errors are explicit and never swallowed. Every error a user sees is a `UserError` whose message says what happened, then what to do, in user terms.
 - In the app, diagnostics go to the log (`src/platform/log.ts`, `log.rs` in the shell), never to `console.*` or `eprintln!`; never log artwork or file contents. The command-line tools in `tools/` print to the console.
 - Tests live in `tests/` (Vitest) and `src-tauri/tests/` (Rust), mirroring the source folders, together with their fakes; nothing test-only goes in `src/`. They run in Node without WebGL, a browser, IndexedDB or Tauri: code that needs those sits behind a small interface (like `StageAPI`) so it can be faked. Logic that can run in Node comes with its tests. The exception is the end-to-end tests in `tests/e2e/`, which drive the real desktop app with WebdriverIO through the test-only Cargo feature `e2e`, never in a release.
@@ -59,15 +82,21 @@ The goal is clean code, modularity, portability, and that anyone can make a conv
 
 ### Ease of use
 - A new user gets from download to an exported mockup without reading docs: sensible defaults for every model, its camera and its look.
-- Interface texts follow the rules in `docs/interface-texts.md`: sentence case, `…` only for commands that ask for more and for progress texts, and hints in full sentences.
 - Projects, the looks file and the session carry a `version`. A change that an older app would lose on re-save raises it and adds a migration; a file from a newer version is refused with a message to update Mockup Director. Until the first release there is no backwards-compatibility code.
 - The README and its screenshots are updated together with the features they show.
 
 ## Tooling
 
 - Node.js 22+ with npm, and the Rust stable toolchain for the desktop app; on Windows MSYS2 with Rust's GNU toolchain. See `docs/development.md`.
-- The project's own code builds with free toolchains: on Windows MSYS2 and Rust's GNU toolchain, never MSVC or Visual Studio, and build files, CI and docs offer no MSVC route. Prebuilt dependencies and tools (npm binaries, installers) may be built with MSVC.
+
+<!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+- Mockup Director’s own code builds with free compilers and tools, never MSVC or Visual Studio: build files, CI and docs offer no MSVC route, not even as an alternative. Prebuilt dependencies and tools, such as Inno Setup, may be built with any compiler, with the runtime they need. Where a free tool does the job, the docs suggest it rather than a proprietary one.
+<!-- shared-end -->
+
 - Before committing: `npm run lint`, `npm run build` and `npm test` (`npm run format` fixes formatting); for Rust changes `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test` (in `src-tauri/`); `npm run licenses` and `npm run notices` after changing dependencies (commit the regenerated `THIRD-PARTY-NOTICES.md`). The end-to-end tests (`npm run e2e:build`, then `npm run e2e`) are not needed before each commit: CI runs them.
 - Before pushing a change that touches Linux (platform-specific code: `src/platform/` and the `cfg(target_os)` branches in `src-tauri/`; the per-user folders, packaging, the Linux CI jobs), run the Linux checks in WSL as "Linux checks on Windows (WSL)" in `docs/development.md` lists them. Other changes leave them to CI.
 - The Windows installer is made by Inno Setup 7 from `tools/installer.iss` (`npm run installer`, after `npm run tauri build`).
+
+<!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
 - Branches: `main` is stable, work happens on `dev`, changes reach `main` through pull requests.
+<!-- shared-end -->
