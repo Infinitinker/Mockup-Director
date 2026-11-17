@@ -2,7 +2,7 @@
   "name": "mockup-director",
   "private": true,
   "version": "0.1.0-beta.1",
-  "license": "MIT",
+  "license": "GPL-3.0-or-later",
   "description": "Your artwork, as a real product. Photorealistic 3D mockups of boxes, disc cases, books, print and devices, made on your own computer.",
   "type": "module",
   "engines": {

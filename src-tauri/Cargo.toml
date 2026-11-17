@@ -4,7 +4,7 @@ name = "mockup-director"
 # app, its bundles and the Windows version resource). Cargo counts this crate as 0.0.0.
 description = "Your artwork, as a real product. Photorealistic 3D mockups of boxes, disc cases, books, print and devices, made on your own computer."
 authors = ["Infinitinker"]
-license = "MIT"
+license = "GPL-3.0-or-later"
 repository = "https://github.com/Infinitinker/Mockup-Director"
 edition = "2021"
 rust-version = "1.90"

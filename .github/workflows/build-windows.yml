@@ -109,8 +109,9 @@ jobs:
             "Windows 10 or 11 (64-bit) with Microsoft Edge WebView2 is needed; it comes with Windows." \
             "The app is not signed: if SmartScreen stops it, click More info, then Run anyway." \
             "" \
-            "Mockup Director is under the MIT license (LICENSE.txt). The licenses of the libraries" \
-            "it contains are in THIRD-PARTY-NOTICES.txt." \
+            "Mockup Director is free software under the GPL-3.0-or-later (LICENSE.txt). The licenses" \
+            "of the libraries it contains are in THIRD-PARTY-NOTICES.txt. The source code of each" \
+            "version is in its release, as MockupDirector-$version-sources.zip." \
             "" \
             "Source and help: https://github.com/${{ github.repository }}" \
             "Built from commit $GITHUB_SHA." > "$folder/README.txt"

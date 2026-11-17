@@ -17,9 +17,17 @@ describe('isAllowed', () => {
     expect(isAllowed('MIT AND GPL-3.0')).toBe(false);
   });
 
-  it('rejects copyleft licenses and a missing license', () => {
-    expect(isAllowed('GPL-3.0-only')).toBe(false);
-    expect(isAllowed('LGPL-2.1')).toBe(false);
+  it('accepts the licenses compatible with the GPL-3.0-or-later', () => {
+    expect(isAllowed('GPL-2.0-or-later')).toBe(true);
+    expect(isAllowed('GPL-3.0-only')).toBe(true);
+    expect(isAllowed('GPL-3.0-or-later')).toBe(true);
+    expect(isAllowed('LGPL-2.1-only')).toBe(true);
+    expect(isAllowed('LGPL-3.0-or-later')).toBe(true);
+  });
+
+  it('rejects AGPL, GPL-2.0-only and a missing license', () => {
+    expect(isAllowed('AGPL-3.0-only')).toBe(false);
+    expect(isAllowed('GPL-2.0-only')).toBe(false);
     expect(isAllowed(null)).toBe(false);
     expect(isAllowed('')).toBe(false);
   });

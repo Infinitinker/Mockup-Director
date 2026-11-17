@@ -1,10 +1,10 @@
 # Licenses
 
-Mockup Director is released under the [MIT license](../LICENSE).
+Mockup Director is free software under the [GNU General Public License, version 3 or any later version](../LICENSE) (GPL-3.0-or-later). Version 0.1.0-beta.1 and earlier were released under the MIT license, and stay under it.
 
 ## Dependency policy
 
-Dependencies may only use permissive licenses (MIT, Apache-2.0, BSD, ISC, Zlib, Unicode and similar) or MPL-2.0, a weak copyleft that covers only the library's own files, not the app's code. GPL, AGPL and LGPL dependencies are not allowed.
+Dependencies may only use licenses compatible with the GPL-3.0-or-later: permissive licenses (MIT, Apache-2.0, BSD, ISC, Zlib, Unicode and similar), MPL-2.0, the LGPL 2.1 and 3.0, the GPL-2.0-or-later, and the GPL-3.0, only and or-later. The AGPL and the GPL-2.0-only are not allowed: the GPL-2.0-only can't be combined with the GPL-3.0, and the AGPL's terms for use over a network would reach the app.
 
 CI enforces this: the **Licenses** job of the Checks workflow fails when any npm or Rust dependency has a license outside the allow list. The allow lists are in `tools/licenses.mjs` (npm) and `src-tauri/deny.toml` (Rust, checked by cargo-deny for the Windows, macOS and Linux targets); `tools/notices.mjs` gives cargo-about the licenses and targets of `deny.toml`, so they are listed once. Change the two lists together.
 

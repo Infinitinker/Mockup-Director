@@ -8,7 +8,7 @@ Thank you for helping! New models are the most welcome contributions; fixes, ide
 - **Found a security problem?** Report it privately, as [SECURITY.md](SECURITY.md) describes, not in an issue.
   <!-- shared-end -->
 
-Everything in the project is written in English: code, comments, documentation, commit messages and the interface. Models stay generic: no third-party names, logos, artwork or shapes that copy a real product. Contributions are accepted under the project's [MIT license](LICENSE).
+Everything in the project is written in English: code, comments, documentation, commit messages and the interface. Models stay generic: no third-party names, logos, artwork or shapes that copy a real product. Contributions are accepted under the project's license, the [GPL-3.0-or-later](LICENSE).
 
 ## Contributing a model
 
@@ -27,7 +27,7 @@ A model needs no interface code: the interface is built from its definition. Nev
 1. Work on a branch from `dev`, and open the pull request to `dev`. `main` gets the changes from `dev` through a pull request.
    <!-- shared-end -->
 2. Run the checks before pushing: `npm run lint`, `npm run build` and `npm test`; after Rust changes also `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test` in `src-tauri/`. The Checks workflow runs the same for every pull request.
-3. A new dependency needs a license on the allow lists (permissive or MPL-2.0, never GPL, AGPL or LGPL); after changing dependencies run `npm run licenses` and `npm run notices`, and commit the new `THIRD-PARTY-NOTICES.md` ([docs/licenses.md](docs/licenses.md)).
+3. A new dependency needs a license on the allow lists (permissive, MPL-2.0, LGPL, GPL-2.0-or-later or GPL-3.0; never AGPL or GPL-2.0-only); after changing dependencies run `npm run licenses` and `npm run notices`, and commit the new `THIRD-PARTY-NOTICES.md` ([docs/licenses.md](docs/licenses.md)).
 4. Tests live in `tests/`, mirroring `src/` and `tools/`, and the Rust tests in `src-tauri/tests/`.
 
 <!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->

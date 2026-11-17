@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/Infinitinker/Mockup-Director/releases/latest"><img src="https://img.shields.io/github/v/release/Infinitinker/Mockup-Director" alt="Latest release"></a>
   <a href="https://github.com/Infinitinker/Mockup-Director/actions/workflows/checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/Infinitinker/Mockup-Director/checks.yml?branch=main&label=checks" alt="Checks on main"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License: GPL-3.0-or-later"></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-555" alt="Platform: Windows, macOS and Linux">
   <img src="https://img.shields.io/badge/works-offline-2ea44f" alt="Works offline">
 </p>
@@ -286,6 +286,6 @@ Ko-fi takes cards and PayPal; buycoffee.to suits supporters in Poland, with BLIK
 
 ## License
 
-Mockup Director is released under the [MIT license](LICENSE). Its dependencies use permissive licenses (MIT, Apache-2.0, BSD, ISC, Zlib, Unicode) and MPL-2.0; their licenses are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), which also comes with the app as `THIRD-PARTY-NOTICES.txt` (see [docs/licenses.md](docs/licenses.md)). The Linux AppImage also contains system libraries under the LGPL (GTK, WebKitGTK and their dependencies).
+Copyright (c) 2026 Infinitinker. Mockup Director is free software under the GNU General Public License, version 3 or any later version (GPL-3.0-or-later); see [LICENSE](LICENSE). Version 0.1.0-beta.1 and earlier were released under the MIT license, and stay under it. Its dependencies use licenses compatible with it (MIT, Apache-2.0, BSD, ISC, Zlib, Unicode, MPL-2.0, LGPL); their licenses are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), which also comes with the app as `THIRD-PARTY-NOTICES.txt` (see [docs/licenses.md](docs/licenses.md)). Each release offers its source code, and that of the libraries under the MPL, LGPL or GPL, as `MockupDirector-<version>-sources.zip`. The Linux AppImage also contains system libraries under the LGPL (GTK, WebKitGTK and their dependencies).
 
 Mockup Director is not affiliated with the makers of the products and formats its models resemble; all trademarks belong to their owners.

@@ -173,7 +173,8 @@ tests/          unit tests (Vitest, config in vitest.config.ts); their folders m
                 shared test data in fixtures.ts, a seeded random generator in random.ts, the checks
                 of header and banner comments, of the import order and of the styles' imports in
                 layout.test.ts, the check of the README's number of models in readme.test.ts, and the
-                checks of tauri.conf.json against package.json and LICENSE and of each build's
+                checks of tauri.conf.json against package.json and LICENSE, of the one license
+                (GPL-3.0-or-later) in package.json, Cargo.toml and LICENSE, and of each build's
                 identifier and data folder in tauriConfig.test.ts;
                 e2e/: the end-to-end smoke test of the desktop app (WebdriverIO; not run by npm
                 test): the test in smoke.spec.ts, its config in wdio.config.ts, the folders it uses
@@ -241,7 +242,7 @@ vite.config.ts              the build: port 1420 for development, Safari 15 as t
                             e2e mode for the test build (written to dist-e2e/)
 tsconfig.json, biome.json   TypeScript settings, and the linter and formatter (Biome)
 tools/tsconfig.json         TypeScript settings for what runs in Node: the tools and vite.config.ts
-LICENSE                     the MIT license; every package of the app contains it as LICENSE.txt
+LICENSE                     the GPL-3.0-or-later; every package of the app contains it as LICENSE.txt
 THIRD-PARTY-NOTICES.md      the licenses of the app's dependencies, written by tools/notices.mjs;
                             every package contains it as THIRD-PARTY-NOTICES.txt
 tools/licenses.mjs          license check of npm packages (npm run licenses)

@@ -1,5 +1,5 @@
-# cargo-deny configuration – used in CI to make sure no Rust dependency brings a copyleft license
-# (GPL, AGPL, LGPL, …) into the app (.github/workflows/checks.yml, job "Licenses"), and that none has
+# cargo-deny configuration – used in CI to make sure every Rust dependency has a license compatible
+# with the app's GPL-3.0-or-later (.github/workflows/checks.yml, job "Licenses"), and that none has
 # a security advisory (.github/workflows/advisories.yml).
 #   cargo deny --manifest-path src-tauri/Cargo.toml --config src-tauri/deny.toml check licenses
 #   cargo deny --manifest-path src-tauri/Cargo.toml --config src-tauri/deny.toml check advisories
@@ -20,8 +20,9 @@ targets = [
 features = ["e2e"]
 
 [licenses]
-# Permissive licenses, plus MPL-2.0 (weak, file-level copyleft that never extends to our code).
-# Keep in sync with ALLOWED in tools/licenses.mjs. tools/notices.mjs gives cargo-about this list as
+# The licenses compatible with the app's GPL-3.0-or-later: permissive licenses, MPL-2.0, the LGPL 2.1
+# and 3.0, the GPL-2.0-or-later, and the GPL-3.0, only and or-later. Never AGPL or GPL-2.0-only.
+# Keep in step with ALLOWED in tools/licenses.mjs. tools/notices.mjs gives cargo-about this list as
 # the licenses it accepts.
 allow = [
   "MIT",
@@ -39,13 +40,20 @@ allow = [
   "Unicode-DFS-2016",
   "Unlicense",
   "MPL-2.0",
+  "LGPL-2.1-only",
+  "LGPL-2.1-or-later",
+  "LGPL-3.0-only",
+  "LGPL-3.0-or-later",
+  "GPL-2.0-or-later",
+  "GPL-3.0-only",
+  "GPL-3.0-or-later",
 ]
 confidence-threshold = 0.9
 # The allow list is a policy, not an inventory – not every license must actually occur.
 unused-allowed-license = "allow"
 
 [licenses.private]
-# Our own crate (publish = false) is MIT anyway, but there is no need to check it.
+# Our own crate (publish = false) is under the GPL-3.0-or-later anyway, but there is no need to check it.
 ignore = true
 
 [advisories]

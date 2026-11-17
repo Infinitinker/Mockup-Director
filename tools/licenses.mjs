@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Checks the license of every npm package in package-lock.json against ALLOWED (npm run licenses),
- * and exits with code 1 when a package has a license outside it (e.g. GPL, AGPL, LGPL) or none that
+ * and exits with code 1 when a package has a license outside it (e.g. AGPL or GPL-2.0-only) or none that
  * BUILD_ONLY_EXCEPTIONS does not accept, or when an exception matches no installed package.
  * Rust crates are checked by cargo-deny (src-tauri/deny.toml); tools/notices.mjs writes the notices.
  */
@@ -46,7 +46,10 @@ import { fileURLToPath } from 'node:url';
  * @property {string[]} stale The exceptions (`name@version`) that match no installed package.
  */
 
-/** Permissive licenses (plus MPL-2.0: weak, file-level copyleft that never extends to our code). */
+/**
+ * The licenses compatible with the app's GPL-3.0-or-later: permissive licenses, MPL-2.0, the LGPL 2.1 and
+ * 3.0, the GPL-2.0-or-later, and the GPL-3.0, only and or-later. Never AGPL or GPL-2.0-only.
+ */
 export const ALLOWED = new Set([
   'MIT',
   'MIT-0',
@@ -62,6 +65,13 @@ export const ALLOWED = new Set([
   'Python-2.0',
   'Unlicense',
   'MPL-2.0',
+  'LGPL-2.1-only',
+  'LGPL-2.1-or-later',
+  'LGPL-3.0-only',
+  'LGPL-3.0-or-later',
+  'GPL-2.0-or-later',
+  'GPL-3.0-only',
+  'GPL-3.0-or-later',
 ]);
 
 /**

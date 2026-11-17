@@ -57,8 +57,9 @@ jobs:
       - name: Tests
         run: npm test
 
-  # No copyleft (GPL, AGPL, LGPL…) dependency in npm or Rust, and THIRD-PARTY-NOTICES.md (the license
-  # texts of the app's dependencies) up to date with them: the same checks as a release.
+  # No dependency in npm or Rust under a license the allow lists leave out (such as AGPL or
+  # GPL-2.0-only), and THIRD-PARTY-NOTICES.md (the license texts of the app's dependencies) up to date
+  # with them: the same checks as a release.
   licenses:
     name: Licenses
     runs-on: ubuntu-26.04

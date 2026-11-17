@@ -1,10 +1,12 @@
 /**
- * Checks src-tauri/tauri.conf.json against the files it must agree with (package.json and LICENSE),
- * and the identifier and data folder of each build: the release, the app run from source and the
- * end-to-end tests.
+ * Checks src-tauri/tauri.conf.json against the files it must agree with (package.json and LICENSE), the
+ * one license of the app, the GPL-3.0-or-later, in package.json, Cargo.toml and LICENSE, and the
+ * identifier and data folder of each build: the release, the app run from source and the end-to-end tests.
  */
 import { describe, expect, it } from 'vitest';
 import license from '../LICENSE?raw';
+import pkg from '../package.json';
+import cargo from '../src-tauri/Cargo.toml?raw';
 import tauri from '../src-tauri/tauri.conf.json';
 import dev from '../src-tauri/tauri.dev.conf.json';
 import e2e from '../src-tauri/tauri.e2e.conf.json';
@@ -18,6 +20,15 @@ describe('tauri.conf.json', () => {
   it('has the copyright line of LICENSE', () => {
     const line = license.split(/\r?\n/).find((text) => text.startsWith('Copyright'));
     expect(tauri.bundle.copyright).toBe(line);
+  });
+});
+
+describe('the license', () => {
+  it('has one license, the GPL-3.0-or-later', () => {
+    expect(pkg.license).toBe('GPL-3.0-or-later');
+    expect(cargo).toMatch(/^license = "GPL-3\.0-or-later"$/m);
+    expect(license).toContain('GNU GENERAL PUBLIC LICENSE');
+    expect(license).toContain('Version 3, 29 June 2007');
   });
 });
 
