@@ -29,6 +29,15 @@ pub const SAVE_ID_HEADER: &str = "x-save-id";
 /// and the write is taken out (None) when the save ends.
 type OpenSave = Arc<Mutex<Option<AtomicWrite>>>;
 
+/// What `OpenSaves::open` does with a file already at the path.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Existing {
+    /// Replace it: the save dialog asked about replacing this very path.
+    Replace,
+    /// Refuse the save with an `already-exists` error: the dialog asked about another name.
+    Refuse,
+}
+
 /// The open saves, by id: Tauri state. A save stays in the map while its chunks and its commit are
 /// written, and goes in while the map is locked for its whole opening, so `abort_all` always finds
 /// it.
@@ -79,7 +88,7 @@ impl OpenSaves {
         result
     }
 
-    /// Checks `path` and starts writing it; returns the save's id. Unless `replace` is set, a file
+    /// Checks `path` and starts writing it; returns the save's id. With `Existing::Refuse`, a file
     /// already at `path` is refused with an `already-exists` error: the save dialog asked about
     /// replacing another name than `path` (the page added the extension). The check is made only
     /// here: a file another program puts at `path` while the save is written is replaced by the
@@ -87,9 +96,9 @@ impl OpenSaves {
     ///
     /// The map stays locked while the temporary file is created, so `abort_all` waits for an
     /// opening in progress and never misses its save.
-    pub fn open(&self, path: &Path, replace: bool) -> Result<u32, CommandError> {
+    pub fn open(&self, path: &Path, existing: Existing) -> Result<u32, CommandError> {
         validate_target(path)?;
-        if !replace && path.symlink_metadata().is_ok() {
+        if existing == Existing::Refuse && path.symlink_metadata().is_ok() {
             return Err(CommandError::new(ErrorKind::AlreadyExists, path));
         }
         let mut saves = lock(&self.saves);
@@ -161,13 +170,21 @@ impl OpenSaves {
 /// save's id. With `replace` false, an existing file at `path` is refused (`already-exists`): the
 /// panel did not ask about replacing it. Fails like `validate_target`, or with the kind of the
 /// system's error.
+///
+/// `replace` stays a `bool` here: the page sends it as named JSON (`{ path, replace }`), which
+/// Tauri reads by name. It becomes an `Existing` for `OpenSaves::open`.
 #[tauri::command]
 pub async fn save_open(
     path: PathBuf,
     replace: bool,
     saves: State<'_, OpenSaves>,
 ) -> Result<u32, CommandError> {
-    saves.open(&path, replace)
+    let existing = if replace {
+        Existing::Replace
+    } else {
+        Existing::Refuse
+    };
+    saves.open(&path, existing)
 }
 
 /// Appends the raw request body to the save named in the `x-save-id` header. The body is sent raw
