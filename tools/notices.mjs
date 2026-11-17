@@ -251,19 +251,27 @@ function cargoAbout(args) {
   return { ok: true, out: run.stdout, err: run.stderr };
 }
 
-/** The Rust crates' part, from cargo-about at the pinned version. */
-function rustNotices() {
+/**
+ * Runs `cargo about generate` at the pinned version with the configuration made from deny.toml (aboutConfig),
+ * and returns what it writes: the notices with the template, or the shipped crates with `--format json`
+ * (tools/sources.mjs).
+ * @param {string[]} output the template, or `--format json`
+ * @returns {string}
+ */
+export function aboutGenerate(output) {
   const install = `Install it with: cargo install cargo-about@${CARGO_ABOUT} --locked --features cli`;
   const version = cargoAbout(['--version']);
-  if (!version.ok) throw new Error(`cargo-about ${CARGO_ABOUT} is needed for the Rust crates' notices. ${install}`);
+  if (!version.ok) throw new Error(`cargo-about ${CARGO_ABOUT} is needed for the Rust crates. ${install}`);
   if (version.out.trim() !== `cargo-about ${CARGO_ABOUT}`)
-    throw new Error(`The notices are made with cargo-about ${CARGO_ABOUT}, not ${version.out.trim()}. ${install}`);
+    throw new Error(
+      `The Rust crates are listed with cargo-about ${CARGO_ABOUT}, not ${version.out.trim()}. ${install}`,
+    );
   // Into a file: on Windows, cargo-about refuses to write to a pipe when PowerShell started it.
-  const folder = mkdtempSync(join(tmpdir(), 'mockup-director-notices-'));
+  const folder = mkdtempSync(join(tmpdir(), 'mockup-director-about-'));
   try {
     const config = join(folder, 'cargo-about.toml');
     writeFileSync(config, aboutConfig(readFileSync(DENY, 'utf8')));
-    const file = join(folder, 'rust.md');
+    const file = join(folder, 'output');
     const generated = cargoAbout([
       'generate',
       '--fail',
@@ -273,9 +281,9 @@ function rustNotices() {
       config,
       '--output-file',
       file,
-      'src-tauri/about.hbs',
+      ...output,
     ]);
-    if (!generated.ok) throw new Error(`cargo-about could not write the Rust crates' notices:\n${generated.err}`);
+    if (!generated.ok) throw new Error(`cargo-about could not list the Rust crates:\n${generated.err}`);
     return readFileSync(file, 'utf8');
   } finally {
     rmSync(folder, { recursive: true, force: true });
@@ -303,7 +311,7 @@ function build() {
   for (const file of kept.keys())
     if (!used.has(file)) errors.push(`${KEPT}/${file} is not needed by anything the app ships: delete it.`);
   if (errors.length) throw new Error(errors.join('\n'));
-  return renderNotices({ bundled, npm: npm.entries, rust: rustNotices() });
+  return renderNotices({ bundled, npm: npm.entries, rust: aboutGenerate(['src-tauri/about.hbs']) });
 }
 
 /**

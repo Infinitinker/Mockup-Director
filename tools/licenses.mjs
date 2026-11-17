@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 /**
  * An entry of package-lock.json's `packages`, keyed by its folder: the fields this check reads, and
  * the root entry's `name` (unread: the name comes from the folder), so a lock with it type-checks.
- * @typedef {{ name?: string, version?: string, license?: string, dev?: boolean }} LockEntry
+ * @typedef {{ name?: string, version?: string, license?: string, dev?: boolean, resolved?: string, integrity?: string }} LockEntry
  */
 
 /**
@@ -34,6 +34,8 @@ import { fileURLToPath } from 'node:url';
  * @property {string | null} license An SPDX expression, or null when the package names none.
  * @property {string | null} repository
  * @property {boolean} shipped Whether it is a production dependency, bundled into the app.
+ * @property {string | null} resolved The URL of its archive in the registry, from the lock.
+ * @property {string | null} integrity The archive's checksum, from the lock (`sha512-<base64>`).
  */
 
 /**
@@ -77,15 +79,26 @@ export const BUILD_ONLY_EXCEPTIONS = new Map([
 ]);
 
 /**
- * Accepts SPDX expressions like "MIT", "(MIT OR Apache-2.0)", "MIT AND Zlib".
+ * Whether an SPDX expression like "MIT", "(MIT OR Apache-2.0)" or "MIT AND Zlib" can be met with the
+ * licenses `accepts` takes: a choice when one of them is taken, a combination only when all are.
+ * @param {string | null | undefined} expr
+ * @param {(id: string) => boolean} accepts
+ * @returns {boolean}
+ */
+export function satisfies(expr, accepts) {
+  if (!expr || typeof expr !== 'string') return false;
+  const clean = expr.replace(/[()]/g, ' ').trim();
+  if (/\bAND\b/.test(clean)) return clean.split(/\s+AND\s+/).every((p) => satisfies(p, accepts));
+  return clean.split(/\s+OR\s+/).some((id) => accepts(id.trim()));
+}
+
+/**
+ * Accepts SPDX expressions like "MIT", "(MIT OR Apache-2.0)", "MIT AND Zlib" whose licenses ALLOWED holds.
  * @param {string | null} expr
  * @returns {boolean}
  */
 export function isAllowed(expr) {
-  if (!expr || typeof expr !== 'string') return false;
-  const clean = expr.replace(/[()]/g, ' ').trim();
-  if (/\bAND\b/.test(clean)) return clean.split(/\s+AND\s+/).every((p) => isAllowed(p));
-  return clean.split(/\s+OR\s+/).some((id) => ALLOWED.has(id.trim()));
+  return satisfies(expr, (id) => ALLOWED.has(id));
 }
 
 /**
@@ -153,6 +166,8 @@ export function npmPackages(lock = /** @type {PackageLock} */ (readJson('package
       license: licenseOf(entry, manifest),
       repository: repositoryOf(manifest),
       shipped: !entry.dev,
+      resolved: entry.resolved ?? null,
+      integrity: entry.integrity ?? null,
     });
   }
   // Not localeCompare: the order must be the same on every machine.
@@ -216,5 +231,5 @@ function main() {
   );
 }
 
-// Run as a script, not imported (by tools/notices.mjs and the tests).
+// Run as a script, not imported (by tools/notices.mjs, tools/sources.mjs and the tests).
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main();

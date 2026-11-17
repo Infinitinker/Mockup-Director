@@ -225,8 +225,8 @@ src-tauri/      the Tauri v2 shell (Rust): main.rs starts lib.rs, which sets up 
                      releasing.md) and the list of the AppImage's libraries;
                      then checks the files
   release.yml        for a v* tag: checks the version, calls the three builds and the advisories,
-                     drafts the release with provenance attestations; by hand, the same without
-                     drafting
+                     makes the sources file, drafts the release with provenance attestations; by
+                     hand, the same without drafting
   advisories.yml     the security advisories of the npm packages (npm audit) and the Rust crates
                      (cargo-deny): every Monday, when a lockfile changes, and for each release
 .github/actions/
@@ -246,6 +246,8 @@ THIRD-PARTY-NOTICES.md      the licenses of the app's dependencies, written by t
                             every package contains it as THIRD-PARTY-NOTICES.txt
 tools/licenses.mjs          license check of npm packages (npm run licenses)
 tools/notices.mjs           writes THIRD-PARTY-NOTICES.md (npm run notices)
+tools/sources.mjs           writes a release's sources file: the app's code and the shipped
+                            libraries' sources under the MPL, LGPL or GPL (release.yml)
 tools/licenses/             license texts that come from no package: the Windows runtime parts, and
                             npm packages that contain no license file
 tools/release.mjs           the release rules: version and tag, the files, the notes (the build

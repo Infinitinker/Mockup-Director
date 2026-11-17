@@ -52,6 +52,8 @@ describe('checkLicenses', () => {
     license,
     repository: null,
     shipped,
+    resolved: null,
+    integrity: null,
   });
   const exceptions = new Map([['css-value@0.0.1', 'names no license; build-only']]);
   const names = (packages: NpmPackage[]) => packages.map((p) => `${p.name}@${p.version}`);

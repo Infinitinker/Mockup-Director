@@ -26,7 +26,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 /**
- * The files of a release by the job that makes them (the three builds and the notices), in the order the notes list them.
+ * The files of a release by the job that makes them (the three builds, the notices and the sources), in the order the
+ * notes list them.
  * @type {Record<string, string[]>}
  */
 export const PARTS = {
@@ -34,6 +35,7 @@ export const PARTS = {
   macos: ['macos-universal.dmg'],
   linux: ['linux-x86_64.AppImage', 'linux-x86_64.deb', 'linux-x86_64-appimage-libraries.md'],
   notices: ['third-party-notices.md'],
+  sources: ['sources.zip'],
 };
 
 /**

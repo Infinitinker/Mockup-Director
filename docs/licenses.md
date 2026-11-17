@@ -32,6 +32,20 @@ It ends with a note that the AppImage's system libraries are listed in a file of
 
 The file is committed, because the Tauri build needs it, and the **Licenses** check fails when it does not match the dependencies: run `npm run notices` after changing dependencies and commit the result. The versions of cargo-deny and cargo-about are pinned in `.github/actions/notices`, and `tools/notices.mjs` checks it runs with the same cargo-about; raise them together, by hand, and compare the notices before and after.
 
+## Source code
+
+Every release offers its source code as `MockupDirector-<version>-sources.zip`, written by `tools/sources.mjs` in the release's **Source code** job (`node tools/sources.mjs <version> <folder>`). It holds:
+
+- `MockupDirector-<version>.tar.gz`: the app's code at the release commit (`git archive`);
+- `third-party/<name>-<version>/`: the source archive of every shipped library under the MPL, LGPL or GPL, as its registry serves it;
+- `README.txt`, which says what the file holds.
+
+The tool finds the libraries itself. The npm packages are the shipped ones in `package-lock.json` (as for the license check), each archive from its `resolved` URL. The crates are those cargo-about lists for the notices (the shipped targets of `src-tauri/deny.toml`, without dev dependencies), each archive from crates.io. A library counts when its license expression offers no choice free of the MPL, LGPL and GPL: `MIT OR MPL-2.0` does not, `MIT AND MPL-2.0` does. Today they are mediabunny and five Rust crates under the MPL-2.0.
+
+Each archive is the registry's own, unchanged, and is checked against the lockfile's checksum: the `integrity` (sha512) in `package-lock.json`, the `checksum` (sha256) in `src-tauri/Cargo.lock`. So anyone can compare it with the registry's. The tool stops when a download fails, a checksum differs, or a library has no checksum in the lockfile. `tests/tools/sources.test.ts` tests the parts that need no network.
+
+The AppImage's system libraries are not in it: their list links each one's source (see [The Linux AppImage](#the-linux-appimage)).
+
 ## The Windows runtime parts
 
 The Windows app is built with Rust's GNU toolchain (MSYS2's MinGW-w64), which puts two parts into it that no package manager lists:
