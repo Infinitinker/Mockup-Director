@@ -70,7 +70,7 @@ describe('slicePath', () => {
 
 describe('openEdgeOutline and openEdgeLine', () => {
   it('run from the top edge over the corner and down the open edge', () => {
-    const outline = openEdgeOutline(64.5, 187, 3, 0.03, -60, 3);
+    const outline = openEdgeOutline({ xr: 64.5, yTop: 187, rc: 3 }, { offset: 0.03, xStart: -60, yStop: 3 });
     expect(outline[0]).toMatchObject({ a: -60, na: 0, nb: 1 });
     expect(outline[0].b).toBeCloseTo(190.03);
     const last = outline[outline.length - 1];
@@ -129,7 +129,7 @@ describe('ribbon', () => {
   });
 
   it('lays the path in the XY plane and extrudes it along Z, facing outward', () => {
-    const outline: Pt[] = openEdgeOutline(64.5, 187, 3, 0.03, -60, 3);
+    const outline: Pt[] = openEdgeOutline({ xr: 64.5, yTop: 187, rc: 3 }, { offset: 0.03, xStart: -60, yStop: 3 });
     const geo = ribbon(outline, 'xy', { width: [-0.35, 0.35] });
     const pos = geo.getAttribute('position');
     expect([pos.getX(0), pos.getZ(0), pos.getZ(1)]).toEqual([-60, Math.fround(-0.35), Math.fround(0.35)]);

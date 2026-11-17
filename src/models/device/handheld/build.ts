@@ -116,7 +116,7 @@ export function buildDevice(ctx: ModelContext, spec: DeviceSpec): THREE.Object3D
   const frameProfile: ProfilePt[] = [...edgeArc(zf0, eBack, -1).reverse(), ...edgeArc(zf1, eFront, 1)];
   // With a metal back the frame's back cap IS the visible back, so it uses the back material.
   // Geometry groups: 0 = sides + front cap (frame material), 1 = back cap (back material).
-  const frameGeo = slabGeometry(W, H, r, frameProfile, { start: gB === 0, end: true, startGroup: 1 });
+  const frameGeo = slabGeometry({ w: W, h: H, r }, frameProfile, { start: gB === 0, end: true, startGroup: 1 });
   if (gB === 0) {
     const m = new THREE.Mesh(frameGeo, [frameMat, backMat]);
     m.name = 'frame';
@@ -132,12 +132,12 @@ export function buildDevice(ctx: ModelContext, spec: DeviceSpec): THREE.Object3D
   const gh = H - 2 * GLASS_INSET;
   const gr = r - GLASS_INSET;
   const glassProfile: ProfilePt[] = [{ d: 0, z: zf1 - 0.05, a: 0 }, ...edgeArc(T / 2, eg, 1)];
-  add(slabGeometry(gw, gh, gr, glassProfile, { start: false, end: true }), glassMat, 'front-glass');
+  add(slabGeometry({ w: gw, h: gh, r: gr }, glassProfile, { start: false, end: true }), glassMat, 'front-glass');
 
   // Back glass (phone).
   if (gB > 0) {
     const backProfile: ProfilePt[] = [{ d: 0, z: zf0 + 0.05, a: 0 }, ...edgeArc(-T / 2, eg, -1)];
-    add(slabGeometry(gw, gh, gr, backProfile, { start: false, end: true }), backMat, 'back-glass');
+    add(slabGeometry({ w: gw, h: gh, r: gr }, backProfile, { start: false, end: true }), backMat, 'back-glass');
   }
 
   // Screen.
@@ -149,7 +149,7 @@ export function buildDevice(ctx: ModelContext, spec: DeviceSpec): THREE.Object3D
   // For landscape the geometry is temporarily rotated like the device group (+90° about Z),
   // projected, and rotated back (rotation does not touch the UV attribute).
   if (d.landscape) screenGeo.rotateZ(Math.PI / 2);
-  planarUVs(screenGeo, 'x', 'y', [-ow / 2, ow / 2], [-oh / 2, oh / 2], coverRect(tex, ow / oh));
+  planarUVs(screenGeo, { u: 'x', v: 'y' }, { u: [-ow / 2, ow / 2], v: [-oh / 2, oh / 2] }, coverRect(tex, ow / oh));
   if (d.landscape) screenGeo.rotateZ(-Math.PI / 2);
   screenGeo.translate(0, 0, T / 2 + SCREEN_LIFT);
   const matte = str(p, 'screenFinish', 'glossy') === 'matte';
@@ -260,7 +260,7 @@ export function buildDevice(ctx: ModelContext, spec: DeviceSpec): THREE.Object3D
           })
         : backMat;
     add(
-      slabGeometry(mw, mh, rs.r * s, modProfile, { start: false, end: true }).translate(mx, my, 0),
+      slabGeometry({ w: mw, h: mh, r: rs.r * s }, modProfile, { start: false, end: true }).translate(mx, my, 0),
       modMat,
       'camera-module',
     );

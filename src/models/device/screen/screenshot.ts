@@ -70,11 +70,8 @@ function buildScreenshot(ctx: ModelContext): THREE.Object3D {
   const xs = columnXs(hw, rc, midSegs);
   const screenGeo = faceStrip(
     xs,
-    (x) => hh - cornerDrop(x, hw, rc),
-    (x) => -hh + cornerDrop(x, hw, rc),
-    hasFrame ? OVERLAY_OFFSET : 0,
-    1,
-    [-hw, -hh, hw, hh],
+    { top: (x) => hh - cornerDrop(x, hw, rc), bottom: (x) => -hh + cornerDrop(x, hw, rc) },
+    { z: hasFrame ? OVERLAY_OFFSET : 0, facing: 'front', uvRect: [-hw, -hh, hw, hh] },
   );
   bendGeometry(screenGeo, rho);
   const screenMat = artMaterial(ctx.getTexture('screen'), finish, glow);

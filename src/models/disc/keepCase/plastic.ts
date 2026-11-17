@@ -7,8 +7,11 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { clamp } from '../../../core/math';
 import type { PlasticDef } from './specs';
 
-/** Rectangle with circular corners (separate radius for top and bottom corners). */
-export function roundedRect(x0: number, y0: number, x1: number, y1: number, rTop: number, rBot: number): THREE.Shape {
+/** Rectangle [x0, x1] × [y0, y1] with circular corners (separate radius for top and bottom corners). */
+export function roundedRect(
+  { x: [x0, x1], y: [y0, y1] }: { x: [number, number]; y: [number, number] },
+  { top: rTop, bottom: rBot }: { top: number; bottom: number },
+): THREE.Shape {
   const lim = Math.min(x1 - x0, y1 - y0) / 2 - 1e-3;
   const rt = clamp(rTop, 0, lim);
   const rb = clamp(rBot, 0, lim);

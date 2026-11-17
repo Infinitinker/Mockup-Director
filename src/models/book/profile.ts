@@ -137,18 +137,16 @@ export class MeshBuilder {
 }
 
 /**
- * Vertical ribbon through the profile nodes from y0 to y1. `sign` = -1 makes it face inwards
- * (normals flipped). uvAt(i) returns the u of node i; v(y) the texture v of a height.
+ * Vertical ribbon through the profile nodes from y0 to y1. `inward` makes it face against the node
+ * normals. u(i) returns the texture u of node i; v(y) the texture v of a height.
  */
 export function addRibbon(
   mb: MeshBuilder,
   nodes: PNode[],
-  y0: number,
-  y1: number,
-  sign: 1 | -1,
-  uAt: (i: number) => number,
-  v: (y: number) => number,
+  { y0, y1 }: { y0: number; y1: number },
+  { u: uAt, v, inward = false }: { u: (i: number) => number; v: (y: number) => number; inward?: boolean },
 ): void {
+  const sign = inward ? -1 : 1;
   let prev = -1;
   for (let i = 0; i < nodes.length; i++) {
     const n = nodes[i];

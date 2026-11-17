@@ -76,13 +76,21 @@ export const flyerModel: ModelDefinition = {
     const f = finishOf(p, PAPER_FINISH, 'satin');
     const paper = str(p, 'paperColor', '#f7f6f2');
     const rect = trimRect(w, h);
-    const geos = bentSheetGeometries(w, h, t, clamp(num(p, 'bend', 0), 0, 100) / 100, rect, rect);
+    const geos = bentSheetGeometries(
+      { w, h, t, bend: clamp(num(p, 'bend', 0), 0, 100) / 100 },
+      { front: rect, back: rect },
+    );
     const mats: SheetMaterials = {
       front: printedMat(ctx.getTexture('front'), f),
       back: ctx.hasArtwork('back') ? printedMat(ctx.getTexture('back'), f) : solidMat(paper, f),
       edge: edgeMat(paper),
     };
-    const root = arrange(() => sheetMeshes(geos, mats), arrangementOf(p, FLYER_ARRANGEMENTS, 'flat'), w, h, t, 1);
+    const root = arrange(
+      () => sheetMeshes(geos, mats),
+      arrangementOf(p, FLYER_ARRANGEMENTS, 'flat'),
+      { w, h, t },
+      { count: 1 },
+    );
     return finishRoot(root, 'Flyer');
   },
 };

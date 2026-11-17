@@ -136,7 +136,10 @@ function buildMonitor(ctx: ModelContext): THREE.Object3D {
   body.name = 'display';
 
   // Thin panel shell (its front shows as the rim + chin around the glass).
-  const shell = new THREE.Mesh(sectionSlab(Wo, -T, 0, 3, 0, Ho, 1.6, R, segX), frameMat);
+  const shell = new THREE.Mesh(
+    sectionSlab({ w: Wo, zBack: -T, zFront: 0, r: 3 }, 0, Ho, 1.6, { bendRadius: R, longSegments: segX }),
+    frameMat,
+  );
   shell.name = 'panel';
   body.add(shell);
 
@@ -144,7 +147,13 @@ function buildMonitor(ctx: ModelContext): THREE.Object3D {
   const Wh = Wo * 0.58;
   const Hh = Ho * 0.6;
   const hy = Ho * 0.47;
-  const housing = new THREE.Mesh(sectionSlab(Wh, -T - Th, -T + 1, 14, hy - Hh / 2, hy + Hh / 2, 9, R, 32), frameMat);
+  const housing = new THREE.Mesh(
+    sectionSlab({ w: Wh, zBack: -T - Th, zFront: -T + 1, r: 14 }, hy - Hh / 2, hy + Hh / 2, 9, {
+      bendRadius: R,
+      longSegments: 32,
+    }),
+    frameMat,
+  );
   housing.name = 'housing';
   body.add(housing);
 
@@ -231,7 +240,7 @@ function buildMonitor(ctx: ModelContext): THREE.Object3D {
     const zColBack = zColFront - ct;
     const colTop = pivotY + 26;
     // Rounded top corners only; the square bottom (plus the 3 mm bevel) sinks into the foot plate.
-    const colShape = rrShape(0, colTop / 2, cw - 6, colTop - 6, 10, 0.5);
+    const colShape = rrShape({ cx: 0, cy: colTop / 2, w: cw - 6, h: colTop - 6, r: 10 }, { bottomRadius: 0.5 });
     const column = new THREE.Mesh(slab(colShape, zColBack, zColFront, 3, { curveSegments: 8 }), standMat);
     column.name = 'stand-column';
     root.add(column);

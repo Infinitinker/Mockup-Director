@@ -40,19 +40,17 @@ export function cornerDrop(x: number, halfW: number, rc: number): number {
 }
 
 /**
- * A flat face as one strip of columns at depth z. `facing` 1 = normal +Z (front), -1 = -Z (back).
- * UVs: u = 0..1 left -> right and v = 0..1 bottom -> top over `uvRect` [x0, y0, x1, y1] as seen
- * from +Z, so a front face shows the image upright and NOT mirrored. (Back faces only carry a
- * solid color, their UVs are unused.)
+ * A flat face as one strip of columns at depth z, between the `top` and `bottom` edges. `facing`
+ * 'front' = normal +Z, 'back' = -Z. UVs: u = 0..1 left -> right and v = 0..1 bottom -> top over
+ * `uvRect` [x0, y0, x1, y1] as seen from +Z, so a front face shows the image upright and NOT
+ * mirrored. (Back faces only carry a solid color, their UVs are unused.)
  */
 export function faceStrip(
   xs: number[],
-  yTop: (x: number) => number,
-  yBot: (x: number) => number,
-  z: number,
-  facing: 1 | -1,
-  uvRect: [number, number, number, number],
+  { top: yTop, bottom: yBot }: { top: (x: number) => number; bottom: (x: number) => number },
+  { z, facing: side, uvRect }: { z: number; facing: 'front' | 'back'; uvRect: [number, number, number, number] },
 ): THREE.BufferGeometry {
+  const facing = side === 'front' ? 1 : -1;
   const n = xs.length;
   const pos = new Float32Array(n * 6);
   const nor = new Float32Array(n * 6);
@@ -89,15 +87,12 @@ export function faceStrip(
  * Side wall of a rounded-rectangle panel (outer size 2·halfW × 2·halfH, corner radius r,
  * thickness t) with half-round-ish long edges of radius e. The outline loop runs counter-
  * clockwise seen from +Z; each loop point is swept through the edge profile from the front
- * (z = 0, inset e) to the back (z = -t, inset e), meeting the front/back faces exactly.
+ * (z = 0, inset e) to the back (z = -t, inset e), meeting the front/back faces exactly. The long
+ * sides have `midSegments` pieces, as the faces' columns do.
  */
 export function sideWall(
-  halfW: number,
-  halfH: number,
-  r: number,
-  t: number,
-  e: number,
-  midSegs: number,
+  { halfW, halfH, r, t, e }: { halfW: number; halfH: number; r: number; t: number; e: number },
+  { midSegments: midSegs }: { midSegments: number },
 ): THREE.BufferGeometry {
   interface LoopPt {
     x: number;

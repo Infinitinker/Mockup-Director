@@ -121,34 +121,18 @@ describe('addRibbon', () => {
 
   it('adds two vertices per node and two triangles per gap, with u per node and v per height', () => {
     const mb = new MeshBuilder();
-    addRibbon(
-      mb,
-      nodes,
-      0,
-      10,
-      1,
-      (i) => i / 2,
-      (y) => y / 10,
-    );
+    addRibbon(mb, nodes, { y0: 0, y1: 10 }, { u: (i) => i / 2, v: (y) => y / 10 });
     const geo = mb.geometry();
     expect(geo.getAttribute('position').count).toBe(6);
     expect(geo.getIndex()?.count).toBe(12);
     expect(Array.from(geo.getAttribute('uv').array)).toEqual([0, 0, 0, 1, 0.5, 0, 0.5, 1, 1, 0, 1, 1]);
   });
 
-  it('faces along the node normals, or against them with sign -1', () => {
-    for (const sign of [1, -1] as const) {
+  it('faces along the node normals, or against them when inward', () => {
+    for (const inward of [false, true]) {
       const mb = new MeshBuilder();
-      addRibbon(
-        mb,
-        nodes.slice(0, 2),
-        0,
-        10,
-        sign,
-        () => 0,
-        () => 0,
-      );
-      for (const n of faceNormals(mb.geometry())) expect(Math.sign(n.z)).toBe(-sign);
+      addRibbon(mb, nodes.slice(0, 2), { y0: 0, y1: 10 }, { u: () => 0, v: () => 0, inward });
+      for (const n of faceNormals(mb.geometry())) expect(Math.sign(n.z)).toBe(inward ? 1 : -1);
     }
   });
 });

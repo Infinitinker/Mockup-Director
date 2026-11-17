@@ -38,7 +38,7 @@ describe('slabGeometry', () => {
   const profile: ProfilePt[] = [...edgeArc(0, 0.5, -1).reverse(), ...edgeArc(6, 0.5, 1)];
 
   it('reaches the outline and both faces, with unit normals', () => {
-    const geo = slabGeometry(70, 150, 9, profile, { start: true, end: true });
+    const geo = slabGeometry({ w: 70, h: 150, r: 9 }, profile, { start: true, end: true });
     expect(box(geo)).toEqual([-35, -75, 0, 35, 75, 6]);
     const nor = geo.getAttribute('normal');
     for (let i = 0; i < nor.count; i++) {
@@ -47,13 +47,13 @@ describe('slabGeometry', () => {
   });
 
   it('puts the start cap in its own material group', () => {
-    const geo = slabGeometry(70, 150, 9, profile, { start: true, end: true, startGroup: 1 });
+    const geo = slabGeometry({ w: 70, h: 150, r: 9 }, profile, { start: true, end: true, startGroup: 1 });
     expect(geo.groups.map((g) => g.materialIndex)).toEqual([0, 1, 0]);
-    expect(slabGeometry(70, 150, 9, profile, { start: false, end: true }).groups).toHaveLength(2);
+    expect(slabGeometry({ w: 70, h: 150, r: 9 }, profile, { start: false, end: true }).groups).toHaveLength(2);
   });
 
   it('winds every triangle to face along its normals', () => {
-    const geo = slabGeometry(40, 60, 6, profile, { start: true, end: true });
+    const geo = slabGeometry({ w: 40, h: 60, r: 6 }, profile, { start: true, end: true });
     const pos = geo.getAttribute('position');
     const nor = geo.getAttribute('normal');
     const idx = geo.getIndex()?.array ?? [];

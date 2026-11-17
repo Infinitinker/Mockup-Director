@@ -50,7 +50,7 @@ export function buildKeepCase(ctx: ModelContext, variant: KeepCaseVariant): THRE
 
   // Plastic body
   const body = new THREE.Mesh(
-    roundedSlab(roundedRect(-W / 2 + r, r, W / 2 - r, Hbody - r, rc - r, rc - r), T, r),
+    roundedSlab(roundedRect({ x: [-W / 2 + r, W / 2 - r], y: [r, Hbody - r] }, { top: rc - r, bottom: rc - r }), T, r),
     plasticMaterial(plastic),
   );
   body.name = 'case';
@@ -146,7 +146,10 @@ export function buildKeepCase(ctx: ModelContext, variant: KeepCaseVariant): THRE
       depthWrite: true,
     });
     // Same base outline as the body's top part, grown by an extra BAND_PROUD all round.
-    const bandBase = roundedRect(-W / 2 + r, yBand + r + ob, W / 2 - r, Hbody - r, rc - r, 0.6);
+    const bandBase = roundedRect(
+      { x: [-W / 2 + r, W / 2 - r], y: [yBand + r + ob, Hbody - r] },
+      { top: rc - r, bottom: 0.6 },
+    );
     const band = new THREE.Mesh(roundedSlab(bandBase, T + 2 * ob, r + ob), bandMat);
     band.name = 'band';
     band.castShadow = true;
@@ -159,16 +162,15 @@ export function buildKeepCase(ctx: ModelContext, variant: KeepCaseVariant): THRE
       const cy = (capLo + capHi) / 2;
       const ph = Math.min(7.5, (capHi - capLo) * 0.55);
       const pwE = Math.min(66, W * 0.48);
-      const ring = roundedRect(-pwE / 2, cy - ph / 2, pwE / 2, cy + ph / 2, ph / 2, ph / 2);
+      const ring = roundedRect(
+        { x: [-pwE / 2, pwE / 2], y: [cy - ph / 2, cy + ph / 2] },
+        { top: ph / 2, bottom: ph / 2 },
+      );
       const inset = 0.9;
       ring.holes.push(
         roundedRect(
-          -pwE / 2 + inset,
-          cy - ph / 2 + inset,
-          pwE / 2 - inset,
-          cy + ph / 2 - inset,
-          ph / 2 - inset,
-          ph / 2 - inset,
+          { x: [-pwE / 2 + inset, pwE / 2 - inset], y: [cy - ph / 2 + inset, cy + ph / 2 - inset] },
+          { top: ph / 2 - inset, bottom: ph / 2 - inset },
         ),
       );
       const emb = new THREE.ExtrudeGeometry(ring, {
@@ -239,10 +241,12 @@ export function buildKeepCase(ctx: ModelContext, variant: KeepCaseVariant): THRE
   const seams: Pt[][] = [];
   if (spec.band) {
     // On the band (which is BAND_PROUD further out) and on the body below it.
-    seams.push(openEdgeOutline(xr, Hbody - rc, rc, ob + seamOff, xStart, yBand + r + ob + 0.6));
+    seams.push(
+      openEdgeOutline({ xr, yTop: Hbody - rc, rc }, { offset: ob + seamOff, xStart, yStop: yBand + r + ob + 0.6 }),
+    );
     seams.push(openEdgeLine(W / 2 + seamOff, yBand, rc));
   } else {
-    seams.push(openEdgeOutline(xr, Hbody - rc, rc, seamOff, xStart, rc));
+    seams.push(openEdgeOutline({ xr, yTop: Hbody - rc, rc }, { offset: seamOff, xStart, yStop: rc }));
   }
   for (const s of seams) {
     const m = new THREE.Mesh(ribbon(s, 'xy', { width: [-seamHalf, seamHalf] }), seamMat);

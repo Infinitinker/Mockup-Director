@@ -78,13 +78,13 @@ export function buildJewelCase(ctx: ModelContext): THREE.Object3D {
   // Hinge strip ridges on the front, left edge.
   for (let i = 0; i < 5; i++) {
     const x = -69.2 + i * 1.45;
-    shell(boxGeo(x - 0.3, x + 0.3, 3, H - 3, Ly.lid1, Ly.ribTop), clearEdge);
+    shell(boxGeo({ x: [x - 0.3, x + 0.3], y: [3, H - 3], z: [Ly.lid1, Ly.ribTop] }), clearEdge);
   }
 
   // Top / bottom flanges of the lid (they wrap over the base).
   const kW = 7; // knuckle width (x)
-  shell(boxGeo(-W / 2 + kW, W / 2, H - 1.2, H, Ly.flange0, Ly.lid0), boxMats('y'));
-  shell(boxGeo(-W / 2 + kW, W / 2, 0, 1.2, Ly.flange0, Ly.lid0), boxMats('y'));
+  shell(boxGeo({ x: [-W / 2 + kW, W / 2], y: [H - 1.2, H], z: [Ly.flange0, Ly.lid0] }), boxMats('y'));
+  shell(boxGeo({ x: [-W / 2 + kW, W / 2], y: [0, 1.2], z: [Ly.flange0, Ly.lid0] }), boxMats('y'));
 
   // Hinge knuckles at the top-left and bottom-left corners + the pins they snap onto.
   const kr = Ly.knuckleR;
@@ -106,11 +106,19 @@ export function buildJewelCase(ctx: ModelContext): THREE.Object3D {
   // Booklet tabs: small clips at the right edge and under the hinge strip.
   for (const yc of [25, H - 25]) {
     shell(
-      boxGeo(CX + BOOKLET / 2 - 0.8, CX + BOOKLET / 2 + 2.8, yc - 5, yc + 5, Ly.booklet0 - 0.3, Ly.lid0),
+      boxGeo({
+        x: [CX + BOOKLET / 2 - 0.8, CX + BOOKLET / 2 + 2.8],
+        y: [yc - 5, yc + 5],
+        z: [Ly.booklet0 - 0.3, Ly.lid0],
+      }),
       boxMats('z'),
     );
     shell(
-      boxGeo(CX - BOOKLET / 2 - 2.2, CX - BOOKLET / 2 + 1.6, yc - 5, yc + 5, Ly.booklet0 - 0.3, Ly.lid0),
+      boxGeo({
+        x: [CX - BOOKLET / 2 - 2.2, CX - BOOKLET / 2 + 1.6],
+        y: [yc - 5, yc + 5],
+        z: [Ly.booklet0 - 0.3, Ly.lid0],
+      }),
       boxMats('z'),
     );
   }
@@ -123,7 +131,10 @@ export function buildJewelCase(ctx: ModelContext): THREE.Object3D {
     remapBoxFace(
       bGeo,
       4,
-      ...uvRect(BLEED, BLEED, BOOKLET, BOOKLET, BOOKLET_TEMPLATE.widthMm, BOOKLET_TEMPLATE.heightMm),
+      uvRect(
+        { x: BLEED, y: BLEED, w: BOOKLET, h: BOOKLET },
+        { width: BOOKLET_TEMPLATE.widthMm, height: BOOKLET_TEMPLATE.heightMm },
+      ),
     );
     bGeo.translate(CX, CY, (Ly.booklet0 + Ly.booklet1) / 2);
     const paperEdge = new THREE.MeshPhysicalMaterial({ color: '#f1efe9', roughness: 0.85 });
@@ -138,18 +149,18 @@ export function buildJewelCase(ctx: ModelContext): THREE.Object3D {
   const trayOrder = trayIsSeeThrough ? 1 : 0;
   if (slim) {
     // One-piece base = tray material: back plate (full size) + tray body between the flanges.
-    const back = new THREE.Mesh(boxGeo(-W / 2, W / 2, 0, H, -half, Ly.backPlateFront), trayMat);
+    const back = new THREE.Mesh(boxGeo({ x: [-W / 2, W / 2], y: [0, H], z: [-half, Ly.backPlateFront] }), trayMat);
     back.renderOrder = trayOrder;
     root.add(back);
     // The tray starts 0.1 mm in from the hinge side: at exactly x = -W/2 its rim wall would be
     // coplanar with the clear hinge knuckles' outer wall and z-fight there (speckles on the hinge).
-    root.add(buildTray(trayMat, -W / 2 + 0.1, W / 2, 1.2, H - 1.2, Ly, trayOrder));
+    root.add(buildTray(trayMat, { x: [-W / 2 + 0.1, W / 2], y: [1.2, H - 1.2] }, Ly, { renderOrder: trayOrder }));
   } else {
     // Clear base shell: back plate + left/right spine walls (the inlay spines show through them).
-    shell(boxGeo(-W / 2, W / 2, 0, H, -half, Ly.backPlateFront), boxMats('z'), 'base-back');
-    shell(boxGeo(W / 2 - 1.6, W / 2, 1.2, H - 1.2, Ly.backPlateFront, Ly.booklet1), boxMats('x'));
-    shell(boxGeo(-W / 2, -W / 2 + 1.6, 1.2, H - 1.2, Ly.backPlateFront, Ly.booklet1), boxMats('x'));
-    root.add(buildTray(trayMat, -68.7, 68.7, 1.5, H - 1.5, Ly, trayOrder));
+    shell(boxGeo({ x: [-W / 2, W / 2], y: [0, H], z: [-half, Ly.backPlateFront] }), boxMats('z'), 'base-back');
+    shell(boxGeo({ x: [W / 2 - 1.6, W / 2], y: [1.2, H - 1.2], z: [Ly.backPlateFront, Ly.booklet1] }), boxMats('x'));
+    shell(boxGeo({ x: [-W / 2, -W / 2 + 1.6], y: [1.2, H - 1.2], z: [Ly.backPlateFront, Ly.booklet1] }), boxMats('x'));
+    root.add(buildTray(trayMat, { x: [-68.7, 68.7], y: [1.5, H - 1.5] }, Ly, { renderOrder: trayOrder }));
   }
 
   // Inlay (tray card)
@@ -169,7 +180,12 @@ export function buildJewelCase(ctx: ModelContext): THREE.Object3D {
     const xb = INLAY_BACK / 2;
     const yc = CY;
 
-    const backGeo = facingPlane(INLAY_BACK, INLAY_H, '-z', uvRect(X_FOLD_L, BLEED, INLAY_BACK, INLAY_H, IW, IH));
+    const backGeo = facingPlane(
+      INLAY_BACK,
+      INLAY_H,
+      '-z',
+      uvRect({ x: X_FOLD_L, y: BLEED, w: INLAY_BACK, h: INLAY_H }, { width: IW, height: IH }),
+    );
     backGeo.translate(0, yc, Ly.inlayZ);
     const backMesh = new THREE.Mesh(backGeo, outer);
     backMesh.name = 'inlay-back';
@@ -182,10 +198,20 @@ export function buildJewelCase(ctx: ModelContext): THREE.Object3D {
       const zc = Ly.inlayZ + INLAY_SPINE / 2;
       const xs = xb + 0.05;
       // Template LEFT spine → case right side (+X); u runs front (+Z) → fold (back).
-      const rightSide = facingPlane(INLAY_SPINE, INLAY_H, '+x', uvRect(BLEED, BLEED, INLAY_SPINE, INLAY_H, IW, IH));
+      const rightSide = facingPlane(
+        INLAY_SPINE,
+        INLAY_H,
+        '+x',
+        uvRect({ x: BLEED, y: BLEED, w: INLAY_SPINE, h: INLAY_H }, { width: IW, height: IH }),
+      );
       rightSide.translate(xs, yc, zc);
       // Template RIGHT spine → hinge side (-X); u runs fold (back) → front (+Z).
-      const leftSide = facingPlane(INLAY_SPINE, INLAY_H, '-x', uvRect(X_FOLD_R, BLEED, INLAY_SPINE, INLAY_H, IW, IH));
+      const leftSide = facingPlane(
+        INLAY_SPINE,
+        INLAY_H,
+        '-x',
+        uvRect({ x: X_FOLD_R, y: BLEED, w: INLAY_SPINE, h: INLAY_H }, { width: IW, height: IH }),
+      );
       leftSide.translate(-xs, yc, zc);
       const r = new THREE.Mesh(rightSide, outer);
       r.name = 'inlay-spine-right';

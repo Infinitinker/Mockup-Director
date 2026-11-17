@@ -156,7 +156,7 @@ export function buildBook(ctx: ModelContext, kind: BookKind): THREE.Object3D {
     // runs back fore-edge -> spine -> front fore-edge, i.e. left -> right as seen from outside on
     // every face (back seen from behind, spine from the left, front from the front), and y = 0 is
     // the image bottom, so no face is mirrored or upside-down.
-    addRibbon(mb, slice, 0, Hc, 1, (i) => U(slice[i].s), V);
+    addRibbon(mb, slice, { y0: 0, y1: Hc }, { u: (i) => U(slice[i].s), v: V });
 
     // Board edges at the top (+Y) and bottom (-Y): the artwork continues over the edge into the
     // bleed (as the real cover sheet turns over the boards).
@@ -189,8 +189,8 @@ export function buildBook(ctx: ModelContext, kind: BookKind): THREE.Object3D {
     }
 
     // Fore-edge faces of the boards (artwork continues into the side bleed).
-    if (frontForeEdge) addRibbon(mb, En, 0, Hc, 1, (j) => U(sE(j)), V);
-    if (backForeEdge) addRibbon(mb, Bn, 0, Hc, 1, (j) => U(sB(j)), V);
+    if (frontForeEdge) addRibbon(mb, En, { y0: 0, y1: Hc }, { u: (j) => U(sE(j)), v: V });
+    if (backForeEdge) addRibbon(mb, Bn, { y0: 0, y1: Hc }, { u: (j) => U(sB(j)), v: V });
 
     const mesh = new THREE.Mesh(mb.geometry(), mat);
     mesh.name = name;
@@ -232,15 +232,7 @@ export function buildBook(ctx: ModelContext, kind: BookKind): THREE.Object3D {
   {
     const mb = new MeshBuilder();
     const nodes: PNode[] = [{ ...Bn[0], nx: 0, nz: -1 }, ...I, { ...En[En.length - 1], nx: 0, nz: 1 }];
-    addRibbon(
-      mb,
-      nodes,
-      0,
-      Hc,
-      -1,
-      () => 0,
-      () => 0,
-    );
+    addRibbon(mb, nodes, { y0: 0, y1: Hc }, { u: () => 0, v: () => 0, inward: true });
     const endpaper = new THREE.MeshStandardMaterial({
       color: kind === 'hard' ? '#efeadf' : '#f4f3ef',
       roughness: 0.85,

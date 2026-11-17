@@ -58,11 +58,8 @@ function buildBrowser(ctx: ModelContext): THREE.Object3D {
   // v bottom -> top seen from +Z -> upright, not mirrored.
   const barGeo = faceStrip(
     xs,
-    (x) => top - cornerDrop(x, hw, rc),
-    () => split,
-    0,
-    1,
-    [-hw, split, hw, top],
+    { top: (x) => top - cornerDrop(x, hw, rc), bottom: () => split },
+    { z: 0, facing: 'front', uvRect: [-hw, split, hw, top] },
   );
   bendGeometry(barGeo, rho);
   const barTex = chromeTexture(2 * hw, barH, pal, str(p, 'buttons', 'color'), str(p, 'address', 'example.com'));
@@ -74,11 +71,8 @@ function buildBrowser(ctx: ModelContext): THREE.Object3D {
   // u left -> right, v bottom -> top seen from +Z -> upright, not mirrored.
   const contentGeo = faceStrip(
     xs,
-    () => split,
-    (x) => bot + cornerDrop(x, hw, rc),
-    0,
-    1,
-    [-hw, bot, hw, split],
+    { top: () => split, bottom: (x) => bot + cornerDrop(x, hw, rc) },
+    { z: 0, facing: 'front', uvRect: [-hw, bot, hw, split] },
   );
   bendGeometry(contentGeo, rho);
   const content = new THREE.Mesh(contentGeo, artMaterial(ctx.getTexture('screen'), finish, glow));

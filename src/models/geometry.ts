@@ -58,15 +58,13 @@ export function remapUVs(
 }
 
 /**
- * Planar UV projection: u from the vertex's `uAxis` coordinate, v from `vAxis`, normalized over
- * the given ranges, then mapped into [u0,u1] x [v0,v1]. Handy for ExtrudeGeometry caps.
+ * Planar UV projection: u from the vertex's coordinate on the `u` axis, v from the `v` axis,
+ * normalized over the given ranges, then mapped into [u0,u1] x [v0,v1]. Handy for ExtrudeGeometry caps.
  */
 export function planarUVs(
   geo: THREE.BufferGeometry,
-  uAxis: 'x' | 'y' | 'z',
-  vAxis: 'x' | 'y' | 'z',
-  uRange: [number, number],
-  vRange: [number, number],
+  { u: uAxis, v: vAxis }: { u: 'x' | 'y' | 'z'; v: 'x' | 'y' | 'z' },
+  { u: uRange, v: vRange }: { u: [number, number]; v: [number, number] },
   rect: [number, number, number, number] = [0, 0, 1, 1],
 ): THREE.BufferGeometry {
   const pos = geo.getAttribute('position') as THREE.BufferAttribute;

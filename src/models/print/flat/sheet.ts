@@ -60,27 +60,23 @@ function edgeFromOutline(outline: THREE.Vector2[], t: number): THREE.BufferGeome
 
 /**
  * Flat card / sheet w x h x t with rounded corners r, centered on the origin, front facing +Z.
- * `frontRect` / `backRect` give the image area mapped onto the trim of each face.
+ * `front` / `back` give the image area mapped onto the trim of each face.
  */
 export function flatSheetGeometries(
-  w: number,
-  h: number,
-  t: number,
-  r: number,
-  frontRect: UVRect,
-  backRect: UVRect,
+  { w, h, t, r }: { w: number; h: number; t: number; r: number },
+  { front: frontRect, back: backRect }: { front: UVRect; back: UVRect },
 ): SheetGeometries {
   const shape = roundedRectShape(w, h, r);
   const segs = 8;
   // FRONT (+Z): u grows with +x, v with +y -> upright and not mirrored when seen from the front.
   const front = new THREE.ShapeGeometry(shape, segs);
-  planarUVs(front, 'x', 'y', [-w / 2, w / 2], [-h / 2, h / 2], frontRect);
+  planarUVs(front, { u: 'x', v: 'y' }, { u: [-w / 2, w / 2], v: [-h / 2, h / 2] }, frontRect);
   front.translate(0, 0, t / 2);
   // BACK (-Z): the shape turned around the vertical axis (like a book page). Seen from behind the
   // viewer's right is -X, so u runs from x = +w/2 to -w/2; v still grows with +y -> reads normally.
   const back = new THREE.ShapeGeometry(shape, segs);
   back.rotateY(Math.PI);
-  planarUVs(back, 'x', 'y', [w / 2, -w / 2], [-h / 2, h / 2], backRect);
+  planarUVs(back, { u: 'x', v: 'y' }, { u: [w / 2, -w / 2], v: [-h / 2, h / 2] }, backRect);
   back.translate(0, 0, -t / 2);
   return { front, back, edge: edgeFromOutline(shape.getPoints(segs), t) };
 }
@@ -91,15 +87,12 @@ const MAX_BEND = deg(45);
 /**
  * Sheet w x h x t (square corners) bent along its LONG edge into a cylindrical arc: `bend` 0..1,
  * 0 = flat. The front is the concave side, so a sheet lying flat lifts its ends a little (like a
- * freshly unpacked flyer). Arc length is preserved, so the artwork is not stretched.
+ * freshly unpacked flyer). Arc length is preserved, so the artwork is not stretched. `front` / `back`
+ * give the image area mapped onto each face.
  */
 export function bentSheetGeometries(
-  w: number,
-  h: number,
-  t: number,
-  bend: number,
-  frontRect: UVRect,
-  backRect: UVRect,
+  { w, h, t, bend }: { w: number; h: number; t: number; bend: number },
+  { front: frontRect, back: backRect }: { front: UVRect; back: UVRect },
 ): SheetGeometries {
   const longY = h >= w;
   const len = longY ? h : w;

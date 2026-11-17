@@ -81,10 +81,8 @@ const LEAN = deg(12);
 export function arrange(
   make: () => THREE.Object3D,
   arrangement: Arrangement,
-  w: number,
-  h: number,
-  t: number,
-  count: number,
+  { w, h, t }: { w: number; h: number; t: number },
+  { count }: { count: number },
 ): THREE.Group {
   const root = new THREE.Group();
   const lay = ({ flipped = false }: { flipped?: boolean } = {}) => {

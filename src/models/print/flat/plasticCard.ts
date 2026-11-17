@@ -162,7 +162,7 @@ export const plasticCardModel: ModelDefinition = {
     const f = finishOf(p, PLASTIC_FINISH, 'gloss');
     const core = str(p, 'coreColor', '#f3f3f0');
     const rect = trimRect(w, h);
-    const geos = flatSheetGeometries(w, h, t, r, rect, rect);
+    const geos = flatSheetGeometries({ w, h, t, r }, { front: rect, back: rect });
     const mats: SheetMaterials = {
       front: printedMat(ctx.getTexture('front'), f),
       back: ctx.hasArtwork('back') ? printedMat(ctx.getTexture('back'), f) : solidMat(core, f),
@@ -198,7 +198,12 @@ export const plasticCardModel: ModelDefinition = {
       if (stripe) g.add(stripe.clone());
       return g;
     };
-    const root = arrange(make, arrangementOf(p, CARD_ARRANGEMENTS, 'flat'), w, h, t, num(p, 'stackCount', 5));
+    const root = arrange(
+      make,
+      arrangementOf(p, CARD_ARRANGEMENTS, 'flat'),
+      { w, h, t },
+      { count: num(p, 'stackCount', 5) },
+    );
     return finishRoot(root, 'Plastic card');
   },
 };

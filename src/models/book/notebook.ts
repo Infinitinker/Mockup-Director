@@ -67,7 +67,11 @@ function buildNotebook(ctx: ModelContext): THREE.Object3D {
     const geo = new THREE.ExtrudeGeometry(coverShape, { depth: tc, bevelEnabled: false, curveSegments: 6 });
     // Planar artwork mapping over the trim + bleed. Front (seen from +Z): u grows with x, v with y.
     // Back (seen from -Z): u grows with -x so the image reads normally from behind; v with y.
-    planarUVs(geo, 'x', 'y', flipU ? [W / 2 + b, -W / 2 - b] : [-W / 2 - b, W / 2 + b], [-H / 2 - b, H / 2 + b]);
+    planarUVs(
+      geo,
+      { u: 'x', v: 'y' },
+      { u: flipU ? [W / 2 + b, -W / 2 - b] : [-W / 2 - b, W / 2 + b], v: [-H / 2 - b, H / 2 + b] },
+    );
     // Front: the outer face is the lid at z = tc; back: the lid at z = 0 (before translation).
     outerLidOnly(geo, tc, side);
     return geo;

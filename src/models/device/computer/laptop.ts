@@ -140,8 +140,8 @@ function buildLaptop(ctx: ModelContext): THREE.Object3D {
   const wellCz = wellBack + kbH / 2;
   const bB = 1.5; // base edge rounding
   // Base outline in the XY plane (shape y = -world z), extruded 0..baseT along Z, then laid flat.
-  const baseShape = rrShape(0, 0, W - 2 * bB, D - 2 * bB, corner - bB);
-  baseShape.holes.push(rrShape(0, -wellCz, kbW, kbH, 3));
+  const baseShape = rrShape({ cx: 0, cy: 0, w: W - 2 * bB, h: D - 2 * bB, r: corner - bB });
+  baseShape.holes.push(rrShape({ cx: 0, cy: -wellCz, w: kbW, h: kbH, r: 3 }));
   const baseGeo = slab(baseShape, 0, baseT, bB, { curveSegments: 10 });
   baseGeo.rotateX(-Math.PI / 2);
   const base = new THREE.Mesh(baseGeo, bodyMat);
@@ -177,7 +177,7 @@ function buildLaptop(ctx: ModelContext): THREE.Object3D {
   // Touchpad: flush glass-like panel centered between the keyboard and the front edge.
   const [tpW, tpH] = s.pad;
   const tpCz = (wellBack + kbH + D / 2) / 2;
-  const tpGeo = new THREE.ShapeGeometry(rrShape(0, -tpCz, tpW, tpH, 6), 10);
+  const tpGeo = new THREE.ShapeGeometry(rrShape({ cx: 0, cy: -tpCz, w: tpW, h: tpH, r: 6 }), 10);
   tpGeo.rotateX(-Math.PI / 2);
   tpGeo.translate(0, baseT + 0.02, 0);
   const tp = new THREE.Mesh(
@@ -194,8 +194,8 @@ function buildLaptop(ctx: ModelContext): THREE.Object3D {
   );
   tp.name = 'touchpad';
   root.add(tp);
-  const ringShape = rrShape(0, -tpCz, tpW + 0.8, tpH + 0.8, 6.4);
-  ringShape.holes.push(rrShape(0, -tpCz, tpW, tpH, 6));
+  const ringShape = rrShape({ cx: 0, cy: -tpCz, w: tpW + 0.8, h: tpH + 0.8, r: 6.4 });
+  ringShape.holes.push(rrShape({ cx: 0, cy: -tpCz, w: tpW, h: tpH, r: 6 }));
   const ringGeo = new THREE.ShapeGeometry(ringShape, 10);
   ringGeo.rotateX(-Math.PI / 2);
   ringGeo.translate(0, baseT + 0.015, 0);
@@ -238,7 +238,7 @@ function buildLaptop(ctx: ModelContext): THREE.Object3D {
   }
 
   // Generic ports on the side walls (stadium shapes), faces point outwards (±X).
-  const portShape = rrShape(0, 0, 8.4, 2.8, 1.4);
+  const portShape = rrShape({ cx: 0, cy: 0, w: 8.4, h: 2.8, r: 1.4 });
   const portSpots: [number, number][] = [
     [-1, -D / 2 + 34],
     [-1, -D / 2 + 48],
@@ -300,7 +300,10 @@ function buildLaptop(ctx: ModelContext): THREE.Object3D {
   lid.add(hinge);
 
   const rim = bL + 0.5;
-  const glassGeo = new THREE.ShapeGeometry(rrShape(0, lidH / 2, W - 2 * rim, lidH - 2 * rim, corner - rim), 10);
+  const glassGeo = new THREE.ShapeGeometry(
+    rrShape({ cx: 0, cy: lidH / 2, w: W - 2 * rim, h: lidH - 2 * rim, r: corner - rim }),
+    10,
+  );
   glassGeo.translate(0, 0, 0.04);
   const glass = new THREE.Mesh(glassGeo, bezelMaterial(ctx));
   glass.name = 'bezel';

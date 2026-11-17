@@ -124,9 +124,14 @@ export const postcardModel: ModelDefinition = {
       back = printedMat(genericPostcardBack(w, h, paper), f);
       backRect = FULL_RECT;
     } else back = solidMat(paper, f);
-    const geos = flatSheetGeometries(w, h, t, r, rect, backRect);
+    const geos = flatSheetGeometries({ w, h, t, r }, { front: rect, back: backRect });
     const mats: SheetMaterials = { front: printedMat(ctx.getTexture('front'), f), back, edge: edgeMat(paper) };
-    const root = arrange(() => sheetMeshes(geos, mats), arrangementOf(p, POSTCARD_ARRANGEMENTS, 'flat'), w, h, t, 1);
+    const root = arrange(
+      () => sheetMeshes(geos, mats),
+      arrangementOf(p, POSTCARD_ARRANGEMENTS, 'flat'),
+      { w, h, t },
+      { count: 1 },
+    );
     return finishRoot(root, 'Postcard');
   },
 };

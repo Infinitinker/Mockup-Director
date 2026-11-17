@@ -63,16 +63,15 @@ export function edgeArc(zFace: number, e: number, dir: 1 | -1, steps = 6): Profi
 
 /**
  * Sweep a profile around a rounded-rectangle outline (w x h, corner radius r) and optionally close
- * the first / last profile ring with a flat cap. Normals are analytic (smooth along curved parts),
- * the winding of every band is checked against them so faces always point outwards.
+ * the first / last profile ring with a flat cap. Each corner has CORNER_SEGS segments unless
+ * `cornerSegments` is given. Normals are analytic (smooth along curved parts), the winding of every
+ * band is checked against them so faces always point outwards.
  */
 export function slabGeometry(
-  w: number,
-  h: number,
-  r: number,
+  { w, h, r }: { w: number; h: number; r: number },
   profile: ProfilePt[],
   caps: { start: boolean; end: boolean; startGroup?: number },
-  segs = CORNER_SEGS,
+  { cornerSegments: segs = CORNER_SEGS }: { cornerSegments?: number } = {},
 ): THREE.BufferGeometry {
   const pos: number[] = [];
   const nor: number[] = [];
@@ -177,5 +176,5 @@ export function roundedShape(w: number, h: number, r: number): THREE.Shape {
 export function buttonGeometry(len: number, bw: number, prot: number): THREE.BufferGeometry {
   const e = Math.min(0.3, prot * 0.7);
   const profile: ProfilePt[] = [{ d: 0, z: -0.4, a: 0 }, ...edgeArc(prot, e, 1, 4)];
-  return slabGeometry(bw, len, bw / 2 - 0.02, profile, { start: false, end: true }, 8);
+  return slabGeometry({ w: bw, h: len, r: bw / 2 - 0.02 }, profile, { start: false, end: true }, { cornerSegments: 8 });
 }

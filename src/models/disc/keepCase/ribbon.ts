@@ -41,7 +41,11 @@ class PathBuilder {
     return this;
   }
 
-  arc(ca: number, cb: number, r: number, a0: number, a1: number, segs: number): this {
+  /** Circular arc around (ca, cb) from angle `from` to `to`, in `segments` steps. */
+  arc(
+    { ca, cb, r }: { ca: number; cb: number; r: number },
+    { from: a0, to: a1, segments: segs }: { from: number; to: number; segments: number },
+  ): this {
     for (let i = 0; i <= segs; i++) {
       const t = a0 + ((a1 - a0) * i) / segs;
       const c = Math.cos(t);
@@ -148,9 +152,9 @@ export function crossSection(W: number, T: number, r: number, off: number, halfL
   return new PathBuilder()
     .moveTo(xc + run, -T / 2 - off, 0, -1)
     .lineTo(xc, -T / 2 - off)
-    .arc(xc, -zc, rr, -Math.PI / 2, -Math.PI, ARC_SEGS)
+    .arc({ ca: xc, cb: -zc, r: rr }, { from: -Math.PI / 2, to: -Math.PI, segments: ARC_SEGS })
     .lineTo(xc - rr, zc)
-    .arc(xc, zc, rr, Math.PI, Math.PI / 2, ARC_SEGS)
+    .arc({ ca: xc, cb: zc, r: rr }, { from: Math.PI, to: Math.PI / 2, segments: ARC_SEGS })
     .lineTo(xc + run, T / 2 + off).pts;
 }
 
@@ -160,23 +164,19 @@ export function halfLenTo(W: number, T: number, r: number, off: number, xEnd: nu
 }
 
 /**
- * Front-view (XY) outline at distance `off` outside a rounded-rectangle outline whose corner
- * centers are (±xr, yTop) / (±xr, yBot) with radius rc. Clockwise from the top edge near the
- * spine (x = xStart), over the top-right corner and down the open edge to y = yStop.
+ * Front-view (XY) outline at distance `offset` outside a rounded-rectangle outline whose top-right
+ * corner center is (xr, yTop) with radius rc. Clockwise from the top edge near the spine
+ * (x = xStart), over the top-right corner and down the open edge to y = yStop.
  */
 export function openEdgeOutline(
-  xr: number,
-  yTop: number,
-  rc: number,
-  off: number,
-  xStart: number,
-  yStop: number,
+  { xr, yTop, rc }: { xr: number; yTop: number; rc: number },
+  { offset: off, xStart, yStop }: { offset: number; xStart: number; yStop: number },
 ): Pt[] {
   const r = rc + off;
   return new PathBuilder()
     .moveTo(xStart, yTop + r, 0, 1)
     .lineTo(xr, yTop + r)
-    .arc(xr, yTop, r, Math.PI / 2, 0, ARC_SEGS)
+    .arc({ ca: xr, cb: yTop, r }, { from: Math.PI / 2, to: 0, segments: ARC_SEGS })
     .lineTo(xr + r, yStop).pts;
 }
 

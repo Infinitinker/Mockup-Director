@@ -43,8 +43,14 @@ export const PALETTES: Record<'light' | 'dark', ChromePalette> = {
 /** Muted generic red / amber / green window buttons. */
 const BUTTON_COLORS: [string, string, string] = ['#e5695e', '#e8b64c', '#5fbd65'];
 
-/** Rounded-rectangle path (CanvasRenderingContext2D.roundRect needs Safari 16+). */
-function roundRectPath(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+/**
+ * Rounded-rectangle path from its top-left corner (x, y), size w × h and corner radius r
+ * (CanvasRenderingContext2D.roundRect needs Safari 16+).
+ */
+function roundRectPath(
+  g: CanvasRenderingContext2D,
+  { x, y, w, h, r }: { x: number; y: number; w: number; h: number; r: number },
+): void {
   const rr = Math.max(0, Math.min(r, w / 2, h / 2));
   g.beginPath();
   g.moveTo(x + rr, y);
@@ -125,7 +131,7 @@ export function chromeTexture(
       if (pw > u) {
         const ph = u * 0.58;
         const pl = clamp((wPx - pw) / 2, x + u * 0.2, right - pw);
-        roundRectPath(g, pl, cy - ph / 2, pw, ph, ph / 2);
+        roundRectPath(g, { x: pl, y: cy - ph / 2, w: pw, h: ph, r: ph / 2 });
         g.fillStyle = pal.pill;
         g.fill();
         g.lineWidth = Math.max(1.5, u * 0.018);
@@ -153,7 +159,7 @@ export function chromeTexture(
           g.arc(lx, cy - u * 0.03, lockW * 0.32, Math.PI, 0);
           g.stroke();
           g.fillStyle = pal.icon;
-          roundRectPath(g, start, cy - u * 0.03, lockW, u * 0.13, u * 0.025);
+          roundRectPath(g, { x: start, y: cy - u * 0.03, w: lockW, h: u * 0.13, r: u * 0.025 });
           g.fill();
           g.fillStyle = pal.text;
           g.textAlign = 'left';

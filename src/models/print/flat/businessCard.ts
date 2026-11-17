@@ -73,7 +73,7 @@ export const businessCardModel: ModelDefinition = {
     const f = finishOf(p, PAPER_FINISH, 'matte');
     const paper = str(p, 'paperColor', '#f7f6f2');
     const rect = trimRect(w, h);
-    const geos = flatSheetGeometries(w, h, t, r, rect, rect);
+    const geos = flatSheetGeometries({ w, h, t, r }, { front: rect, back: rect });
     const mats: SheetMaterials = {
       front: printedMat(ctx.getTexture('front'), f),
       back: ctx.hasArtwork('back') ? printedMat(ctx.getTexture('back'), f) : solidMat(paper, f),
@@ -82,10 +82,8 @@ export const businessCardModel: ModelDefinition = {
     const root = arrange(
       () => sheetMeshes(geos, mats),
       arrangementOf(p, CARD_ARRANGEMENTS, 'flat'),
-      w,
-      h,
-      t,
-      num(p, 'stackCount', 6),
+      { w, h, t },
+      { count: num(p, 'stackCount', 6) },
     );
     return finishRoot(root, 'Business card');
   },

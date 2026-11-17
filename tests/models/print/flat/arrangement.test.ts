@@ -44,7 +44,7 @@ describe('arrangementParam and arrangementOf', () => {
 
 describe('arrange', () => {
   it('lays one item flat, front up, on the floor', () => {
-    const box = boxOf(arrange(card, 'flat', W, H, T, 1));
+    const box = boxOf(arrange(card, 'flat', { w: W, h: H, t: T }, { count: 1 }));
     expect(box.min.y).toBeCloseTo(0, 6);
     expect(box.max.y).toBeCloseTo(T, 6);
     expect(box.max.x - box.min.x).toBeCloseTo(W, 4);
@@ -52,16 +52,16 @@ describe('arrange', () => {
   });
 
   it('stands one item leaning back', () => {
-    const root = arrange(card, 'leaning', W, H, T, 1);
+    const root = arrange(card, 'leaning', { w: W, h: H, t: T }, { count: 1 });
     expect(root.children).toHaveLength(1);
     expect(root.children[0].rotation.x).toBeCloseTo(-THREE.MathUtils.degToRad(12), 9);
   });
 
   it('stacks 2 to 12 items the same way on every build, the top one square', () => {
-    expect(arrange(card, 'stack', W, H, T, 1).children).toHaveLength(2);
-    expect(arrange(card, 'stack', W, H, T, 40).children).toHaveLength(12);
-    const a = arrange(card, 'stack', W, H, T, 5);
-    const b = arrange(card, 'stack', W, H, T, 5);
+    expect(arrange(card, 'stack', { w: W, h: H, t: T }, { count: 1 }).children).toHaveLength(2);
+    expect(arrange(card, 'stack', { w: W, h: H, t: T }, { count: 40 }).children).toHaveLength(12);
+    const a = arrange(card, 'stack', { w: W, h: H, t: T }, { count: 5 });
+    const b = arrange(card, 'stack', { w: W, h: H, t: T }, { count: 5 });
     expect(a.children).toHaveLength(5);
     const places = (r: THREE.Object3D) => r.children.map((c) => [...c.position.toArray(), c.rotation.y]);
     expect(places(a)).toEqual(places(b));
@@ -72,7 +72,7 @@ describe('arrange', () => {
   });
 
   it('lays a pair side by side without overlap, the second turned over', () => {
-    const root = arrange(card, 'pair', W, H, T, 1);
+    const root = arrange(card, 'pair', { w: W, h: H, t: T }, { count: 1 });
     const [left, right] = root.children.map(boxOf);
     expect(left.max.x).toBeLessThan(right.min.x);
     for (const b of [left, right]) expect(b.min.y).toBeCloseTo(0, 6);

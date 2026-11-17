@@ -34,11 +34,8 @@ describe('faceStrip', () => {
   it('spans its UV rectangle upright, facing the side it is told', () => {
     const geo = faceStrip(
       [-10, 0, 10],
-      () => 5,
-      () => -5,
-      0,
-      1,
-      [-10, -5, 10, 5],
+      { top: () => 5, bottom: () => -5 },
+      { z: 0, facing: 'front', uvRect: [-10, -5, 10, 5] },
     );
     const uv = geo.getAttribute('uv');
     expect([uv.getX(0), uv.getY(0), uv.getX(5), uv.getY(5)]).toEqual([0, 0, 1, 1]);
@@ -51,11 +48,8 @@ describe('faceStrip', () => {
 
     const back = faceStrip(
       [-10, 0, 10],
-      () => 5,
-      () => -5,
-      -2,
-      -1,
-      [-10, -5, 10, 5],
+      { top: () => 5, bottom: () => -5 },
+      { z: -2, facing: 'back', uvRect: [-10, -5, 10, 5] },
     );
     const backIdx = back.getIndex()?.array ?? [];
     triangle.setFromAttributeAndIndices(back.getAttribute('position'), backIdx[0], backIdx[1], backIdx[2]);
@@ -66,7 +60,7 @@ describe('faceStrip', () => {
 
 describe('sideWall', () => {
   it('runs round the outline from the front to the back', () => {
-    const geo = sideWall(50, 30, 6, 2, 1, 4);
+    const geo = sideWall({ halfW: 50, halfH: 30, r: 6, t: 2, e: 1 }, { midSegments: 4 });
     geo.computeBoundingBox();
     const b = geo.boundingBox as THREE.Box3;
     expect(b.min.toArray().map((v) => +v.toFixed(5))).toEqual([-50, -30, -2]);
@@ -74,7 +68,7 @@ describe('sideWall', () => {
   });
 
   it('makes a straight wall when the edges are not rounded', () => {
-    const geo = sideWall(50, 30, 6, 2, 0, 1);
+    const geo = sideWall({ halfW: 50, halfH: 30, r: 6, t: 2, e: 0 }, { midSegments: 1 });
     const nor = geo.getAttribute('normal');
     for (let i = 0; i < nor.count; i++) expect(nor.getZ(i)).toBe(0);
   });
