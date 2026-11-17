@@ -110,7 +110,7 @@ describe('buildBatchItems', () => {
     expect(chosen.map((i) => i.label)).toEqual([VIEW_PRESETS[1].label]);
   });
 
-  it('renders the current view with the project’s camera and each preset like the view action', async () => {
+  it('renders the current view with the project’s camera and each preset like the view command', async () => {
     const s = turnedDocument();
     const before = structuredClone(s.scene);
     const items = buildBatchItems(s, { mode: 'views', views: allViews() }, noReader);

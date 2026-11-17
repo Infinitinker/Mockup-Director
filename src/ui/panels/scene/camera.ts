@@ -123,7 +123,7 @@ export function cameraSection(ctx: AppContext, add: AddControl): HTMLElement {
         class: 'btn btn-small',
         text: 'Reset view',
         attrs: { type: 'button' },
-        on: { click: () => ctx.actions.resetView() },
+        on: { click: () => ctx.commands.resetView() },
       }),
     ),
   ]);

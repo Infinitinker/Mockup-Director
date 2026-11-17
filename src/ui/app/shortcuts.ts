@@ -17,7 +17,7 @@ export function installShortcuts(ctx: AppContext): () => void {
     if (document.querySelector('.modal-backdrop:not(.closing)')) return;
     const mod = isMac ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey;
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    const a = ctx.actions;
+    const a = ctx.commands;
 
     if (e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'Tab' || e.key === 'PageDown' || e.key === 'PageUp')) {
       e.preventDefault();

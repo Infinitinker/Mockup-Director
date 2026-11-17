@@ -58,7 +58,7 @@ A parameter is one setting in the Model tab. Every kind has these fields:
 - Lengths are in millimeters, angles in degrees, percentages from 0 to 100 (the model divides by 100 itself, as `discOffset` in `composites/compose.ts` does).
 - Parameters are grouped by `group`, in the order each group first appears; parameters without a group go into a General section. Groups match by their text, so define a group once (`const G_DIM = 'Dimensions'`) and reuse it.
 - Values are checked wherever they come from (`sanitizeParam` in `src/models/params.ts`): a number outside `min`..`max` is clamped, a select value that is not an option, a color that is not `#rrggbb`, or a value of the wrong type is dropped and the default used instead.
-- When the user switches to a model they have not changed yet, artwork and parameter values carry over from the previous model wherever the slot or parameter ID is the same (`selectModel` in `src/ui/app/actions/model.ts`). Use the same ID for the same meaning: `width`, `front`, `finish`.
+- When the user switches to a model they have not changed yet, artwork and parameter values carry over from the previous model wherever the slot or parameter ID is the same (`selectModel` in `src/ui/app/commands/model.ts`). Use the same ID for the same meaning: `width`, `front`, `finish`.
 
 Helpers that create parameters:
 

@@ -33,7 +33,7 @@ export function createAnimationProgress(ctx: AppContext): {
     class: 'btn anim-cancel',
     text: 'Cancel',
     attrs: { type: 'button' },
-    on: { click: () => ctx.actions.cancelAnimation() },
+    on: { click: () => ctx.commands.cancelAnimation() },
   });
   const el = progress.el;
   el.append(cancelBtn);

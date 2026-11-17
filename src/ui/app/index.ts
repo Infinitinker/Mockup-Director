@@ -1,5 +1,5 @@
 /**
- * Starts the app: creates the store and the open tabs, the 3D preview, the session keeper and the actions, builds
+ * Starts the app: creates the store and the open tabs, the 3D preview, the session keeper and the commands, builds
  * the layout and wires them together. Every open project is a tab (../../tabs); the store works on the
  * active one, and the whole set of tabs is autosaved as a session (./sessionKeeper).
  */
@@ -11,12 +11,12 @@ import { inDesktopApp } from '../../platform/files';
 import { handleOpenedFiles } from '../../platform/opened';
 import { isMac } from '../../platform/system';
 import { setWindowTitle } from '../../platform/window';
-import { createArtworkActions } from './actions/artwork';
-import { createRenderActions } from './actions/rendering';
-import { createModelActions } from './actions/model';
-import { createProjectActions } from './actions/projects';
-import { createViewActions } from './actions/view';
-import type { Actions, AppContext, TabId } from '../context';
+import { createArtworkCommands } from './commands/artwork';
+import { createRenderCommands } from './commands/rendering';
+import { createModelCommands } from './commands/model';
+import { createProjectCommands } from './commands/projects';
+import { createViewCommands } from './commands/view';
+import type { Commands, AppContext, TabId } from '../context';
 import { Signal, h } from '../dom';
 import { errorMessage, logShownError } from '../errors';
 import { createGallery } from './gallery';
@@ -48,19 +48,19 @@ export function startApp(root: HTMLElement): void {
   const session = keepSession(tabs, renderBusy);
 
   let showTab: (tab: TabId) => void = () => undefined;
-  const { openProjectFiles, ...projectActions } = createProjectActions({ store, tabs, renderBusy });
-  const actions: Actions = {
-    ...createModelActions({ store }),
-    ...projectActions,
-    ...createRenderActions({ store, renderBusy, animationProgress, preview }),
+  const { openProjectFiles, ...projectCommands } = createProjectCommands({ store, tabs, renderBusy });
+  const commands: Commands = {
+    ...createModelCommands({ store }),
+    ...projectCommands,
+    ...createRenderCommands({ store, renderBusy, animationProgress, preview }),
     undo() {
       store.undo();
     },
     redo() {
       store.redo();
     },
-    ...createViewActions({ store }),
-    ...createArtworkActions({ store, tabs, loadingSlots }),
+    ...createViewCommands({ store }),
+    ...createArtworkCommands({ store, tabs, loadingSlots }),
     showTab(tab) {
       showTab(tab);
     },
@@ -73,14 +73,14 @@ export function startApp(root: HTMLElement): void {
     if (hasAny(e, 'model', 'params', 'artwork', 'scene', 'camera', 'render')) session.scheduleAutosave();
   });
 
-  const ctx: AppContext = { store, stage: preview.stage, actions, renderBusy, animationProgress, loadingSlots };
+  const ctx: AppContext = { store, stage: preview.stage, commands, renderBusy, animationProgress, loadingSlots };
 
   const toolbar = createToolbar(ctx);
   const gallery = createGallery(ctx);
   const inspector = createInspector(ctx);
   const tabBar = createTabBar(tabs, {
-    onNew: () => void actions.newProject(),
-    onClose: (id) => void actions.closeProject(id),
+    onNew: () => void commands.newProject(),
+    onClose: (id) => void commands.closeProject(id),
     onActivate: (id) => {
       if (!renderBusy.value) tabs.activate(id);
     },

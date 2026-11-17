@@ -85,7 +85,7 @@ export function createArtworkPanel(ctx: AppContext): { el: HTMLElement } {
         text: 'Choose…',
         title: `Choose artwork for “${slot.label}”…`,
         attrs: { type: 'button' },
-        on: { click: () => void ctx.actions.pickArtworkFor(slot.id) },
+        on: { click: () => void ctx.commands.pickArtworkFor(slot.id) },
       }),
       asset
         ? h(
@@ -95,7 +95,7 @@ export function createArtworkPanel(ctx: AppContext): { el: HTMLElement } {
               title: 'Remove artwork',
               label: 'Remove artwork',
               attrs: { type: 'button' },
-              on: { click: () => ctx.actions.removeArtwork(slot.id) },
+              on: { click: () => ctx.commands.removeArtwork(slot.id) },
             },
             h('span', { class: 'btn-icon', html: ICONS.trash }),
           )
@@ -107,7 +107,7 @@ export function createArtworkPanel(ctx: AppContext): { el: HTMLElement } {
               class: 'btn btn-small',
               title: 'Render print template… (PNG, 300 dpi)',
               attrs: { type: 'button' },
-              on: { click: () => void ctx.actions.renderTemplateFile(slot.id) },
+              on: { click: () => void ctx.commands.renderTemplateFile(slot.id) },
             },
             h('span', { class: 'btn-icon', html: ICONS.template }),
             h('span', { class: 'btn-text', text: 'Template…' }),
@@ -176,10 +176,10 @@ export function createArtworkPanel(ctx: AppContext): { el: HTMLElement } {
         (f) => f.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp|tiff?|avif|heic|svg)$/i.test(f.name),
       );
       // An empty list makes assignArtwork show an "unsupported file" hint.
-      void ctx.actions.assignArtwork(file ? [file] : [], [slot.id]);
+      void ctx.commands.assignArtwork(file ? [file] : [], [slot.id]);
     });
     // Double-click on the thumbnail opens the file picker – a common shortcut in design tools.
-    thumb.addEventListener('dblclick', () => void ctx.actions.pickArtworkFor(slot.id));
+    thumb.addEventListener('dblclick', () => void ctx.commands.pickArtworkFor(slot.id));
     return el;
   };
 

@@ -1,14 +1,14 @@
 /**
- * The view actions: a preset view from the view bar or the keys 1–6, and the model's own camera; each is one undo
+ * The view commands: a preset view from the view bar or the keys 1–6, and the model's own camera; each is one undo
  * step.
  */
 import { DEFAULT_SCENE } from '../../../core/defaults';
 import { getModel } from '../../../models/registry';
 import { VIEW_PRESETS } from '../../../scene/views';
-import type { ActionContext, Actions } from '../../context';
+import type { CommandContext, Commands } from '../../context';
 
-/** The view actions on the store's camera. */
-export function createViewActions({ store }: Pick<ActionContext, 'store'>): Pick<Actions, 'setView' | 'resetView'> {
+/** The view commands on the store's camera. */
+export function createViewCommands({ store }: Pick<CommandContext, 'store'>): Pick<Commands, 'setView' | 'resetView'> {
   return {
     setView(index) {
       const v = VIEW_PRESETS[index];

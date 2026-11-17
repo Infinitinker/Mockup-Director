@@ -1,5 +1,5 @@
 /**
- * The project actions: a new project, opening project files (each in its own tab, held back while a render runs),
+ * The project commands: a new project, opening project files (each in its own tab, held back while a render runs),
  * saving to the tab's file or to one the user picks, closing with the unsaved-changes question, and switching tabs.
  */
 import { freshProject } from '../../../tabs';
@@ -15,16 +15,16 @@ import {
   readProjectFile,
   toProjectFile,
 } from '../../../project/format';
-import type { ActionContext, Actions } from '../../context';
+import type { CommandContext, Commands } from '../../context';
 import { choiceDialog } from '../../dialogs/modal';
 import { errorMessage, logShownError } from '../../errors';
 import { tabLabel } from '../tabbar';
 import { heldByAnotherTab, tabHolding } from '../tabFiles';
 import { notify } from '../../toast';
 
-export interface ProjectActions
+export interface ProjectCommands
   extends Pick<
-    Actions,
+    Commands,
     'newProject' | 'openProject' | 'saveProject' | 'saveProjectAs' | 'closeProject' | 'switchProject'
   > {
   /**
@@ -41,12 +41,12 @@ function reportOpenFailure(e: unknown, fileName?: string): void {
   notify.error('Could not open the project', fileName ? `${fileName}: ${errorMessage(e)}` : errorMessage(e));
 }
 
-/** The project actions; project files that arrive during a render open when it ends. */
-export function createProjectActions({
+/** The project commands; project files that arrive during a render open when it ends. */
+export function createProjectCommands({
   store,
   tabs,
   renderBusy,
-}: Pick<ActionContext, 'store' | 'tabs' | 'renderBusy'>): ProjectActions {
+}: Pick<CommandContext, 'store' | 'tabs' | 'renderBusy'>): ProjectCommands {
   /** Project files that arrived while a render ran; they open when it ends. */
   let waitingFiles: OpenedProject[] = [];
 
@@ -133,7 +133,7 @@ export function createProjectActions({
     }
   };
 
-  const actions: ProjectActions = {
+  const commands: ProjectCommands = {
     openProjectFiles,
 
     async newProject() {
@@ -176,7 +176,7 @@ export function createProjectActions({
         // The tab may have been closed meanwhile; save exactly this tab, whatever is active now.
         if (!tabs.tab(tabId)) return;
         if (choice === 'save') {
-          if (!(await actions.saveProject(tabId))) return;
+          if (!(await commands.saveProject(tabId))) return;
         } else if (choice !== 'discard') {
           return;
         }
@@ -189,5 +189,5 @@ export function createProjectActions({
       tabs.cycle(step);
     },
   };
-  return actions;
+  return commands;
 }

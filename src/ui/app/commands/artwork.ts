@@ -1,5 +1,5 @@
 /**
- * The artwork actions: loading artwork files into the model's slots (empty slots first, as long as the project stays
+ * The artwork commands: loading artwork files into the model's slots (empty slots first, as long as the project stays
  * within the size a project file can hold), choosing a file for one slot, removing artwork, and rendering a slot's
  * print template.
  */
@@ -11,22 +11,22 @@ import { checkArtworkFits } from '../../../project/format';
 import { renderTemplateDetailed } from '../../../render/templates';
 import { templateFileName } from '../../../render/fileNames';
 import { pickFiles, saveBlob } from '../../../platform/files';
-import type { ActionContext, Actions } from '../../context';
+import type { CommandContext, Commands } from '../../context';
 import { errorMessage, logShownError } from '../../errors';
 import { notify } from '../../toast';
 
-type ArtworkActions = Pick<Actions, 'assignArtwork' | 'pickArtworkFor' | 'removeArtwork' | 'renderTemplateFile'>;
+type ArtworkCommands = Pick<Commands, 'assignArtwork' | 'pickArtworkFor' | 'removeArtwork' | 'renderTemplateFile'>;
 
 /**
- * The artwork actions; the slots being decoded are marked in `loadingSlots`. A slot whose artwork changes while
- * an action decodes files for it (another drop or Choose… finished first) keeps that artwork.
+ * The artwork commands; the slots being decoded are marked in `loadingSlots`. A slot whose artwork changes while
+ * a command decodes files for it (another drop or Choose… finished first) keeps that artwork.
  */
-export function createArtworkActions({
+export function createArtworkCommands({
   store,
   tabs,
   loadingSlots,
-}: Pick<ActionContext, 'store' | 'tabs' | 'loadingSlots'>): ArtworkActions {
-  /** How many running actions mark each slot (`modelId/slotId`) as loading. */
+}: Pick<CommandContext, 'store' | 'tabs' | 'loadingSlots'>): ArtworkCommands {
+  /** How many running commands mark each slot (`modelId/slotId`) as loading. */
   const loadingCounts = new Map<string, number>();
   const setLoading = (keys: string[], on: boolean) => {
     for (const k of keys) {
@@ -43,7 +43,7 @@ export function createArtworkActions({
     notify.error(title, errorMessage(e));
   };
 
-  const actions: ArtworkActions = {
+  const commands: ArtworkCommands = {
     async assignArtwork(files, slotIds) {
       const model = getModel(store.state.modelId);
       if (!files.length) {
@@ -125,7 +125,7 @@ export function createArtworkActions({
     async pickArtworkFor(slotId) {
       try {
         const files = await pickFiles('image/*', false);
-        if (files.length) await actions.assignArtwork(files.slice(0, 1), [slotId]);
+        if (files.length) await commands.assignArtwork(files.slice(0, 1), [slotId]);
       } catch (e) {
         logShownError('Could not pick the file', e);
         notify.error('Could not pick the file', errorMessage(e));
@@ -165,5 +165,5 @@ export function createArtworkActions({
       }
     },
   };
-  return actions;
+  return commands;
 }

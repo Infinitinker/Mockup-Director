@@ -8,11 +8,11 @@ import type { Artwork } from '../../../core/types/project';
 import { getModel } from '../../../models/registry';
 import { inheritedParams } from '../../../models/params';
 import { MAX_PROJECT_SIZE, artworkSize, overProjectLimit } from '../../../project/format';
-import type { ActionContext, Actions } from '../../context';
+import type { CommandContext, Commands } from '../../context';
 import { notify } from '../../toast';
 
-/** The model action on the store's active project. */
-export function createModelActions({ store }: Pick<ActionContext, 'store'>): Pick<Actions, 'selectModel'> {
+/** The model command on the store's active project. */
+export function createModelCommands({ store }: Pick<CommandContext, 'store'>): Pick<Commands, 'selectModel'> {
   return {
     selectModel(id) {
       if (id === store.state.modelId) return;

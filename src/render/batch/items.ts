@@ -129,7 +129,7 @@ export function buildBatchItems(s: ProjectState, request: BatchRequest, readProj
       VIEW_PRESETS.forEach((v, i) => {
         if (!request.views[i + 1]) return;
         const label = v.label;
-        // Same camera change as the preset-view action (keeps fov, zoom and projection).
+        // Same camera change as the preset-view command (keeps fov, zoom and projection).
         const viewScene: SceneSettings = {
           ...scene,
           camera: { ...scene.camera, yaw: v.yaw, pitch: v.pitch, roll: 0, panX: 0, panY: 0 },

@@ -1,5 +1,5 @@
 /**
- * The render actions: an image, the animation (which locks the model while its frames render, and
+ * The render commands: an image, the animation (which locks the model while its frames render, and
  * stops when the project is replaced), and the batch render, which gets the stage to itself.
  */
 import { DEFAULT_ANIMATION } from '../../../core/defaults';
@@ -12,20 +12,20 @@ import { animationFileName, suggestFileName } from '../../../render/fileNames';
 import type { BatchHost } from '../../../render/batch';
 import { saveBlob } from '../../../platform/files';
 import { openBatchDialog } from '../../dialogs/batch';
-import type { ActionContext, Actions } from '../../context';
+import type { CommandContext, Commands } from '../../context';
 import { nextFrame } from '../../dom';
 import { errorMessage, logShownError } from '../../errors';
 import { notify } from '../../toast';
 
-type RenderActions = Pick<Actions, 'renderImage' | 'renderAnimation' | 'cancelAnimation' | 'openBatchRender'>;
+type RenderCommands = Pick<Commands, 'renderImage' | 'renderAnimation' | 'cancelAnimation' | 'openBatchRender'>;
 
-/** The render actions; while a render runs, `renderBusy` is set. */
-export function createRenderActions({
+/** The render commands; while a render runs, `renderBusy` is set. */
+export function createRenderCommands({
   store,
   renderBusy,
   animationProgress,
   preview,
-}: Pick<ActionContext, 'store' | 'renderBusy' | 'animationProgress' | 'preview'>): RenderActions {
+}: Pick<CommandContext, 'store' | 'renderBusy' | 'animationProgress' | 'preview'>): RenderCommands {
   const { stage } = preview;
   /** Aborts the running animation render. */
   let animationAbort: AbortController | null = null;

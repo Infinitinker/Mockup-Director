@@ -65,7 +65,7 @@ export function createViewportShell(): ViewportShell {
           text: v.label,
           title: `${v.label} (${i + 1})`,
           attrs: { type: 'button' },
-          on: { click: () => c.actions.setView(i) },
+          on: { click: () => c.commands.setView(i) },
         }),
       );
     });
@@ -76,7 +76,7 @@ export function createViewportShell(): ViewportShell {
         title: 'Reset view',
         label: 'Reset view',
         attrs: { type: 'button' },
-        on: { click: () => c.actions.resetView() },
+        on: { click: () => c.commands.resetView() },
       },
       h('span', { class: 'btn-icon', html: ICONS.reset }),
     );
@@ -161,11 +161,11 @@ export function createViewportShell(): ViewportShell {
     const files = Array.from(e.dataTransfer?.files ?? []);
     const project = files.find(isProjectFile);
     if (project) {
-      void ctx.actions.openProject(project);
+      void ctx.commands.openProject(project);
       return;
     }
     const artwork = files.filter(isImageFile);
-    if (artwork.length) void ctx.actions.assignArtwork(artwork);
+    if (artwork.length) void ctx.commands.assignArtwork(artwork);
   });
 
   return {

@@ -226,9 +226,9 @@ describe('the import order', () => {
     expect(breaksLayers('src/ui/controls/progress.ts', 'src/ui/dom')).toBe(false);
     expect(breaksLayers('src/ui/dom.ts', 'src/ui/controls/progress')).toBe(true);
     expect(breaksLayers('src/ui/panels/scene/light.ts', 'src/ui/panels/model')).toBe(false);
-    expect(breaksLayers('src/ui/app/actions/projects.ts', 'src/ui/app/tabbar')).toBe(false);
+    expect(breaksLayers('src/ui/app/commands/projects.ts', 'src/ui/app/tabbar')).toBe(false);
     expect(breaksLayers('src/ui/dialogs/batch/index.ts', 'src/ui/controls/progress')).toBe(false);
-    expect(breaksLayers('src/ui/app/actions/rendering.ts', 'src/ui/dialogs/batch')).toBe(false);
+    expect(breaksLayers('src/ui/app/commands/rendering.ts', 'src/ui/dialogs/batch')).toBe(false);
     expect(breaksLayers('src/ui/panels/render/index.ts', 'src/ui/app')).toBe(true);
   });
 

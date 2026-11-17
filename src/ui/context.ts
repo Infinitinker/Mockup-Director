@@ -1,6 +1,6 @@
 /**
- * Shared context passed to every interface component: the store, the stage and the app-level actions, and what the
- * actions work on, among them the contract of the 3D preview.
+ * Shared context passed to every interface component: the store, the stage and the app-level commands, and what the
+ * commands work on, among them the contract of the 3D preview.
  */
 import type { StageAPI } from '../core/types/scene';
 import type { Coalescer, Signal } from './dom';
@@ -10,7 +10,7 @@ import type { AnimationProgress } from '../render/animation';
 
 export type TabId = 'artwork' | 'model' | 'scene' | 'render' | 'looks';
 
-export interface Actions {
+export interface Commands {
   selectModel(id: string): void;
   /** A new project in a new tab. */
   newProject(): Promise<void>;
@@ -53,7 +53,7 @@ export interface Actions {
 export interface AppContext {
   store: Store;
   stage: StageAPI;
-  actions: Actions;
+  commands: Commands;
   /** true while a render is running */
   renderBusy: Signal<boolean>;
   /** Progress of a running animation render (null when none is running). */
@@ -62,7 +62,7 @@ export interface AppContext {
   loadingSlots: Signal<ReadonlySet<string>>;
 }
 
-/** The 3D preview the actions flush and hold; `createPreview` in app/preview.ts makes it. */
+/** The 3D preview the commands flush and hold; `createPreview` in app/preview.ts makes it. */
 export interface Preview {
   /** The stage, or the stand-in that refuses to render when WebGL does not work. */
   readonly stage: StageAPI;
@@ -87,10 +87,10 @@ export interface Preview {
 }
 
 /**
- * What the actions work on: the app context without the actions themselves, the open tabs, and the 3D preview
- * they flush and hold. Each action module takes only the parts it names.
+ * What the commands work on: the app context without the commands themselves, the open tabs, and the 3D preview
+ * they flush and hold. Each command module takes only the parts it names.
  */
-export interface ActionContext extends Omit<AppContext, 'actions'> {
+export interface CommandContext extends Omit<AppContext, 'commands'> {
   tabs: Tabs;
   preview: Preview;
 }

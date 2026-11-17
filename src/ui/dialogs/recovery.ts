@@ -12,7 +12,7 @@ import { PROJECT_FILE_FILTER } from '../../project/format';
 import { type InterruptedKeptCopy, type KeptCopy, keptCopyFileName, keptCopyFileText } from '../../tabs/sessionRecords';
 
 /** What the dialog asks the session to do with a copy. */
-export interface CopyActions {
+export interface CopyCommands {
   /** Removes a copy from the app's storage; rejects with a UserError when it stays stored. */
   forget(id: string): Promise<void>;
   /**
@@ -55,7 +55,7 @@ function rowButton(label: string, describedBy: string, onClick: () => void, dang
 }
 
 /** One copy: its name, why it was not reopened, its buttons and what became of it. */
-function copyRow(copy: KeptCopy, { forget, open, refuse }: CopyActions): HTMLLIElement {
+function copyRow(copy: KeptCopy, { forget, open, refuse }: CopyCommands): HTMLLIElement {
   const rowId = `recovery-copy-${nextRowId++}`;
   const nameId = `${rowId}-name`;
   const detailId = `${rowId}-detail`;
@@ -177,15 +177,15 @@ function copyRow(copy: KeptCopy, { forget, open, refuse }: CopyActions): HTMLLIE
 
 /**
  * Shows the copies that could not be reopened, each with Save to file… and Delete…, and Open for those
- * Mockup Director closed while reopening; `actions.forget` removes a copy from the app's storage once it was
- * saved or deleted, `actions.open` opens one in a tab. Resolves when the dialog is closed.
+ * Mockup Director closed while reopening; `commands.forget` removes a copy from the app's storage once it was
+ * saved or deleted, `commands.open` opens one in a tab. Resolves when the dialog is closed.
  */
-export function openRecoveryDialog(copies: readonly KeptCopy[], actions: CopyActions): Promise<void> {
+export function openRecoveryDialog(copies: readonly KeptCopy[], commands: CopyCommands): Promise<void> {
   return panelDialog({
     title: 'Some projects that were open could not be reopened',
     message:
       'Mockup Director keeps a copy of each. Save a copy to a file to keep it, or delete it. The ones Mockup Director closed while reopening can also be opened here, in a tab. The copies you leave are kept and offered again at the next start. The ones from a newer Mockup Director open once you update it.',
-    body: h('ul', { class: 'recovery-list' }, ...copies.map((c) => copyRow(c, actions))),
+    body: h('ul', { class: 'recovery-list' }, ...copies.map((c) => copyRow(c, commands))),
     closeLabel: 'Close',
     className: 'dialog-recovery',
   });

@@ -206,7 +206,7 @@ export function animationSections(
       class: 'btn btn-primary btn-large render-btn',
       title: 'Render animation…',
       attrs: { type: 'button' },
-      on: { click: () => void ctx.actions.renderAnimation() },
+      on: { click: () => void ctx.commands.renderAnimation() },
     },
     h('span', { class: 'spinner small' }),
     h('span', { class: 'btn-icon', html: ICONS.render }),

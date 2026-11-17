@@ -7,7 +7,7 @@ import { DEFAULT_SCENE } from '../../../../src/core/defaults';
 import type { Artwork } from '../../../../src/core/types/project';
 import { getModel } from '../../../../src/models/registry';
 import { Store, type ChangeEvent } from '../../../../src/tabs/store';
-import { createModelActions } from '../../../../src/ui/app/actions/model';
+import { createModelCommands } from '../../../../src/ui/app/commands/model';
 import { notify } from '../../../../src/ui/toast';
 import { projectState, fakeImage } from '../../../fixtures';
 
@@ -28,7 +28,7 @@ function setup(modelId = FROM.id): { store: Store; events: ChangeEvent[]; select
   const store = new Store(projectState(modelId));
   const events: ChangeEvent[] = [];
   store.subscribe((e) => events.push(e));
-  return { store, events, selectModel: createModelActions({ store }).selectModel };
+  return { store, events, selectModel: createModelCommands({ store }).selectModel };
 }
 
 describe('selectModel', () => {

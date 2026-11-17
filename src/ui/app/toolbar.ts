@@ -11,7 +11,7 @@ export function createToolbar(ctx: AppContext): { el: HTMLElement } {
   // gaps between buttons) drags the window; buttons/inputs are still excluded by Tauri's drag.js.
   // The per-child attributes below keep older drag.js versions (exact-target match) working too.
   const el = h('header', { class: 'toolbar', attrs: { 'data-tauri-drag-region': 'deep' } });
-  const a = ctx.actions;
+  const a = ctx.commands;
 
   const tbButton = (icon: string, text: string, title: string, onClick: () => void) =>
     h(

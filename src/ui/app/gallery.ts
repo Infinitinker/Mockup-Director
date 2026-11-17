@@ -43,7 +43,7 @@ export function createGallery(ctx: AppContext): { el: HTMLElement; refresh(): vo
             class: `gallery-item${active ? ' active' : ''}`,
             title: m.description || m.name,
             attrs: { type: 'button', 'aria-pressed': String(active), 'data-model': m.id },
-            on: { click: () => ctx.actions.selectModel(m.id) },
+            on: { click: () => ctx.commands.selectModel(m.id) },
           },
           // model.icon is static SVG markup from our own model modules.
           h('span', { class: 'gallery-icon', html: m.icon }),
