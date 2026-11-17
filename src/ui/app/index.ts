@@ -113,7 +113,7 @@ export function startApp(root: HTMLElement): void {
   window.addEventListener('dragover', (e) => e.preventDefault());
   window.addEventListener('drop', (e) => e.preventDefault());
   window.addEventListener('unhandledrejection', (e) => {
-    notify.error('An action could not be finished', errorMessage(e.reason));
+    notify.error('A command could not be finished', errorMessage(e.reason));
   });
 
   // Keep the renderer sized to its container.

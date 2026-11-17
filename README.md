@@ -159,7 +159,7 @@ Some formats depend on your system's web engine: WebP export is available where 
 
 On macOS use ⌘ instead of Ctrl, except for switching tabs (Ctrl+Tab / Ctrl+Shift+Tab and Ctrl+PageDown / Ctrl+PageUp), which uses Ctrl on every system.
 
-| Shortcut | Action |
+| Shortcut | Command |
 | --- | --- |
 | Ctrl+N or Ctrl+T | New project, in a new tab |
 | Ctrl+O | Open projects, each in its own tab |
