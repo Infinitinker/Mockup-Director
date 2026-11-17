@@ -1,7 +1,8 @@
 /**
  * Tests saving and opening projects: Save writes to the tab's file without asking and asks only for a project
  * without one, Save as always asks and the file picked becomes the tab's, a canceled or failed save leaves the
- * tab unsaved, and a project picked with Open… opens with its file's path.
+ * tab unsaved, a project picked with Open… opens with its file's path, and a project file is open in at most one
+ * tab.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UserError } from '../../../../src/core/errors';
@@ -59,6 +60,23 @@ function openedTab(store: Store, tabs: Tabs, path: string): string {
   return tabs.activeId;
 }
 
+/** The paths the faked save dialog wrote to. */
+let written: string[] = [];
+
+/**
+ * Makes the save dialog pick `path` and act as saveBlobAs does in the desktop app: a path it refuses is not
+ * written. How paths are compared on each system is tested in tests/platform/paths.test.ts.
+ */
+function pickInSaveDialog(path: string, name: string): void {
+  written = [];
+  vi.mocked(saveBlobAs).mockImplementation(async (_blob, _suggested, _filters, opts) => {
+    const refused = opts?.refuse?.(path, name);
+    if (refused) throw new UserError(refused);
+    written.push(path);
+    return { name, path };
+  });
+}
+
 describe('saveProject', () => {
   it('asks where to save a project without a file, and saves it there from then on', async () => {
     const { store, tabs, actions } = setup();
@@ -66,9 +84,12 @@ describe('saveProject', () => {
     vi.mocked(saveBlobAs).mockResolvedValue({ name: 'Box.mdproj', path: BOX });
 
     expect(await actions.saveProject()).toBe(true);
-    expect(saveBlobAs).toHaveBeenCalledWith(expect.any(Blob), 'project.mdproj', [
-      expect.objectContaining({ extensions: ['mdproj'] }),
-    ]);
+    expect(saveBlobAs).toHaveBeenCalledWith(
+      expect.any(Blob),
+      'project.mdproj',
+      [expect.objectContaining({ extensions: ['mdproj'] })],
+      { refuse: expect.any(Function) },
+    );
     expect(tabs.tab(tabs.activeId)).toMatchObject({ name: 'Box', path: BOX, dirty: false });
 
     change(store);
@@ -121,9 +142,36 @@ describe('saveProjectAs', () => {
     vi.mocked(saveBlobAs).mockResolvedValue({ name: 'Box copy.mdproj', path: '/projects/Box copy.mdproj' });
 
     expect(await actions.saveProjectAs()).toBe(true);
-    expect(saveBlobAs).toHaveBeenCalledWith(expect.any(Blob), BOX, expect.any(Array));
+    expect(saveBlobAs).toHaveBeenCalledWith(expect.any(Blob), BOX, expect.any(Array), expect.any(Object));
     expect(writeBlob).not.toHaveBeenCalled();
     expect(tabs.tab(id)).toMatchObject({ name: 'Box copy', path: '/projects/Box copy.mdproj', dirty: false });
+  });
+
+  it('refuses a file that another tab holds, writing nothing, and keeps the tab as it was', async () => {
+    const { store, tabs, actions } = setup();
+    const other = openedTab(store, tabs, BOX);
+    tabs.add(projectState('box'));
+    const id = openedTab(store, tabs, '/projects/Disc.mdproj');
+    pickInSaveDialog(BOX, 'Box.mdproj');
+
+    expect(await actions.saveProjectAs()).toBe(false);
+    expect(written).toEqual([]);
+    expect(notify.error).toHaveBeenCalledWith(
+      'Could not save the project',
+      'The project file “Box.mdproj” is open in another tab. Save under another name, or close that tab first.',
+    );
+    expect(tabs.tab(id)).toMatchObject({ name: 'Box', path: '/projects/Disc.mdproj', dirty: true });
+    expect(tabs.tab(other)).toMatchObject({ path: BOX });
+  });
+
+  it("saves to the tab's own file", async () => {
+    const { store, tabs, actions } = setup();
+    const id = openedTab(store, tabs, BOX);
+    pickInSaveDialog(BOX, 'Box.mdproj');
+
+    expect(await actions.saveProjectAs()).toBe(true);
+    expect(written).toEqual([BOX]);
+    expect(tabs.tab(id)).toMatchObject({ path: BOX, dirty: false });
   });
 
   it('keeps the tab on its file when the dialog is canceled', async () => {
@@ -149,6 +197,38 @@ describe('openProject', () => {
     await actions.openProject();
     expect(tabs.list()).toEqual([expect.objectContaining({ name: 'Box', path: BOX, dirty: false })]);
     expect(notify.error).toHaveBeenCalledWith('Could not open the project', '“Lost.mdproj” could not be found.');
+  });
+
+  it('switches to the tab that holds a picked file instead of opening it again', async () => {
+    const { store, tabs, actions } = setup();
+    const holder = openedTab(store, tabs, BOX);
+    tabs.add(projectState('box'));
+    const text = projectFileText(toProjectFile(projectState('box')));
+    vi.mocked(pickProjectFiles).mockResolvedValue({
+      projects: [{ file: new File([text], 'Box.mdproj'), path: BOX }],
+      errors: [],
+    });
+
+    await actions.openProject();
+    expect(tabs.list()).toHaveLength(2);
+    expect(tabs.activeId).toBe(holder);
+    expect(tabs.tab(holder)?.dirty).toBe(true);
+    expect(notify.success).not.toHaveBeenCalled();
+  });
+
+  it('opens a file picked twice at once in one tab', async () => {
+    const { tabs, actions } = setup();
+    const text = projectFileText(toProjectFile(projectState('box')));
+    vi.mocked(pickProjectFiles).mockResolvedValue({
+      projects: [
+        { file: new File([text], 'Box.mdproj'), path: BOX },
+        { file: new File([text], 'Box.mdproj'), path: BOX },
+      ],
+      errors: [],
+    });
+
+    await actions.openProject();
+    expect(tabs.list()).toEqual([expect.objectContaining({ name: 'Box', path: BOX })]);
   });
 
   it('opens a dropped project without a path, so saving it asks where', async () => {

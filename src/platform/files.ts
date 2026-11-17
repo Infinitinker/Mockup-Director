@@ -32,10 +32,15 @@ export interface SavedFile {
   path: string | null;
 }
 
-/** How sure saveBlob must be of the write. */
+/** How sure saveBlob must be of the write, and which files it must not write. */
 interface SaveOptions {
   /** Only resolve with a name once the file is known to be written: never fall back to a download. */
   confirmed?: boolean;
+  /**
+   * Why the file the user picked, at `path` and named `name`, must not be written, or null to write it. A reason
+   * rejects with a `UserError` that says it, and nothing is written. Only the desktop app knows the path.
+   */
+  refuse?: (path: string, name: string) => string | null;
 }
 
 const UNCONFIRMED_SAVE =
@@ -63,7 +68,7 @@ export async function saveBlobAs(
   filters: FileFilter[],
   opts: SaveOptions = {},
 ): Promise<SavedFile | null> {
-  if (inDesktopApp()) return saveInDesktopApp(blob, suggestedName, filters);
+  if (inDesktopApp()) return saveInDesktopApp(blob, suggestedName, filters, opts);
   const name = await saveInBrowser(blob, suggestedName, filters, opts);
   return name === null ? null : { name, path: null };
 }
@@ -156,9 +161,15 @@ export function chunkRanges(size: number, chunkBytes = SAVE_CHUNK_BYTES): [numbe
 /**
  * Shows the save dialog and writes the blob where the user chose. A name the dialog returned
  * without the extension gets it, and must not replace a file the dialog did not ask about: when a
- * file of the corrected name is there, the dialog is shown again with that name, so it asks.
+ * file of the corrected name is there, the dialog is shown again with that name, so it asks. A file that
+ * `opts.refuse` refuses is not written.
  */
-async function saveInDesktopApp(blob: Blob, suggestedName: string, filters: FileFilter[]): Promise<SavedFile | null> {
+async function saveInDesktopApp(
+  blob: Blob,
+  suggestedName: string,
+  filters: FileFilter[],
+  opts: SaveOptions,
+): Promise<SavedFile | null> {
   const { save } = await import('@tauri-apps/plugin-dialog');
   const dialogFilters = filters.map((f) => ({ name: f.name, extensions: f.extensions.map(stripDot) }));
   let defaultPath = suggestedName;
@@ -168,6 +179,8 @@ async function saveInDesktopApp(blob: Blob, suggestedName: string, filters: File
     const path = ensureExtension(picked, filters, suggestedName);
     const replace = path === picked;
     const name = fileNameOf(path) || suggestedName;
+    const refused = opts.refuse?.(path, name);
+    if (refused) throw new UserError(refused);
     try {
       await writeInDesktopApp(blob, path, name, replace);
       return { name, path };

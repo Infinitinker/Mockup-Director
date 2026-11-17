@@ -19,6 +19,7 @@ import type { ActionContext, Actions } from '../../context';
 import { choiceDialog } from '../../dialogs/modal';
 import { errorMessage, logShownError } from '../../errors';
 import { tabLabel } from '../tabbar';
+import { heldByAnotherTab, tabHolding } from '../tabFiles';
 import { notify } from '../../toast';
 
 export interface ProjectActions
@@ -59,6 +60,12 @@ export function createProjectActions({
     document.body.classList.add('is-busy');
     try {
       for (const { file: f, path } of projects) {
+        // A file that a tab holds is not read again: that tab is shown instead.
+        const holder = path === null ? undefined : tabHolding(tabs, path);
+        if (holder) {
+          if (!renderBusy.value) tabs.activate(holder.id);
+          continue;
+        }
         try {
           const { file, report } = await readProjectFile(f);
           const { state, failed } = await hydrateProject(file);
@@ -110,7 +117,10 @@ export function createProjectActions({
       } else {
         // The dialog starts in the folder of the tab's file, when it has one.
         const suggested = tab.path ?? `${tab.name || 'project'}.${PROJECT_EXT}`;
-        saved = await saveBlobAs(blob, suggested, [PROJECT_FILE_FILTER]);
+        // A file that another tab holds is refused: a project file is open in at most one tab.
+        saved = await saveBlobAs(blob, suggested, [PROJECT_FILE_FILTER], {
+          refuse: (path, name) => (tabHolding(tabs, path, tabId) ? heldByAnotherTab(name) : null),
+        });
       }
       if (!saved) return false;
       tabs.markSaved(tabId, revision, projectNameOf(saved.name), saved.path);

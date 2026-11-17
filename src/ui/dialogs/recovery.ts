@@ -20,6 +20,8 @@ export interface CopyActions {
    * an unexpected failure, and the copy then stays offered.
    */
   open(copy: InterruptedTab): Promise<void>;
+  /** Why a copy must not be saved to the file at `path`, named `name` (an open tab holds it), or null. */
+  refuse(path: string, name: string): string | null;
 }
 
 /** Numbers the rows, so the ids their buttons refer to stay unique however often the dialog opens. */
@@ -53,7 +55,7 @@ function rowButton(label: string, describedBy: string, onClick: () => void, dang
 }
 
 /** One copy: its name, why it was not reopened, its buttons and what became of it. */
-function copyRow(copy: UnopenedTab, { forget, open }: CopyActions): HTMLLIElement {
+function copyRow(copy: UnopenedTab, { forget, open, refuse }: CopyActions): HTMLLIElement {
   const rowId = `recovery-copy-${nextRowId++}`;
   const nameId = `${rowId}-name`;
   const detailId = `${rowId}-detail`;
@@ -117,7 +119,10 @@ function copyRow(copy: UnopenedTab, { forget, open }: CopyActions): HTMLLIElemen
     let saved: string | null;
     try {
       const blob = new Blob([unopenedFileText(copy.record)], { type: 'application/json' });
-      saved = await saveBlob(blob, unopenedFileName(copy.name), [PROJECT_FILE_FILTER], { confirmed: true });
+      saved = await saveBlob(blob, unopenedFileName(copy.name), [PROJECT_FILE_FILTER], {
+        confirmed: true,
+        refuse,
+      });
     } catch (e) {
       setBusy(false);
       logShownError('Could not save the copy', e);

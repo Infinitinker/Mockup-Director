@@ -17,6 +17,7 @@ import { hydrateProject, projectWarning } from '../../project/format';
 import { onWindowClose } from '../../platform/window';
 import { safeStorage } from '../../platform/storage';
 import { openRecoveryDialog } from '../dialogs/recovery';
+import { freePath, heldByAnotherTab, tabHolding } from './tabFiles';
 import { paintedFrame, type Signal } from '../dom';
 import { errorMessage, logShownError } from '../errors';
 import { notify } from '../toast';
@@ -156,7 +157,14 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
       }
       const initial = tabs.activeId;
       const replaceInitial = tabs.activeIsPristine();
-      tabs.add(state, { id: copy.id, name: copy.name, path: copy.path, dirty: copy.dirty, position: 'end' });
+      // When an open tab holds the copy's file, the copy opens without one.
+      tabs.add(state, {
+        id: copy.id,
+        name: copy.name,
+        path: freePath(tabs, copy.path),
+        dirty: copy.dirty,
+        position: 'end',
+      });
       // Only now, in the same run as the tab was added: no save comes in between, and a failed add keeps the entry.
       session.reopen(copy.id);
       if (replaceInitial) tabs.close(initial);
@@ -167,6 +175,11 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
       throw e;
     }
     void activeTabDrawn().then(() => marker.finish([copy.id]));
+  }
+
+  /** Refuses to save a copy to a file that an open tab holds, which would write over it. */
+  function refuseHeld(path: string, name: string): string | null {
+    return tabHolding(tabs, path) ? heldByAnotherTab(name) : null;
   }
 
   /** Reopens the tabs of the last session (their unsaved changes included). */
@@ -199,8 +212,12 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
       // The user may already have started working in the first tab while we were loading: keep it.
       const initial = tabs.activeId;
       const replaceInitial = tabs.activeIsPristine() && restored.length > 0;
-      for (const r of restored)
-        tabs.add(r.state, { id: r.id, name: r.name, path: r.path, dirty: r.dirty, activate: false, position: 'end' });
+      // Of two tabs that hold one file (possible in a session from before that was refused), the second
+      // opens without it.
+      for (const r of restored) {
+        const path = freePath(tabs, r.path);
+        tabs.add(r.state, { id: r.id, name: r.name, path, dirty: r.dirty, activate: false, position: 'end' });
+      }
       // The unopened entries stay in the index, and their records are deleted only when the user chooses to.
       session.adopt(
         restored.map((r) => r.id),
@@ -247,7 +264,8 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
           // The restore marked the session for a save (to repair the index), or edits made meanwhile
           // were only marked dirty: save them now.
           if (autosaveDirty) void autosaveNow();
-          if (unopened.length) void openRecoveryDialog(unopened, { forget: forgetUnopened, open: openInterrupted });
+          if (unopened.length)
+            void openRecoveryDialog(unopened, { forget: forgetUnopened, open: openInterrupted, refuse: refuseHeld });
           unopened = [];
           whenDone();
         });

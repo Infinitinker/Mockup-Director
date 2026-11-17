@@ -1,7 +1,8 @@
 /**
  * Tests src/platform/files.ts in the desktop app, with the shell and the save dialog faked: the file
  * goes to the shell in chunks, in order, a save that fails is aborted and reported as a `UserError`,
- * and a name that gets its extension added never replaces a file the dialog did not ask about.
+ * a name that gets its extension added never replaces a file the dialog did not ask about, and a file the
+ * caller refuses is not written.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UserError } from '../../src/core/errors';
@@ -147,6 +148,14 @@ describe('saveBlob in the desktop app', () => {
 
     await expect(saveBlob(new Blob(['x']), 'batch.zip', FILTERS)).rejects.toThrow('the system does not allow writing');
     expect(commands()).toEqual(['save_open', 'save_write', 'save_commit']);
+  });
+
+  it('neither opens nor writes a file the caller refuses, and says why', async () => {
+    const refuse = vi.fn(() => 'Another tab holds it.');
+    const saving = saveBlob(new Blob(['x']), 'a.zip', FILTERS, { refuse });
+    await expect(saving).rejects.toThrow(new UserError('Another tab holds it.'));
+    expect(refuse).toHaveBeenCalledWith(PATH, 'Okładka.zip');
+    expect(commands()).toEqual([]);
   });
 
   it('reports a save that cannot be opened without sending anything', async () => {
