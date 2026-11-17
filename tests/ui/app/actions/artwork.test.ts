@@ -7,7 +7,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UserError } from '../../../../src/core/errors';
 import type { Artwork } from '../../../../src/core/types/project';
-import { disposeArtwork, loadImageFile } from '../../../../src/core/images';
+import { disposeArtwork, loadArtworkFile } from '../../../../src/core/images';
 import { MAX_PROJECT_SIZE } from '../../../../src/project/format';
 import { Store } from '../../../../src/tabs/store';
 import type { Tabs } from '../../../../src/tabs';
@@ -18,7 +18,7 @@ import { projectState, fakeImage } from '../../../fixtures';
 
 vi.mock('../../../../src/core/images', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../../src/core/images')>()),
-  loadImageFile: vi.fn(),
+  loadArtworkFile: vi.fn(),
   disposeArtwork: vi.fn(),
 }));
 vi.mock('../../../../src/ui/toast', () => ({
@@ -61,7 +61,7 @@ describe('assignArtwork', () => {
   it('decodes one file at a time and assigns every file that decodes', async () => {
     let decoding = 0;
     let most = 0;
-    vi.mocked(loadImageFile).mockImplementation(async (file) => {
+    vi.mocked(loadArtworkFile).mockImplementation(async (file) => {
       decoding += 1;
       most = Math.max(most, decoding);
       await new Promise((resolve) => setTimeout(resolve, 1));
@@ -73,7 +73,7 @@ describe('assignArtwork', () => {
     const files = ['front.png', 'bad.png', 'left.png'].map((name) => new File([], name));
     await actions.assignArtwork(files, ['front', 'back', 'left']);
     expect(most).toBe(1);
-    expect(loadImageFile).toHaveBeenCalledTimes(3);
+    expect(loadArtworkFile).toHaveBeenCalledTimes(3);
     expect(store.state.artwork.box?.front?.name).toBe('front.png');
     expect(store.state.artwork.box?.back).toBeUndefined();
     expect(store.state.artwork.box?.left?.name).toBe('left.png');
@@ -94,7 +94,7 @@ describe('assignArtwork and the project size', () => {
       s.artwork.box = { front: artworkOf('x.png', big) };
     });
     const art = artworkOf('back.png', 'A'.repeat(101_000_000 - 'back.png'.length));
-    vi.mocked(loadImageFile).mockResolvedValue(art);
+    vi.mocked(loadArtworkFile).mockResolvedValue(art);
     await actions.assignArtwork([new File([], 'back.png')], ['back']);
     expect(store.state.artwork.box?.back).toBeUndefined();
     expect(disposeArtwork).toHaveBeenCalledWith(art);
@@ -113,7 +113,7 @@ describe('assignArtwork and the project size', () => {
     });
     const names = ['a.png', 'b.png', 'c.png', 'd.png', 'e.png'];
     const loads = new Map(names.map((name) => [name, artworkOf(name, quarter)]));
-    vi.mocked(loadImageFile).mockImplementation(async (file) => loads.get(file.name) as Artwork);
+    vi.mocked(loadArtworkFile).mockImplementation(async (file) => loads.get(file.name) as Artwork);
     const slots = ['front', 'back', 'left', 'right', 'top'];
     await actions.assignArtwork(
       names.map((name) => new File([], name)),
@@ -136,7 +136,7 @@ describe('assignArtwork while another one runs', () => {
   it('leaves a slot that got other artwork while the files were decoded as it is, and frees the file’s artwork', async () => {
     const first = { front: deferred<Artwork>(), back: deferred<Artwork>() };
     const later = fakeImage('later.png').asset;
-    vi.mocked(loadImageFile).mockImplementation((file) => {
+    vi.mocked(loadArtworkFile).mockImplementation((file) => {
       if (file.name === 'front.png') return first.front.promise;
       if (file.name === 'back.png') return first.back.promise;
       return Promise.resolve(later);
@@ -164,7 +164,7 @@ describe('assignArtwork while another one runs', () => {
   it('does not show the tab when every slot got other artwork while the files were decoded', async () => {
     const dropped = deferred<Artwork>();
     const later = fakeImage('later.png').asset;
-    vi.mocked(loadImageFile).mockImplementation((file) =>
+    vi.mocked(loadArtworkFile).mockImplementation((file) =>
       file.name === 'front.png' ? dropped.promise : Promise.resolve(later),
     );
     const { store, tabs, actions } = setup();
@@ -183,7 +183,7 @@ describe('assignArtwork while another one runs', () => {
   it('marks a slot as loading until the last action for it has ended', async () => {
     const one = deferred<Artwork>();
     const two = deferred<Artwork>();
-    vi.mocked(loadImageFile).mockImplementation((file) => (file.name === 'one.png' ? one.promise : two.promise));
+    vi.mocked(loadArtworkFile).mockImplementation((file) => (file.name === 'one.png' ? one.promise : two.promise));
     const { loadingSlots, actions } = setup();
     const first = actions.assignArtwork([new File([], 'one.png')], ['front']);
     const second = actions.assignArtwork([new File([], 'two.png')], ['front']);

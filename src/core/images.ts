@@ -20,7 +20,7 @@
  *    rasterized at a fixed size (SVG_RASTER_SIZE), and raster images embedded in it, which the
  *    engine decodes while drawing it, are not checked either. Every load waits for the one before
  *    it (`oneAtATime`), whoever asked for it, so only one full-size image is in memory at once.
- *  - The messages fit both uses of loadImageFile: artwork added to a model, and files chosen for a
+ *  - The messages fit both uses of loadArtworkFile: artwork added to a model, and files chosen for a
  *    batch render.
  */
 import * as THREE from 'three';
@@ -57,7 +57,7 @@ export function checkArtworkPixels(name: string, { width, height }: PixelSize): 
   if (width * height <= MAX_ARTWORK_PIXELS) return;
   const pixels = (n: number) => n.toLocaleString('en-US');
   throw new UserError(
-    `The image “${name}” is ${pixels(width)} × ${pixels(height)} pixels, more than Mockup Director can use (${MAX_ARTWORK_PIXELS / 1_000_000} megapixels). Scale it down, then choose it again.`,
+    `The artwork file “${name}” is ${pixels(width)} × ${pixels(height)} pixels, more than Mockup Director can use (${MAX_ARTWORK_PIXELS / 1_000_000} megapixels). Scale it down, then choose it again.`,
   );
 }
 
@@ -67,13 +67,13 @@ const MAX_TEXTURE_SIZE = 4096;
 const SVG_RASTER_SIZE = 3072;
 
 /** File extensions / MIME types we try to decode (the engine decides what actually works). */
-export const IMAGE_ACCEPT = 'image/*,.png,.jpg,.jpeg,.webp,.gif,.svg,.avif,.heic,.heif,.bmp,.tif,.tiff';
+export const ARTWORK_ACCEPT = 'image/*,.png,.jpg,.jpeg,.webp,.gif,.svg,.avif,.heic,.heif,.bmp,.tif,.tiff';
 
 /**
  * Decode an image File into an Artwork (sRGB texture, keeps the data URL). Throws a UserError when the file cannot
  * be read or decoded, or is over the limits.
  */
-export async function loadImageFile(file: File): Promise<Artwork> {
+export async function loadArtworkFile(file: File): Promise<Artwork> {
   checkArtworkBytes(file.name, file.size);
   return oneAtATime(() => readImageFile(file));
 }
@@ -99,7 +99,7 @@ async function readImageFile(file: File): Promise<Artwork> {
  * Recreate an Artwork from a data URL (project loading). Throws a UserError when the data URL is damaged, cannot
  * be decoded, or holds an image over the pixel limit.
  */
-export function loadImageDataUrl(dataUrl: string, name: string): Promise<Artwork> {
+export function loadArtworkDataUrl(dataUrl: string, name: string): Promise<Artwork> {
   return oneAtATime(() => readImageDataUrl(dataUrl, name));
 }
 
@@ -194,10 +194,9 @@ async function decodeToAsset(blob: Blob, mime: string, dataUrl: string, name: st
     else canvas = await decodeRaster(blob, mime, name);
   } catch (err) {
     if (err instanceof UserError) throw err;
-    throw new UserError(
-      `The file “${name}” could not be read as an image. Choose a PNG, JPEG, WebP, GIF or SVG file.`,
-      { cause: err },
-    );
+    throw new UserError(`The file “${name}” could not be read as artwork. Choose a PNG, JPEG, WebP, GIF or SVG file.`, {
+      cause: err,
+    });
   }
   return {
     name,
@@ -362,7 +361,7 @@ function createCanvas(w: number, h: number): HTMLCanvasElement {
 function get2d(c: HTMLCanvasElement): CanvasRenderingContext2D {
   const g = c.getContext('2d');
   if (!g) {
-    throw new UserError('Not enough memory to load an image this large. Choose a smaller image.');
+    throw new UserError('Not enough memory to load artwork this large. Choose a smaller artwork file.');
   }
   return g;
 }

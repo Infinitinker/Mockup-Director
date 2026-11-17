@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { defaultParams } from '../../src/core/defaults';
-import type { ImageSlotDef, ModelDefinition, PrintTemplate } from '../../src/core/types/model';
+import type { SlotDef, ModelDefinition, PrintTemplate } from '../../src/core/types/model';
 import type { Artwork } from '../../src/core/types/project';
 import { MODELS } from '../../src/models/registry';
 import {
@@ -19,7 +19,7 @@ import {
   slotTexture,
 } from '../../src/models/slots';
 
-const slot = (overrides: Partial<ImageSlotDef> = {}): ImageSlotDef => ({
+const slot = (overrides: Partial<SlotDef> = {}): SlotDef => ({
   id: 'front',
   label: 'Front',
   aspect: 0.5,

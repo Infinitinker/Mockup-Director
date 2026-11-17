@@ -3,7 +3,7 @@
  * print templates, all starting with `mockup-director-`.
  */
 import type { AnimationFormat, ImageFormat } from '../core/types/render';
-import type { ImageSlotDef, ParamValues } from '../core/types/model';
+import type { SlotDef, ParamValues } from '../core/types/model';
 import { round1 } from '../core/math';
 import { resolveTemplate } from '../models/slots';
 import { extensionFor } from './formats';
@@ -48,7 +48,7 @@ export function zipFileName(date: Date = new Date()): string {
  * Print template of a slot, e.g. "mockup-director-dvd-case-template-cover-273x183mm-300dpi.png": the
  * model id, the slot, the template size in mm (when the slot has a template) and the dpi it was rendered at.
  */
-export function templateFileName(modelId: string, slot: ImageSlotDef, dpi: number, params: ParamValues): string {
+export function templateFileName(modelId: string, slot: SlotDef, dpi: number, params: ParamValues): string {
   const tpl = resolveTemplate(slot, params);
   const size = tpl ? `-${round1(tpl.widthMm)}x${round1(tpl.heightMm)}mm` : '';
   return `mockup-director-${modelId}-template-${slugify(slot.label) || slot.id}${size}-${Math.round(dpi)}dpi.png`;

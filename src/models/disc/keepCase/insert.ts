@@ -2,7 +2,7 @@
  * The keep case's printed insert: its artwork slots (the cover wrap, or the separate front, spine
  * and back) with their print templates.
  */
-import type { ImageSlotDef, ParamValues, PrintTemplate } from '../../../core/types/model';
+import type { SlotDef, ParamValues, PrintTemplate } from '../../../core/types/model';
 import { round1 } from '../../../core/math';
 import { BLEED, SPECS, thicknessOf, type KeepCaseVariant } from './specs';
 
@@ -53,7 +53,7 @@ function panelTemplate(w: number, h: number, label: string): PrintTemplate {
   };
 }
 
-export function makeSlots(variant: KeepCaseVariant): ImageSlotDef[] {
+export function makeSlots(variant: KeepCaseVariant): SlotDef[] {
   const spec = SPECS[variant];
   const t0 = parseFloat(spec.defaultThickness);
   const pw = spec.panelWidth;

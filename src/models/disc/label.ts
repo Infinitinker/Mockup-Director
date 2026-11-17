@@ -4,7 +4,7 @@
  *
  * Label print: Ø 118 outer, inner Ø configurable (typ. 36 / 38 / 46; hub-printable 22).
  */
-import type { ImageSlotDef, ParamDef, ParamValues } from '../../core/types/model';
+import type { SlotDef, ParamDef, ParamValues } from '../../core/types/model';
 import { round1 } from '../../core/math';
 import { bool, num } from '../params';
 
@@ -17,7 +17,7 @@ const FULL_FACE_INNER = 22;
 const FULL_FACE_OUTER = 119.5;
 
 /** The disc-label image slot (id 'disc'), reused by composite "... with disc" models. */
-export const discSlot: ImageSlotDef = {
+export const discSlot: SlotDef = {
   id: 'disc',
   label: 'Disc label',
   hint: 'A 120 × 120 mm square whose center is the disc’s center. The print covers Ø 118 mm, from the label inner diameter (36 mm by default) outward. Extend the background to the 120 mm edge: it acts as bleed. Transparent PNG areas show the silver disc, or white when “Transparent label areas” is set to White base coat.',

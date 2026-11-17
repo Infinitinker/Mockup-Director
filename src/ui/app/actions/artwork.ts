@@ -4,7 +4,7 @@
  * print template.
  */
 import type { Artwork, ArtworkMap } from '../../../core/types/project';
-import { disposeArtwork, loadImageFile } from '../../../core/images';
+import { disposeArtwork, loadArtworkFile } from '../../../core/images';
 import { getModel } from '../../../models/registry';
 import { completeParams } from '../../../models/params';
 import { checkArtworkFits } from '../../../project/format';
@@ -47,7 +47,7 @@ export function createArtworkActions({
     async assignArtwork(files, slotIds) {
       const model = getModel(store.state.modelId);
       if (!files.length) {
-        notify.warning('This file type is not supported. Choose an image file, such as PNG, JPEG or WebP.');
+        notify.warning('This file type is not supported. Choose an artwork file, such as PNG, JPEG or WebP.');
         return;
       }
       if (!model.slots.length) {
@@ -78,7 +78,7 @@ export function createArtworkActions({
         const loaded: { slotId: string; file: File; was: Artwork | undefined; art: Artwork }[] = [];
         for (const pair of pairs) {
           try {
-            loaded.push({ ...pair, art: await loadImageFile(pair.file) });
+            loaded.push({ ...pair, art: await loadArtworkFile(pair.file) });
           } catch (e) {
             showFailure(`Could not load “${pair.file.name}”`, e);
           }

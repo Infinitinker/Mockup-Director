@@ -5,7 +5,7 @@
  */
 import type * as THREE from 'three';
 import type {
-  ImageSlotDef,
+  SlotDef,
   ModelContext,
   ModelDefinition,
   ParamDef,
@@ -94,7 +94,7 @@ function cardTemplate(p: ParamValues, v: CardVariant, side: 'outside' | 'inside'
   );
 }
 
-function cardSlots(v: CardVariant): ImageSlotDef[] {
+function cardSlots(v: CardVariant): SlotDef[] {
   const def = v.sizes.find((s) => s.value === v.defaultSize) ?? v.sizes[0];
   const w = Math.min(def.w, def.h);
   const h = Math.max(def.w, def.h);

@@ -17,7 +17,7 @@
   <img src="https://img.shields.io/badge/works-offline-2ea44f" alt="Works offline">
 </p>
 
-Mockup Director turns flat artwork into a picture of the finished product: drop your design on a box, a DVD case, a book cover, a business card or a laptop screen, set the light, and render a photorealistic image, a turning animation, or a whole series at once. It is free and open source, runs on Windows, macOS and Linux, and works offline.
+Mockup Director turns flat artwork into a picture of the finished product: drop your artwork on a box, a DVD case, a book cover, a business card or a laptop screen, set the light, and render a photorealistic image, a turning animation, or a whole series at once. It is free and open source, runs on Windows, macOS and Linux, and works offline.
 
 <p align="center">
   <a href="https://github.com/Infinitinker/Mockup-Director/releases/latest"><b>⬇️ Download Mockup Director for Windows, macOS and Linux</b></a>
@@ -30,14 +30,14 @@ Mockup Director turns flat artwork into a picture of the finished product: drop 
 - 💡 **Lights the scene like a studio**: light presets, a soft shadow, a reflection on the floor, and a transparent, solid or gradient background.
 - 🖼️ **Renders images up to 4000 × 4000 px**: PNG with transparency, JPEG or WebP, ready for a shop, a website or a print proof.
 - 🎞️ **Makes animations**: the product turning a full 360° or swinging back and forth, as GIF, animated WebP or MP4.
-- 🗂️ **Renders in batches**: many images, views or projects in one ZIP file.
+- 🗂️ **Renders in batches**: many artwork files, views or projects in one ZIP file.
 - 🔒 **Stays on your computer**: no account, no upload, no tracking. Your projects and artwork never leave your computer.
 
 ## Getting started
 
 1. **Download and install** Mockup Director for your system; see [Installing](#installing).
 2. **Pick a model** in the gallery on the left.
-3. **Add your artwork** in the **Artwork** tab: drop image files on a card or on the preview.
+3. **Add your artwork** in the **Artwork** tab: drop artwork files on a card or on the preview.
 4. **Shape the model** in the **Model** tab and **set the scene** in the **Scene** tab.
 5. **Render** in the **Render** tab: an image, an animation or a batch.
 
@@ -128,7 +128,7 @@ To make sure a download is complete and unchanged, check it as the answer “How
 
 ## Artwork
 
-Each side of a model has its own card in the **Artwork** tab: drop an image file on it or on the preview, or choose one from disk. PNG, JPEG, WebP, GIF, SVG and AVIF are supported. A file can have up to 100 MB and 100 megapixels, enough for an A1 poster at 300 dpi. When the artwork's proportions don't match its side, the card warns you and the model shows the artwork's center, cropped to fit, never stretched; screens follow their **Artwork fit** parameter.
+Each side of a model has its own card in the **Artwork** tab: drop an artwork file on it or on the preview, or choose one from disk. PNG, JPEG, WebP, GIF, SVG and AVIF are supported. A file can have up to 100 MB and 100 megapixels, enough for an A1 poster at 300 dpi. When the artwork's proportions don't match its side, the card warns you and the model shows the artwork's center, cropped to fit, never stretched; screens follow their **Artwork fit** parameter.
 
 Print models (boxes, cases, discs, books and print) have a **Template…** button on the card of each side. It renders a 300 dpi PNG with the exact size, bleed and guide lines. Design your artwork on it and it fits the model exactly. Phones and tablets get a template of the screen without bleed; laptops, monitors, screenshots and browser windows have none.
 
@@ -144,7 +144,7 @@ The **Render** tab makes:
 
 - **an image:** PNG (with transparency), JPEG or WebP, up to 4000 × 4000 px, square or in another aspect ratio (4:5, 3:2, 16:9, 9:16 or your own), with a margin. PNG and JPEG also store the print resolution (DPI) in the file.
 - **an animation:** the product turning a full 360° or swinging back and forth, as a GIF, animated WebP or MP4 (H.264), 1–20 seconds long. It starts from the current view and keeps the light, shadow and reflection, with one fixed framing so nothing is cropped. You can follow the progress and cancel.
-- **a batch:** many mockups in one ZIP file: many images in one side of a model, several views of the current project, or many project files at once.
+- **a batch:** many mockups in one ZIP file: many artwork files in one slot of a model, several views of the current project, or many project files at once.
 
 Some formats depend on your system's web engine: WebP images can be rendered where the engine can encode WebP (Windows), and MP4 needs WebCodecs (Windows, or macOS 13.3 and later; on Linux it depends on the WebKitGTK version). Formats your system cannot make are shown grayed out, with a note explaining why.
 
@@ -234,7 +234,7 @@ Your system's web engine cannot encode that format; see the note under the forma
 No. It makes no network connections: no accounts, no telemetry and no update check, and your projects and artwork never leave your computer.
 
 **Can I use the mockups commercially?**
-Yes. The images and animations you render are yours, and the app contains no third-party templates, artwork or logos. If your design needs a logo such as the DVD Video, Blu-ray Disc or Apple logos, add it to your own artwork under its owner's terms.
+Yes. The images and animations you render are yours, and the app contains no third-party templates, artwork or logos. If your artwork needs a logo such as the DVD Video, Blu-ray Disc or Apple logos, add it to your own artwork under its owner's terms.
 
 **Where are my settings and open tabs?**
 Your looks, the open tabs and a few interface choices are kept in the `webview` folder of the app's data folder, a folder named `Mockup Director`: on Windows in `%LOCALAPPDATA%`, on Linux in `~/.local/share`. On macOS the system keeps them in a folder named after the app's identifier, `~/Library/WebKit/io.github.infinitinker.mockupdirector`. Your projects are wherever you saved the `.mdproj` files.

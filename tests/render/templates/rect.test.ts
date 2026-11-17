@@ -4,12 +4,12 @@
  * only fits in a bleed of 1.5 mm or more.
  */
 import { describe, expect, it } from 'vitest';
-import type { ImageSlotDef, PrintTemplate } from '../../../src/core/types/model';
+import type { SlotDef, PrintTemplate } from '../../../src/core/types/model';
 import { Draw } from '../../../src/render/templates/draw';
 import { drawRectTemplate } from '../../../src/render/templates/rect';
 import { recordingContext } from '../../models/fakeContext';
 
-const SLOT: ImageSlotDef = { id: 'cover', label: 'Cover', aspect: 1 };
+const SLOT: SlotDef = { id: 'cover', label: 'Cover', aspect: 1 };
 
 /** What drawing the template at 10 pixels per millimeter does, in order. */
 function draw(tpl: PrintTemplate): string[] {

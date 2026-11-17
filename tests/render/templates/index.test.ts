@@ -4,7 +4,7 @@
  * resolution recorded in the PNG, and the round template and the legend drawn on it.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { ImageSlotDef, PrintTemplate } from '../../../src/core/types/model';
+import type { SlotDef, PrintTemplate } from '../../../src/core/types/model';
 import { UserError } from '../../../src/core/errors';
 import { crc32 } from '../../../src/render/png';
 import { renderTemplateDetailed } from '../../../src/render/templates';
@@ -64,7 +64,7 @@ function stubTemplateDocument(refusals = 0): void {
 }
 
 /** The front slot, with the template if one is given. */
-const slot = (template?: ImageSlotDef['template']): ImageSlotDef =>
+const slot = (template?: SlotDef['template']): SlotDef =>
   template ? { id: 'front', label: 'Front', aspect: 2, template } : { id: 'front', label: 'Front', aspect: 2 };
 
 const A5: PrintTemplate = { widthMm: 154, heightMm: 216, bleedMm: 3 };

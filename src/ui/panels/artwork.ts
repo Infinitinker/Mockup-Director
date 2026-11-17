@@ -1,7 +1,7 @@
 /**
  * "Artwork" tab: one card per artwork slot of the current model.
  */
-import type { ImageSlotDef } from '../../core/types/model';
+import type { SlotDef } from '../../core/types/model';
 import type { Artwork } from '../../core/types/project';
 import { getModel } from '../../models/registry';
 import type { AppContext } from '../context';
@@ -54,7 +54,7 @@ export function createArtworkPanel(ctx: AppContext): { el: HTMLElement } {
   /** Re-checked on params changes (template size may depend on dimensions). */
   let warnUpdaters: (() => void)[] = [];
 
-  const card = (slot: ImageSlotDef, modelId: string): HTMLElement => {
+  const card = (slot: SlotDef, modelId: string): HTMLElement => {
     const s = ctx.store.state;
     const asset = s.artwork[modelId]?.[slot.id];
     const loading = ctx.loadingSlots.value.has(`${modelId}/${slot.id}`);

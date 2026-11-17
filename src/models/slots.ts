@@ -4,14 +4,14 @@
  * slot, cropped to it when the artwork does not fit.
  */
 import type * as THREE from 'three';
-import type { ImageSlotDef, ModelDefinition, ParamValues, PrintTemplate } from '../core/types/model';
+import type { SlotDef, ModelDefinition, ParamValues, PrintTemplate } from '../core/types/model';
 import type { Artwork } from '../core/types/project';
 import { croppedTexture } from '../core/images';
 import { getPlaceholderTexture } from '../core/placeholder';
 import { log } from '../platform/log';
 
 /** The slot definition, or a neutral fallback for an unknown id (models may ask for any id). */
-export function slotFor(model: ModelDefinition, slotId: string): ImageSlotDef {
+export function slotFor(model: ModelDefinition, slotId: string): SlotDef {
   // The id stands in for the label.
   return model.slots.find((s) => s.id === slotId) ?? { id: slotId, label: slotId, aspect: 1 };
 }
@@ -20,7 +20,7 @@ export function slotFor(model: ModelDefinition, slotId: string): ImageSlotDef {
  * The slot's print template, fixed or made from `params`; null when the slot has none or the
  * template has no area. A template function that throws is a model bug: the error reaches the caller.
  */
-export function resolveTemplate(slot: ImageSlotDef, params: ParamValues): PrintTemplate | null {
+export function resolveTemplate(slot: SlotDef, params: ParamValues): PrintTemplate | null {
   const t = slot.template;
   if (!t) return null;
   const r = typeof t === 'function' ? t(params) : t;
@@ -32,7 +32,7 @@ export function resolveTemplate(slot: ImageSlotDef, params: ParamValues): PrintT
  * Acceptable artwork aspect ratios for a slot: the slot's aspect and (if any) the full template incl. bleed.
  * They only feed a hint, so a template that throws is logged and the slot counts as having none.
  */
-export function expectedAspects(slot: ImageSlotDef, params: ParamValues): number[] {
+export function expectedAspects(slot: SlotDef, params: ParamValues): number[] {
   if (slot.anyAspect) return [];
   const list: number[] = [];
   if (slot.aspect > 0 && Number.isFinite(slot.aspect)) list.push(slot.aspect);
@@ -47,7 +47,7 @@ export function expectedAspects(slot: ImageSlotDef, params: ParamValues): number
 }
 
 /** The slot's print template, or null when it has none or it throws (logged: it only shapes artwork, never stops a build). */
-function templateOrNull(slot: ImageSlotDef, params: ParamValues): PrintTemplate | null {
+function templateOrNull(slot: SlotDef, params: ParamValues): PrintTemplate | null {
   try {
     return resolveTemplate(slot, params);
   } catch (e) {
@@ -70,7 +70,7 @@ export function aspectMismatch(width: number, height: number, expected: number[]
  * fits the slot (aspectMismatch), when the slot takes any aspect ratio, or when the model fits artwork itself. It
  * is the full print template at `params`, with its bleed, or else the slot's aspect.
  */
-export function cropAspect(slot: ImageSlotDef, params: ParamValues, width: number, height: number): number | null {
+export function cropAspect(slot: SlotDef, params: ParamValues, width: number, height: number): number | null {
   if (slot.anyAspect || slot.fitsArtwork) return null;
   if (!aspectMismatch(width, height, expectedAspects(slot, params))) return null;
   const t = templateOrNull(slot, params);

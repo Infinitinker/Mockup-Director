@@ -12,7 +12,7 @@
  */
 import * as THREE from 'three';
 import type {
-  ImageSlotDef,
+  SlotDef,
   ModelContext,
   NumberParamDef,
   ParamDef,
@@ -96,10 +96,10 @@ export function compositeParams(base: ParamDef[], turnDefault: number): ParamDef
 }
 
 /** Disc slot of the composites: the stand-alone disc slot (hint without the jewel case's "Disc inside" note). */
-const compositeDiscSlot: ImageSlotDef = { ...discSlot };
+const compositeDiscSlot: SlotDef = { ...discSlot };
 
 /** Base slots + the disc slot (an existing 'disc' slot of the base is replaced, never duplicated). */
-export function compositeSlots(base: ImageSlotDef[]): ImageSlotDef[] {
+export function compositeSlots(base: SlotDef[]): SlotDef[] {
   return [...base.filter((s) => s.id !== compositeDiscSlot.id), compositeDiscSlot];
 }
 

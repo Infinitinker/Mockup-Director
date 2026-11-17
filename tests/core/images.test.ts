@@ -19,8 +19,8 @@ import {
   croppedTexture,
   disposeArtwork,
   downscaleSteps,
-  loadImageDataUrl,
-  loadImageFile,
+  loadArtworkDataUrl,
+  loadArtworkFile,
 } from '../../src/core/images';
 
 /** The first 24 bytes of a PNG of `w` × `h` pixels: the signature and the IHDR chunk up to the height. */
@@ -86,18 +86,18 @@ describe('checkArtworkPixels', () => {
   it('refuses a larger image, naming it, its size and the limit', () => {
     expect(() => checkArtworkPixels('x.png', { width: 20000, height: 20000 })).toThrow(
       new UserError(
-        'The image “x.png” is 20,000 × 20,000 pixels, more than Mockup Director can use (100 megapixels). Scale it down, then choose it again.',
+        'The artwork file “x.png” is 20,000 × 20,000 pixels, more than Mockup Director can use (100 megapixels). Scale it down, then choose it again.',
       ),
     );
     expect(() => checkArtworkPixels('x.png', { width: 10001, height: 10000 })).toThrow(UserError);
   });
 });
 
-describe('loadImageFile', () => {
+describe('loadArtworkFile', () => {
   it('refuses a file over the byte limit without reading it', async () => {
     const arrayBuffer = vi.fn();
     const file = { name: 'big.png', size: MAX_ARTWORK_BYTES + 1, type: 'image/png', arrayBuffer } as unknown as File;
-    const error = await rejectionOf(loadImageFile(file));
+    const error = await rejectionOf(loadArtworkFile(file));
     expect(error).toBeInstanceOf(UserError);
     expect((error as UserError).message).toMatch(/^The file “big\.png” is 101 MB/);
     expect(arrayBuffer).not.toHaveBeenCalled();
@@ -111,9 +111,9 @@ describe('loadImageFile', () => {
         readAsDataURL = readAsDataURL;
       },
     );
-    const error = await rejectionOf(loadImageFile(new File([pngHeader(20000, 20000)], 'x.png')));
+    const error = await rejectionOf(loadArtworkFile(new File([pngHeader(20000, 20000)], 'x.png')));
     expect(error).toBeInstanceOf(UserError);
-    expect((error as UserError).message).toMatch(/^The image “x\.png” is 20,000 × 20,000 pixels/);
+    expect((error as UserError).message).toMatch(/^The artwork file “x\.png” is 20,000 × 20,000 pixels/);
     expect(readAsDataURL).not.toHaveBeenCalled();
   });
 
@@ -125,7 +125,7 @@ describe('loadImageFile', () => {
       type: '',
       arrayBuffer: () => Promise.reject(failure),
     } as unknown as File;
-    const error = await rejectionOf(loadImageFile(file));
+    const error = await rejectionOf(loadArtworkFile(file));
     expect(error).toBeInstanceOf(UserError);
     expect((error as UserError).message).toBe(
       'The file “gone.png” could not be read. Check that it still exists and can be opened, then choose it again.',
@@ -145,7 +145,7 @@ describe('loadImageFile', () => {
         }
       },
     );
-    const error = await rejectionOf(loadImageFile(new File([pngHeader(100, 100)], 'a.png')));
+    const error = await rejectionOf(loadArtworkFile(new File([pngHeader(100, 100)], 'a.png')));
     expect(error).toBeInstanceOf(UserError);
     expect((error as UserError).message).toBe(
       'The file “a.png” could not be loaded: there is likely not enough memory. Close other projects or choose a smaller file.',
@@ -154,14 +154,14 @@ describe('loadImageFile', () => {
   });
 });
 
-describe('loadImageFile with an image whose header does not say its size', () => {
+describe('loadArtworkFile with an image whose header does not say its size', () => {
   it('refuses a decoded bitmap over the pixel limit before drawing it, and closes it', async () => {
     const close = vi.fn();
     vi.stubGlobal('FileReader', ReadingFileReader);
     vi.stubGlobal('createImageBitmap', async () => ({ width: 20000, height: 20000, close }));
-    const error = await rejectionOf(loadImageFile(new File([AVIF], 'x.avif')));
+    const error = await rejectionOf(loadArtworkFile(new File([AVIF], 'x.avif')));
     expect(error).toBeInstanceOf(UserError);
-    expect((error as UserError).message).toMatch(/^The image “x\.avif” is 20,000 × 20,000 pixels/);
+    expect((error as UserError).message).toMatch(/^The artwork file “x\.avif” is 20,000 × 20,000 pixels/);
     expect(close).toHaveBeenCalledTimes(1);
   });
 
@@ -178,9 +178,9 @@ describe('loadImageFile with an image whose header does not say its size', () =>
         }
       },
     );
-    const error = await rejectionOf(loadImageFile(new File([AVIF], 'y.avif')));
+    const error = await rejectionOf(loadArtworkFile(new File([AVIF], 'y.avif')));
     expect(error).toBeInstanceOf(UserError);
-    expect((error as UserError).message).toMatch(/^The image “y\.avif” is 30,000 × 10,000 pixels/);
+    expect((error as UserError).message).toMatch(/^The artwork file “y\.avif” is 30,000 × 10,000 pixels/);
   });
 });
 
@@ -198,7 +198,7 @@ describe('loading one image at a time', () => {
     } as unknown as File;
     const secondRead = vi.fn(() => Promise.reject(new Error('gone')));
     const second = { name: 'b.png', size: 10, type: '', arrayBuffer: secondRead } as unknown as File;
-    const loads = [rejectionOf(loadImageFile(first)), rejectionOf(loadImageFile(second))];
+    const loads = [rejectionOf(loadArtworkFile(first)), rejectionOf(loadArtworkFile(second))];
     await new Promise((resolve) => setTimeout(resolve, 5));
     expect(secondRead).not.toHaveBeenCalled();
     failFirst(new Error('gone'));
@@ -209,15 +209,15 @@ describe('loading one image at a time', () => {
   });
 });
 
-describe('loadImageDataUrl', () => {
+describe('loadArtworkDataUrl', () => {
   it('refuses artwork whose header is over the pixel limit before decoding it', async () => {
-    const error = await rejectionOf(loadImageDataUrl(dataUrlOf(pngHeader(30000, 10000)), 'cover.png'));
+    const error = await rejectionOf(loadArtworkDataUrl(dataUrlOf(pngHeader(30000, 10000)), 'cover.png'));
     expect(error).toBeInstanceOf(UserError);
-    expect((error as UserError).message).toMatch(/^The image “cover\.png” is 30,000 × 10,000 pixels/);
+    expect((error as UserError).message).toMatch(/^The artwork file “cover\.png” is 30,000 × 10,000 pixels/);
   });
 
   it('refuses a damaged data URL', async () => {
-    const error = await rejectionOf(loadImageDataUrl('not a data URL', 'cover.png'));
+    const error = await rejectionOf(loadArtworkDataUrl('not a data URL', 'cover.png'));
     expect(error).toBeInstanceOf(UserError);
     expect((error as UserError).message).toMatch(/is damaged/);
   });

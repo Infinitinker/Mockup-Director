@@ -3,7 +3,7 @@
  * trim size from a table of sizes or the custom width and height, and its Front and Back slots with
  * their templates.
  */
-import type { ImageSlotDef, ParamValues, SelectParamDef } from '../../../core/types/model';
+import type { SlotDef, ParamValues, SelectParamDef } from '../../../core/types/model';
 import { clamp } from '../../../core/math';
 import { num, str } from '../../params';
 import { G_DIM } from '../common';
@@ -57,7 +57,7 @@ export function twoSidedSlots(
   defH: number,
   noun: string,
   backFallback: string,
-): ImageSlotDef[] {
+): SlotDef[] {
   const aspect = (defW + 2 * BLEED) / (defH + 2 * BLEED);
   return [
     {

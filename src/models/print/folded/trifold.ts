@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import type {
-  ImageSlotDef,
+  SlotDef,
   ModelContext,
   ModelDefinition,
   ParamDef,
@@ -85,7 +85,7 @@ function rollFlapOpen(coverOpen: number, wFlap: number, wBack: number, clearance
 
 const TRI_ASPECT = (297 + 2 * BLEED) / (210 + 2 * BLEED);
 
-const trifoldSlots: ImageSlotDef[] = [
+const trifoldSlots: SlotDef[] = [
   {
     id: 'outside',
     label: 'Outside',

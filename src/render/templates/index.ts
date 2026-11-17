@@ -2,7 +2,7 @@
  * Renders a slot's print template as a PNG at the requested resolution, lowering it when the engine refuses a canvas
  * that large, and records the resolution in the file, so an image editor opens it at the right print size.
  */
-import type { ImageSlotDef, ParamValues, PrintTemplate } from '../../core/types/model';
+import type { SlotDef, ParamValues, PrintTemplate } from '../../core/types/model';
 import { UserError } from '../../core/errors';
 import { resolveTemplate } from '../../models/slots';
 import { setPngDpi } from '../image';
@@ -32,7 +32,7 @@ interface TemplateRenderResult {
  * @param params current model params – needed when slot.template is a function of them.
  */
 export async function renderTemplateDetailed(
-  slot: ImageSlotDef,
+  slot: SlotDef,
   dpi: number,
   params: ParamValues,
 ): Promise<TemplateRenderResult | null> {
@@ -76,7 +76,7 @@ function effectiveDpi(tpl: PrintTemplate, requested: number): number {
 function drawTemplate(
   g: CanvasRenderingContext2D,
   tpl: PrintTemplate,
-  slot: ImageSlotDef,
+  slot: SlotDef,
   k: number,
   dpi: number,
   requestedDpi: number,

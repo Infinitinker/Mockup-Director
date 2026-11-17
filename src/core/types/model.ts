@@ -83,7 +83,7 @@ export interface PrintTemplate {
 }
 
 /** One slot of a model: a place that takes artwork (a face, a wrap-around cover, a disc label ...). */
-export interface ImageSlotDef {
+export interface SlotDef {
   id: string;
   label: string;
   /** Short help text shown under the slot in the interface. */
@@ -126,7 +126,7 @@ export interface ModelDefinition {
   description?: string;
   /** Inline SVG markup (viewBox 0 0 64 64, use currentColor) used as a gallery icon. */
   icon: string;
-  slots: ImageSlotDef[];
+  slots: SlotDef[];
   params: ParamDef[];
   /** Suggested initial camera when the model is picked. */
   defaultCamera?: Partial<CameraSettings>;

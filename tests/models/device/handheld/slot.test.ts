@@ -4,11 +4,11 @@
  * with the punch-hole camera in either orientation.
  */
 import { describe, expect, it } from 'vitest';
-import type { ImageSlotDef, ParamValues, PrintTemplate } from '../../../../src/core/types/model';
+import type { SlotDef, ParamValues, PrintTemplate } from '../../../../src/core/types/model';
 import { phoneModel } from '../../../../src/models/device/handheld/phone';
 import { tabletModel } from '../../../../src/models/device/handheld/tablet';
 
-function template(slot: ImageSlotDef, params: ParamValues): PrintTemplate {
+function template(slot: SlotDef, params: ParamValues): PrintTemplate {
   if (typeof slot.template !== 'function') throw new Error('The screen slot has no template function.');
   return slot.template(params);
 }

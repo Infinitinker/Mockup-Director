@@ -29,7 +29,7 @@ Texts (`name`, labels, hints) are plain English strings, written where they are 
 | `name` | `string` | yes | Shown in the gallery and as the Model tab's title. |
 | `description` | `string` | no | One sentence: the gallery's tooltip (instead of the name) and the line under the Model tab's title. |
 | `icon` | `string` | yes | Inline SVG markup for the gallery: `viewBox="0 0 64 64"`, line art in `currentColor`. `icon(body, strokeWidth = 2.75)` in `src/models/icon.ts` wraps the paths in that frame. |
-| `slots` | `ImageSlotDef[]` | yes | The artwork the model takes, in the order of the Artwork tab. May be empty. See [Slots and artwork](#slots-and-artwork). |
+| `slots` | `SlotDef[]` | yes | The artwork the model takes, in the order of the Artwork tab. May be empty. See [Slots and artwork](#slots-and-artwork). |
 | `params` | `ParamDef[]` | yes | What the user can change, in the order of the Model tab. May be empty. See [Parameters](#parameters). |
 | `defaultCamera` | `Partial<CameraSettings>` | no | The starting view, laid over the default camera (`DEFAULT_SCENE` in `src/core/defaults.ts`) when the model is picked and on Reset view. Usually `{ yaw, pitch }`, sometimes `fov`. |
 | `build` | `(ctx: ModelContext) => THREE.Object3D` | yes | Makes a new object tree. See [Building](#building). |

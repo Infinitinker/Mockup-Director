@@ -2,7 +2,7 @@
  * The round print template of a disc: the non-printing outside, the bleed ring, the hub area, the hole, the safe
  * circles, the cut line, the center cross and the labels.
  */
-import type { ImageSlotDef, PrintTemplate } from '../../core/types/model';
+import type { SlotDef, PrintTemplate } from '../../core/types/model';
 import { COLORS, fmtMm, SAFE_MARGIN_MM, TEXTS } from './common';
 import type { Draw } from './draw';
 import { drawGuide } from './rect';
@@ -12,7 +12,7 @@ export function drawCircleTemplate(
   d: Draw,
   tpl: PrintTemplate,
   circle: NonNullable<PrintTemplate['circle']>,
-  slot: ImageSlotDef,
+  slot: SlotDef,
 ): void {
   const g = d.g;
   const W = tpl.widthMm;

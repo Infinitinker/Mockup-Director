@@ -166,7 +166,7 @@ export function regionMapper(tpl: PrintTemplate, index: number): FaceUVMapper {
   return rectMapper(u0, v0, u1, v1);
 }
 
-/** Aspect ratio (w / h) of a template – used for ImageSlotDef.aspect. */
+/** Aspect ratio (w / h) of a template – used for SlotDef.aspect. */
 export function aspectOf(tpl: PrintTemplate): number {
   return tpl.widthMm / tpl.heightMm;
 }

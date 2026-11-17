@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import type { ImageSlotDef, ModelContext, ModelDefinition, ParamDef } from '../../core/types/model';
+import type { SlotDef, ModelContext, ModelDefinition, ParamDef } from '../../core/types/model';
 import { round1 } from '../../core/math';
 import { castShadows, placeOnGround, planarUVs, roundedRectShape } from '../geometry';
 import { icon } from '../icon';
@@ -156,7 +156,7 @@ function buildNotebook(ctx: ModelContext): THREE.Object3D {
   return root;
 }
 
-function notebookSlots(): ImageSlotDef[] {
+function notebookSlots(): SlotDef[] {
   const g = noteGeom({});
   const aspect = (g.W + 2 * BLEED) / (g.H + 2 * BLEED);
   return [

@@ -2,7 +2,7 @@
  * The legend in a print template's corner: the slot, bleed, trim, safe area, fold, hole, artwork size, resolution and
  * the hint to hide the layer.
  */
-import type { ImageSlotDef, PrintTemplate } from '../../core/types/model';
+import type { SlotDef, PrintTemplate } from '../../core/types/model';
 import { clampBleed, COLORS, fmtMm, SAFE_MARGIN_MM, TEXTS } from './common';
 import type { Draw } from './draw';
 
@@ -10,7 +10,7 @@ import type { Draw } from './draw';
 export function drawLegend(
   d: Draw,
   tpl: PrintTemplate,
-  slot: ImageSlotDef,
+  slot: SlotDef,
   dpi: number,
   requestedDpi: number,
   wPx: number,

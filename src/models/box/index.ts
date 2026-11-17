@@ -6,7 +6,7 @@
  * Templates / params / materials: src/models/box/common.ts.
  */
 import * as THREE from 'three';
-import type { ImageSlotDef, ModelContext, ModelDefinition, ParamValues, PrintTemplate } from '../../core/types/model';
+import type { SlotDef, ModelContext, ModelDefinition, ParamValues, PrintTemplate } from '../../core/types/model';
 import { icon } from '../icon';
 import { colorOf } from '../params';
 import {
@@ -96,7 +96,7 @@ function boxFaceTemplate(spec: FaceSpec, params: ParamValues): PrintTemplate {
   return faceTemplate(w, h, bleedOf(params), spec.label);
 }
 
-const BOX_SLOTS: ImageSlotDef[] = FACE_SPECS.map((spec) => {
+const BOX_SLOTS: SlotDef[] = FACE_SPECS.map((spec) => {
   const [w, h] = spec.size(BOX_DEFAULTS.w, BOX_DEFAULTS.h, BOX_DEFAULTS.d);
   return {
     id: spec.slot,

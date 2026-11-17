@@ -8,7 +8,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_RENDER, DEFAULT_SCENE, defaultParams } from '../../src/core/defaults';
 import { UserError } from '../../src/core/errors';
-import { loadImageDataUrl } from '../../src/core/images';
+import { loadArtworkDataUrl } from '../../src/core/images';
 import type { ProjectFile } from '../../src/core/types/project';
 import { inheritedParams } from '../../src/models/params';
 import { getModel } from '../../src/models/registry';
@@ -34,12 +34,12 @@ import { projectState, fakeImage } from '../fixtures';
 // The real decoder, which fails in Node, unless a test gives it another implementation.
 vi.mock('../../src/core/images', async (importOriginal) => {
   const images = await importOriginal<typeof import('../../src/core/images')>();
-  return { ...images, loadImageDataUrl: vi.fn(images.loadImageDataUrl) };
+  return { ...images, loadArtworkDataUrl: vi.fn(images.loadArtworkDataUrl) };
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
-  vi.mocked(loadImageDataUrl).mockReset();
+  vi.mocked(loadArtworkDataUrl).mockReset();
 });
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
@@ -403,7 +403,7 @@ describe('hydrateProject', () => {
   it('decodes one artwork at a time, keeps what decodes and counts what does not', async () => {
     let decoding = 0;
     let most = 0;
-    vi.mocked(loadImageDataUrl).mockImplementation(async (_dataUrl, name) => {
+    vi.mocked(loadArtworkDataUrl).mockImplementation(async (_dataUrl, name) => {
       decoding += 1;
       most = Math.max(most, decoding);
       await new Promise((resolve) => setTimeout(resolve, 1));

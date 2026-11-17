@@ -211,7 +211,7 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
     const projects = files.filter(isProjectFile);
     const artwork = files.filter((f) => !isProjectFile(f) && isArtworkFile(f));
     if (!projects.length && !artwork.length) {
-      notify.warning(`These files are not supported. Drop image files or project files (.${PROJECT_EXT}).`);
+      notify.warning(`These files are not supported. Drop artwork files or project files (.${PROJECT_EXT}).`);
       return;
     }
     // Switch to the mode the dropped files belong to. When both kinds are dropped, a file mode that is

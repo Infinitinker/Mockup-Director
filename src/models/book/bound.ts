@@ -3,7 +3,7 @@
  * artwork slots, parameters and camera they share, set by their kind. Slots 'cover' (the wrap),
  * 'front', 'spine' and 'back'.
  */
-import type { ImageSlotDef, ModelDefinition, ParamDef } from '../../core/types/model';
+import type { SlotDef, ModelDefinition, ParamDef } from '../../core/types/model';
 import { round1 } from '../../core/math';
 import { icon } from '../icon';
 import { mmParam } from '../params';
@@ -15,7 +15,7 @@ import { BLEED, bookPanelTemplate, bookWrapTemplate } from './templates';
 const G_DIM = 'Dimensions';
 const G_ART = 'Artwork';
 
-function bookSlots(kind: BookKind): ImageSlotDef[] {
+function bookSlots(kind: BookKind): SlotDef[] {
   const w = wrapLayout({}, kind);
   const hc = w.g.Hc;
   const fw = w.L - w.s1;

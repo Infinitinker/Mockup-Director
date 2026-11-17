@@ -3,7 +3,7 @@
  * Close and Start buttons.
  */
 import type { RenderSettings } from '../../../core/types/render';
-import { IMAGE_ACCEPT } from '../../../core/images';
+import { ARTWORK_ACCEPT } from '../../../core/images';
 import { getModel } from '../../../models/registry';
 import { VIEW_PRESETS } from '../../../scene/views';
 import { IMAGE_FORMAT_LABEL, supportsWebpEncoding } from '../../../render/formats';
@@ -40,7 +40,7 @@ export interface SetupHost {
 
 const MODE_HINT: Record<BatchMode, string> = {
   artwork:
-    'Every image file goes into the chosen slot of the current model and becomes a mockup of its own. The other slots, the model’s parameters and the scene stay as they are.',
+    'Every artwork file goes into the chosen slot of the current model and becomes a mockup of its own. The other slots, the model’s parameters and the scene stay as they are.',
   views: 'Renders one image of the current project for each view you choose.',
   projects: 'Every project file (.mdproj) is rendered with its own model, artwork and scene.',
 };
@@ -96,7 +96,7 @@ export function createSetup(d: SetupHost): { refresh(): void } {
     try {
       const files =
         which === 'artwork'
-          ? (await pickFiles(IMAGE_ACCEPT, true)).filter(isArtworkFile)
+          ? (await pickFiles(ARTWORK_ACCEPT, true)).filter(isArtworkFile)
           : (await pickFiles(`.${PROJECT_EXT}`, true)).filter(isProjectFile);
       if (!files.length) return;
       if (which === 'artwork') selection.artworkFiles = addUnique(selection.artworkFiles, files);
@@ -237,7 +237,7 @@ export function createSetup(d: SetupHost): { refresh(): void } {
       options: [
         {
           value: 'artwork',
-          label: 'Many images',
+          label: 'Many artwork files',
           title: MODE_HINT.artwork,
         },
         {

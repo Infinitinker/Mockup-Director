@@ -3,7 +3,7 @@
  * ZIP and the print template names stay exactly as they are, and slugs are plain ASCII.
  */
 import { describe, expect, it } from 'vitest';
-import type { ImageSlotDef } from '../../src/core/types/model';
+import type { SlotDef } from '../../src/core/types/model';
 import { animationFileName, slugify, suggestFileName, templateFileName, zipFileName } from '../../src/render/fileNames';
 
 /** 4 November 2026, 15:30 local time. */
@@ -58,7 +58,7 @@ describe('zipFileName', () => {
 
 describe('templateFileName', () => {
   it('carries the model id, the slot, the size in mm and the dpi', () => {
-    const slot: ImageSlotDef = {
+    const slot: SlotDef = {
       id: 'cover',
       label: 'Front cover',
       aspect: 1,
@@ -70,7 +70,7 @@ describe('templateFileName', () => {
   });
 
   it('makes the template from the params and rounds the size and the dpi', () => {
-    const slot: ImageSlotDef = {
+    const slot: SlotDef = {
       id: 'disc',
       label: 'Łódź – Ćma',
       aspect: 1,
@@ -82,7 +82,7 @@ describe('templateFileName', () => {
   });
 
   it('uses the slot id when the label leaves no slug, and leaves out the size without a template', () => {
-    const slot: ImageSlotDef = { id: 'back', label: '***', aspect: 1 };
+    const slot: SlotDef = { id: 'back', label: '***', aspect: 1 };
     expect(templateFileName('x', slot, 150, {})).toBe('mockup-director-x-template-back-150dpi.png');
   });
 });

@@ -15,7 +15,7 @@ import type { Artwork, ArtworkMap, ProjectState } from '../../core/types/project
 import type { SceneSettings, StageAPI } from '../../core/types/scene';
 import { cloneScene } from '../../core/defaults';
 import { UserError } from '../../core/errors';
-import { disposeArtwork, disposeArtworks, loadImageFile } from '../../core/images';
+import { disposeArtwork, disposeArtworks, loadArtworkFile } from '../../core/images';
 import { getModel } from '../../models/registry';
 import { completeParams } from '../../models/params';
 import { slotTexture } from '../../models/slots';
@@ -104,7 +104,7 @@ export function buildBatchItems(s: ProjectState, request: BatchRequest, readProj
         label: file.name,
         slug: slugOf(file.name),
         async render(r: BatchStage): Promise<RenderedItem> {
-          const asset = await loadImageFile(file);
+          const asset = await loadArtworkFile(file);
           let object: THREE.Object3D;
           try {
             object = buildModel(model.id, params, { ...baseArtwork, [slot]: asset });

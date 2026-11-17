@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import type { ImageSlotDef, ModelContext, ParamDef, ParamValues } from '../../../src/core/types/model';
+import type { SlotDef, ModelContext, ParamDef, ParamValues } from '../../../src/core/types/model';
 import { baseContext, compose, compositeParams, compositeSlots } from '../../../src/models/composites/compose';
 import { discParams, discSlot } from '../../../src/models/disc/label';
 
@@ -54,7 +54,7 @@ describe('compositeParams', () => {
 });
 
 describe('compositeSlots', () => {
-  const front: ImageSlotDef = { id: 'front', label: 'Front', aspect: 1 };
+  const front: SlotDef = { id: 'front', label: 'Front', aspect: 1 };
 
   it('adds the disc slot after the base slots', () => {
     const slots = compositeSlots([front]);

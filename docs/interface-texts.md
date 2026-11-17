@@ -37,4 +37,4 @@ The interface's texts are plain English strings, written in the code where they 
 
 The terms are in [terms.md](terms.md).
 
-Examples from this app for the shared rules: a colon in "The project file could not be read: it is damaged."; an error with what to do in "Not enough memory to load an image this large. Choose a smaller image."; the en dash in "Ø 22–119.5 mm" and "A5 – 148 × 210 mm"; units in "360° turn"; a value put in by a template literal in `` `Save changes to “${name}”?` ``.
+Examples from this app for the shared rules: a colon in "The project file could not be read: it is damaged."; an error with what to do in "Not enough memory to load artwork this large. Choose a smaller artwork file."; the en dash in "Ø 22–119.5 mm" and "A5 – 148 × 210 mm"; units in "360° turn"; a value put in by a template literal in `` `Save changes to “${name}”?` ``.

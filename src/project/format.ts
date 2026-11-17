@@ -6,7 +6,7 @@ import type { ParamValues } from '../core/types/model';
 import type { ArtworkMap, ProjectState, ProjectFile } from '../core/types/project';
 import { cloneScene } from '../core/defaults';
 import { UserError } from '../core/errors';
-import { loadImageDataUrl } from '../core/images';
+import { loadArtworkDataUrl } from '../core/images';
 import { megabytes } from '../core/math';
 import { MODELS } from '../models/registry';
 import { log } from '../platform/log';
@@ -255,7 +255,7 @@ export async function hydrateProject(file: ProjectFile): Promise<{ state: Projec
   for (const [mid, slots] of Object.entries(file.artwork)) {
     for (const [sid, art] of Object.entries(slots)) {
       try {
-        const asset = await loadImageDataUrl(art.dataUrl, art.name);
+        const asset = await loadArtworkDataUrl(art.dataUrl, art.name);
         const forModel = artwork[mid] ?? {};
         artwork[mid] = forModel;
         forModel[sid] = asset;

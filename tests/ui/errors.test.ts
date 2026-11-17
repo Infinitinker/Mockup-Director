@@ -12,7 +12,7 @@ const unexpected = (detail: string): string =>
 
 describe('errorMessage', () => {
   it('shows the message of a UserError and its subclasses as it is', () => {
-    const message = 'Not enough memory to load an image this large. Choose a smaller image.';
+    const message = 'Not enough memory to load artwork this large. Choose a smaller artwork file.';
     expect(errorMessage(new UserError(message))).toBe(message);
     expect(errorMessage(new LooksError(message, true))).toBe(message);
   });

@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import { UserError } from './errors';
-import type { ImageSlotDef } from './types/model';
+import type { SlotDef } from './types/model';
 import { log } from '../platform/log';
 
 const cache = new Map<string, THREE.Texture>();
@@ -13,7 +13,7 @@ const cache = new Map<string, THREE.Texture>();
  * Neutral placeholder artwork for an empty slot: soft gradient, thin frame and the slot name.
  * Cached per slot; owned by this module (never disposed by models).
  */
-export function getPlaceholderTexture(slot: ImageSlotDef): THREE.Texture {
+export function getPlaceholderTexture(slot: SlotDef): THREE.Texture {
   const circle = isCircularTemplate(slot);
   const key = `${slot.id}|${slot.aspect.toFixed(3)}|${circle ? 'c' : 'r'}`;
   const hit = cache.get(key);
@@ -72,7 +72,7 @@ export function getPlaceholderTexture(slot: ImageSlotDef): THREE.Texture {
  * True when the slot's template (object, or function resolved with default params) is a disc. A template
  * that throws is logged and counts as not round: the placeholder is only a stand-in.
  */
-function isCircularTemplate(slot: ImageSlotDef): boolean {
+function isCircularTemplate(slot: SlotDef): boolean {
   const t = slot.template;
   if (!t) return false;
   try {

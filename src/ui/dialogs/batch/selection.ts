@@ -9,7 +9,7 @@ import type { BatchMode, BatchRequest } from '../../../render/batch/items';
 import { safeStorage } from '../../../platform/storage';
 
 const MODE_KEY = 'mockup-director.ui.batchMode';
-const IMAGE_RE = /\.(png|jpe?g|webp|gif|svg|avif|heic|heif|bmp|tiff?)$/i;
+const ARTWORK_RE = /\.(png|jpe?g|webp|gif|svg|avif|heic|heif|bmp|tiff?)$/i;
 
 /** Selections survive closing and reopening the dialog while the app runs. */
 export const selection = {
@@ -18,7 +18,7 @@ export const selection = {
   /** index 0 = current view, 1.. = VIEW_PRESETS[i - 1] */
   views: [true, ...VIEW_PRESETS.map(() => true)],
   ownSettings: false,
-  /** modelId → last slot chosen in "many images" mode */
+  /** modelId → last slot chosen in "many artwork files" mode */
   slots: new Map<string, string>(),
 };
 
@@ -32,7 +32,7 @@ export function storeMode(mode: BatchMode): void {
   safeStorage.set(MODE_KEY, mode);
 }
 
-export const isArtworkFile = (f: File) => f.type.startsWith('image/') || IMAGE_RE.test(f.name);
+export const isArtworkFile = (f: File) => f.type.startsWith('image/') || ARTWORK_RE.test(f.name);
 export const isProjectFile = (f: File) => isProjectFileName(f.name);
 const fileKey = (f: File) => `${f.name}|${f.size}|${f.lastModified}`;
 
@@ -49,7 +49,7 @@ export function addUnique(list: File[], files: File[]): File[] {
   return out;
 }
 
-/** Default slot in "many images" mode: the remembered one, else 'front' when present, else the first slot. */
+/** Default slot in "many artwork files" mode: the remembered one, else 'front' when present, else the first slot. */
 export function defaultSlot(modelId: string): string {
   const model = getModel(modelId);
   const remembered = selection.slots.get(model.id);
@@ -57,7 +57,7 @@ export function defaultSlot(modelId: string): string {
   return model.slots.find((s) => s.id === 'front')?.id ?? model.slots[0]?.id ?? '';
 }
 
-/** What a batch in `mode` renders, from the selection; `slotId` is the slot that varies in "many images" mode. */
+/** What a batch in `mode` renders, from the selection; `slotId` is the slot that varies in "many artwork files" mode. */
 export function batchRequest(mode: BatchMode, slotId: string): BatchRequest {
   switch (mode) {
     case 'artwork':
