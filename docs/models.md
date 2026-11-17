@@ -173,7 +173,7 @@ A composite shows one model together with another object. Today's composites, in
 
 - **Slots:** the base model's slots and the disc's `disc` slot (`compositeSlots`); a `disc` slot of the base is replaced, not repeated.
 - **Parameters:** the base model's parameters, then three for the composition (`discPlacement`: behind, front or flat; `discOffset`; `discAngle`), then `discParams` (`compositeParams`). Base parameters that would clash are left out (the jewel case's `showDisc` and the base's own disc parameters), and of two parameters with one ID the first wins.
-- **IDs:** every slot and parameter keeps the base model's ID, so artwork and settings carry over between, say, `dvd-case` and `dvd-case-disc`.
+- **IDs:** every slot and parameter keeps the base model's ID, so artwork and parameters carry over between, say, `dvd-case` and `dvd-case-disc`.
 - **Build:** the base is built by the same function as the stand-alone model (`buildBox` in `box/index.ts`, `buildKeepCase` and `buildJewelCase` in the `build.ts` of `disc/keepCase/` and `disc/jewelCase/`), with the same context or one with changed parameters (`baseContext`). The composite (`compose` in `composites/compose.ts`) measures the base's exact bounds from its vertices and places the disc against them with closed-form math (`discPose` in `composites/placement.ts`), so the disc never cuts into the case for any parameter value. It then reorders the disc's transparent parts against the case's, and puts the whole group on the floor, centered.
 
 To add a composite, export the base model's build function from its module, define the composite in `composites/index.ts` with `compositeSlots`, `compositeParams` and `compose`, and list it in `MODELS` right after its base model.

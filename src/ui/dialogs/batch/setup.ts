@@ -40,7 +40,7 @@ export interface SetupHost {
 
 const MODE_HINT: Record<BatchMode, string> = {
   artwork:
-    'Every image file goes into the chosen slot of the current model and becomes a mockup of its own. The other slots, the model settings and the scene stay as they are.',
+    'Every image file goes into the chosen slot of the current model and becomes a mockup of its own. The other slots, the model’s parameters and the scene stay as they are.',
   views: 'Renders one image of the current project for each view you choose.',
   projects: 'Every project file (.mdproj) is rendered with its own model, artwork and scene.',
 };

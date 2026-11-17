@@ -92,9 +92,9 @@ What each part does:
 - **`name: 'Mounted poster'`** is what you see in the app, with only the first word capitalized.
 - **`icon`** is the small drawing next to the name, on a grid of 64 × 64. This one is a tall rectangle: 32 wide and 48 high, starting 16 from the left and 8 from the top.
 - **`slots`** are the places artwork goes. The poster has one, `front`. Its `aspect`, width divided by height, is that of an A4 sheet, 210 by 297 mm: the app warns when someone's artwork has other proportions.
-- **`params`** are the settings in the **Model** tab. `mmParam('width', 'Width', 210, 50, 1000)` makes a size in millimeters named `width`, labeled "Width", which starts at 210 and goes from 50 to 1000. The thickness also gives a step of 0.5 mm.
-- **`build`** makes the 3D object from those settings, every time they change:
-  - `num(ctx.params, 'width', 210)` reads a setting's current value; 210 is used if there is none.
+- **`params`** are the parameters in the **Model** tab. `mmParam('width', 'Width', 210, 50, 1000)` makes a size in millimeters named `width`, labeled "Width", which starts at 210 and goes from 50 to 1000. The thickness also gives a step of 0.5 mm.
+- **`build`** makes the 3D object from those parameters, every time they change:
+  - `num(ctx.params, 'width', 210)` reads a parameter's current value; 210 is used if there is none.
   - `solidPlastic('#f2f2f2', 0.6)` is the material of the board's edges: a light gray (a color written as in web pages) that is fairly matte (0 is glossy, 1 is fully matte).
   - `printMaterial(ctx.getTexture('front'))` is printed paper showing the artwork of the `front` slot, or a placeholder while there is none.
   - `new THREE.BoxGeometry(width, height, thickness)` is a box of that size. One unit is one millimeter, and the front of the box faces the camera. `sides` gives each of its six sides a material: the artwork goes on the front, the edge material on the rest.
@@ -129,7 +129,7 @@ Now change it into the model you have in mind. A few things to try, saving after
 - Change the `id`, `name` and `icon` to those of your model, and the name `posterModel` (in both files) to match.
 - Look at how a built-in model you like does something. The table at the top of [models.md](models.md) says which file holds each one; `print/flat/` and `box/` are good places to start.
 
-[models.md](models.md) lists everything a model can have: a description, settings with on/off switches or choices, a camera to start with, print templates for the artwork, and the helpers for shapes and materials. Keep to the project's rules for models, which are in its [Naming](models.md#naming) section: models stay generic, with no brand names, logos or shapes that copy a real product.
+[models.md](models.md) lists everything a model can have: a description, parameters with on/off switches or choices, a camera to start with, print templates for the artwork, and the helpers for shapes and materials. Keep to the project's rules for models, which are in its [Naming](models.md#naming) section: models stay generic, with no brand names, logos or shapes that copy a real product.
 
 ## 6. Run the checks
 

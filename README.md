@@ -53,11 +53,11 @@ Drag in the preview to turn the camera, Shift-drag to pan, scroll or pinch to zo
     <td align="center">Camera and light for a book</td>
   </tr>
   <tr>
-    <td><img src="docs/images/model.png" alt="The Model tab: a laptop showing a weather app, with its size, lid angle, color and screen settings"></td>
+    <td><img src="docs/images/model.png" alt="The Model tab: a laptop showing a weather app, with its size, lid angle, color and screen parameters"></td>
     <td><img src="docs/images/export.png" alt="The Export tab: the front and back of a business card, with the image size, format and background"></td>
   </tr>
   <tr>
-    <td align="center">A laptop and its settings</td>
+    <td align="center">A laptop and its parameters</td>
     <td align="center">Exporting a business card, front and back</td>
   </tr>
 </table>
@@ -128,7 +128,7 @@ To make sure a download is complete and unchanged, check it as the answer “How
 
 ## Artwork
 
-Each side of a model has its own card in the **Artwork** tab: drop an image file on it or on the preview, or choose one from disk. PNG, JPEG, WebP, GIF, SVG and AVIF are supported. A file can have up to 100 MB and 100 megapixels, enough for an A1 poster at 300 dpi. When the artwork's proportions don't match its side, the card warns you and the model shows the artwork's center, cropped to fit, never stretched; screens follow their **Artwork fit** setting.
+Each side of a model has its own card in the **Artwork** tab: drop an image file on it or on the preview, or choose one from disk. PNG, JPEG, WebP, GIF, SVG and AVIF are supported. A file can have up to 100 MB and 100 megapixels, enough for an A1 poster at 300 dpi. When the artwork's proportions don't match its side, the card warns you and the model shows the artwork's center, cropped to fit, never stretched; screens follow their **Artwork fit** parameter.
 
 Print models (boxes, cases, discs, books and print) have a **Template…** button on the card of each side. It renders a 300 dpi PNG with the exact size, bleed and guide lines. Design your artwork on it and it fits the model exactly. Phones and tablets get a template of the screen without bleed; laptops, monitors, screenshots and browser windows have none.
 
