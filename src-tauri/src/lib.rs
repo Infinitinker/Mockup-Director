@@ -14,7 +14,7 @@
 //!  - the app's folders (`folders.rs`): the data, logs and web engine folders,
 //!  - the log (`log.rs`), with `write_log` for the page's entries, and a native message when the
 //!    app cannot start,
-//!  - on Linux, turning off WebKitGTK's DMA-BUF renderer, which leaves the window blank on many
+//!  - on Linux, disabling WebKitGTK's DMA-BUF renderer, which leaves the window blank on many
 //!    systems (`webkit.rs`).
 
 pub mod closing;
@@ -157,8 +157,8 @@ pub fn run() {
     ));
     #[cfg(target_os = "linux")]
     match dmabuf {
-        webkit::DmabufRenderer::TurnOff => log::info(format_args!(
-            "Turned WebKitGTK's DMA-BUF renderer off ({}=1)",
+        webkit::DmabufRenderer::Disable => log::info(format_args!(
+            "Disabled WebKitGTK's DMA-BUF renderer ({}=1)",
             webkit::DISABLE_DMABUF_RENDERER
         )),
         webkit::DmabufRenderer::UserChoice(value) => log::info(format_args!(

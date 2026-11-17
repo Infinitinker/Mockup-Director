@@ -102,7 +102,7 @@ Without secrets, the workflow builds an ad-hoc signed app (`signingIdentity: "-"
 | `APPLE_PASSWORD` | an app-specific password for that Apple ID |
 | `APPLE_TEAM_ID` | the team ID |
 
-Signing is turned on when the first three secrets are set; notarization needs the other three too. Missing secrets are skipped, so the build still succeeds without them.
+Signing is enabled when the first three secrets are set; notarization needs the other three too. Missing secrets are skipped, so the build still succeeds without them.
 
 ## Repository settings
 

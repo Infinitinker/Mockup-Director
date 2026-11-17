@@ -222,7 +222,7 @@ With the [GitHub CLI](https://cli.github.com/), `gh attestation verify <file> --
 FUSE is missing: install the `fuse3` package, or start the AppImage with `--appimage-extract-and-run`.
 
 **Linux: the window stays blank or white, or the 3D preview is missing.**
-WebKitGTK's DMA-BUF renderer causes this on many systems, most often with NVIDIA graphics and Wayland, so Mockup Director turns it off itself. It leaves it on only when `WEBKIT_DISABLE_DMABUF_RENDERER` is already set in your environment: if you set it to `0`, remove it. If the window is still blank, update your graphics drivers.
+WebKitGTK's DMA-BUF renderer causes this on many systems, most often with NVIDIA graphics and Wayland, so Mockup Director disables it itself. It leaves it enabled only when `WEBKIT_DISABLE_DMABUF_RENDERER` is already set in your environment: if you set it to `0`, remove it. If the window is still blank, update your graphics drivers.
 
 **It says "The 3D preview is not available: WebGL does not work on this computer".**
 Update your graphics drivers, then restart Mockup Director; on a virtual machine, enable 3D acceleration.

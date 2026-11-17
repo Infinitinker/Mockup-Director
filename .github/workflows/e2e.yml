@@ -100,7 +100,7 @@ jobs:
       - name: Run the smoke test
         if: runner.os != 'Linux'
         run: npm run e2e
-      # Never set WEBKIT_DISABLE_COMPOSITING_MODE: it turns WebGL off.
+      # Never set WEBKIT_DISABLE_COMPOSITING_MODE: it disables WebGL.
       - name: Run the smoke test (Linux)
         if: runner.os == 'Linux'
         env:
