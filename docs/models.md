@@ -64,10 +64,10 @@ Helpers that create parameters:
 
 | Helper | File | Makes |
 |---|---|---|
-| `mmParam(id, label, default, min, max, step = 1, group?)` | `src/models/params.ts` | A number parameter in millimeters. |
+| `mmParam(id, label, { default, min, max, step, group })` | `src/models/params.ts` | A number parameter in millimeters. |
 | `widthParam`, `heightParam`, `depthParam` | `src/models/box/common.ts` | `width`, `height` and `depth` in millimeters, in the Dimensions group. |
 | `bevelParam`, `finishParam`, `sideColorParam`, `bleedParam`, `colorParam(id, label, default, group?)` | `src/models/box/common.ts` | Edge rounding, print finish, the color of faces without artwork, the switch for artwork with bleed, and any color, shared by the boxes. |
-| `thicknessParam`, `colorParam(id, label, default)`; `finishParam` | `src/models/print/common.ts`; `src/models/print/finishes.ts` | Paper thickness, a color and the finish, in the Material group, shared by the print models. |
+| `thicknessParam({ default, min, max, step, label })`, `colorParam(id, label, default)`; `finishParam` | `src/models/print/common.ts`; `src/models/print/finishes.ts` | Paper thickness, a color and the finish, in the Material group, shared by the print models. |
 | `orientationParam`, `arrangementParam`, `stackCountParam`; `poseParam`, `openAngleParam` | `src/models/print/flat/twoSided.ts`, `arrangement.ts`; `src/models/print/folded/pose.ts` | The orientation and the arrangement of the flat print models; the pose and open angle of the folded ones. |
 | `discParams` | `src/models/disc/label.ts` | The disc's parameters, all prefixed `disc`, reused by the composites. |
 
@@ -127,7 +127,7 @@ build(ctx: ModelContext): THREE.Object3D;
 - The returned object follows the [3D conventions](architecture.md#3d-conventions): millimeters, lowest point at `y = 0`, centered on `x = 0` and `z = 0`, front facing `+Z`, top facing `+Y`. Build in whatever frame is convenient, then call `placeOnGround`.
 - Materials are `MeshStandardMaterial` or `MeshPhysicalMaterial`. The stage adds the lights, the environment for reflections, the shadow and the floor reflection; a model adds none of them. Meshes that cast a shadow set `castShadow` (`castShadows` sets it on the whole tree).
 - The stage owns what `build` returns. When it shows the next object, it frees the previous one with `disposeObject` (`src/scene/dispose.ts`): every geometry and material in the tree, and textures flagged `disposeWithModel`. So create geometries and materials in each build rather than keeping them between builds. A texture a model caches at module level is not flagged and is never freed (the data-side texture in `disc/build.ts`).
-- `ctx.params` is complete, but read values with `num`, `bool` and `str` and a fallback: they also cover a composite that builds its base with changed parameters.
+- `ctx.params` is complete, but read values with `num`, `bool` and `str` and a fallback (`bool` names it: `bool(p, 'headband', { fallback: true })`): they also cover a composite that builds its base with changed parameters.
 - An exception from `build` is shown to the user as "Could not build model “…”", and the previous object stays on screen. For a problem the user can fix, throw a `UserError` (`src/core/errors.ts`) whose message says what happened, then what to do: it is shown as it is. Any other error is shown as an unexpected error, with its message as detail (`errorMessage` in `src/ui/errors.ts`).
 - Transparent parts (clear plastic, which writes no depth) are drawn in `renderOrder`, then by depth. The stage draws the floor reflection at -3 and -2 and the shadow at -1 (`src/scene/reflection.ts`, `src/scene/shadows/index.ts`), so a model's transparent parts stay above -1.
 

@@ -68,7 +68,7 @@ function fitScreenUVs(geo: THREE.BufferGeometry, tex: THREE.Texture, screenAspec
 function screenMaterial(ctx: ModelContext): THREE.MeshPhysicalMaterial {
   const p = ctx.params;
   const glossy = str(p, 'screenFinish', 'glossy') !== 'matte';
-  const on = bool(p, 'screenOn', true);
+  const on = bool(p, 'screenOn', { fallback: true });
   const mat = new THREE.MeshPhysicalMaterial({
     color: on ? '#1c1c1e' : '#060708',
     roughness: glossy ? 0.22 : 0.62,

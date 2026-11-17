@@ -70,14 +70,20 @@ function bookParams(kind: BookKind): ParamDef[] {
   const d = BOOK_DEFAULTS[kind];
   const hard = kind === 'hard';
   const out: ParamDef[] = [
-    mmParam('width', 'Width (page block)', d.w, 60, 450, 1, G_DIM),
-    mmParam('height', 'Height (page block)', d.h, 80, 600, 1, G_DIM),
-    mmParam('thickness', 'Page block thickness', d.t, 2, hard ? 120 : 90, 0.5, G_DIM),
+    mmParam('width', 'Width (page block)', { default: d.w, min: 60, max: 450, step: 1, group: G_DIM }),
+    mmParam('height', 'Height (page block)', { default: d.h, min: 80, max: 600, step: 1, group: G_DIM }),
+    mmParam('thickness', 'Page block thickness', {
+      default: d.t,
+      min: 2,
+      max: hard ? 120 : 90,
+      step: 0.5,
+      group: G_DIM,
+    }),
   ];
   if (hard) {
     out.push(
-      mmParam('boardThickness', 'Board thickness', 2.5, 1.5, 4, 0.1, G_DIM),
-      mmParam('squares', 'Cover overhang (squares)', 3, 1, 6, 0.5, G_DIM),
+      mmParam('boardThickness', 'Board thickness', { default: 2.5, min: 1.5, max: 4, step: 0.1, group: G_DIM }),
+      mmParam('squares', 'Cover overhang (squares)', { default: 3, min: 1, max: 6, step: 0.5, group: G_DIM }),
       {
         id: 'spine',
         type: 'select',

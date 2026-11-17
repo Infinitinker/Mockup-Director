@@ -65,9 +65,9 @@ export const posterModel: ModelDefinition = {
   icon: icon('<rect x="16" y="8" width="32" height="48" rx="1"/>'),
   slots: [{ id: 'front', label: 'Front', aspect: 210 / 297 }],
   params: [
-    mmParam('width', 'Width', 210, 50, 1000),
-    mmParam('height', 'Height', 297, 50, 1000),
-    mmParam('thickness', 'Thickness', 5, 1, 30, 0.5),
+    mmParam('width', 'Width', { default: 210, min: 50, max: 1000 }),
+    mmParam('height', 'Height', { default: 297, min: 50, max: 1000 }),
+    mmParam('thickness', 'Thickness', { default: 5, min: 1, max: 30, step: 0.5 }),
   ],
   build(ctx) {
     const width = num(ctx.params, 'width', 210);
@@ -92,7 +92,7 @@ What each part does:
 - **`name: 'Mounted poster'`** is what you see in the app, with only the first word capitalized.
 - **`icon`** is the small drawing next to the name, on a grid of 64 × 64. This one is a tall rectangle: 32 wide and 48 high, starting 16 from the left and 8 from the top.
 - **`slots`** are the places artwork goes. The poster has one, `front`. Its `aspect`, width divided by height, is that of an A4 sheet, 210 by 297 mm: the app warns when someone's artwork has other proportions.
-- **`params`** are the parameters in the **Model** tab. `mmParam('width', 'Width', 210, 50, 1000)` makes a size in millimeters named `width`, labeled "Width", which starts at 210 and goes from 50 to 1000. The thickness also gives a step of 0.5 mm.
+- **`params`** are the parameters in the **Model** tab. `mmParam('width', 'Width', { default: 210, min: 50, max: 1000 })` makes a size in millimeters named `width`, labeled "Width", which starts at 210 and goes from 50 to 1000. The thickness also gives a step of 0.5 mm.
 - **`build`** makes the 3D object from those parameters, every time they change:
   - `num(ctx.params, 'width', 210)` reads a parameter's current value; 210 is used if there is none.
   - `solidPlastic('#f2f2f2', 0.6)` is the material of the board's edges: a light gray (a color written as in web pages) that is fairly matte (0 is glossy, 1 is fully matte).

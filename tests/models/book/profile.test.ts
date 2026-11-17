@@ -41,23 +41,23 @@ describe('Profile', () => {
 
   it('pushes segs + 1 nodes for an arc and returns the index of its first one', () => {
     const pr = new Profile().start(0, 0, 0, -1);
-    expect(pr.arc(0, 1, 1, -Math.PI / 2, -Math.PI, 6)).toBe(1);
+    expect(pr.arc({ cx: 0, cz: 1, r: 1 }, { from: -Math.PI / 2, to: -Math.PI, segments: 6 })).toBe(1);
     expect(pr.nodes).toHaveLength(8);
-    expect(pr.arc(0, 1, 1, -Math.PI, -1.5 * Math.PI, 4)).toBe(8);
+    expect(pr.arc({ cx: 0, cz: 1, r: 1 }, { from: -Math.PI, to: -1.5 * Math.PI, segments: 4 })).toBe(8);
     expect(pr.nodes).toHaveLength(13);
   });
 
   it('starts an empty profile with the arc', () => {
     const pr = new Profile();
-    expect(pr.arc(0, 0, 2, 0, Math.PI / 2, 2)).toBe(0);
+    expect(pr.arc({ cx: 0, cz: 0, r: 2 }, { from: 0, to: Math.PI / 2, segments: 2 })).toBe(0);
     expect(pr.nodes[0]).toEqual({ x: 2, z: 0, nx: 1, nz: 0, s: 0 });
   });
 
   it('points the normals of a convex arc away from its center and of a concave one toward it', () => {
     const convex = new Profile();
-    convex.arc(0, 0, 2, 0, Math.PI / 2, 2);
+    convex.arc({ cx: 0, cz: 0, r: 2 }, { from: 0, to: Math.PI / 2, segments: 2 });
     const concave = new Profile();
-    concave.arc(0, 0, 2, 0, Math.PI / 2, 2, true);
+    concave.arc({ cx: 0, cz: 0, r: 2 }, { from: 0, to: Math.PI / 2, segments: 2, concave: true });
     expect(convex.nodes[2].nz).toBeCloseTo(1, 12);
     expect(concave.nodes[2].nz).toBeCloseTo(-1, 12);
   });
@@ -66,7 +66,7 @@ describe('Profile', () => {
     const pr = new Profile();
     // A quarter arc round (0, 0) from +X to +Z, offset 1 mm deeper than its radius: the tangents x = -1
     // and z = -1 meet at (-1, -1).
-    pr.arc(0, 0, -1, 0, Math.PI / 2, 4);
+    pr.arc({ cx: 0, cz: 0, r: -1 }, { from: 0, to: Math.PI / 2, segments: 4 });
     expect(pr.nodes).toHaveLength(5);
     for (const n of pr.nodes) {
       expect(n.x).toBeCloseTo(-1, 12);
@@ -77,8 +77,8 @@ describe('Profile', () => {
   it('gives profiles made with the same calls the same node count at any offset', () => {
     const make = (off: number) => {
       const pr = new Profile().start(10, -5 - off, 0, -1);
-      pr.arc(0, -3, 2 + off, -Math.PI / 2, -Math.PI, 8);
-      pr.arc(0, 3, 2 + off, Math.PI, Math.PI / 2, 8);
+      pr.arc({ cx: 0, cz: -3, r: 2 + off }, { from: -Math.PI / 2, to: -Math.PI, segments: 8 });
+      pr.arc({ cx: 0, cz: 3, r: 2 + off }, { from: Math.PI, to: Math.PI / 2, segments: 8 });
       return pr.lineTo(10, 5 + off).nodes.length;
     };
     expect(make(-3)).toBe(make(0));

@@ -31,7 +31,7 @@ describe('rrShape', () => {
 
 describe('slab and rrSlab', () => {
   it('reach the outer size with round edges and flat caps', () => {
-    const geo = rrSlab(0, 0, 60, 40, 6, 0, 8, 1.5);
+    const geo = rrSlab({ cx: 0, cy: 0, w: 60, h: 40, r: 6 }, 0, 8, 1.5);
     const b = box(geo);
     expect(b.min.toArray().map((v) => +v.toFixed(4))).toEqual([-30, -20, 0]);
     expect(b.max.toArray().map((v) => +v.toFixed(4))).toEqual([30, 20, 8]);

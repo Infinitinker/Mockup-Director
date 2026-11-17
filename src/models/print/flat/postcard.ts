@@ -92,10 +92,10 @@ export const postcardModel: ModelDefinition = {
       default: 'a6',
     },
     orientationParam('landscape'),
-    mmParam('width', CUSTOM_WIDTH, 148, 60, 300, 0.5, G_DIM),
-    mmParam('height', CUSTOM_HEIGHT, 105, 60, 300, 0.5, G_DIM),
-    mmParam('cornerRadius', 'Corner radius', 0, 0, 8, 0.5, G_DIM),
-    thicknessParam(0.5, 0.25, 0.9, 0.05, 'Card thickness'),
+    mmParam('width', CUSTOM_WIDTH, { default: 148, min: 60, max: 300, step: 0.5, group: G_DIM }),
+    mmParam('height', CUSTOM_HEIGHT, { default: 105, min: 60, max: 300, step: 0.5, group: G_DIM }),
+    mmParam('cornerRadius', 'Corner radius', { default: 0, min: 0, max: 8, step: 0.5, group: G_DIM }),
+    thicknessParam({ default: 0.5, min: 0.25, max: 0.9, step: 0.05, label: 'Card thickness' }),
     finishParam('satin'),
     colorParam('paperColor', 'Card stock color (edges, empty back)', '#f6f3ec'),
     {
@@ -119,7 +119,7 @@ export const postcardModel: ModelDefinition = {
     let back: THREE.Material;
     let backRect = rect;
     if (ctx.hasArtwork('back')) back = printedMat(ctx.getTexture('back'), f);
-    else if (bool(p, 'backPattern', true)) {
+    else if (bool(p, 'backPattern', { fallback: true })) {
       // The generated back covers exactly the trim area (no bleed), so it maps onto the full 0..1.
       back = printedMat(genericPostcardBack(w, h, paper), f);
       backRect = FULL_RECT;

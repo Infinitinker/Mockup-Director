@@ -155,8 +155,8 @@ export const brochureModel: ModelDefinition = {
       ],
       default: 'a4',
     },
-    mmParam('width', CUSTOM_WIDTH, 210, 80, 350, 1, G_DIM),
-    mmParam('height', CUSTOM_HEIGHT, 297, 80, 450, 1, G_DIM),
+    mmParam('width', CUSTOM_WIDTH, { default: 210, min: 80, max: 350, step: 1, group: G_DIM }),
+    mmParam('height', CUSTOM_HEIGHT, { default: 297, min: 80, max: 450, step: 1, group: G_DIM }),
     {
       id: 'pages',
       type: 'number',
@@ -311,7 +311,7 @@ export const brochureModel: ModelDefinition = {
     addMesh(blockB.build(), pageMat, 'pages');
 
     // Staples: two wire crowns along the spine, a quarter of the height from each end.
-    if (bool(p, 'staples', true)) {
+    if (bool(p, 'staples', { fallback: true })) {
       const rad = Math.min(0.24, T * 0.4);
       const len = Math.min(12, H * 0.12);
       const geo = new THREE.CylinderGeometry(rad, rad, len, 8, 1);

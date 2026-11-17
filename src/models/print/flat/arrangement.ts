@@ -87,7 +87,7 @@ export function arrange(
   count: number,
 ): THREE.Group {
   const root = new THREE.Group();
-  const lay = (flipped: boolean) => {
+  const lay = ({ flipped = false }: { flipped?: boolean } = {}) => {
     const flip = new THREE.Group();
     flip.add(make());
     if (flipped) flip.rotation.y = Math.PI;
@@ -116,7 +116,7 @@ export function arrange(
       const n = clamp(Math.round(count), 2, 12);
       const jitter = clamp(0.015 * Math.max(w, h), 0.4, 1.8);
       for (let i = 0; i < n; i++) {
-        const p = lay(false);
+        const p = lay();
         const dx = (rnd() * 2 - 1) * jitter;
         const dz = (rnd() * 2 - 1) * jitter;
         const turn = (rnd() * 2 - 1) * deg(2.5);
@@ -137,17 +137,17 @@ export function arrange(
       const rb = deg(6);
       const d =
         (w / 2) * (Math.cos(ra) + Math.cos(rb)) + (h / 2) * (Math.sin(ra) + Math.sin(rb)) + Math.max(6, 0.06 * w);
-      const a = lay(false);
+      const a = lay();
       a.position.set(-d / 2, 0, -0.04 * h);
       a.rotation.y = ra;
-      const b = lay(true);
+      const b = lay({ flipped: true });
       b.position.set(d / 2, 0, 0.05 * h);
       b.rotation.y = -rb;
       root.add(a, b);
       break;
     }
     default:
-      root.add(lay(false));
+      root.add(lay());
   }
   return root;
 }

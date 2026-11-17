@@ -43,13 +43,21 @@ export class Profile {
   }
 
   /**
-   * Circular arc around (cx, cz) from angle a0 to a1 (segs + 1 nodes, the first one is the arc
-   * start). Convex arcs (center inside the material) have radial normals; concave ones (center
+   * Circular arc around (cx, cz) from angle `from` to `to` (segments + 1 nodes, the first one is the
+   * arc start). Convex arcs (center inside the material) have radial normals; concave ones (center
    * outside) point toward the center. A convex arc whose offset radius became negative (offset
    * deeper than its radius) collapses into the sharp corner where its two offset tangents meet.
    * Returns the index of the arc's first node.
    */
-  arc(cx: number, cz: number, r: number, a0: number, a1: number, segs: number, concave = false): number {
+  arc(
+    { cx, cz, r }: { cx: number; cz: number; r: number },
+    {
+      from: a0,
+      to: a1,
+      segments: segs,
+      concave = false,
+    }: { from: number; to: number; segments: number; concave?: boolean },
+  ): number {
     const first = this.nodes.length;
     const sign = concave ? -1 : 1;
     let corner: [number, number] | null = null;

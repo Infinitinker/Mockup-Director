@@ -75,7 +75,7 @@ describe('num, bool and str', () => {
 
   it('read a value of their type', () => {
     expect(num(params, 'width', 1)).toBe(12.5);
-    expect(bool(params, 'gloss', true)).toBe(false);
+    expect(bool(params, 'gloss', { fallback: true })).toBe(false);
     expect(str(params, 'finish', 'glossy')).toBe('matte');
   });
 
@@ -83,7 +83,7 @@ describe('num, bool and str', () => {
     expect(num(params, 'missing', 7)).toBe(7);
     expect(num(params, 'finish', 7)).toBe(7);
     expect(num(params, 'nan', 7)).toBe(7);
-    expect(bool(params, 'width', true)).toBe(true);
+    expect(bool(params, 'width', { fallback: true })).toBe(true);
     expect(str(params, 'gloss', 'glossy')).toBe('glossy');
   });
 });
@@ -101,7 +101,7 @@ describe('colorOf', () => {
 
 describe('mmParam', () => {
   it('makes a number parameter in millimeters, with a group only when one is given', () => {
-    expect(mmParam('width', 'Width', 100, 10, 500)).toEqual({
+    expect(mmParam('width', 'Width', { default: 100, min: 10, max: 500 })).toEqual({
       id: 'width',
       label: 'Width',
       type: 'number',
@@ -111,8 +111,11 @@ describe('mmParam', () => {
       default: 100,
       unit: 'mm',
     });
-    expect(mmParam('width', 'Width', 100, 10, 500, 0.5, 'Size')).toMatchObject({ step: 0.5, group: 'Size' });
-    expect(mmParam('width', 'Width', 100, 10, 500)).not.toHaveProperty('group');
+    expect(mmParam('width', 'Width', { default: 100, min: 10, max: 500, step: 0.5, group: 'Size' })).toMatchObject({
+      step: 0.5,
+      group: 'Size',
+    });
+    expect(mmParam('width', 'Width', { default: 100, min: 10, max: 500 })).not.toHaveProperty('group');
   });
 });
 

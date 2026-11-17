@@ -142,7 +142,7 @@ function buildLaptop(ctx: ModelContext): THREE.Object3D {
   // Base outline in the XY plane (shape y = -world z), extruded 0..baseT along Z, then laid flat.
   const baseShape = rrShape(0, 0, W - 2 * bB, D - 2 * bB, corner - bB);
   baseShape.holes.push(rrShape(0, -wellCz, kbW, kbH, 3));
-  const baseGeo = slab(baseShape, 0, baseT, bB, 10);
+  const baseGeo = slab(baseShape, 0, baseT, bB, { curveSegments: 10 });
   baseGeo.rotateX(-Math.PI / 2);
   const base = new THREE.Mesh(baseGeo, bodyMat);
   base.name = 'base';
@@ -283,7 +283,10 @@ function buildLaptop(ctx: ModelContext): THREE.Object3D {
   lid.add(lidContent);
 
   const bL = 1.2;
-  const shell = new THREE.Mesh(rrSlab(0, lidH / 2, W, lidH, corner, -lidT, 0, bL, 10), bodyMat);
+  const shell = new THREE.Mesh(
+    rrSlab({ cx: 0, cy: lidH / 2, w: W, h: lidH, r: corner }, -lidT, 0, bL, { curveSegments: 10 }),
+    bodyMat,
+  );
   shell.name = 'lid-shell';
   lidContent.add(shell);
   // Hinge barrel on the pivot axis: its radius reaches down to the deck (closing the LID_GAP

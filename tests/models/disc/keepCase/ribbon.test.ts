@@ -109,13 +109,13 @@ describe('ribbon', () => {
   const n = path.length;
 
   it('has two vertices per path point and two triangles per piece', () => {
-    const geo = ribbon(path, 'xz', 3.5, 186.5);
+    const geo = ribbon(path, 'xz', { width: [3.5, 186.5] });
     expect(geo.getAttribute('position').count).toBe(2 * n);
     expect(geo.getIndex()?.count).toBe(6 * (n - 1));
   });
 
   it('lays the path in the XZ plane and extrudes it along Y, facing outward or inward', () => {
-    const out = ribbon(path, 'xz', 3.5, 186.5);
+    const out = ribbon(path, 'xz', { width: [3.5, 186.5] });
     const pos = out.getAttribute('position');
     const nor = out.getAttribute('normal');
     expect([pos.getX(0), pos.getY(0), pos.getZ(0)]).toEqual([Math.fround(path[0].a), 3.5, Math.fround(path[0].b)]);
@@ -123,24 +123,24 @@ describe('ribbon', () => {
     expect([nor.getX(0), nor.getY(0), nor.getZ(0)]).toEqual([0, 0, -1]);
     expect(facesAlongNormals(out)).toBe(true);
 
-    const inward = ribbon(path, 'xz', 3.5, 186.5, undefined, true);
+    const inward = ribbon(path, 'xz', { width: [3.5, 186.5], inward: true });
     expect(inward.getAttribute('normal').getZ(0)).toBe(1);
     expect(facesAlongNormals(inward)).toBe(true);
   });
 
   it('lays the path in the XY plane and extrudes it along Z, facing outward', () => {
     const outline: Pt[] = openEdgeOutline(64.5, 187, 3, 0.03, -60, 3);
-    const geo = ribbon(outline, 'xy', -0.35, 0.35);
+    const geo = ribbon(outline, 'xy', { width: [-0.35, 0.35] });
     const pos = geo.getAttribute('position');
     expect([pos.getX(0), pos.getZ(0), pos.getZ(1)]).toEqual([-60, Math.fround(-0.35), Math.fround(0.35)]);
     expect(facesAlongNormals(geo)).toBe(true);
   });
 
   it('maps UVs from the arc length and the extrusion, or puts every vertex at 0, 0', () => {
-    const uv = ribbon(path, 'xz', 0, 10, (s, w) => [s / 1000, w / 10]).getAttribute('uv');
+    const uv = ribbon(path, 'xz', { width: [0, 10], uv: (s, w) => [s / 1000, w / 10] }).getAttribute('uv');
     expect(uv.getX(2)).toBeCloseTo(path[1].s / 1000);
     expect([uv.getY(0), uv.getY(1)]).toEqual([0, 1]);
-    const plain = ribbon(path, 'xz', 0, 10).getAttribute('uv');
+    const plain = ribbon(path, 'xz', { width: [0, 10] }).getAttribute('uv');
     expect(Array.from(plain.array).every((v) => v === 0)).toBe(true);
   });
 });

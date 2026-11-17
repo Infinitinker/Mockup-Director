@@ -10,27 +10,41 @@ const G_DET = 'Details';
 
 export function makeParams(spec: DeviceSpec): ParamDef[] {
   const out: ParamDef[] = [
-    mmParam('width', 'Width', spec.width.def, spec.width.min, spec.width.max, spec.width.step, G_DIM),
-    mmParam('height', 'Height', spec.height.def, spec.height.min, spec.height.max, spec.height.step, G_DIM),
-    mmParam(
-      'thickness',
-      'Thickness',
-      spec.thickness.def,
-      spec.thickness.min,
-      spec.thickness.max,
-      spec.thickness.step,
-      G_DIM,
-    ),
-    mmParam('bezel', 'Screen bezel', spec.bezel.def, spec.bezel.min, spec.bezel.max, spec.bezel.step, G_DIM),
-    mmParam(
-      'cornerRadius',
-      'Corner radius',
-      spec.radius.def,
-      spec.radius.min,
-      spec.radius.max,
-      spec.radius.step,
-      G_DIM,
-    ),
+    mmParam('width', 'Width', {
+      default: spec.width.def,
+      min: spec.width.min,
+      max: spec.width.max,
+      step: spec.width.step,
+      group: G_DIM,
+    }),
+    mmParam('height', 'Height', {
+      default: spec.height.def,
+      min: spec.height.min,
+      max: spec.height.max,
+      step: spec.height.step,
+      group: G_DIM,
+    }),
+    mmParam('thickness', 'Thickness', {
+      default: spec.thickness.def,
+      min: spec.thickness.min,
+      max: spec.thickness.max,
+      step: spec.thickness.step,
+      group: G_DIM,
+    }),
+    mmParam('bezel', 'Screen bezel', {
+      default: spec.bezel.def,
+      min: spec.bezel.min,
+      max: spec.bezel.max,
+      step: spec.bezel.step,
+      group: G_DIM,
+    }),
+    mmParam('cornerRadius', 'Corner radius', {
+      default: spec.radius.def,
+      min: spec.radius.min,
+      max: spec.radius.max,
+      step: spec.radius.step,
+      group: G_DIM,
+    }),
     {
       id: 'orientation',
       type: 'select',

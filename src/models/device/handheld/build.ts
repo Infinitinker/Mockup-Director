@@ -197,7 +197,7 @@ export function buildDevice(ctx: ModelContext, spec: DeviceSpec): THREE.Object3D
   }
 
   // Side buttons.
-  if (bool(p, 'buttons', true)) {
+  if (bool(p, 'buttons', { fallback: true })) {
     const prot = 0.55;
     // Centered on the VERTICAL part of the side wall (between the back and front edge roundings),
     // so the buttons never sit over the strongly rounded metal back edge of the tablet.
@@ -236,7 +236,7 @@ export function buildDevice(ctx: ModelContext, spec: DeviceSpec): THREE.Object3D
   }
 
   // Rear camera module.
-  if (bool(p, 'rearCamera', true)) {
+  if (bool(p, 'rearCamera', { fallback: true })) {
     const rs = spec.rear;
     const s = clamp(W / spec.width.def, 0.75, 1.25);
     const mw = rs.w * s;
@@ -330,11 +330,11 @@ export function buildDevice(ctx: ModelContext, spec: DeviceSpec): THREE.Object3D
   placeOnGround(device);
 
   // Stylus (tablet).
-  if (spec.kind === 'tablet' && bool(p, 'stylus', false)) {
+  if (spec.kind === 'tablet' && bool(p, 'stylus', { fallback: false })) {
     device.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(device, true);
     const dark = new THREE.Color(frameColor).getHSL({ h: 0, s: 0, l: 0 }).l < 0.3;
-    const stylus = buildStylus(dark);
+    const stylus = buildStylus({ dark });
     // Lying on the ground in front of the device, slightly turned for a natural look.
     stylus.position.set(0, 0, box.max.z + 16);
     stylus.rotation.y = -0.1;

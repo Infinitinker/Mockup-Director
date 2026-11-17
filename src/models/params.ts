@@ -13,7 +13,8 @@ export function num(params: ParamValues, id: string, fallback: number): number {
   const v = params[id];
   return typeof v === 'number' && Number.isFinite(v) ? v : fallback;
 }
-export function bool(params: ParamValues, id: string, fallback: boolean): boolean {
+/** Read a boolean param; `fallback` when it is missing or not a boolean. */
+export function bool(params: ParamValues, id: string, { fallback }: { fallback: boolean }): boolean {
   const v = params[id];
   return typeof v === 'boolean' ? v : fallback;
 }
@@ -28,14 +29,17 @@ export function colorOf(params: ParamValues, id: string, fallback: string): stri
   return HEX.test(c) ? c : fallback;
 }
 
+/** A length parameter in millimeters; `step` is 1 unless given, and `group` is the heading it goes under. */
 export function mmParam(
   id: string,
   label: string,
-  def: number,
-  min: number,
-  max: number,
-  step = 1,
-  group?: string,
+  {
+    default: def,
+    min,
+    max,
+    step = 1,
+    group,
+  }: { default: number; min: number; max: number; step?: number; group?: string },
 ): NumberParamDef {
   return {
     id,

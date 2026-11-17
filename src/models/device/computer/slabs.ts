@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { clamp } from '../../../core/math';
+import type { RoundedRect } from '../../geometry';
 import { bendXZ } from './bend';
 
 /**
@@ -65,14 +66,14 @@ function finishSlab(ext: THREE.ExtrudeGeometry, zLo: number, zHi: number, b: num
 /**
  * Rounded slab: the XY outline `shape` (already shrunk by the bevel on every side) extruded from
  * z0 to z1 with a round bevel of radius `b` – so the finished part reaches the un-shrunk outline.
+ * The outline's curves and the bevel have 8 and 3 segments unless given.
  */
 export function slab(
   shape: THREE.Shape,
   z0: number,
   z1: number,
   b: number,
-  curveSegments = 8,
-  bevelSegments = 3,
+  { curveSegments = 8, bevelSegments = 3 }: { curveSegments?: number; bevelSegments?: number } = {},
 ): THREE.BufferGeometry {
   const depth = Math.max(0.01, z1 - z0 - 2 * b);
   const ext = new THREE.ExtrudeGeometry(shape, {
@@ -87,20 +88,19 @@ export function slab(
   return finishSlab(ext, z0, z0 + depth + 2 * b, b);
 }
 
-/** Rounded-rectangle slab of OUTER size w × h (XY), from z0 to z1, corner radius r, edge bevel b. */
+/**
+ * Rounded-rectangle slab of OUTER size w × h (XY) around (cx, cy), corner radius r, from z0 to z1,
+ * with an edge bevel; the corners have 8 curve segments unless given.
+ */
 export function rrSlab(
-  cx: number,
-  cy: number,
-  w: number,
-  h: number,
-  r: number,
+  { cx, cy, w, h, r }: RoundedRect,
   z0: number,
   z1: number,
   bevel: number,
-  curveSegments = 8,
+  { curveSegments = 8 }: { curveSegments?: number } = {},
 ): THREE.BufferGeometry {
   const b = clamp(bevel, 0.1, Math.min((z1 - z0) / 2 - 0.02, w / 4, h / 4));
-  return slab(rrShape(cx, cy, w - 2 * b, h - 2 * b, r - b), z0, z1, b, curveSegments);
+  return slab(rrShape(cx, cy, w - 2 * b, h - 2 * b, r - b), z0, z1, b, { curveSegments });
 }
 
 /**
@@ -161,7 +161,7 @@ export function sectionSlab(
       return new THREE.Vector2(bx, -bz);
     }),
   );
-  const geo = slab(shape, y0, y1, b, 1);
+  const geo = slab(shape, y0, y1, b, { curveSegments: 1 });
   geo.rotateX(-Math.PI / 2);
   return geo;
 }

@@ -110,7 +110,7 @@ export const discParams: ParamDef[] = [
 
 /** Printable annulus (inner / outer DIAMETER, mm) for the current params. */
 export function discPrintArea(params: ParamValues): { inner: number; outer: number } {
-  if (bool(params, 'discFullFace', false)) return { inner: FULL_FACE_INNER, outer: FULL_FACE_OUTER };
+  if (bool(params, 'discFullFace', { fallback: false })) return { inner: FULL_FACE_INNER, outer: FULL_FACE_OUTER };
   const inner = Math.max(R_HOLE * 2, Math.min(46, num(params, 'discInner', 36)));
   return { inner, outer: PRINT_OUTER };
 }

@@ -102,11 +102,14 @@ export function buildKeepCase(ctx: ModelContext, variant: KeepCaseVariant): THRE
   if (useCover) {
     // One wrap image: Back | Spine | Front.
     const wTot = 2 * pw + T + 2 * BLEED;
-    const geo = ribbon(sheet, 'xz', y0, y1, (s, y) => [(BLEED + tplX(s)) / wTot, v(y, hTot)]);
+    const geo = ribbon(sheet, 'xz', { width: [y0, y1], uv: (s, y) => [(BLEED + tplX(s)) / wTot, v(y, hTot)] });
     addSheet(geo, paper(ctx.getTexture('cover')), 'cover');
   } else {
     const panel = (s0: number, s1: number, width: number) =>
-      ribbon(slicePath(sheet, s0, s1), 'xz', y0, y1, (s, y) => [(BLEED + (s - s0)) / (width + 2 * BLEED), v(y, hTot)]);
+      ribbon(slicePath(sheet, s0, s1), 'xz', {
+        width: [y0, y1],
+        uv: (s, y) => [(BLEED + (s - s0)) / (width + 2 * BLEED), v(y, hTot)],
+      });
     addSheet(panel(sSpine1, sTotal, pw), paper(ctx.getTexture('front')), 'front');
     addSheet(
       panel(sSpine0, sSpine1, T),
@@ -120,7 +123,7 @@ export function buildKeepCase(ctx: ModelContext, variant: KeepCaseVariant): THRE
     // Through a see-through case the reverse (white) side of the paper insert is visible.
     const inner = crossSection(W, T, r, SHEET_OFFSET - 0.05, halfLen);
     const back = new THREE.Mesh(
-      ribbon(inner, 'xz', y0, y1, undefined, true),
+      ribbon(inner, 'xz', { width: [y0, y1], inward: true }),
       new THREE.MeshStandardMaterial({ color: '#f4f4f2', roughness: 0.85, metalness: 0 }),
     );
     back.name = 'insert-reverse';
@@ -149,7 +152,7 @@ export function buildKeepCase(ctx: ModelContext, variant: KeepCaseVariant): THRE
     band.castShadow = true;
     root.add(band);
 
-    if (bool(p, 'bandEmboss', true)) {
+    if (bool(p, 'bandEmboss', { fallback: true })) {
       // Subtle raised rounded-rectangle frame (no logo/text) centered on the flat band face.
       const capLo = yBand + r + ob + 0.6;
       const capHi = Hbody - r;
@@ -194,7 +197,7 @@ export function buildKeepCase(ctx: ModelContext, variant: KeepCaseVariant): THRE
   const fy0 = Math.max(r + 0.1, y0 - 0.8);
   const fy1 = spec.band ? y1 + 0.5 : Math.min(Hbody - r - 0.1, y1 + 0.8);
   const film = new THREE.Mesh(
-    ribbon(crossSection(W, T, r, FILM_OFFSET, halfLenTo(W, T, r, FILM_OFFSET, filmEndX)), 'xz', fy0, fy1),
+    ribbon(crossSection(W, T, r, FILM_OFFSET, halfLenTo(W, T, r, FILM_OFFSET, filmEndX)), 'xz', { width: [fy0, fy1] }),
     clearPlastic({ opacity: 0.035 + 0.04 * gloss, roughness: 0.03 + (1 - gloss) * 0.3 }),
   );
   film.name = 'sleeve';
@@ -207,11 +210,11 @@ export function buildKeepCase(ctx: ModelContext, variant: KeepCaseVariant): THRE
   const wTotal = weldPath[weldPath.length - 1].s;
   const weldW = 0.7;
   const weldGeos: THREE.BufferGeometry[] = [
-    ribbon(weldPath, 'xz', fy0, fy0 + weldW),
-    ribbon(slicePath(weldPath, wTotal - weldW, wTotal), 'xz', fy0, fy1),
-    ribbon(slicePath(weldPath, 0, weldW), 'xz', fy0, fy1),
+    ribbon(weldPath, 'xz', { width: [fy0, fy0 + weldW] }),
+    ribbon(slicePath(weldPath, wTotal - weldW, wTotal), 'xz', { width: [fy0, fy1] }),
+    ribbon(slicePath(weldPath, 0, weldW), 'xz', { width: [fy0, fy1] }),
   ];
-  if (!spec.band) weldGeos.push(ribbon(weldPath, 'xz', fy1 - weldW, fy1));
+  if (!spec.band) weldGeos.push(ribbon(weldPath, 'xz', { width: [fy1 - weldW, fy1] }));
   const weldMat = new THREE.MeshStandardMaterial({
     color: '#ffffff',
     roughness: 0.5,
@@ -242,7 +245,7 @@ export function buildKeepCase(ctx: ModelContext, variant: KeepCaseVariant): THRE
     seams.push(openEdgeOutline(xr, Hbody - rc, rc, seamOff, xStart, rc));
   }
   for (const s of seams) {
-    const m = new THREE.Mesh(ribbon(s, 'xy', -seamHalf, seamHalf), seamMat);
+    const m = new THREE.Mesh(ribbon(s, 'xy', { width: [-seamHalf, seamHalf] }), seamMat);
     m.name = 'parting-line';
     root.add(m);
   }

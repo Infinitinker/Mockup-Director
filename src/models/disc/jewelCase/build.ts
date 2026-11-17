@@ -116,7 +116,7 @@ export function buildJewelCase(ctx: ModelContext): THREE.Object3D {
   }
 
   // Booklet
-  if (bool(p, 'showBooklet', true)) {
+  if (bool(p, 'showBooklet', { fallback: true })) {
     const bt = Ly.booklet1 - Ly.booklet0;
     const bGeo = new THREE.BoxGeometry(BOOKLET, BOOKLET, bt);
     // Front face shows the trim area of the template (bleed falls outside the face).
@@ -201,7 +201,7 @@ export function buildJewelCase(ctx: ModelContext): THREE.Object3D {
   }
 
   // Disc in the tray
-  if (bool(p, 'showDisc', false)) {
+  if (bool(p, 'showDisc', { fallback: false })) {
     // buildDisc lies flat (label +Y); rotateX(+90°) turns the label to +Z with the artwork upright.
     const holder = new THREE.Group();
     holder.rotation.x = Math.PI / 2;

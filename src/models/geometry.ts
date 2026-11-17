@@ -5,6 +5,15 @@
  */
 import * as THREE from 'three';
 
+/** A rectangle in a plane by its center (cx, cy) and size w × h, with corners of radius r, in millimeters. */
+export interface RoundedRect {
+  cx: number;
+  cy: number;
+  w: number;
+  h: number;
+  r: number;
+}
+
 /** Rounded rectangle centered on the origin (XY plane). r is clamped to fit. */
 export function roundedRectShape(w: number, h: number, r: number): THREE.Shape {
   const rr = Math.max(0, Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4));

@@ -174,7 +174,7 @@ export const plasticCardModel: ModelDefinition = {
     // Magnetic stripe (ISO 7811): 12.7 mm wide, its top edge 5.54 mm below the card's top edge,
     // over the full width of the BACK (faces -Z).
     let stripe: THREE.Mesh | null = null;
-    if (bool(p, 'magstripe', false)) {
+    if (bool(p, 'magstripe', { fallback: false })) {
       const sh = 12.7;
       const geo = new THREE.PlaneGeometry(w - 0.02, sh);
       geo.rotateY(Math.PI);

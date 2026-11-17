@@ -33,7 +33,7 @@ export function keyboardGeometry(
     const k = `${w.toFixed(2)}x${h.toFixed(2)}`;
     let g = cache.get(k);
     if (!g) {
-      g = rrSlab(0, 0, w, h, rCap, 0, keyH, 0.35, 3);
+      g = rrSlab({ cx: 0, cy: 0, w, h, r: rCap }, 0, keyH, 0.35, { curveSegments: 3 });
       g.rotateX(-Math.PI / 2); // lie flat, top face +Y
       cache.set(k, g);
     }

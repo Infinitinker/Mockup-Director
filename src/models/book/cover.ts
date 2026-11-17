@@ -118,7 +118,7 @@ export function bookGeom(p: ParamValues, kind: BookKind): BookGeom {
   if (hard) {
     const ga = grooveArcs(8, Math.min(1.1, tb * 0.5));
     groove = { x2: Math.max(cx + 0.8, xS + 6), ...ga };
-  } else if (bool(p, 'hingeScore', false)) {
+  } else if (bool(p, 'hingeScore', { fallback: false })) {
     const ga = grooveArcs(2.4, 0.22);
     groove = { x2: Math.max(cx + 0.5, xS + 5.8), ...ga };
   }
@@ -173,27 +173,41 @@ export function bookProfile(g: BookGeom, off: number): { prof: Profile; marks: P
 
   // Back hinge groove (path runs toward -X here).
   if (gr) {
-    pr.arc(x1, -T + gr.R, gr.R + off, -PI / 2, -PI / 2 - gr.th, GSEG);
-    marks.gB = pr.arc(xm, -T + dep - gr.R, gr.R - off, PI / 2 - gr.th, PI / 2 + gr.th, GSEG, true) + GSEG / 2;
-    pr.arc(gr.x2, -T + gr.R, gr.R + off, -PI / 2 + gr.th, -PI / 2, GSEG);
+    pr.arc({ cx: x1, cz: -T + gr.R, r: gr.R + off }, { from: -PI / 2, to: -PI / 2 - gr.th, segments: GSEG });
+    marks.gB =
+      pr.arc(
+        { cx: xm, cz: -T + dep - gr.R, r: gr.R - off },
+        { from: PI / 2 - gr.th, to: PI / 2 + gr.th, segments: GSEG, concave: true },
+      ) +
+      GSEG / 2;
+    pr.arc({ cx: gr.x2, cz: -T + gr.R, r: gr.R + off }, { from: -PI / 2 + gr.th, to: -PI / 2, segments: GSEG });
   }
 
   // Spine.
   if (g.rounded) {
     const a = ROUND_ALPHA;
-    marks.fold0 = pr.arc(g.cx, -T + g.rc, g.rc + off, -PI / 2, -PI / 2 - a, CSEG) + CSEG / 2;
-    pr.arc(g.xsC, 0, g.Rs + off, -(PI / 2 + a), -((3 * PI) / 2 - a), SSEG);
-    marks.fold1 = pr.arc(g.cx, T - g.rc, g.rc + off, PI / 2 + a, PI / 2, CSEG) + CSEG / 2;
+    marks.fold0 =
+      pr.arc({ cx: g.cx, cz: -T + g.rc, r: g.rc + off }, { from: -PI / 2, to: -PI / 2 - a, segments: CSEG }) + CSEG / 2;
+    pr.arc({ cx: g.xsC, cz: 0, r: g.Rs + off }, { from: -(PI / 2 + a), to: -((3 * PI) / 2 - a), segments: SSEG });
+    marks.fold1 =
+      pr.arc({ cx: g.cx, cz: T - g.rc, r: g.rc + off }, { from: PI / 2 + a, to: PI / 2, segments: CSEG }) + CSEG / 2;
   } else {
-    marks.fold0 = pr.arc(g.cx, -T + g.rc, g.rc + off, -PI / 2, -PI, CSEG) + CSEG / 2;
-    marks.fold1 = pr.arc(g.cx, T - g.rc, g.rc + off, PI, PI / 2, CSEG) + CSEG / 2;
+    marks.fold0 =
+      pr.arc({ cx: g.cx, cz: -T + g.rc, r: g.rc + off }, { from: -PI / 2, to: -PI, segments: CSEG }) + CSEG / 2;
+    marks.fold1 =
+      pr.arc({ cx: g.cx, cz: T - g.rc, r: g.rc + off }, { from: PI, to: PI / 2, segments: CSEG }) + CSEG / 2;
   }
 
   // Front hinge groove (path runs toward +X).
   if (gr) {
-    pr.arc(gr.x2, T - gr.R, gr.R + off, PI / 2, PI / 2 - gr.th, GSEG);
-    marks.gF = pr.arc(xm, T - dep + gr.R, gr.R - off, -PI / 2 - gr.th, -PI / 2 + gr.th, GSEG, true) + GSEG / 2;
-    pr.arc(x1, T - gr.R, gr.R + off, PI / 2 + gr.th, PI / 2, GSEG);
+    pr.arc({ cx: gr.x2, cz: T - gr.R, r: gr.R + off }, { from: PI / 2, to: PI / 2 - gr.th, segments: GSEG });
+    marks.gF =
+      pr.arc(
+        { cx: xm, cz: T - dep + gr.R, r: gr.R - off },
+        { from: -PI / 2 - gr.th, to: -PI / 2 + gr.th, segments: GSEG, concave: true },
+      ) +
+      GSEG / 2;
+    pr.arc({ cx: x1, cz: T - gr.R, r: gr.R + off }, { from: PI / 2 + gr.th, to: PI / 2, segments: GSEG });
   }
   pr.lineTo(g.xF - g.re, Z);
   return { prof: pr, marks };

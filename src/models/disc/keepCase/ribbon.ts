@@ -77,17 +77,18 @@ export function slicePath(pts: Pt[], s0: number, s1: number): Pt[] {
 
 /**
  * Extrude a 2D path into a zero-thickness ribbon.
- *  plane 'xz': (a, b) -> (x, z), extruded along +Y from w0 to w1 (w = y).
- *  plane 'xy': (a, b) -> (x, y), extruded along +Z from w0 to w1 (w = z).
+ *  plane 'xz': (a, b) -> (x, z), extruded along +Y across `width` [w0, w1] (w = y).
+ *  plane 'xy': (a, b) -> (x, y), extruded along +Z across `width` [w0, w1] (w = z).
  * Faces point along the path's outward normals (or inward when `inward`).
  */
 export function ribbon(
   pts: Pt[],
   plane: 'xz' | 'xy',
-  w0: number,
-  w1: number,
-  uv?: (s: number, w: number) => [number, number],
-  inward = false,
+  {
+    width: [w0, w1],
+    uv,
+    inward = false,
+  }: { width: [number, number]; uv?: (s: number, w: number) => [number, number]; inward?: boolean },
 ): THREE.BufferGeometry {
   const n = pts.length;
   const pos = new Float32Array(n * 6);

@@ -168,7 +168,7 @@ function buildMonitor(ctx: ModelContext): THREE.Object3D {
   const ledX = Wo / 2 - 22;
   const [lx, lz] = bendXZ(ledX, 0.04, R);
   const ledGeo = new THREE.CircleGeometry(0.7, 12);
-  const ledOn = bool(p, 'screenOn', true);
+  const ledOn = bool(p, 'screenOn', { fallback: true });
   const led = new THREE.Mesh(
     ledGeo,
     decal(
@@ -210,7 +210,7 @@ function buildMonitor(ctx: ModelContext): THREE.Object3D {
     // Oval disc base + round neck rising behind the hinge.
     const bw = clamp(Wo * 0.4, 220, 320);
     const bd = 190 * Math.min(scale, 1.1);
-    const baseGeo = rrSlab(0, 0, bw, bd, bd * 0.48, 0, 9, 3, 16);
+    const baseGeo = rrSlab({ cx: 0, cy: 0, w: bw, h: bd, r: bd * 0.48 }, 0, 9, 3, { curveSegments: 16 });
     baseGeo.rotateX(-Math.PI / 2);
     const base = new THREE.Mesh(baseGeo, standMat);
     base.position.z = zPiv + 12;
@@ -232,13 +232,13 @@ function buildMonitor(ctx: ModelContext): THREE.Object3D {
     const colTop = pivotY + 26;
     // Rounded top corners only; the square bottom (plus the 3 mm bevel) sinks into the foot plate.
     const colShape = rrShape(0, colTop / 2, cw - 6, colTop - 6, 10, 0.5);
-    const column = new THREE.Mesh(slab(colShape, zColBack, zColFront, 3, 8), standMat);
+    const column = new THREE.Mesh(slab(colShape, zColBack, zColFront, 3, { curveSegments: 8 }), standMat);
     column.name = 'stand-column';
     root.add(column);
 
     const fw = clamp(Wo * 0.38, 210, 300);
     const fd = 190 * Math.min(scale, 1.15);
-    const footGeo = rrSlab(0, 0, fw, fd, 26, 0, 7, 2.5, 12);
+    const footGeo = rrSlab({ cx: 0, cy: 0, w: fw, h: fd, r: 26 }, 0, 7, 2.5, { curveSegments: 12 });
     footGeo.rotateX(-Math.PI / 2);
     const foot = new THREE.Mesh(footGeo, standMat);
     foot.position.z = zColBack - 6 + fd / 2;

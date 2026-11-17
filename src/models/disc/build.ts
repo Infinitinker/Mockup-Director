@@ -40,27 +40,28 @@ type RingUV = 'label' | 'polar';
  * Flat annulus in the XZ plane at height y, facing +Y (up) or -Y (down).
  *  - uv 'label': planar projection of the 120 mm square label image. Viewed from above with the
  *    disc's front (+Z) toward the viewer, the image reads upright: u = right (+X), v = up (-Z).
- *  - uv 'polar': u = angle (0..1), v = radius (0 at rIn .. 1 at rOut); used for radial data maps.
- *  - withTangent: adds a per-vertex RADIAL tangent (drives the anisotropic highlight direction).
+ *  - uv 'polar': u = angle (0..1), v = radius (0 at the inner .. 1 at the outer radius); used for radial data maps.
+ *  - tangents: adds a per-vertex RADIAL tangent (drives the anisotropic highlight direction).
  */
 function ringGeometry(
-  rIn: number,
-  rOut: number,
-  y: number,
-  up: boolean,
-  uvMode: RingUV,
-  withTangent = false,
-  radialSeg = 1,
+  { inner, outer, y }: { inner: number; outer: number; y: number },
+  {
+    facing,
+    uv,
+    tangents = false,
+    radialSegments = 1,
+  }: { facing: 'up' | 'down'; uv: RingUV; tangents?: boolean; radialSegments?: number },
 ): THREE.BufferGeometry {
   const cols = SEG + 1;
-  const rows = radialSeg + 1;
+  const rows = radialSegments + 1;
   const pos = new Float32Array(cols * rows * 3);
   const nor = new Float32Array(cols * rows * 3);
-  const uv = new Float32Array(cols * rows * 2);
-  const tan = withTangent ? new Float32Array(cols * rows * 4) : null;
+  const uvs = new Float32Array(cols * rows * 2);
+  const tan = tangents ? new Float32Array(cols * rows * 4) : null;
+  const up = facing === 'up';
   const ny = up ? 1 : -1;
   for (let i = 0; i < rows; i++) {
-    const r = rIn + ((rOut - rIn) * i) / radialSeg;
+    const r = inner + ((outer - inner) * i) / radialSegments;
     for (let j = 0; j < cols; j++) {
       // Counter-clockwise when seen from above (+Y) with -Z pointing "up the screen".
       const a = (j / SEG) * Math.PI * 2;
@@ -71,13 +72,13 @@ function ringGeometry(
       const z = -r * s;
       pos.set([x, y, z], k * 3);
       nor.set([0, ny, 0], k * 3);
-      if (uvMode === 'label') uv.set([0.5 + x / DISC_DIAMETER, 0.5 - z / DISC_DIAMETER], k * 2);
-      else uv.set([j / SEG, i / radialSeg], k * 2);
+      if (uv === 'label') uvs.set([0.5 + x / DISC_DIAMETER, 0.5 - z / DISC_DIAMETER], k * 2);
+      else uvs.set([j / SEG, i / radialSegments], k * 2);
       if (tan) tan.set([c, 0, -s, 1], k * 4);
     }
   }
   const idx: number[] = [];
-  for (let i = 0; i < radialSeg; i++) {
+  for (let i = 0; i < radialSegments; i++) {
     for (let j = 0; j < SEG; j++) {
       const a = i * cols + j;
       const b = a + 1;
@@ -90,7 +91,7 @@ function ringGeometry(
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
   if (tan) g.setAttribute('tangent', new THREE.BufferAttribute(tan, 4));
   g.setIndex(idx);
   return g;
@@ -163,7 +164,7 @@ function dataThicknessTexture(): THREE.DataTexture {
   return tex;
 }
 
-function labelMaterial(map: THREE.Texture, glossy: boolean): THREE.MeshPhysicalMaterial {
+function labelMaterial(map: THREE.Texture, { glossy }: { glossy: boolean }): THREE.MeshPhysicalMaterial {
   return new THREE.MeshPhysicalMaterial({
     map,
     roughness: glossy ? 0.32 : 0.62,
@@ -216,7 +217,12 @@ export function buildDisc(ctx: ModelContext, slotId: string = 'disc'): THREE.Obj
   const yLow = 0.03;
   const yHigh = T - 0.03;
   const metalTop = new THREE.MeshPhysicalMaterial({ color: '#b8bcc3', metalness: 1, roughness: 0.24 });
-  group.add(new THREE.Mesh(ringGeometry(R_METAL_IN, R_METAL_OUT, yHigh, true, 'label'), metalTop));
+  group.add(
+    new THREE.Mesh(
+      ringGeometry({ inner: R_METAL_IN, outer: R_METAL_OUT, y: yHigh }, { facing: 'up', uv: 'label' }),
+      metalTop,
+    ),
+  );
   const walls = new THREE.MeshPhysicalMaterial({
     color: '#bfc3c9',
     metalness: 1,
@@ -235,7 +241,12 @@ export function buildDisc(ctx: ModelContext, slotId: string = 'disc'): THREE.Obj
     clearcoat: 1,
     clearcoatRoughness: 0.02,
   });
-  group.add(new THREE.Mesh(ringGeometry(R_METAL_IN, R_MIRROR_OUT, yLow, false, 'polar'), mirror));
+  group.add(
+    new THREE.Mesh(
+      ringGeometry({ inner: R_METAL_IN, outer: R_MIRROR_OUT, y: yLow }, { facing: 'down', uv: 'polar' }),
+      mirror,
+    ),
+  );
   const data = new THREE.MeshPhysicalMaterial({
     color: side.color,
     metalness: side.metalness,
@@ -250,7 +261,13 @@ export function buildDisc(ctx: ModelContext, slotId: string = 'disc'): THREE.Obj
     clearcoat: 1,
     clearcoatRoughness: 0.02,
   });
-  const dataMesh = new THREE.Mesh(ringGeometry(R_MIRROR_OUT, R_METAL_OUT, yLow, false, 'polar', true, 4), data);
+  const dataMesh = new THREE.Mesh(
+    ringGeometry(
+      { inner: R_MIRROR_OUT, outer: R_METAL_OUT, y: yLow },
+      { facing: 'down', uv: 'polar', tangents: true, radialSegments: 4 },
+    ),
+    data,
+  );
   dataMesh.name = 'disc-data-side';
   group.add(dataMesh);
 
@@ -265,14 +282,16 @@ export function buildDisc(ctx: ModelContext, slotId: string = 'disc'): THREE.Obj
       polygonOffsetFactor: -1,
       polygonOffsetUnits: -2,
     });
-    group.add(new THREE.Mesh(ringGeometry(rIn, rOut, T + 0.004, true, 'label'), base));
+    group.add(
+      new THREE.Mesh(ringGeometry({ inner: rIn, outer: rOut, y: T + 0.004 }, { facing: 'up', uv: 'label' }), base),
+    );
   }
 
   // 4) Printed label: circular area cut from the square image (image center = disc center,
   //    image edge = 120 mm). Drawn after the shell so it sits on top of the plastic.
   const label = new THREE.Mesh(
-    ringGeometry(rIn, rOut, T + 0.008, true, 'label', false, 3),
-    labelMaterial(ctx.getTexture(slotId), glossy),
+    ringGeometry({ inner: rIn, outer: rOut, y: T + 0.008 }, { facing: 'up', uv: 'label', radialSegments: 3 }),
+    labelMaterial(ctx.getTexture(slotId), { glossy }),
   );
   label.name = 'disc-label';
   label.renderOrder = 2;

@@ -118,12 +118,12 @@ export function buildBook(ctx: ModelContext, kind: BookKind): THREE.Object3D {
   // Fore-edge end pieces (rounded board edge).
   // Front: from the outer face round the fore-edge down to the board's inner face.
   const E = new Profile().start(O[last].x, O[last].z, 0, 1);
-  E.arc(g.xF - g.re, g.Tz - g.re, g.re, PI / 2, 0, ESEG);
+  E.arc({ cx: g.xF - g.re, cz: g.Tz - g.re, r: g.re }, { from: PI / 2, to: 0, segments: ESEG });
   E.lineTo(g.xF, g.Tz - g.tb);
   // Back: from the board's inner face up the fore-edge round to the outer face.
   const B = new Profile().start(g.xF, -g.Tz + g.tb, 1, 0);
   B.lineTo(g.xF, -g.Tz + g.re);
-  B.arc(g.xF - g.re, -g.Tz + g.re, g.re, 0, -PI / 2, ESEG);
+  B.arc({ cx: g.xF - g.re, cz: -g.Tz + g.re, r: g.re }, { from: 0, to: -PI / 2, segments: ESEG });
   const En = E.nodes;
   const Bn = B.nodes;
   const lenE = En[En.length - 1].s;
@@ -136,7 +136,7 @@ export function buildBook(ctx: ModelContext, kind: BookKind): THREE.Object3D {
 
   /**
    * One printed part of the cover: outer ribbon over O[i0..i1], the matching board edges (top /
-   * bottom caps) and, optionally, the fore-edge end pieces. U maps an artwork position (mm from
+   * bottom caps) and, optionally, the end pieces at the back and front fore-edges. U maps an artwork position (mm from
    * the back fore-edge trim along the outer surface, may run into the bleed) to the texture u.
    */
   const addPart = (
@@ -144,9 +144,11 @@ export function buildBook(ctx: ModelContext, kind: BookKind): THREE.Object3D {
     i1: number,
     mat: THREE.Material,
     U: (s: number) => number,
-    withB: boolean,
-    withE: boolean,
-    name: string,
+    {
+      name,
+      backForeEdge = false,
+      frontForeEdge = false,
+    }: { name: string; backForeEdge?: boolean; frontForeEdge?: boolean },
   ) => {
     const mb = new MeshBuilder();
     const slice = O.slice(i0, i1 + 1);
@@ -182,13 +184,13 @@ export function buildBook(ctx: ModelContext, kind: BookKind): THREE.Object3D {
           prev = vtx;
         });
       };
-      if (withE) fan(En, sE, { ...I[last], s: wrapLen });
-      if (withB) fan(Bn, sB, { ...I[0], s: 0 });
+      if (frontForeEdge) fan(En, sE, { ...I[last], s: wrapLen });
+      if (backForeEdge) fan(Bn, sB, { ...I[0], s: 0 });
     }
 
     // Fore-edge faces of the boards (artwork continues into the side bleed).
-    if (withE) addRibbon(mb, En, 0, Hc, 1, (j) => U(sE(j)), V);
-    if (withB) addRibbon(mb, Bn, 0, Hc, 1, (j) => U(sB(j)), V);
+    if (frontForeEdge) addRibbon(mb, En, 0, Hc, 1, (j) => U(sE(j)), V);
+    if (backForeEdge) addRibbon(mb, Bn, 0, Hc, 1, (j) => U(sB(j)), V);
 
     const mesh = new THREE.Mesh(mb.geometry(), mat);
     mesh.name = name;
@@ -199,15 +201,11 @@ export function buildBook(ctx: ModelContext, kind: BookKind): THREE.Object3D {
   if (useCover) {
     // One wrap image: Back | Spine | Front.
     const wTot = wrapLen + 2 * b;
-    addPart(
-      0,
-      last,
-      coverMaterial(finish, { map: ctx.getTexture('cover') }),
-      (s) => (b + s) / wTot,
-      true,
-      true,
-      'cover',
-    );
+    addPart(0, last, coverMaterial(finish, { map: ctx.getTexture('cover') }), (s) => (b + s) / wTot, {
+      name: 'cover',
+      backForeEdge: true,
+      frontForeEdge: true,
+    });
   } else {
     // Separate panels; the front always shows an image (placeholder when empty), empty spine /
     // back fall back to a solid color.
@@ -216,23 +214,18 @@ export function buildBook(ctx: ModelContext, kind: BookKind): THREE.Object3D {
     const fw = wrapLen - s1 + 2 * b;
     const sw = s1 - s0 + 2 * b;
     const bw = s0 + 2 * b;
-    addPart(
-      iF0,
-      last,
-      coverMaterial(finish, { map: ctx.getTexture('front') }),
-      (s) => (b + s - s1) / fw,
-      false,
-      true,
-      'front',
-    );
+    addPart(iF0, last, coverMaterial(finish, { map: ctx.getTexture('front') }), (s) => (b + s - s1) / fw, {
+      name: 'front',
+      frontForeEdge: true,
+    });
     const spineMat = ctx.hasArtwork('spine')
       ? coverMaterial(finish, { map: ctx.getTexture('spine') })
       : coverMaterial(finish, { color: sideColor });
-    addPart(iB1, iF0, spineMat, (s) => (b + s - s0) / sw, false, false, 'spine');
+    addPart(iB1, iF0, spineMat, (s) => (b + s - s0) / sw, { name: 'spine' });
     const backMat = ctx.hasArtwork('back')
       ? coverMaterial(finish, { map: ctx.getTexture('back') })
       : coverMaterial(finish, { color: sideColor });
-    addPart(0, iB1, backMat, (s) => (b + s) / bw, true, false, 'back');
+    addPart(0, iB1, backMat, (s) => (b + s) / bw, { name: 'back', backForeEdge: true });
   }
 
   // Inside of the cover (endpapers / reverse of the cover card).
@@ -260,7 +253,7 @@ export function buildBook(ctx: ModelContext, kind: BookKind): THREE.Object3D {
 
   // Page block.
   root.add(buildPageBlock(g, pageMaterial(colorOf(p, 'pageColor', kind === 'hard' ? '#f3ecdc' : '#f1ead8'))));
-  if (kind === 'hard' && bool(p, 'headband', true))
+  if (kind === 'hard' && bool(p, 'headband', { fallback: true }))
     root.add(...buildHeadbands(g, colorOf(p, 'headbandColor', '#8a1c22')));
 
   castShadows(root);

@@ -25,13 +25,13 @@ const G_ART = 'Artwork';
 export const BLEED_MM = 3;
 
 export function widthParam(def: number, min = 10, max = 600): NumberParamDef {
-  return mmParam('width', 'Width', def, min, max, 1, G_DIM);
+  return mmParam('width', 'Width', { default: def, min: min, max: max, step: 1, group: G_DIM });
 }
 export function heightParam(def: number, min = 10, max = 600, label = 'Height'): NumberParamDef {
-  return mmParam('height', label, def, min, max, 1, G_DIM);
+  return mmParam('height', label, { default: def, min: min, max: max, step: 1, group: G_DIM });
 }
 export function depthParam(def: number, min = 10, max = 600, label = 'Depth'): NumberParamDef {
-  return mmParam('depth', label, def, min, max, 1, G_DIM);
+  return mmParam('depth', label, { default: def, min: min, max: max, step: 1, group: G_DIM });
 }
 
 export const bevelParam: NumberParamDef = {
@@ -84,7 +84,7 @@ export const bleedParam: BooleanParamDef = {
 
 /** Bleed in mm actually present in the artwork (depends on the 'bleed' switch). */
 export function bleedOf(params: ParamValues): number {
-  return bool(params, 'bleed', true) ? BLEED_MM : 0;
+  return bool(params, 'bleed', { fallback: true }) ? BLEED_MM : 0;
 }
 
 export function finishOf(params: ParamValues): Finish {

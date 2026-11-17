@@ -27,7 +27,7 @@ describe('keyboardGeometry', () => {
   it('merges 78 key caps into one geometry: 14, 14, 14, 13 and 12 keys, 7 on the bottom row and 4 arrows', () => {
     const geo = keyboardGeometry(U, 0, 0, 0, KEY_H);
     // Every cap is the same rounded slab topology, whatever its size.
-    const oneCap = rrSlab(0, 0, U - GAP, U - GAP, 0.11 * U, 0, KEY_H, 0.35, 3);
+    const oneCap = rrSlab({ cx: 0, cy: 0, w: U - GAP, h: U - GAP, r: 0.11 * U }, 0, KEY_H, 0.35, { curveSegments: 3 });
     expect(geo.getAttribute('position').count).toBe(78 * oneCap.getAttribute('position').count);
     expect(geo.groups).toHaveLength(0);
   });
