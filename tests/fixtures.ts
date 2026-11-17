@@ -2,11 +2,11 @@
 import type * as THREE from 'three';
 import { vi } from 'vitest';
 import type { Artwork, DocumentState } from '../src/core/types/project';
-import { DEFAULT_EXPORT, DEFAULT_SCENE, cloneScene } from '../src/core/defaults';
+import { DEFAULT_RENDER, DEFAULT_SCENE, cloneScene } from '../src/core/defaults';
 
 /** An empty project with the given model. */
 export function documentState(modelId = 'box'): DocumentState {
-  return { modelId, params: {}, artwork: {}, scene: cloneScene(DEFAULT_SCENE), export: { ...DEFAULT_EXPORT } };
+  return { modelId, params: {}, artwork: {}, scene: cloneScene(DEFAULT_SCENE), render: { ...DEFAULT_RENDER } };
 }
 
 export interface FakeImage {

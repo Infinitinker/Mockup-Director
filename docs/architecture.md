@@ -18,7 +18,7 @@ Its main ideas:
 2. **Models are data plus a build function.** The interface is generated from their slots and parameters; a model never touches the interface, the stage or the files.
 3. **One interface for the desktop and the browser.** The differences between them, and between the systems, live in `src/platform/` and in the Rust shell.
 4. **Engine features are detected at run time, never assumed.** When one is missing, the interface says so and offers what works (WebP encoding, WebCodecs for MP4).
-5. **Contracts between modules are named types in `src/core/`**, and imports run one way, so models, the scene and export can be read and tested without the interface.
+5. **Contracts between modules are named types in `src/core/`**, and imports run one way, so models, the scene and rendering can be read and tested without the interface.
 
 ## What runs where
 
@@ -30,7 +30,7 @@ Mockup Director is a [Tauri v2](https://v2.tauri.app/) app. The whole app is a w
 | Rust shell (`src-tauri/`) | the app's own process | the web engine cannot show native open and save dialogs, read and write files by their paths, write them atomically, keep a single running app, receive the files the system opens with the app, write a log file, or report a start that fails before the page can |
 | Browser fallback (`npm run dev`) | any browser, served by Vite on port 1420 | developing the interface without the shell; saving falls back to the File System Access API where there is one, otherwise to a download (`src/platform/files.ts`) |
 
-The code must work in Safari 15 (Vite builds for `safari15`, `vite.config.ts`) and in WebKitGTK. On Linux the shell disables WebKitGTK's DMA-BUF renderer before anything else starts (`src-tauri/src/webkit.rs`), by setting `WEBKIT_DISABLE_DMABUF_RENDERER=1` unless the variable is already set: with that renderer the window stays blank or shows no 3D preview on many systems, most often with NVIDIA graphics or under Wayland. The log says which it did. Features that depend on the engine are detected at run time: WebP encoding (`supportsWebpEncoding`) and WebCodecs for MP4 (`mp4EncodingAvailable`), both in `src/export/formats.ts`.
+The code must work in Safari 15 (Vite builds for `safari15`, `vite.config.ts`) and in WebKitGTK. On Linux the shell disables WebKitGTK's DMA-BUF renderer before anything else starts (`src-tauri/src/webkit.rs`), by setting `WEBKIT_DISABLE_DMABUF_RENDERER=1` unless the variable is already set: with that renderer the window stays blank or shows no 3D preview on many systems, most often with NVIDIA graphics or under Wayland. The log says which it did. Features that depend on the engine are detected at run time: WebP encoding (`supportsWebpEncoding`) and WebCodecs for MP4 (`mp4EncodingAvailable`), both in `src/render/formats.ts`.
 
 The page and the shell talk through these commands and events. Only `src/platform/` uses them.
 
@@ -56,10 +56,10 @@ The page also uses Tauri's own APIs, allowed in `src-tauri/capabilities/default.
 6. **The scene is applied.** `stage.applySettings()` takes the scene settings: camera, light, shadow, reflection and background. A light preset in the Scene tab (`src/scene/lightPresets.ts`, `src/ui/panels/scene/light.ts`) copies its light, and its shadow and reflection changes, into the scene settings. A look in the Looks tab (`src/project/looks.ts`, `src/ui/panels/looks.ts`) replaces the light, shadow, reflection and background, and the camera if the look has one. The stage adds the lights and a studio environment (`src/scene/stage/lighting.ts`); the lighting follows the camera, so the key light stays where it is while the user orbits. The ground shadow (`src/scene/shadows/`) and the floor reflection (`src/scene/reflection.ts`) are drawn by the stage. The WebGL canvas is always transparent; the preview background is CSS on the viewport (`src/scene/background.ts`). The stage renders only when something changed.
 7. **The camera frames the composition.** `src/scene/framing.ts` places the camera so the model, its reflection and its shadow fit the view; zoom and pan are applied afterwards. Orbiting, zooming and panning in the viewport (`src/scene/stage/orbit.ts`) reach the store through `stage.onCameraChange()` with the source `stage`, so they are not pushed back to the stage. The camera's limits, cleaning and comparison are in `src/scene/camera.ts`, which the stage and the app share. The view bar and the keys 1–6 set one of the `VIEW_PRESETS` (`src/scene/views.ts`).
 8. **The user exports.**
-   - A still image: `exportImage` in `src/ui/app/actions/exporting.ts` first runs the pending rebuild and scene update, then `src/export/exporter.ts` renders the stage off-screen, transparent and supersampled (`stage.renderToCanvas()`), crops it to the composition, scales it into the size minus the margins, paints the background, encodes the image and writes its print resolution (`src/export/png.ts`).
-   - A turntable animation: `src/export/animation/index.ts` asks the stage for one fixed framing for all frames (`stage.beginAnimation()`, `src/scene/stage/turntable.ts`), renders each frame at the angles from `src/export/animation/turntable.ts`, and streams it into the GIF, WebP or MP4 encoder.
-   - A batch: the batch export dialog (`src/ui/dialogs/batch/`) asks for the items of the chosen mode (`src/export/batch/items.ts`) and runs them (`runBatch` in `src/export/batch/index.ts`), which drives the stage with temporary models (built with the model's `build()`) and scene settings, never touches the store, and packs the stills into one ZIP file (`src/export/zip.ts`). When it ends, the project's scene and model are put back on the stage.
-   - A print template: `src/export/templates/` draws the slot's `template` as a 300 dpi PNG with trim, bleed and fold guides.
+   - A still image: `renderImage` in `src/ui/app/actions/rendering.ts` first runs the pending rebuild and scene update, then `src/render/image.ts` renders the stage off-screen, transparent and supersampled (`stage.renderToCanvas()`), crops it to the composition, scales it into the size minus the margins, paints the background, encodes the image and writes its print resolution (`src/render/png.ts`).
+   - A turntable animation: `src/render/animation/index.ts` asks the stage for one fixed framing for all frames (`stage.beginAnimation()`, `src/scene/stage/turntable.ts`), renders each frame at the angles from `src/render/animation/turntable.ts`, and streams it into the GIF, WebP or MP4 encoder.
+   - A batch: the batch export dialog (`src/ui/dialogs/batch/`) asks for the items of the chosen mode (`src/render/batch/items.ts`) and runs them (`runBatch` in `src/render/batch/index.ts`), which drives the stage with temporary models (built with the model's `build()`) and scene settings, never touches the store, and packs the stills into one ZIP file (`src/render/zip.ts`). When it ends, the project's scene and model are put back on the stage.
+   - A print template: `src/render/templates/` draws the slot's `template` as a 300 dpi PNG with trim, bleed and fold guides.
 
    Every file is saved with `saveBlob` (`src/platform/files.ts`): in the desktop app through the native save dialog and the save commands, in a browser through the save picker or a download. A download cannot report whether the file was saved, so a save that must be sure of it (`confirmed`, used by the recovery dialog) never falls back to one: it fails with a `UserError` instead.
 9. **The user saves the project.** `saveProject` (`src/ui/app/actions/projects.ts`) builds the project with `toProjectFile` and its text with `projectFileText` (`src/project/format.ts`), which refuses a project over 400 MB, then saves it as a `.mdproj` file: to the tab's file without asking (`writeBlob`), or, for a project without a file and for **Save as…** (`saveProjectAs`), where the user picks (`saveBlobAs`), which then becomes the tab's file (see [Files and data](#files-and-data)).
@@ -76,7 +76,7 @@ src/
                 (panels.css), toasts (toasts.css) and dialogs (dialogs.css)
   core/         the shared contract, and helpers the layers above share:
                   types/ (the contract as types: model.ts, the model contract with the 3D conventions;
-                  scene.ts, the scene settings and the stage; export.ts, the export settings; project.ts,
+                  scene.ts, the scene settings and the stage; render.ts, the render settings; project.ts,
                   the open project, the project file, looks and their storage),
                   defaults (defaults.ts), the error whose message the user sees (errors.ts: UserError),
                   number helpers (math.ts: clamp, finite, round1, megabytes), decoding artwork and its limits
@@ -116,7 +116,7 @@ src/
                 (shadows/: rendering it in index.ts, where it falls and how soft it is in layout.ts),
                 floor reflection (reflection.ts), background (background.ts), camera framing
                 (framing.ts) and the preset views (views.ts)
-  export/       still image export (exporter.ts, layout.ts), print resolution in PNG and JPEG (png.ts),
+  render/       still image export (image.ts, layout.ts), print resolution in PNG and JPEG (png.ts),
                 print templates (templates/: rendering the PNG in index.ts, the rectangular and round
                 templates and the legend in rect.ts, circle.ts and legend.ts, a pen in millimeters in
                 draw.ts and what they share in common.ts), ZIP (zip.ts), the formats this engine can
@@ -157,16 +157,17 @@ src/
                 panels/: the inspector's tabs: artwork.ts, model.ts, scene/: the Scene tab in
                 index.ts, one module per section (camera.ts, light.ts, shadow.ts, reflection.ts,
                 background.ts) and how they read and change the scene settings (settings.ts),
-                looks.ts, and export/: the Export tab in index.ts, its Image and Animation export
-                types in still.ts and animation.ts, the animation's format section, its progress
-                with Cancel, the size controls both share and how they read and change the export
-                settings;
+                looks.ts, and render/: the Export tab in index.ts, its Image and Animation export
+                types in image.ts (with SIZE_PRESETS) and animation.ts (ANIM_SIZE_PRESETS), the
+                animation's format section, its progress with Cancel, the size controls both share
+                (size.ts, with ASPECT_PRESETS) and how they read and change the export settings;
                 app/: index.ts starts the app and wires the parts together; actions/: switching the
                 model (model.ts), projects (projects.ts), artwork (artwork.ts), export
-                (exporting.ts) and the views (view.ts); the 3D preview, which keeps the stage
+                (rendering.ts) and the views (view.ts); the 3D preview, which keeps the stage
                 showing the active document (preview.ts), keeping the session: autosave and restore
                 (sessionKeeper.ts), and the parts of the window: the toolbar, the tab strip
-                (tabbar.ts), the gallery, the viewport, the inspector and the keyboard shortcuts
+                (tabbar.ts), the gallery with its category labels (gallery.ts), the viewport, the
+                inspector and the keyboard shortcuts
                 (shortcuts.ts)
 tests/          unit tests (Vitest, config in vitest.config.ts); their folders mirror src/ and tools/;
                 shared test data in fixtures.ts, a seeded random generator in random.ts, the checks
@@ -254,7 +255,8 @@ tools/appimage-libraries.mjs
                             lists the libraries the AppImage carries, with their licenses and
                             sources (build-linux.yml)
 tools/installer.iss         the Windows installer (Inno Setup 7): files, the .mdproj association,
-                            WebView2, uninstalling
+                            WebView2, uninstalling, and the data folder it offers to delete
+                            (DataFolder)
 tools/installer.mjs         builds it (npm run installer)
 tools/e2e-build.mjs         builds the app for the end-to-end test (npm run e2e:build) into
                             src-tauri/target/e2e
@@ -276,7 +278,7 @@ How the folders are organized:
 - **A model, panel or subsystem is one module until it needs several files; then it becomes a folder.** A file never sits next to a folder of the same name.
 - **A folder that grows past about a dozen modules is split into subfolders by role**, each answering one question, with imports running one way between them. Tests mirror the subfolders.
 - **The styles are split along the parts of the window, not one file per module** (`src/styles/`). `index.css` imports them in cascade order, which is part of the styles: at equal specificity the later rule wins, so a section never moves to another file without checking the rules it passes.
-- **Imports run one way:** `core` ← `models` and `scene` ← `export` ← `project` ← `documents` ← `ui`. A module imports its own folder and the layers below it; `models` and `scene` sit side by side and never import each other. Only `ui` and the entry point `main.ts` use `platform`, except the log (`platform/log.ts`), which every module may use; `platform` itself imports only `core`. `core` holds the contracts the others share (`src/core/types/`). `project` sits above `export` because reading a project checks which formats this engine can export, and `documents` above `project` because the session stores project files. Inside `ui/` its parts run one way too: the modules directly in `ui/` ← `controls` ← `dialogs` ← `panels` ← `app`. `tests/layout.test.ts` fails on an import against either order.
+- **Imports run one way:** `core` ← `models` and `scene` ← `render` ← `project` ← `documents` ← `ui`. A module imports its own folder and the layers below it; `models` and `scene` sit side by side and never import each other. Only `ui` and the entry point `main.ts` use `platform`, except the log (`platform/log.ts`), which every module may use; `platform` itself imports only `core`. `core` holds the contracts the others share (`src/core/types/`). `project` sits above `render` because reading a project checks which formats this engine can render, and `documents` above `project` because the session stores project files. Inside `ui/` its parts run one way too: the modules directly in `ui/` ← `controls` ← `dialogs` ← `panels` ← `app`. `tests/layout.test.ts` fails on an import against either order.
 - **A module's name does not repeat its folder** (`panels/looks.ts`, not `panels/looksPanel.ts`), as long as the shorter name still says what the module is.
 - **File names are camelCase** in `src/` and `tests/` (`plasticCard.ts`) and **kebab-case** in `tools/` (`draw-icon.mjs`).
 
@@ -318,7 +320,7 @@ JSON without indentation, made by `toProjectFile` and written as text by `projec
 | `params` | Model id → parameter id → value, for every model used in the project. Each value is checked against its definition (`sanitizeParam` in `src/models/params.ts`). The values of unknown models, unknown parameters and values their definition does not allow are left out and counted as settings. |
 | `artwork` | Model id → slot id → `{ name, dataUrl }`: the original artwork file as a `data:image/…` URL. Pieces of unknown models or slots, entries that are not objects and other URLs are left out and counted as artwork; names are cut to 255 characters. |
 | `scene` | `camera`, `light`, `shadow`, `reflection`, `background` (`SceneSettings`). Merged over the defaults, keeping only known keys of the right type, then clamped to their ranges (`sanitizeScene` in `src/project/sanitize.ts`, which reads the scenes of looks too). Unknown keys, values of the wrong type, and a projection, color or background mode that is not allowed (it takes its default) are counted as settings. |
-| `export` | `width`, `height`, `margin`, `format`, `quality`, `sizing`, `background` and an optional `animation` (`ExportSettings`, `AnimationSettings`). Merged, clamped and counted the same way, unknown keys and wrong types inside `animation` included; values inside `animation` that `normalizeAnimationSettings` replaces are not counted. WebP falls back to PNG where this engine cannot encode it, and animation formats this engine cannot encode fall back to GIF; these fallbacks depend on the engine, not the file, and are not counted either. |
+| `export` | `width`, `height`, `margin`, `format`, `quality`, `sizing`, `background` and an optional `animation` (`RenderSettings`, `AnimationSettings`). Merged, clamped and counted the same way, unknown keys and wrong types inside `animation` included; values inside `animation` that `normalizeAnimationSettings` replaces are not counted. WebP falls back to PNG where this engine cannot encode it, and animation formats this engine cannot encode fall back to GIF; these fallbacks depend on the engine, not the file, and are not counted either. |
 
 `params`, `artwork`, `scene` or `export` stored as something other than an object counts as one left-out value; inside `params` and `artwork`, a model whose value is not an object counts as one too. Numbers outside their range are clamped to the nearest allowed value and not counted.
 
@@ -419,8 +421,8 @@ The desktop app writes its diagnostics to `mockup-director.log` in the logs fold
 | `mockup-director.session.restoring` | localStorage | the ids of the stored tabs whose restore started but did not finish, a JSON array; removed when there are none | `src/documents/restoreMarker.ts` |
 | `mockup-director.ui.tab` | localStorage | the inspector tab last shown | `src/ui/app/inspector.ts` |
 | `mockup-director.ui.collapsed` | localStorage | the keys of the collapsed inspector sections, a JSON array | `src/ui/controls/section.ts` |
-| `mockup-director.ui.exportMode` | localStorage | the export type last chosen: `image` or `animation` | `src/ui/panels/export/index.ts` |
-| `mockup-director.ui.lockAspect` | localStorage | whether the export size keeps its aspect ratio: `1` or `0` | `src/ui/panels/export/size.ts` |
+| `mockup-director.ui.exportMode` | localStorage | the export type last chosen: `image` or `animation` | `src/ui/panels/render/index.ts` |
+| `mockup-director.ui.lockAspect` | localStorage | whether the export size keeps its aspect ratio: `1` or `0` | `src/ui/panels/render/size.ts` |
 | `mockup-director.ui.batchMode` | localStorage | the batch export mode last chosen: `artwork`, `views` or `projects` | `src/ui/dialogs/batch/selection.ts` |
 
 localStorage is read and written through `safeStorage` (`src/platform/storage.ts`, behind the `KeyValueStorage` interface in `src/core/types/project.ts`), which never throws: where storage is blocked, nothing is read, and `set` and `remove` return false when a value cannot be written or removed. The interface choices and the restore marker ignore a failed write, so they are simply not kept; the looks report it (above).

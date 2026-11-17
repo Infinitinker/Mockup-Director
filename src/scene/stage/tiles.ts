@@ -5,9 +5,9 @@
 import type * as THREE from 'three';
 import { finite } from '../../core/math';
 
-/** Largest off-screen render we attempt (4000 px exports + supersampling). */
-const MAX_RENDER_SIZE = 8192;
-/** Exports are rendered in tiles of at most this size (keeps the drawing buffer small). */
+/** Largest off-screen render we attempt (4000 px renders + supersampling). */
+const MAX_OFFSCREEN_SIZE = 8192;
+/** Renders are drawn in tiles of at most this size (keeps the drawing buffer small). */
 const MAX_TILE = 2048;
 
 /** Largest off-screen render side and the tile size, from the GPU's limits as WebGL reports them. */
@@ -19,7 +19,7 @@ export function renderLimits(
   const maxRB = finite(maxRenderbufferSize, 4096);
   const maxVP = maxViewportDims ? Math.min(maxViewportDims[0], maxViewportDims[1]) : 4096;
   return {
-    limit: Math.min(MAX_RENDER_SIZE, maxTextureSize, maxRB),
+    limit: Math.min(MAX_OFFSCREEN_SIZE, maxTextureSize, maxRB),
     tile: Math.max(256, Math.min(MAX_TILE, maxRB, maxVP)),
   };
 }

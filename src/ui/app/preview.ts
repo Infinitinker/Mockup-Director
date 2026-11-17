@@ -1,7 +1,7 @@
 /**
  * The 3D preview: creates the stage (or a stand-in when WebGL does not work) and keeps it showing the active
- * document, with model rebuilds and scene updates coalesced to one per frame. While an animation export renders
- * from the stage, the model is locked; a batch export gets the stage to itself. Camera moves made in the viewport
+ * document, with model rebuilds and scene updates coalesced to one per frame. While an animation render renders
+ * from the stage, the model is locked; a batch render gets the stage to itself. Camera moves made in the viewport
  * go back into the store.
  */
 import type { ModelContext } from '../../core/types/model';
@@ -47,12 +47,12 @@ function createNullStage(): StageAPI {
 export function createPreview(store: Store, host: HTMLElement, showError: (message: string) => void): Preview {
   /**
    * While an animation renders, the stage must keep its model (the frames are rendered from it):
-   * rebuilds requested meanwhile are deferred and run right after the export.
+   * rebuilds requested meanwhile are deferred and run right after the render.
    */
   let modelLocked = false;
   let rebuildDeferred = false;
   /**
-   * While a batch export runs it drives the stage with temporary models and scene settings; the
+   * While a batch render runs it drives the stage with temporary models and scene settings; the
    * document's scene must not be pushed to the stage meanwhile (it is restored when the batch ends).
    */
   let batchActive = false;

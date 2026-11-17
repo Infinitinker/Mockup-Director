@@ -51,7 +51,7 @@ export function installShortcuts(ctx: AppContext): () => void {
           return;
         case 'e':
           e.preventDefault();
-          void a.exportImage();
+          void a.renderImage();
           return;
         case 'z':
           // Inside text fields keep the native text undo.

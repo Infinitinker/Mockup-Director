@@ -1,5 +1,5 @@
 /**
- * The project actions: a new project, opening project files (each in its own tab, held back while an export runs),
+ * The project actions: a new project, opening project files (each in its own tab, held back while a render runs),
  * saving to the tab's file or to one the user picks, closing with the unsaved-changes question, and switching tabs.
  */
 import { freshDocument } from '../../../documents/tabs';
@@ -40,18 +40,18 @@ function reportOpenFailure(e: unknown, fileName?: string): void {
   notify.error('Could not open the project', fileName ? `${fileName}: ${errorMessage(e)}` : errorMessage(e));
 }
 
-/** The project actions; project files that arrive during an export open when it ends. */
+/** The project actions; project files that arrive during a render open when it ends. */
 export function createProjectActions({
   store,
   docs,
-  exportBusy,
-}: Pick<ActionContext, 'store' | 'docs' | 'exportBusy'>): ProjectActions {
-  /** Project files that arrived while an export ran; they open when it ends. */
+  renderBusy,
+}: Pick<ActionContext, 'store' | 'docs' | 'renderBusy'>): ProjectActions {
+  /** Project files that arrived while a render ran; they open when it ends. */
   let waitingFiles: OpenedProject[] = [];
 
   const openProjectFiles = async (projects: OpenedProject[]): Promise<void> => {
     if (!projects.length) return;
-    if (exportBusy.value) {
+    if (renderBusy.value) {
       waitingFiles.push(...projects);
       notify.info(`Projects to open: ${projects.length}. They open when the export ends.`);
       return;
@@ -63,8 +63,8 @@ export function createProjectActions({
           const { file, report } = await readProjectFile(f);
           const { state, failed } = await hydrateProject(file);
           const name = projectNameOf(f.name);
-          // An export may have started while the file was read: the stage must keep its project.
-          if (exportBusy.value) {
+          // A render may have started while the file was read: the stage must keep its project.
+          if (renderBusy.value) {
             docs.add(state, { name, path, activate: false });
           } else if (docs.activeIsPristine()) {
             store.replace(state, 'project');
@@ -84,7 +84,7 @@ export function createProjectActions({
     }
   };
 
-  exportBusy.subscribe((busy) => {
+  renderBusy.subscribe((busy) => {
     if (busy || !waitingFiles.length) return;
     const files = waitingFiles;
     waitingFiles = [];
@@ -127,7 +127,7 @@ export function createProjectActions({
     openProjectFiles,
 
     async newProject() {
-      if (exportBusy.value) return;
+      if (renderBusy.value) return;
       docs.add(freshDocument(store.state.modelId));
     },
 
@@ -147,7 +147,7 @@ export function createProjectActions({
     saveProjectAs: () => save(docs.activeId, true),
 
     async closeProject(tabId = docs.activeId) {
-      if (exportBusy.value) return;
+      if (renderBusy.value) return;
       const tab = docs.tab(tabId);
       if (!tab) return;
       if (tab.dirty) {
@@ -175,7 +175,7 @@ export function createProjectActions({
     },
 
     switchProject(step) {
-      if (exportBusy.value) return;
+      if (renderBusy.value) return;
       docs.cycle(step);
     },
   };

@@ -1,6 +1,6 @@
 /**
  * The 3D stage: the renderer and its canvas, the scene with the model, the lights, ground shadow and floor
- * reflection, camera framing for the preview and for still exports, and the StageAPI (src/core/types/scene.ts) the
+ * reflection, camera framing for the preview and for image renders, and the StageAPI (src/core/types/scene.ts) the
  * app drives.
  *
  * Design notes
@@ -9,7 +9,7 @@
  *  - Color pipeline: physically based lights, sRGB output, NeutralToneMapping (keeps print
  *    artwork colors faithful – only highlights near white are gently compressed).
  *  - The canvas is always transparent (scene.background = null). The preview background is
- *    painted with CSS on the wrapper element; exports paint it in 2D when requested.
+ *    painted with CSS on the wrapper element; renders paint it in 2D when requested.
  *  - The lighting is camera-relative (see lighting.ts).
  *  - The camera orbits the model's bounding-box center; its distance / lateral offset is solved
  *    every frame so the whole composition (model + visible reflection + visible shadow) fits
@@ -44,14 +44,14 @@ import { log } from '../../platform/log';
 // Framing.
 /** Preview: composition fills ~85% of the view at zoom 1. */
 const PREVIEW_SLACK = 1.18;
-/** Export: tight framing with a little slack – the exporter crops to the content afterwards. */
-const EXPORT_SLACK = 1.04;
+/** Render: tight framing with a little slack – the image render crops to the content afterwards. */
+const RENDER_SLACK = 1.04;
 /** Cameras closer than this count as an echo of the one the stage emitted. */
 const ECHO_TOLERANCE = 1e-6;
 
 // Shadow texture resolution caps.
 const PREVIEW_SHADOW_RES = 1024;
-const EXPORT_SHADOW_RES = 2048;
+const RENDER_SHADOW_RES = 2048;
 
 /** Create the 3D preview inside `container` (fills it). */
 export function createStage(container: HTMLElement): StageAPI {
@@ -141,7 +141,7 @@ export function createStage(container: HTMLElement): StageAPI {
 
   /**
    * Update lights, shadow, reflection and camera for a view of the given aspect ratio.
-   * `interactive` = apply zoom / pan (preview); exports ignore them.
+   * `interactive` = apply zoom / pan (preview); renders ignore them.
    */
   function layoutScene(aspect: number, slack: number, interactive: boolean, shadowRes: number): void {
     const s = settings;
@@ -153,7 +153,7 @@ export function createStage(container: HTMLElement): StageAPI {
     const reflOn = reflection.group.visible;
 
     // Camera fit.
-    // Preview framing ignores the key-light shadow (it moves with the light); exports include it.
+    // Preview framing ignores the key-light shadow (it moves with the light); renders include it.
     const shadowFit = shadowLayout ? (interactive ? shadowLayout.contactVisible : shadowLayout.visible) : null;
     const pts = fitPoints.build(
       info.samples,
@@ -322,8 +322,8 @@ export function createStage(container: HTMLElement): StageAPI {
     frameNow,
     resize,
     cancelGestures: () => orbit.cancel(),
-    layoutExportEffects(s, yaw, aboveFloor) {
-      layoutEffects(s, yaw, aboveFloor, EXPORT_SHADOW_RES);
+    layoutRenderEffects(s, yaw, aboveFloor) {
+      layoutEffects(s, yaw, aboveFloor, RENDER_SHADOW_RES);
     },
     applyCamera,
     activeCamera: () => activeCam,
@@ -410,7 +410,7 @@ export function createStage(container: HTMLElement): StageAPI {
       const prevSize = renderer.getSize(new THREE.Vector2());
       try {
         renderer.setPixelRatio(1);
-        layoutScene(RW / RH, EXPORT_SLACK, false, EXPORT_SHADOW_RES);
+        layoutScene(RW / RH, RENDER_SLACK, false, RENDER_SHADOW_RES);
         renderTiles(renderer, scene, activeCam, ctx, RW, RH, tile, 0, 0);
         if (target !== out) {
           outCtx.imageSmoothingEnabled = true;

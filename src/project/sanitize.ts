@@ -1,18 +1,18 @@
 /**
  * Cleaning untrusted values read from project files and the stored looks: values of the wrong type
  * and unknown keys are left out and counted, numbers are clamped into their ranges, and settings
- * this engine cannot export fall back to ones it can.
+ * this engine cannot encode fall back to ones it can.
  */
-import type { ExportSettings } from '../core/types/export';
+import type { RenderSettings } from '../core/types/render';
 import type { ParamValues } from '../core/types/model';
 import type { ProjectFile } from '../core/types/project';
 import type { SceneSettings } from '../core/types/scene';
-import { DEFAULT_ANIMATION, DEFAULT_EXPORT, DEFAULT_SCENE, MAX_EXPORT_SIZE, cloneScene } from '../core/defaults';
+import { DEFAULT_ANIMATION, DEFAULT_RENDER, DEFAULT_SCENE, MAX_RENDER_SIZE, cloneScene } from '../core/defaults';
 import { clamp } from '../core/math';
 import { MODELS } from '../models/registry';
 import { sanitizeParam } from '../models/params';
-import { animationFormatSupport, supportsWebpEncoding } from '../export/formats';
-import { normalizeAnimationSettings } from '../export/animation/settings';
+import { animationFormatSupport, supportsWebpEncoding } from '../render/formats';
+import { normalizeAnimationSettings } from '../render/animation/settings';
 
 type Plain = Record<string, unknown>;
 
@@ -106,28 +106,28 @@ export function sanitizeScene(raw: unknown): SceneSettings {
   return readScene(raw).scene;
 }
 
-/** Clean export settings, and how many of the stored values were left out or replaced by their defaults. */
-export function readExport(raw: unknown): { settings: ExportSettings; dropped: number } {
+/** Clean render settings, and how many of the stored values were left out or replaced by their defaults. */
+export function readRenderSettings(raw: unknown): { settings: RenderSettings; dropped: number } {
   const { allowed, count } = allowedCounter();
-  const e = mergeKnown({ ...DEFAULT_EXPORT }, raw);
-  e.width = Math.round(clamp(e.width, 16, MAX_EXPORT_SIZE));
-  e.height = Math.round(clamp(e.height, 16, MAX_EXPORT_SIZE));
+  const e = mergeKnown({ ...DEFAULT_RENDER }, raw);
+  e.width = Math.round(clamp(e.width, 16, MAX_RENDER_SIZE));
+  e.height = Math.round(clamp(e.height, 16, MAX_RENDER_SIZE));
   e.margin = Math.round(clamp(e.margin, 0, Math.floor(Math.min(e.width, e.height) / 2) - 1));
   e.quality = clamp(e.quality, 0.1, 1);
-  if (!allowed(['png', 'jpeg', 'webp'].includes(e.format))) e.format = DEFAULT_EXPORT.format;
+  if (!allowed(['png', 'jpeg', 'webp'].includes(e.format))) e.format = DEFAULT_RENDER.format;
   // A project saved in a browser that can encode WebP, opened where it cannot (Safari / WKWebView).
   if (e.format === 'webp' && !supportsWebpEncoding()) e.format = 'png';
-  if (!allowed(e.sizing === 'canvas' || e.sizing === 'trim')) e.sizing = DEFAULT_EXPORT.sizing;
-  if (!allowed(e.background === 'transparent' || e.background === 'scene')) e.background = DEFAULT_EXPORT.background;
+  if (!allowed(e.sizing === 'canvas' || e.sizing === 'trim')) e.sizing = DEFAULT_RENDER.sizing;
+  if (!allowed(e.background === 'transparent' || e.background === 'scene')) e.background = DEFAULT_RENDER.background;
   // Animation settings are optional (older projects have none); mergeKnown() skips the key because
-  // DEFAULT_EXPORT has no animation – validate it separately (formats this engine cannot encode fall
+  // DEFAULT_RENDER has no animation – validate it separately (formats this engine cannot encode fall
   // back to GIF).
   const anim = isPlain(raw) ? raw.animation : undefined;
   if (isPlain(anim)) e.animation = normalizeAnimationSettings(anim, animationFormatSupport());
   else delete e.animation;
   // Unknown keys and wrong types of the animation settings are counted too; values that
   // normalizeAnimationSettings replaces are not.
-  const unread = countUnread({ ...DEFAULT_EXPORT, animation: DEFAULT_ANIMATION }, raw);
+  const unread = countUnread({ ...DEFAULT_RENDER, animation: DEFAULT_ANIMATION }, raw);
   return { settings: e, dropped: unread + count() };
 }
 

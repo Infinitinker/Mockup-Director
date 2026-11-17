@@ -35,7 +35,7 @@ afterEach(() => {
   selection.artworkFiles = [];
   selection.projectFiles = [];
   selection.views = [true, ...VIEW_PRESETS.map(() => true)];
-  selection.ownExport = false;
+  selection.ownSettings = false;
   selection.slots.clear();
 });
 
@@ -124,13 +124,13 @@ describe('batchRequest', () => {
     if (request.mode === 'views') expect(request.views).not.toBe(selection.views);
   });
 
-  it('asks for the project files, with or without their own export settings', () => {
+  it('asks for the project files, with or without their own render settings', () => {
     selection.projectFiles = [file('a.mdproj')];
-    selection.ownExport = true;
+    selection.ownSettings = true;
     expect(batchRequest('projects', 'front')).toEqual({
       mode: 'projects',
       files: selection.projectFiles,
-      ownExport: true,
+      ownSettings: true,
     });
   });
 });

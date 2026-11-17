@@ -3,7 +3,7 @@
  *
  * Two shadow layers are rendered into small off-screen textures and shown on ONE transparent
  * plane at y = 0 (black with alpha, so it composites correctly over any background and keeps a
- * correct alpha channel in exports):
+ * correct alpha channel in renders):
  *
  *  1. Contact shadow – the model seen straight from below (orthographic), every surface writes a
  *     darkness that falls off quickly with its height above the floor, then a Gaussian blur.

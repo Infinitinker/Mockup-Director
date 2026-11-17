@@ -1,11 +1,11 @@
 /**
- * The batch export dialog: the user chooses a mode and its files or views (setup.ts), starts the batch,
+ * The batch render dialog: the user chooses a mode and its files or views (setup.ts), starts the batch,
  * follows its progress, then saves or discards the ZIP file. While it runs the stage belongs to the batch
- * (BatchHost, src/export/batch/), and Escape cancels instead of closing.
+ * (BatchHost, src/render/batch/), and Escape cancels instead of closing.
  */
-import { runBatch, type BatchHost, type BatchResult, type ItemNote } from '../../../export/batch';
-import { buildBatchItems } from '../../../export/batch/items';
-import { zipFileName } from '../../../export/fileNames';
+import { runBatch, type BatchHost, type BatchResult, type ItemNote } from '../../../render/batch';
+import { buildBatchItems } from '../../../render/batch/items';
+import { zipFileName } from '../../../render/fileNames';
 import { PROJECT_EXT, readProjectToRender } from '../../../project/format';
 import { saveBlob } from '../../../platform/files';
 import type { AppContext } from '../../context';
@@ -31,7 +31,7 @@ let dialogOpen = false;
 
 type Phase = 'setup' | 'running' | 'result' | 'saved';
 
-/** Open the batch export dialog (no-op while it is already open). */
+/** Open the batch render dialog (no-op while it is already open). */
 export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: BatchHost): void {
   if (dialogOpen) return;
   dialogOpen = true;
@@ -67,12 +67,12 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
     content,
     actions,
     choice,
-    render: () => render(),
+    refresh: () => refresh(),
     close: () => close(),
     start: () => void start(),
   });
 
-  const renderRunning = () => {
+  const showRunning = () => {
     stoppingNote.hidden = !cancelRequested;
     content.replaceChildren(progress.el, stoppingNote);
     const cancel = textButton('Cancel', '', () => {
@@ -92,7 +92,7 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
     return h('div', { class: 'batch-notes-wrap' }, h('div', { class: 'ctl-label', text: title }), list);
   };
 
-  const renderResult = () => {
+  const showResult = () => {
     const r = result;
     if (!r) return;
     const status =
@@ -117,10 +117,10 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
     }
   };
 
-  const render = () => {
-    if (phase === 'setup') setup.render();
-    else if (phase === 'running') renderRunning();
-    else renderResult();
+  const refresh = () => {
+    if (phase === 'setup') setup.refresh();
+    else if (phase === 'running') showRunning();
+    else showResult();
   };
 
   const start = async () => {
@@ -135,7 +135,7 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
       phase = 'running';
       cancelRequested = false;
       setProgress(0, items.length, items[0].label);
-      render();
+      refresh();
       actions.querySelector('button')?.focus();
       result = await runBatch(items, host, ctx.stage, {
         onProgress: (i, label) => setProgress(i, items.length, label),
@@ -153,11 +153,11 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
       notify.error('Batch export failed', errorMessage(e));
       result = null;
       phase = 'setup';
-      render();
+      refresh();
       return;
     }
     phase = 'result';
-    render();
+    refresh();
     actions.querySelector<HTMLButtonElement>('.btn-primary')?.focus();
   };
 
@@ -172,7 +172,7 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
       savedName = saved;
       phase = 'saved';
       notify.success('ZIP file saved', saved);
-      render();
+      refresh();
       actions.querySelector<HTMLButtonElement>('.btn-primary')?.focus();
     } catch (e) {
       logShownError('Could not save the ZIP file', e);
@@ -210,7 +210,7 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
     else if (!projects.length) choice.mode = 'artwork';
     else if (choice.mode === 'views') choice.mode = 'projects';
     storeMode(choice.mode);
-    render();
+    refresh();
   });
 
   // Open and close.
@@ -221,7 +221,7 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
       if (phase === 'setup' || phase === 'saved' || (phase === 'result' && result?.done === 0)) close();
       else if (phase === 'running' && !cancelRequested) {
         cancelRequested = true;
-        renderRunning();
+        showRunning();
       }
       // With unsaved results Escape does nothing – the user chooses Save or Discard explicitly.
     } else if (e.key === 'Tab') {
@@ -231,7 +231,7 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
       if (!focusables.length) return;
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
-      // Focus can fall back to <body> when a re-render removes the focused element – pull it back in.
+      // Focus can fall back to <body> when a refresh removes the focused element – pull it back in.
       if (!dialog.contains(document.activeElement)) {
         e.preventDefault();
         (e.shiftKey ? last : first).focus();
@@ -266,7 +266,7 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
   backdrop.addEventListener('mousedown', (e) => {
     if (e.target === backdrop && phase === 'setup') close();
   });
-  render();
+  refresh();
   document.body.appendChild(backdrop);
   requestAnimationFrame(() => backdrop.classList.add('show'));
   (

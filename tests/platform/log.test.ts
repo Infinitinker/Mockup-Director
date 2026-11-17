@@ -63,7 +63,9 @@ describe('describeError', () => {
 
 describe('formatEntry', () => {
   it('puts the error after the message', () => {
-    expect(formatEntry('Export failed', 'disk full')).toBe('Export failed\ndisk full');
+    expect(formatEntry('The image could not be rendered', 'disk full')).toBe(
+      'The image could not be rendered\ndisk full',
+    );
     expect(formatEntry('Started')).toBe('Started');
   });
 
@@ -84,10 +86,10 @@ describe('log', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const info = vi.spyOn(console, 'info').mockImplementation(() => {});
-    log.error('Export failed', 'disk full');
+    log.error('The image could not be rendered', 'disk full');
     log.warn('Slow save');
     log.info('Started');
-    expect(error).toHaveBeenCalledWith('Export failed\ndisk full');
+    expect(error).toHaveBeenCalledWith('The image could not be rendered\ndisk full');
     expect(warn).toHaveBeenCalledWith('Slow save');
     expect(info).toHaveBeenCalledWith('Started');
   });

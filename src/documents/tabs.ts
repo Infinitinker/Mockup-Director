@@ -7,9 +7,9 @@
  * the one it was saved at; undoing back to that point makes it clean again.
  */
 import type { DocumentState } from '../core/types/project';
-import { DEFAULT_EXPORT, DEFAULT_SCENE, cloneScene } from '../core/defaults';
+import { DEFAULT_RENDER, DEFAULT_SCENE, cloneScene } from '../core/defaults';
 import { getModel } from '../models/registry';
-import { supportsWebpEncoding } from '../export/formats';
+import { supportsWebpEncoding } from '../render/formats';
 import { Store, type StoreDocument } from './store';
 import { log } from '../platform/log';
 
@@ -255,7 +255,7 @@ export function freshDocument(modelId: string): DocumentState {
   const model = getModel(modelId);
   const scene = cloneScene(DEFAULT_SCENE);
   scene.camera = { ...scene.camera, ...(model.defaultCamera ?? {}) };
-  const exp = { ...DEFAULT_EXPORT };
-  if (exp.format === 'webp' && !supportsWebpEncoding()) exp.format = 'png';
-  return { modelId: model.id, params: {}, artwork: {}, scene, export: exp };
+  const render = { ...DEFAULT_RENDER };
+  if (render.format === 'webp' && !supportsWebpEncoding()) render.format = 'png';
+  return { modelId: model.id, params: {}, artwork: {}, scene, render };
 }

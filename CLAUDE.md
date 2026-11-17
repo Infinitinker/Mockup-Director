@@ -25,7 +25,7 @@ Code written before these rules is being brought in line with them, stage by sta
   - `io.github.infinitinker.mockupdirector` as the app identifier, with `.dev` added for the app run from source (`src-tauri/tauri.dev.conf.json`) and `.e2e` for the end-to-end tests (`src-tauri/tauri.e2e.conf.json`), and `5232673D-A21D-4A04-B4C4-6E8C5ACCFEDE` as the Windows installer's `AppId` (`tools/installer.iss`), which never changes;
   - `Mockup Director` as the name of the app's data folder (`app > appDirectoriesOverride`), with ` Dev` and ` E2E` added for the app run from source and the end-to-end tests;
   - project files: the `.mdproj` extension and only that one, the MIME type `application/x-mockup-director-project`, the type identifier `io.github.infinitinker.mockupdirector.project` on macOS and the file type `MockupDirector.Project` on Windows (`tools/installer.iss`);
-  - the files the app writes: the log `mockup-director.log` and its older parts `mockup-director.log.1` and `.log.2`, the exported looks `mockup-director-looks.json`, exports whose default names start `mockup-director-` (`src/export/fileNames.ts`), and the temporary files of an atomic write, which end `.mockup-director-tmp`; the session's database in the web engine and the `app` value in project files are `mockup-director` too;
+  - the files the app writes: the log `mockup-director.log` and its older parts `mockup-director.log.1` and `.log.2`, the looks file `mockup-director-looks.json`, rendered files whose default names start `mockup-director-` (`src/render/fileNames.ts`), and the temporary files of an atomic write, which end `.mockup-director-tmp`; the session's database in the web engine and the `app` value in project files are `mockup-director` too;
   - on Linux, the `.deb` and `.rpm` package `mockup-director`, which installs the icons `mockup-director.png`, the MIME definition `/usr/share/mime/packages/mockup-director.xml`, and the desktop entry `Mockup Director.desktop` and the folder `/usr/lib/Mockup Director`, which Tauri names after the product name.
 
   The repository is `Infinitinker/Mockup-Director`.
@@ -41,7 +41,7 @@ Code written before these rules is being brought in line with them, stage by sta
 - Commits follow Conventional Commits. The types `build`, `ci` and `docs` take no scope; the others name the part they change, from the list below, and leave the scope out when the change spans more than one part.
 <!-- shared-end -->
 
-- Commit scopes: `core`, `documents`, `export`, `models`, `platform`, `project`, `scene`, `styles`, `ui`, `shell`, `release`, as in `feat(models): add a vinyl sleeve`. `shell` is the Rust side in `src-tauri/`.
+- Commit scopes: `core`, `documents`, `render`, `models`, `platform`, `project`, `scene`, `styles`, `ui`, `shell`, `release`, as in `feat(models): add a vinyl sleeve`. `shell` is the Rust side in `src-tauri/`.
 
 ## Open source
 
@@ -72,12 +72,12 @@ The goal is clean code, modularity, portability, and that anyone can make a conv
 ### Modularity
 - A model is a `ModelDefinition` in `src/models/`, listed in `src/models/registry.ts`; adding one must not need interface code. See `docs/models.md`.
 - A model, panel or subsystem is one module until it needs several files, then a folder. Never put a file next to a folder of the same name. A folder that grows past about a dozen modules is split into subfolders by role. See "How the folders are organized" in `docs/architecture.md`.
-- Imports run one way: `core` ← `models` and `scene` ← `export` ← `project` ← `documents` ← `ui`; `models` and `scene` never import each other. Only `ui` and the entry point `main.ts` use `platform`, except the log (`platform/log.ts`), which every module may use; `platform` itself imports only `core`. `tests/layout.test.ts` checks this.
+- Imports run one way: `core` ← `models` and `scene` ← `render` ← `project` ← `documents` ← `ui`; `models` and `scene` never import each other. Only `ui` and the entry point `main.ts` use `platform`, except the log (`platform/log.ts`), which every module may use; `platform` itself imports only `core`. `tests/layout.test.ts` checks this.
 - Logic lives in TypeScript. The Rust shell only does what the web engine cannot: native dialogs, atomic file writes, a single running app, files the system opens with the app, closing the window, the log, and the web engine's settings that must be made before it starts (its data folder, WebKitGTK's renderer on Linux).
 
 ### Portability
 - The interface runs on three engines: WebView2, WKWebView (Safari 15+) and WebKitGTK 4.1. Use only what all of them support, or detect the feature at run time and explain in the interface when it is missing.
-- Platform-specific code lives in `src/platform/` or in the Rust shell, never in models, the scene or export.
+- Platform-specific code lives in `src/platform/` or in the Rust shell, never in models, the scene or rendering.
 - Follow the 3D conventions in `src/core/types/model.ts`: millimeters, floor at y = 0, front facing +Z, shared textures never modified.
 
 ### Ease of use

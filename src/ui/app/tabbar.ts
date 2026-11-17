@@ -16,7 +16,7 @@ interface TabBarOptions {
   onNew(): void;
   onClose(id: string): void;
   onActivate(id: string): void;
-  /** While true (an export runs), tabs cannot be switched, closed or added. */
+  /** While true (a render runs), tabs cannot be switched, closed or added. */
   busy: Signal<boolean>;
 }
 
@@ -36,7 +36,7 @@ export function createTabBar(docs: Documents, opts: TabBarOptions): { el: HTMLEl
   });
   const el = h('div', { class: 'doctabs' }, list, newBtn);
 
-  /** Tab button by tab id, from the last render. */
+  /** Tab button by tab id, from the last refresh. */
   let tabEls = new Map<string, HTMLButtonElement>();
   /** The tab a middle-button press started on (it closes when released over the same tab). */
   let middlePressed: string | null = null;
@@ -64,7 +64,7 @@ export function createTabBar(docs: Documents, opts: TabBarOptions): { el: HTMLEl
     }
   };
 
-  const renderTab = (tab: TabInfo, ids: string[], busy: boolean) => {
+  const tabItem = (tab: TabInfo, ids: string[], busy: boolean) => {
     const label = tabLabel(tab);
     // The • is visual only; the unsaved state is part of the name a screen reader announces.
     const name = tab.dirty ? `${label} (unsaved changes)` : label;
@@ -144,7 +144,7 @@ export function createTabBar(docs: Documents, opts: TabBarOptions): { el: HTMLEl
     else if (right > list.scrollLeft + list.clientWidth) list.scrollLeft = right - list.clientWidth;
   };
 
-  const render = () => {
+  const refresh = () => {
     const busy = opts.busy.value;
     const focusedId = [...tabEls].find(([, b]) => b === document.activeElement)?.[0];
     const tabs = docs.tabs();
@@ -152,12 +152,12 @@ export function createTabBar(docs: Documents, opts: TabBarOptions): { el: HTMLEl
     tabEls = new Map();
     clear(list);
     list.setAttribute('aria-label', 'Open projects');
-    for (const tab of tabs) list.appendChild(renderTab(tab, ids, busy));
+    for (const tab of tabs) list.appendChild(tabItem(tab, ids, busy));
     el.classList.toggle('busy', busy);
     newBtn.disabled = busy;
     newBtn.title = `New tab (${shortcutLabel('T')})`;
     newBtn.setAttribute('aria-label', 'New tab');
-    // Keep the keyboard focus in the strip across re-renders: on the same tab, or on the active
+    // Keep the keyboard focus in the strip across refreshes: on the same tab, or on the active
     // one when the focused tab was closed.
     if (focusedId) focusTab(tabEls.has(focusedId) ? focusedId : docs.activeId);
     revealActive();
@@ -177,8 +177,8 @@ export function createTabBar(docs: Documents, opts: TabBarOptions): { el: HTMLEl
   // The strip can be narrower than the active tab's position once the window shrinks.
   window.addEventListener('resize', revealActive);
 
-  docs.subscribe(render);
-  opts.busy.subscribe(render);
-  render();
+  docs.subscribe(refresh);
+  opts.busy.subscribe(refresh);
+  refresh();
   return { el };
 }

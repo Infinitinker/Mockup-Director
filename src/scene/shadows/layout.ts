@@ -32,7 +32,7 @@ export interface LayerLayout {
 export interface ShadowLayout {
   /** World-space rectangle covered by the shadow plane / textures. */
   plane: ShadowRect;
-  /** Region where the shadow is visibly non-zero (used for framing exports). */
+  /** Region where the shadow is visibly non-zero (used for framing renders). */
   visible: ShadowRect;
   /** Region of the contact shadow only (used for framing the interactive preview, so the model
    *  does not jump around while the user drags the light direction). */

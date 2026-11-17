@@ -6,13 +6,13 @@
 import { MODELS } from '../../models/registry';
 import { Store, hasAny } from '../../documents/store';
 import { Documents, freshDocument } from '../../documents/tabs';
-import type { AnimationProgress } from '../../export/animation';
+import type { AnimationProgress } from '../../render/animation';
 import { inDesktopApp } from '../../platform/files';
 import { handleOpenedFiles } from '../../platform/opened';
 import { isMac } from '../../platform/system';
 import { setWindowTitle } from '../../platform/window';
 import { createArtworkActions } from './actions/artwork';
-import { createExportingActions } from './actions/exporting';
+import { createRenderActions } from './actions/rendering';
 import { createModelActions } from './actions/model';
 import { createProjectActions } from './actions/projects';
 import { createViewActions } from './actions/view';
@@ -39,20 +39,20 @@ export function startApp(root: HTMLElement): void {
   const store = new Store(freshDocument(MODELS[0].id));
   /** The open projects (tabs); the store holds the active one. */
   const docs = new Documents(store, () => freshDocument(store.state.modelId));
-  const exportBusy = new Signal(false);
+  const renderBusy = new Signal(false);
   const animationProgress = new Signal<AnimationProgress | null>(null);
   const loadingSlots = new Signal<ReadonlySet<string>>(new Set());
 
   const viewport = createViewportShell();
   const preview = createPreview(store, viewport.host, (message) => viewport.showError(message));
-  const session = keepSession(docs, exportBusy);
+  const session = keepSession(docs, renderBusy);
 
   let showTab: (tab: TabId) => void = () => undefined;
-  const { openProjectFiles, ...projectActions } = createProjectActions({ store, docs, exportBusy });
+  const { openProjectFiles, ...projectActions } = createProjectActions({ store, docs, renderBusy });
   const actions: Actions = {
     ...createModelActions({ store }),
     ...projectActions,
-    ...createExportingActions({ store, exportBusy, animationProgress, preview }),
+    ...createRenderActions({ store, renderBusy, animationProgress, preview }),
     undo() {
       store.undo();
     },
@@ -70,10 +70,10 @@ export function startApp(root: HTMLElement): void {
     if (hasAny(e, 'model', 'params', 'artwork')) preview.rebuild.schedule();
     // Camera changes made in the viewport are already applied there – never push them back.
     if (e.kinds.has('scene') || (e.kinds.has('camera') && e.source !== 'stage')) preview.applyScene.schedule();
-    if (hasAny(e, 'model', 'params', 'artwork', 'scene', 'camera', 'export')) session.scheduleAutosave();
+    if (hasAny(e, 'model', 'params', 'artwork', 'scene', 'camera', 'render')) session.scheduleAutosave();
   });
 
-  const ctx: AppContext = { store, stage: preview.stage, actions, exportBusy, animationProgress, loadingSlots };
+  const ctx: AppContext = { store, stage: preview.stage, actions, renderBusy, animationProgress, loadingSlots };
 
   const toolbar = createToolbar(ctx);
   const gallery = createGallery(ctx);
@@ -82,9 +82,9 @@ export function startApp(root: HTMLElement): void {
     onNew: () => void actions.newProject(),
     onClose: (id) => void actions.closeProject(id),
     onActivate: (id) => {
-      if (!exportBusy.value) docs.activate(id);
+      if (!renderBusy.value) docs.activate(id);
     },
-    busy: exportBusy,
+    busy: renderBusy,
   });
   showTab = inspector.show;
   viewport.mount(ctx);

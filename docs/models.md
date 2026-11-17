@@ -97,7 +97,7 @@ Artwork textures are `CanvasTexture`s with `flipY = true` and the sRGB color spa
 
 ## Print templates
 
-A print template is a PNG the user downloads with the Template… button on a slot's card, to design the artwork on: the exact physical size at 300 dpi, with bleed, trim line, safe area, labeled regions and fold lines. The PNG records its resolution, so an image editor opens it at print size. It is drawn by `src/export/templates/`, and saved as `mockup-director-<model id>-template-<slot label, slugified>-<width>x<height>mm-<dpi>dpi.png` (`templateFileName` in `src/export/fileNames.ts`), with the resolution actually used. Very large templates are drawn at a lower resolution, which the legend states.
+A print template is a PNG the user downloads with the Template… button on a slot's card, to design the artwork on: the exact physical size at 300 dpi, with bleed, trim line, safe area, labeled regions and fold lines. The PNG records its resolution, so an image editor opens it at print size. It is drawn by `src/render/templates/`, and saved as `mockup-director-<model id>-template-<slot label, slugified>-<width>x<height>mm-<dpi>dpi.png` (`templateFileName` in `src/render/fileNames.ts`), with the resolution actually used. Very large templates are drawn at a lower resolution, which the legend states.
 
 `template` is a `PrintTemplate`, or a function of the parameters when the size depends on them (a box's net follows its width, height and depth). The function gets the model's complete parameters when the user downloads it, and an empty object when the placeholder checks whether the template is round, so read values with `num()` and its fallbacks.
 
@@ -109,7 +109,7 @@ A print template is a PNG the user downloads with the Template… button on a sl
 | `regions` | `TemplateRegion[]` | no | Labeled rectangles (front, spine, back): `xMm`, `yMm`, `wMm`, `hMm` from the top-left corner, bleed included, and `label`. Each is tinted and labeled with its size after trimming; the safe area is drawn inside each one. Without regions, the whole trim area is labeled with the slot's label. |
 | `circle` | `{ outerMm, innerMm, printOuterMm?, printInnerMm? }` | no | Makes the template round (disc labels): outer and hole diameter. `printInnerMm` sets the inner edge of the printable ring; without it the template uses 0.15 × the outer diameter for discs of 60 mm or more. `printOuterMm` is not drawn; the disc model marks the outer print edge with guides. |
 
-The safe area is 3 mm inside the trim line (`SAFE_MARGIN_MM` in `src/export/templates/common.ts`). Models with artwork that includes bleed use 3 mm of bleed and map the trim area of the image onto the faces (`trimRect` in `print/templates.ts`). `panelTemplate` in `print/templates.ts` is a short example: one panel with bleed, four trim guides and one region; `discSlot` in `disc/label.ts` is a round one.
+The safe area is 3 mm inside the trim line (`SAFE_MARGIN_MM` in `src/render/templates/common.ts`). Models with artwork that includes bleed use 3 mm of bleed and map the trim area of the image onto the faces (`trimRect` in `print/templates.ts`). `panelTemplate` in `print/templates.ts` is a short example: one panel with bleed, four trim guides and one region; `discSlot` in `disc/label.ts` is a round one.
 
 ## Building
 
@@ -123,7 +123,7 @@ interface ModelContext {
 build(ctx: ModelContext): THREE.Object3D;
 ```
 
-- `build` returns a new object tree on every call. The app calls it whenever a parameter or the artwork changes (at most once per frame) and for every item of a batch export (`src/ui/app/preview.ts`, `src/export/batch/items.ts`).
+- `build` returns a new object tree on every call. The app calls it whenever a parameter or the artwork changes (at most once per frame) and for every item of a batch export (`src/ui/app/preview.ts`, `src/render/batch/items.ts`).
 - The returned object follows the [3D conventions](architecture.md#3d-conventions): millimeters, lowest point at `y = 0`, centered on `x = 0` and `z = 0`, front facing `+Z`, top facing `+Y`. Build in whatever frame is convenient, then call `placeOnGround`.
 - Materials are `MeshStandardMaterial` or `MeshPhysicalMaterial`. The stage adds the lights, the environment for reflections, the shadow and the floor reflection; a model adds none of them. Meshes that cast a shadow set `castShadow` (`castShadows` sets it on the whole tree).
 - The stage owns what `build` returns. When it shows the next object, it frees the previous one with `disposeObject` (`src/scene/dispose.ts`): every geometry and material in the tree, and textures flagged `disposeWithModel`. So create geometries and materials in each build rather than keeping them between builds. A texture a model caches at module level is not flagged and is never freed (the data-side texture in `disc/build.ts`).
@@ -206,7 +206,7 @@ To add a composite, export the base model's build function from its module, defi
 
 ## Testing
 
-Every model in `MODELS` is checked by `tests/models/registry.test.ts`, so a new model is covered as soon as it is registered. Like every test (`vitest.config.ts`), it runs in Node: no WebGL and no DOM. `build` needs neither, since it only creates three.js objects. `tests/models/fakeContext.ts` holds the fakes: a context whose artwork is plain `THREE.Texture` objects shaped like each slot's aspect, with or without artwork in the slots, and a `document` whose canvases have no 2D context, which the models that draw on a 2D canvas (`book/pageEdges.ts`, `print/flat/postcard.ts`, `print/flat/brochure.ts`, `device/screen/titleBar.ts`) already handle by leaving the drawing out, and a 2D context that records what is drawn, for the tests that check a drawing (the print templates in `tests/export/templates/` use it too). Tests for what one model does beyond the contract go in `tests/models/` too, mirroring `src/models/`.
+Every model in `MODELS` is checked by `tests/models/registry.test.ts`, so a new model is covered as soon as it is registered. Like every test (`vitest.config.ts`), it runs in Node: no WebGL and no DOM. `build` needs neither, since it only creates three.js objects. `tests/models/fakeContext.ts` holds the fakes: a context whose artwork is plain `THREE.Texture` objects shaped like each slot's aspect, with or without artwork in the slots, and a `document` whose canvases have no 2D context, which the models that draw on a 2D canvas (`book/pageEdges.ts`, `print/flat/postcard.ts`, `print/flat/brochure.ts`, `device/screen/titleBar.ts`) already handle by leaving the drawing out, and a 2D context that records what is drawn, for the tests that check a drawing (the print templates in `tests/render/templates/` use it too). Tests for what one model does beyond the contract go in `tests/models/` too, mirroring `src/models/`.
 
 The registry test checks:
 

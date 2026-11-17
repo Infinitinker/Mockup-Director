@@ -5,7 +5,7 @@
 import { getModel } from '../../../models/registry';
 import { VIEW_PRESETS } from '../../../scene/views';
 import { isProjectFileName } from '../../../project/format';
-import type { BatchMode, BatchRequest } from '../../../export/batch/items';
+import type { BatchMode, BatchRequest } from '../../../render/batch/items';
 import { safeStorage } from '../../../platform/storage';
 
 const MODE_KEY = 'mockup-director.ui.batchMode';
@@ -17,7 +17,7 @@ export const selection = {
   projectFiles: [] as File[],
   /** index 0 = current view, 1.. = VIEW_PRESETS[i - 1] */
   views: [true, ...VIEW_PRESETS.map(() => true)],
-  ownExport: false,
+  ownSettings: false,
   /** modelId → last slot chosen in "many images" mode */
   slots: new Map<string, string>(),
 };
@@ -57,7 +57,7 @@ export function defaultSlot(modelId: string): string {
   return model.slots.find((s) => s.id === 'front')?.id ?? model.slots[0]?.id ?? '';
 }
 
-/** What a batch in `mode` exports, from the selection; `slotId` is the slot that varies in "many images" mode. */
+/** What a batch in `mode` renders, from the selection; `slotId` is the slot that varies in "many images" mode. */
 export function batchRequest(mode: BatchMode, slotId: string): BatchRequest {
   switch (mode) {
     case 'artwork':
@@ -65,6 +65,6 @@ export function batchRequest(mode: BatchMode, slotId: string): BatchRequest {
     case 'views':
       return { mode, views: [...selection.views] };
     case 'projects':
-      return { mode, files: selection.projectFiles, ownExport: selection.ownExport };
+      return { mode, files: selection.projectFiles, ownSettings: selection.ownSettings };
   }
 }

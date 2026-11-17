@@ -1,4 +1,4 @@
-/* The Artwork, Export and Looks panels, the progress control of the animation and batch exports, and the spinner
+/* The Artwork, Render and Looks panels, the progress control of the animation and batch renders, and the spinner
    of the panels' cards and buttons. */
 .slot-card {
   display: grid;
@@ -162,42 +162,42 @@
 .lock-btn.active {
   color: var(--accent);
 }
-.export-footer {
+.render-footer {
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding-top: 4px;
 }
-.export-summary {
+.render-summary {
   font-size: 11.5px;
   color: var(--text-2);
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
-.export-btn .spinner {
+.render-btn .spinner {
   display: none;
 }
-.export-btn.busy .spinner {
+.render-btn.busy .spinner {
   display: inline-block;
 }
-.export-btn.busy .btn-icon {
+.render-btn.busy .btn-icon {
   display: none;
 }
 
-/* Image / Animation switch at the top of the Export panel */
-.export-mode {
+/* Image / Animation switch at the top of the Render panel */
+.render-type {
   position: sticky;
   top: 0;
   z-index: 2;
   padding: 4px 0 6px;
   background: var(--bg-inspector);
 }
-.export-mode .seg-btn {
+.render-type .seg-btn {
   height: 28px;
   gap: 6px;
 }
 
-/* The progress control of the animation and batch exports (ui/controls/progress.ts); its classes keep their
+/* The progress control of the animation and batch renders (ui/controls/progress.ts); its classes keep their
    anim- names. */
 .anim-progress {
   display: flex;

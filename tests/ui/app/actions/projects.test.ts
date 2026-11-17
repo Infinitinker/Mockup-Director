@@ -40,7 +40,7 @@ afterEach(() => {
 function setup() {
   const store = new Store(documentState('box'));
   const docs = new Documents(store, () => documentState('box'));
-  const actions = createProjectActions({ store, docs, exportBusy: new Signal(false) });
+  const actions = createProjectActions({ store, docs, renderBusy: new Signal(false) });
   return { store, docs, actions };
 }
 

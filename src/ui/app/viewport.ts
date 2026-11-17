@@ -22,7 +22,7 @@ interface ViewportShell {
 
 /** CSS background for the preview (also visible when the stage renders with alpha). */
 function applyPreviewBackground(el: HTMLElement, bg: BackgroundSettings): void {
-  // Same implementation as the stage wrapper and the exporter (scene/background.ts), so the host
+  // Same implementation as the stage wrapper and the image render (scene/background.ts), so the host
   // (visible only before the stage exists or when WebGL is unavailable) can never drift from them.
   el.classList.remove('checkerboard');
   applyCssBackground(el, bg);
@@ -53,7 +53,7 @@ export function createViewportShell(): ViewportShell {
     });
   };
 
-  const renderBar = () => {
+  const refreshBar = () => {
     if (!ctx) return;
     const c = ctx;
     bar.setAttribute('aria-label', 'View');
@@ -173,7 +173,7 @@ export function createViewportShell(): ViewportShell {
     host,
     mount(c: AppContext) {
       ctx = c;
-      renderBar();
+      refreshBar();
       sync();
       c.store.subscribe((e) => {
         if (hasAny(e, 'scene', 'camera')) sync();

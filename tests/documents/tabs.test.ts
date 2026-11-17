@@ -3,7 +3,7 @@
  * reads, the state of a tab without switching to it, and the state of a new project.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { DEFAULT_EXPORT, DEFAULT_SCENE } from '../../src/core/defaults';
+import { DEFAULT_RENDER, DEFAULT_SCENE } from '../../src/core/defaults';
 import { MODELS, getModel } from '../../src/models/registry';
 import { Documents, freshDocument } from '../../src/documents/tabs';
 import { Store } from '../../src/documents/store';
@@ -263,7 +263,7 @@ describe('freshDocument', () => {
       params: {},
       artwork: {},
       scene: { ...DEFAULT_SCENE, camera: { ...DEFAULT_SCENE.camera, ...box.defaultCamera } },
-      export: DEFAULT_EXPORT,
+      render: DEFAULT_RENDER,
     });
   });
 
@@ -275,9 +275,9 @@ describe('freshDocument', () => {
     const doc = freshDocument('box');
     doc.scene.camera.yaw = 123;
     doc.scene.background.color = '#123456';
-    doc.export.width = 7;
+    doc.render.width = 7;
     expect(DEFAULT_SCENE.camera.yaw).not.toBe(123);
     expect(DEFAULT_SCENE.background.color).toBe('#f4f5f7');
-    expect(DEFAULT_EXPORT.width).not.toBe(7);
+    expect(DEFAULT_RENDER.width).not.toBe(7);
   });
 });

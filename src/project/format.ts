@@ -10,7 +10,7 @@ import { loadImageDataUrl } from '../core/images';
 import { megabytes } from '../core/math';
 import { MODELS } from '../models/registry';
 import { log } from '../platform/log';
-import { isPlain, readArtwork, readExport, readParams, readScene } from './sanitize';
+import { isPlain, readArtwork, readRenderSettings, readParams, readScene } from './sanitize';
 
 /** The extension of project files, the only one the app saves and opens. */
 export const PROJECT_EXT = 'mdproj';
@@ -45,7 +45,7 @@ export function toProjectFile(s: DocumentState): ProjectFile {
     params: JSON.parse(JSON.stringify(s.params)) as Record<string, ParamValues>,
     artwork,
     scene: cloneScene(s.scene),
-    export: { ...s.export, ...(s.export.animation ? { animation: { ...s.export.animation } } : {}) },
+    export: { ...s.render, ...(s.render.animation ? { animation: { ...s.render.animation } } : {}) },
   };
 }
 
@@ -184,10 +184,10 @@ export function parseProjectFile(json: unknown): ParsedProject {
   const { params, dropped: droppedParams } = readParams(json.params);
   const { artwork, dropped: droppedArtwork } = readArtwork(json.artwork);
   const { scene, dropped: droppedScene } = readScene(json.scene);
-  const { settings, dropped: droppedExport } = readExport(json.export);
+  const { settings, dropped: droppedRender } = readRenderSettings(json.export);
   return {
     file: { app: 'mockup-director', version: PROJECT_VERSION, modelId, params, artwork, scene, export: settings },
-    report: { settings: droppedParams + droppedScene + droppedExport, artwork: droppedArtwork },
+    report: { settings: droppedParams + droppedScene + droppedRender, artwork: droppedArtwork },
   };
 }
 
@@ -266,13 +266,13 @@ export async function hydrateProject(file: ProjectFile): Promise<{ state: Docume
     }
   }
   return {
-    state: { modelId: file.modelId, params: file.params, artwork, scene: file.scene, export: file.export },
+    state: { modelId: file.modelId, params: file.params, artwork, scene: file.scene, render: file.export },
     failed,
   };
 }
 
 /**
- * Reads a project file to render it once (the Many projects batch export): only the shown model's artwork is
+ * Reads a project file to render it once (the Many projects batch render): only the shown model's artwork is
  * decoded. The warning says what was left out, or is null when nothing was.
  */
 export async function readProjectToRender(file: File): Promise<{ state: DocumentState; warning: string | null }> {

@@ -1,5 +1,5 @@
 /**
- * Right sidebar: tabbed inspector (Artwork / Model / Scene / Export / Looks).
+ * Right sidebar: tabbed inspector (Artwork / Model / Scene / Render / Looks).
  */
 import { h } from '../dom';
 import { safeStorage } from '../../platform/storage';
@@ -7,7 +7,7 @@ import type { AppContext, TabId } from '../context';
 import { createArtworkPanel } from '../panels/artwork';
 import { createModelPanel } from '../panels/model';
 import { createScenePanel } from '../panels/scene';
-import { createExportPanel } from '../panels/export';
+import { createRenderPanel } from '../panels/render';
 import { createLooksPanel } from '../panels/looks';
 import { getModel } from '../../models/registry';
 import { hasAny } from '../../documents/store';
@@ -33,7 +33,7 @@ export function createInspector(ctx: AppContext): { el: HTMLElement; show(tab: T
     artwork: createArtworkPanel(ctx).el,
     model: createModelPanel(ctx).el,
     scene: createScenePanel(ctx).el,
-    export: createExportPanel(ctx).el,
+    export: createRenderPanel(ctx).el,
     looks: createLooksPanel(ctx).el,
   };
   const buttons = new Map<TabId, HTMLButtonElement>();
@@ -53,7 +53,7 @@ export function createInspector(ctx: AppContext): { el: HTMLElement; show(tab: T
     return model.slots.length ? `${n}/${model.slots.length}` : '';
   };
 
-  const renderTabs = () => {
+  const refreshTabs = () => {
     tabBar.replaceChildren();
     tabBar.setAttribute('aria-label', 'Inspector');
     for (const tab of TABS) {
@@ -103,8 +103,8 @@ export function createInspector(ctx: AppContext): { el: HTMLElement; show(tab: T
   };
 
   ctx.store.subscribe((e) => {
-    if (hasAny(e, 'model', 'artwork')) renderTabs();
+    if (hasAny(e, 'model', 'artwork')) refreshTabs();
   });
-  renderTabs();
+  refreshTabs();
   return { el, show };
 }

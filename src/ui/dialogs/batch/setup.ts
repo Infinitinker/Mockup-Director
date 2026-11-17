@@ -1,13 +1,13 @@
 /**
- * The batch dialog's setup phase: the mode switch, the files or views to export and the output line, and the
+ * The batch dialog's setup phase: the mode switch, the files or views to render and the output line, and the
  * Close and Start buttons.
  */
-import type { ExportSettings } from '../../../core/types/export';
+import type { RenderSettings } from '../../../core/types/render';
 import { IMAGE_ACCEPT } from '../../../core/images';
 import { getModel } from '../../../models/registry';
 import { VIEW_PRESETS } from '../../../scene/views';
-import { IMAGE_FORMAT_LABEL, supportsWebpEncoding } from '../../../export/formats';
-import type { BatchMode } from '../../../export/batch/items';
+import { IMAGE_FORMAT_LABEL, supportsWebpEncoding } from '../../../render/formats';
+import type { BatchMode } from '../../../render/batch/items';
 import { PROJECT_EXT } from '../../../project/format';
 import { pickFiles } from '../../../platform/files';
 import type { AppContext } from '../../context';
@@ -33,7 +33,7 @@ export interface SetupHost {
   actions: HTMLElement;
   choice: SetupChoice;
   /** Render the dialog's current phase again. */
-  render(): void;
+  refresh(): void;
   close(): void;
   start(): void;
 }
@@ -45,8 +45,8 @@ const MODE_HINT: Record<BatchMode, string> = {
   projects: 'Every project file (.mdproj) is rendered with its own model, artwork and scene.',
 };
 
-/** "1600 × 1600 px · PNG · transparent background" – mirrors the Export panel summary. */
-function settingsSummary(e: ExportSettings): string {
+/** "1600 × 1600 px · PNG · transparent background" – mirrors the Render panel summary. */
+function settingsSummary(e: RenderSettings): string {
   const format = e.format === 'webp' && !supportsWebpEncoding() ? 'png' : e.format;
   const fmt = IMAGE_FORMAT_LABEL[format];
   const transparent = e.background === 'transparent' && format !== 'jpeg';
@@ -54,8 +54,8 @@ function settingsSummary(e: ExportSettings): string {
   return `${size} · ${fmt} · ${transparent ? 'transparent background' : 'with background'}`;
 }
 
-/** The setup phase of one dialog; `render` fills the dialog's content and actions with it. */
-export function createSetup(d: SetupHost): { render(): void } {
+/** The setup phase of one dialog; `refresh` fills the dialog's content and actions with it. */
+export function createSetup(d: SetupHost): { refresh(): void } {
   const { ctx, content, actions, choice } = d;
 
   const itemCount = (): number => {
@@ -101,14 +101,14 @@ export function createSetup(d: SetupHost): { render(): void } {
       if (!files.length) return;
       if (which === 'artwork') selection.artworkFiles = addUnique(selection.artworkFiles, files);
       else selection.projectFiles = addUnique(selection.projectFiles, files);
-      d.render();
+      d.refresh();
     } catch (e) {
       logShownError('Could not pick the file', e);
       notify.error('Could not pick the file', errorMessage(e));
     }
   };
 
-  const renderArtworkMode = (): Child[] => {
+  const artworkModeParts = (): Child[] => {
     const s = ctx.store.state;
     const model = getModel(s.modelId);
     const out: Child[] = [h('p', { class: 'batch-model', text: `Model: ${model.name}` })];
@@ -144,7 +144,7 @@ export function createSetup(d: SetupHost): { render(): void } {
         selection.artworkFiles.length
           ? textButton('Clear list', 'btn-ghost', () => {
               selection.artworkFiles = [];
-              d.render();
+              d.refresh();
             })
           : null,
       ),
@@ -154,13 +154,13 @@ export function createSetup(d: SetupHost): { render(): void } {
         : null,
       fileList(selection.artworkFiles, (i) => {
         selection.artworkFiles = selection.artworkFiles.filter((_, j) => j !== i);
-        d.render();
+        d.refresh();
       }),
     );
     return out;
   };
 
-  const renderViewsMode = (): Child[] => {
+  const viewsModeParts = (): Child[] => {
     const list = h('div', { class: 'batch-views', attrs: { role: 'group', 'aria-label': 'Many views' } });
     const labels: string[] = ['Current view', ...VIEW_PRESETS.map((v) => v.label)];
     labels.forEach((label, i) => {
@@ -175,11 +175,11 @@ export function createSetup(d: SetupHost): { render(): void } {
     return [list];
   };
 
-  const renderProjectsMode = (): Child[] => {
+  const projectsModeParts = (): Child[] => {
     const id = nextId('batch-own');
-    const own = h('input', { attrs: { id, type: 'checkbox', checked: selection.ownExport } });
+    const own = h('input', { attrs: { id, type: 'checkbox', checked: selection.ownSettings } });
     own.addEventListener('change', () => {
-      selection.ownExport = own.checked;
+      selection.ownSettings = own.checked;
       syncSetup();
     });
     return [
@@ -195,7 +195,7 @@ export function createSetup(d: SetupHost): { render(): void } {
         selection.projectFiles.length
           ? textButton('Clear list', 'btn-ghost', () => {
               selection.projectFiles = [];
-              d.render();
+              d.refresh();
             })
           : null,
       ),
@@ -205,7 +205,7 @@ export function createSetup(d: SetupHost): { render(): void } {
         : null,
       fileList(selection.projectFiles, (i) => {
         selection.projectFiles = selection.projectFiles.filter((_, j) => j !== i);
-        d.render();
+        d.refresh();
       }),
       h(
         'label',
@@ -223,14 +223,14 @@ export function createSetup(d: SetupHost): { render(): void } {
   const syncSetup = () => {
     const n = itemCount();
     const settings =
-      choice.mode === 'projects' && selection.ownExport
+      choice.mode === 'projects' && selection.ownSettings
         ? 'each project’s export settings'
-        : settingsSummary(ctx.store.state.export);
+        : settingsSummary(ctx.store.state.render);
     outputSummary.textContent = `Images: ${n} · ${settings} → one ZIP file`;
     if (startBtn) startBtn.disabled = n === 0;
   };
 
-  const render = () => {
+  const refresh = () => {
     const modeCtl = segmentedControl<BatchMode>({
       ariaLabel: 'Batch export mode',
       compact: true,
@@ -255,18 +255,14 @@ export function createSetup(d: SetupHost): { render(): void } {
       set: (v) => {
         choice.mode = v;
         storeMode(v);
-        d.render();
-        // render() replaced the focused segment – keep keyboard focus inside the dialog.
+        d.refresh();
+        // refresh() replaced the focused segment – keep keyboard focus inside the dialog.
         content.querySelector<HTMLElement>('.batch-mode [aria-checked="true"]')?.focus();
       },
     });
     modeCtl.el.classList.add('batch-mode');
     const body =
-      choice.mode === 'artwork'
-        ? renderArtworkMode()
-        : choice.mode === 'views'
-          ? renderViewsMode()
-          : renderProjectsMode();
+      choice.mode === 'artwork' ? artworkModeParts() : choice.mode === 'views' ? viewsModeParts() : projectsModeParts();
     content.replaceChildren(
       modeCtl.el,
       h('p', { class: 'dialog-message', text: MODE_HINT[choice.mode] }),
@@ -281,5 +277,5 @@ export function createSetup(d: SetupHost): { render(): void } {
     syncSetup();
   };
 
-  return { render };
+  return { refresh };
 }

@@ -104,7 +104,7 @@ export function createLooksPanel(ctx: AppContext): { el: HTMLElement } {
     } else {
       notify.success('Deleted the saved looks');
     }
-    render();
+    refresh();
   };
 
   // What the user is told when the stored looks could not be read; only damaged ones can be deleted.
@@ -167,7 +167,7 @@ export function createLooksPanel(ctx: AppContext): { el: HTMLElement } {
             if (!v) return;
             looks[index] = { ...looks[index], name: uniqueName(v, looks, index) };
             persist();
-            render();
+            refresh();
           },
           { cls: 'btn-icon-only btn-ghost' },
         ),
@@ -184,7 +184,7 @@ export function createLooksPanel(ctx: AppContext): { el: HTMLElement } {
             if (!ok) return;
             looks.splice(index, 1);
             persist();
-            render();
+            refresh();
           },
           { cls: 'btn-icon-only btn-ghost' },
         ),
@@ -193,7 +193,7 @@ export function createLooksPanel(ctx: AppContext): { el: HTMLElement } {
     return h('li', { class: 'look-row' }, applyBtn, actions);
   };
 
-  const render = () => {
+  const refresh = () => {
     el.replaceChildren();
 
     // Save current look.
@@ -216,7 +216,7 @@ export function createLooksPanel(ctx: AppContext): { el: HTMLElement } {
       looks.push(lookFromScene(name, ctx.store.state.scene, camInput.checked));
       persist();
       notify.success(`Saved look “${name}”`);
-      render();
+      refresh();
     };
     nameInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
@@ -301,7 +301,7 @@ export function createLooksPanel(ctx: AppContext): { el: HTMLElement } {
       }
       looks.push(...imported);
       persist();
-      render();
+      refresh();
       notify.success(`Imported looks: ${imported.length}`);
     } catch (e) {
       logShownError('Could not import looks', e);
@@ -324,6 +324,6 @@ export function createLooksPanel(ctx: AppContext): { el: HTMLElement } {
     }
   };
 
-  render();
+  refresh();
   return { el };
 }

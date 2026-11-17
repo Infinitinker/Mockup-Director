@@ -2,7 +2,7 @@
  * The limits on artwork in src/core/images.ts: files over the byte limit are refused before they are read, images
  * over the pixel limit before they are decoded (or, when the header does not say, once decoded, before they are
  * drawn), with messages that name the file, its size and the limit; every failure to read a file or make its data URL
- * is a UserError, with texts that fit a batch export as well; one image is loaded at a time; and the steps that
+ * is a UserError, with texts that fit a batch render as well; one image is loaded at a time; and the steps that
  * downscale an image never make a canvas side longer than the engines can draw; and the cropped copies of an
  * artwork's texture, which are kept and freed with it. Node decodes no image: the decoders are stand-ins here.
  */

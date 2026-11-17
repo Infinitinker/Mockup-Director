@@ -1,5 +1,5 @@
 /**
- * The progress control of the batch export and the animation export: a status text read out by screen
+ * The progress control of the batch render and the animation render: a status text read out by screen
  * readers and a bar from 0 to 100 %.
  */
 import { clamp } from '../../core/math';

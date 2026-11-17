@@ -70,7 +70,7 @@ describe('Store.swap', () => {
 
     expect(events).toHaveLength(1);
     expect(events[0].source).toBe('document');
-    expect([...events[0].kinds].sort()).toEqual(['artwork', 'camera', 'export', 'model', 'params', 'scene']);
+    expect([...events[0].kinds].sort()).toEqual(['artwork', 'camera', 'model', 'params', 'render', 'scene']);
     expect(history).toHaveBeenCalled();
   });
 

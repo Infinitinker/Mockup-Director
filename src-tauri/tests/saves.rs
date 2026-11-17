@@ -92,7 +92,7 @@ fn checks_the_path_before_opening() {
         ErrorKind::NotAFile
     );
     assert_eq!(
-        saves.open(Path::new("export.png"), true).unwrap_err().kind,
+        saves.open(Path::new("image.png"), true).unwrap_err().kind,
         ErrorKind::InvalidRequest
     );
     assert_eq!(dir.names(), [] as [String; 0]);
@@ -101,7 +101,7 @@ fn checks_the_path_before_opening() {
 #[test]
 fn a_failed_commit_ends_the_save_and_names_the_file() {
     let dir = TempDir::new("saves-failed");
-    let target = dir.path().join("export.zip");
+    let target = dir.path().join("batch.zip");
     let saves = OpenSaves::default();
 
     let id = saves.open(&target, true).unwrap();
@@ -113,7 +113,7 @@ fn a_failed_commit_ends_the_save_and_names_the_file() {
     assert_eq!(error.path, target.to_string_lossy());
     assert_eq!(saves.abort(id).unwrap_err().kind, ErrorKind::InvalidRequest);
     assert_eq!(fs::read(target.join("kept.txt")).unwrap(), b"kept");
-    assert_eq!(dir.names(), ["export.zip"]);
+    assert_eq!(dir.names(), ["batch.zip"]);
 }
 
 #[test]

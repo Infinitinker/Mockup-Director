@@ -21,7 +21,7 @@
  *    engine decodes while drawing it, are not checked either. Every load waits for the one before
  *    it (`oneAtATime`), whoever asked for it, so only one full-size image is in memory at once.
  *  - The messages fit both uses of loadImageFile: artwork added to a model, and files chosen for a
- *    batch export.
+ *    batch render.
  */
 import * as THREE from 'three';
 import { UserError } from './errors';

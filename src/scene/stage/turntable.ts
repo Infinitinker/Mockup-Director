@@ -1,7 +1,7 @@
 /**
  * The stage's half of a turntable animation, behind StageAPI.beginAnimation(): one fixed framing that fits every
  * frame, a frozen viewport while the frames are rendered, and each frame rendered off-screen. The angles and delays
- * of the frames come from src/export/animation/turntable.ts.
+ * of the frames come from src/render/animation/turntable.ts.
  *
  * Turntable = the CAMERA orbits the vertical axis through the model's center. Because the light
  * rig, the environment rotation and the key-light shadow are all camera-relative, this is exactly
@@ -34,7 +34,7 @@ import { log } from '../../platform/log';
 const DEG = Math.PI / 180;
 
 /**
- * Animation: same slack as stills. Animations are NOT cropped to the alpha bounds afterwards (that
+ * Animation: same slack as images. Animations are NOT cropped to the alpha bounds afterwards (that
  * would make the composition breathe), so the slack also keeps the soft shadow's faint tails in.
  */
 const ANIM_SLACK = 1.04;
@@ -61,8 +61,8 @@ export interface TurntableHost {
   resize(): void;
   /** Forget the pointers down. */
   cancelGestures(): void;
-  /** Lights, shadow and reflection for a camera yaw, at the export's shadow resolution. */
-  layoutExportEffects(s: SceneSettings, yaw: number, aboveFloor: boolean): void;
+  /** Lights, shadow and reflection for a camera yaw, at the render's shadow resolution. */
+  layoutRenderEffects(s: SceneSettings, yaw: number, aboveFloor: boolean): void;
   /** Configure (and activate) the camera for a solved framing. */
   applyCamera(
     cam: CameraSettings,
@@ -241,7 +241,7 @@ export function startAnimation(host: TurntableHost, o: AnimationFramingOptions):
       }
       try {
         renderer.setPixelRatio(1);
-        host.layoutExportEffects(snap, baseCam.yaw - a, aboveFloor);
+        host.layoutRenderEffects(snap, baseCam.yaw - a, aboveFloor);
         // Camera yaw offset = -angle: rotate the base framing around the vertical pivot axis.
         dq.setFromAxisAngle(yAxis, -a * DEG);
         const position = baseFit.position.clone().sub(startInfo.pivot).applyQuaternion(dq).add(startInfo.pivot);

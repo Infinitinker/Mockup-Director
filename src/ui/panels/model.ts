@@ -113,7 +113,7 @@ export function createModelPanel(ctx: AppContext): { el: HTMLElement } {
     }
   };
 
-  const render = () => {
+  const refresh = () => {
     el.replaceChildren();
     controls = [];
     const { model } = current();
@@ -168,12 +168,12 @@ export function createModelPanel(ctx: AppContext): { el: HTMLElement } {
   };
 
   ctx.store.subscribe((e) => {
-    if (e.kinds.has('model')) render();
+    if (e.kinds.has('model')) refresh();
     else if (e.kinds.has('params'))
       controls.forEach((c) => {
         c.sync();
       });
   });
-  render();
+  refresh();
   return { el };
 }

@@ -14,14 +14,14 @@
  * listeners see that as a change of everything (source 'document'). A document's `revision` changes
  * with every edit and comes back with undo, so "changed since saved" is a revision comparison.
  */
-import type { ExportSettings } from '../core/types/export';
+import type { RenderSettings } from '../core/types/render';
 import type { ParamValues } from '../core/types/model';
 import type { Artwork, ArtworkMap, DocumentState } from '../core/types/project';
 import type { SceneSettings } from '../core/types/scene';
 import { disposeArtworks } from '../core/images';
 import { log } from '../platform/log';
 
-type ChangeKind = 'model' | 'params' | 'artwork' | 'scene' | 'camera' | 'export';
+type ChangeKind = 'model' | 'params' | 'artwork' | 'scene' | 'camera' | 'render';
 type ChangeSource = 'ui' | 'stage' | 'history' | 'project' | 'init' | 'document';
 
 export interface ChangeEvent {
@@ -38,7 +38,7 @@ interface Snapshot {
   params: Record<string, ParamValues>;
   artwork: ArtworkMap;
   scene: SceneSettings;
-  export: ExportSettings;
+  render: RenderSettings;
   revision: number;
 }
 
@@ -55,7 +55,7 @@ export interface StoreDocument {
 let lastRevision = 0;
 const nextRevision = () => ++lastRevision;
 
-const ALL_KINDS: ChangeKind[] = ['model', 'params', 'artwork', 'scene', 'camera', 'export'];
+const ALL_KINDS: ChangeKind[] = ['model', 'params', 'artwork', 'scene', 'camera', 'render'];
 
 function collectArtwork(m: ArtworkMap, into: Set<Artwork>): void {
   for (const slots of Object.values(m)) for (const a of Object.values(slots)) if (a) into.add(a);
@@ -229,7 +229,7 @@ export class Store {
       params: jsonClone(this.s.params),
       artwork: cloneArtwork(this.s.artwork),
       scene: jsonClone(this.s.scene),
-      export: jsonClone(this.s.export),
+      render: jsonClone(this.s.render),
       revision: this.rev,
     };
   }
@@ -246,13 +246,13 @@ export class Store {
     void _a;
     void _b;
     if (JSON.stringify(restA) !== JSON.stringify(restB)) kinds.add('scene');
-    if (JSON.stringify(snap.export) !== JSON.stringify(cur.export)) kinds.add('export');
+    if (JSON.stringify(snap.render) !== JSON.stringify(cur.render)) kinds.add('render');
     this.s = {
       modelId: snap.modelId,
       params: snap.params,
       artwork: snap.artwork,
       scene: snap.scene,
-      export: snap.export,
+      render: snap.render,
     };
     this.rev = snap.revision;
     this.track();

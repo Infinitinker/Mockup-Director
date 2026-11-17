@@ -23,15 +23,15 @@ export function createToolbar(ctx: AppContext): { el: HTMLElement } {
 
   const undoBtn = tbButton(ICONS.undo, 'Undo', `Undo (${shortcutLabel('Z')})`, () => a.undo());
   const redoBtn = tbButton(ICONS.redo, 'Redo', `Redo (${shortcutLabel('Z', true)})`, () => a.redo());
-  const exportBtn = h(
+  const renderBtn = h(
     'button',
     {
-      class: 'btn btn-primary tb-export',
+      class: 'btn btn-primary tb-render',
       title: `Export image… (${shortcutLabel('E')})`,
       attrs: { type: 'button' },
-      on: { click: () => void a.exportImage() },
+      on: { click: () => void a.renderImage() },
     },
-    h('span', { class: 'btn-icon', html: ICONS.exportImg }),
+    h('span', { class: 'btn-icon', html: ICONS.render }),
     h('span', { class: 'btn-text', text: 'Export…' }),
   );
   el.append(
@@ -59,7 +59,7 @@ export function createToolbar(ctx: AppContext): { el: HTMLElement } {
     h('div', { class: 'tb-sep', attrs: { 'data-tauri-drag-region': true } }),
     h('div', { class: 'tb-group', attrs: { 'data-tauri-drag-region': true } }, undoBtn, redoBtn),
     h('div', { class: 'tb-flex', attrs: { 'data-tauri-drag-region': true } }),
-    exportBtn,
+    renderBtn,
   );
 
   const updateHistory = () => {
@@ -67,13 +67,13 @@ export function createToolbar(ctx: AppContext): { el: HTMLElement } {
     redoBtn.disabled = !ctx.store.canRedo;
   };
   const updateBusy = (busy: boolean) => {
-    exportBtn.disabled = busy;
-    exportBtn.classList.toggle('busy', busy);
+    renderBtn.disabled = busy;
+    renderBtn.classList.toggle('busy', busy);
   };
 
   ctx.store.onHistoryChange(updateHistory);
-  ctx.exportBusy.subscribe(updateBusy);
+  ctx.renderBusy.subscribe(updateBusy);
   updateHistory();
-  updateBusy(ctx.exportBusy.value);
+  updateBusy(ctx.renderBusy.value);
   return { el };
 }

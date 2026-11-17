@@ -6,7 +6,7 @@
  * time, reading a project to render it once, and the warning about what was left out.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_EXPORT, DEFAULT_SCENE, defaultParams } from '../../src/core/defaults';
+import { DEFAULT_RENDER, DEFAULT_SCENE, defaultParams } from '../../src/core/defaults';
 import { UserError } from '../../src/core/errors';
 import { loadImageDataUrl } from '../../src/core/images';
 import type { ProjectFile } from '../../src/core/types/project';
@@ -248,7 +248,7 @@ describe('parseProjectFile', () => {
     expect(file.params).toEqual({});
     expect(file.artwork).toEqual({});
     expect(file.scene).toEqual(DEFAULT_SCENE);
-    expect(file.export).toEqual(DEFAULT_EXPORT);
+    expect(file.export).toEqual(DEFAULT_RENDER);
     expect(report).toEqual({ settings: 0, artwork: 0 });
   });
 
@@ -285,7 +285,7 @@ describe('parseProjectFile', () => {
     });
   });
 
-  it('clamps scene and export values into their ranges without counting them', () => {
+  it('clamps scene and render values into their ranges without counting them', () => {
     const { file, report } = parseProjectFile(
       project({ scene: { camera: { pitch: 500 } }, export: { width: 1e9, quality: 7 } }),
     );
@@ -295,7 +295,7 @@ describe('parseProjectFile', () => {
     expect(report).toEqual({ settings: 0, artwork: 0 });
   });
 
-  it('counts scene and export values that are unknown, of the wrong type or not allowed', () => {
+  it('counts scene and render values that are unknown, of the wrong type or not allowed', () => {
     const { file, report } = parseProjectFile(
       project({
         scene: {
@@ -312,8 +312,8 @@ describe('parseProjectFile', () => {
     expect(file.scene.light.color).toBe(DEFAULT_SCENE.light.color);
     expect(file.scene.shadow).toEqual(DEFAULT_SCENE.shadow);
     expect(file.scene.background.mode).toBe(DEFAULT_SCENE.background.mode);
-    expect(file.export.format).toBe(DEFAULT_EXPORT.format);
-    expect(file.export.sizing).toBe(DEFAULT_EXPORT.sizing);
+    expect(file.export.format).toBe(DEFAULT_RENDER.format);
+    expect(file.export.sizing).toBe(DEFAULT_RENDER.sizing);
     // Scene: fov, projection, tilt, color, shadow, mode. Export: format, sizing, dpi, fps, loops.
     expect(report).toEqual({ settings: 11, artwork: 0 });
   });

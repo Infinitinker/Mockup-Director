@@ -1,8 +1,8 @@
 /**
- * Default values and limits of the scene, the export and the turntable animation, a model's default parameters,
+ * Default values and limits of the scene, the image render and the turntable animation, a model's default parameters,
  * and copying scene settings.
  */
-import type { AnimationSettings, ExportSettings } from './types/export';
+import type { AnimationSettings, RenderSettings } from './types/render';
 import type { ModelDefinition, ParamValues } from './types/model';
 import type { SceneSettings } from './types/scene';
 
@@ -30,7 +30,7 @@ export const DEFAULT_SCENE: SceneSettings = {
   background: { mode: 'gradient', color: '#f4f5f7', color2: '#d9dce3' },
 };
 
-export const DEFAULT_EXPORT: ExportSettings = {
+export const DEFAULT_RENDER: RenderSettings = {
   width: 1600,
   height: 1600,
   margin: 40,
@@ -40,9 +40,9 @@ export const DEFAULT_EXPORT: ExportSettings = {
   background: 'transparent',
 };
 
-export const MAX_EXPORT_SIZE = 4000;
+export const MAX_RENDER_SIZE = 4000;
 
-/** Turntable animation defaults (copy before mutating – see ExportSettings.animation). */
+/** Turntable animation defaults (copy before mutating – see RenderSettings.animation). */
 export const DEFAULT_ANIMATION: AnimationSettings = {
   format: 'gif',
   width: 800,

@@ -6,7 +6,7 @@ import type { StageAPI } from '../core/types/scene';
 import type { Coalescer, Signal } from './dom';
 import type { Store } from '../documents/store';
 import type { Documents } from '../documents/tabs';
-import type { AnimationProgress } from '../export/animation';
+import type { AnimationProgress } from '../render/animation';
 
 export type TabId = 'artwork' | 'model' | 'scene' | 'export' | 'looks';
 
@@ -30,13 +30,13 @@ export interface Actions {
   closeProject(tabId?: string): Promise<void>;
   /** Switches to the next (+1) or previous (-1) project tab. */
   switchProject(step: 1 | -1): void;
-  exportImage(): Promise<void>;
-  /** Render + save the turntable animation (Export panel → Animation). */
-  exportAnimation(): Promise<void>;
-  /** Cancel a running animation export (no-op otherwise). */
+  renderImage(): Promise<void>;
+  /** Render + save the turntable animation (Render panel → Animation). */
+  renderAnimation(): Promise<void>;
+  /** Cancel a running animation render (no-op otherwise). */
   cancelAnimation(): void;
-  /** Open the batch export dialog (many mockups → one ZIP file). */
-  openBatchExport(): void;
+  /** Open the batch render dialog (many mockups → one ZIP file). */
+  openBatchRender(): void;
   undo(): void;
   redo(): void;
   /** Apply preset view by index into VIEW_PRESETS (src/scene/views.ts). */
@@ -54,9 +54,9 @@ export interface AppContext {
   store: Store;
   stage: StageAPI;
   actions: Actions;
-  /** true while an export is running */
-  exportBusy: Signal<boolean>;
-  /** Progress of a running animation export (null when none is running). */
+  /** true while a render is running */
+  renderBusy: Signal<boolean>;
+  /** Progress of a running animation render (null when none is running). */
   animationProgress: Signal<AnimationProgress | null>;
   /** "modelId/slotId" keys of slots whose artwork is being decoded */
   loadingSlots: Signal<ReadonlySet<string>>;
@@ -68,19 +68,19 @@ export interface Preview {
   readonly stage: StageAPI;
   /** Rebuilds the active document's model; while the model is locked, the rebuild waits. */
   readonly rebuild: Coalescer;
-  /** Applies the document's scene settings; skipped while a batch export drives the stage. */
+  /** Applies the document's scene settings; skipped while a batch render drives the stage. */
   readonly applyScene: Coalescer;
-  /** True while an animation or a batch export renders from the stage. */
+  /** True while an animation or a batch render renders from the stage. */
   readonly modelLocked: boolean;
-  /** True while a batch export drives the stage. */
+  /** True while a batch render drives the stage. */
   readonly batchActive: boolean;
-  /** Locks the model for an animation export: rebuilds asked for meanwhile wait. */
+  /** Locks the model for an animation render: rebuilds asked for meanwhile wait. */
   lockModel(): void;
   /** Unlocks it and schedules a rebuild that was asked for meanwhile. */
   unlockModel(): void;
-  /** Hands the stage to a batch export: the model is locked and the scene settings are not applied. */
+  /** Hands the stage to a batch render: the model is locked and the scene settings are not applied. */
   beginBatch(): void;
-  /** Puts the document back on the stage after a batch export: its scene settings and a rebuild of its model. */
+  /** Puts the document back on the stage after a batch render: its scene settings and a rebuild of its model. */
   endBatch(): void;
   /** Keeps the renderer sized to the host. */
   followSize(): void;

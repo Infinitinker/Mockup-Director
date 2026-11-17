@@ -17,10 +17,10 @@ const CATEGORY_LABEL: Record<ModelCategory, string> = {
   device: 'Devices & screens',
 };
 
-export function createGallery(ctx: AppContext): { el: HTMLElement; render(): void } {
+export function createGallery(ctx: AppContext): { el: HTMLElement; refresh(): void } {
   const el = h('nav', { class: 'sidebar sidebar-left' });
 
-  const render = () => {
+  const refresh = () => {
     // Re-rendering replaces the buttons – keep keyboard focus on the selected model.
     const hadFocus = el.contains(document.activeElement);
     el.replaceChildren();
@@ -60,8 +60,8 @@ export function createGallery(ctx: AppContext): { el: HTMLElement; render(): voi
   };
 
   ctx.store.subscribe((e) => {
-    if (hasAny(e, 'model', 'artwork')) render();
+    if (hasAny(e, 'model', 'artwork')) refresh();
   });
-  render();
-  return { el, render };
+  refresh();
+  return { el, refresh };
 }

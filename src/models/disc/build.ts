@@ -31,7 +31,7 @@ const R_METAL_IN = 38 / 2;
 const R_MIRROR_OUT = 46 / 2;
 const R_METAL_OUT = 117 / 2;
 
-/** Angular segments for all round parts – smooth even in a 4000 px export. */
+/** Angular segments for all round parts – smooth even in a 4000 px render. */
 const SEG = 160;
 
 type RingUV = 'label' | 'polar';

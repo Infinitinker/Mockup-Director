@@ -3,7 +3,7 @@
  * key-value storage looks are kept in.
  */
 import type * as THREE from 'three';
-import type { ExportSettings } from './export';
+import type { RenderSettings } from './render';
 import type { ParamValues } from './model';
 import type { CameraSettings, SceneSettings } from './scene';
 
@@ -26,7 +26,7 @@ export interface DocumentState {
   params: Record<string, ParamValues>;
   artwork: ArtworkMap;
   scene: SceneSettings;
-  export: ExportSettings;
+  render: RenderSettings;
 }
 
 /** Serializable project file (*.mdproj, JSON). */
@@ -38,7 +38,7 @@ export interface ProjectFile {
   /** modelId -> slotId -> artwork */
   artwork: Record<string, Record<string, { name: string; dataUrl: string }>>;
   scene: SceneSettings;
-  export: ExportSettings;
+  export: RenderSettings;
 }
 
 /** Named, reusable look (stored in localStorage). */

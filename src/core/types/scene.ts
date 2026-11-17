@@ -1,6 +1,6 @@
 /**
  * The scene and the stage contract: the camera, light, shadow, reflection and preview background of a project,
- * and what the stage that shows them offers (`StageAPI`: showing a model, rendering stills, turntable sessions).
+ * and what the stage that shows them offers (`StageAPI`: showing a model, rendering images, turntable sessions).
  * Angles follow the 3D conventions in `./model.ts` (yaw 0 = front, + = toward +X; pitch + = from above).
  */
 import type * as THREE from 'three';
@@ -56,7 +56,7 @@ export interface ReflectionSettings {
 }
 
 export interface BackgroundSettings {
-  /** Preview background. Exports may still be transparent (see ExportSettings.background). */
+  /** Preview background. Renders may still be transparent (see RenderSettings.background). */
   mode: 'transparent' | 'color' | 'gradient';
   color: string;
   color2: string;
@@ -92,9 +92,9 @@ export interface StageAPI {
    */
   renderToCanvas(options: RenderOptions): HTMLCanvasElement;
   /**
-   * OPTIONAL (animation export): start a turntable render session with ONE fixed framing that fits
+   * OPTIONAL (animation render): start a turntable render session with ONE fixed framing that fits
    * the union of all frames (the composition never jumps, breathes or gets cropped). The on-screen
-   * viewport is frozen until `end()` is called; renderToCanvas() keeps its still-export behavior.
+   * viewport is frozen until `end()` is called; renderToCanvas() keeps its image-render behavior.
    */
   beginAnimation?(options: AnimationFramingOptions): AnimationRenderSession;
   /** Call when the viewport container is resized (the stage may also observe it itself). */

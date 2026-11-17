@@ -43,14 +43,14 @@ export interface SessionKeeper {
   restore(whenDone: () => void): void;
 }
 
-/** Settles once no export runs. */
-function exportEnded(exportBusy: Signal<boolean>): Promise<void> {
+/** Settles once no render runs. */
+function renderEnded(renderBusy: Signal<boolean>): Promise<void> {
   return new Promise((resolve) => {
-    if (!exportBusy.value) {
+    if (!renderBusy.value) {
       resolve();
       return;
     }
-    const stop = exportBusy.subscribe((busy) => {
+    const stop = renderBusy.subscribe((busy) => {
       if (busy) return;
       stop();
       resolve();
@@ -59,10 +59,10 @@ function exportEnded(exportBusy: Signal<boolean>): Promise<void> {
 }
 
 /**
- * Keeps the session of `docs`: autosaves when the tabs change and before the window closes. `exportBusy` is set
- * while an export runs, which a copy opened from the recovery dialog waits for.
+ * Keeps the session of `docs`: autosaves when the tabs change and before the window closes. `renderBusy` is set
+ * while a render runs, which a copy opened from the recovery dialog waits for.
  */
-export function keepSession(docs: Documents, exportBusy: Signal<boolean>): SessionKeeper {
+export function keepSession(docs: Documents, renderBusy: Signal<boolean>): SessionKeeper {
   const session = new SessionSaver(indexedDbSessionStore);
   /** The stored tabs whose restore did not finish at the last start, and the ones this start reopens. */
   const marker = new RestoreMarker(safeStorage);
@@ -141,8 +141,8 @@ export function keepSession(docs: Documents, exportBusy: Signal<boolean>): Sessi
 
   /**
    * Opens an interrupted copy in a tab with its id, as the restore would have, and makes it an open tab of the
-   * session again; its record is kept. Artwork that cannot be decoded is left out and reported. During an export
-   * the tab is added when the export ends, since the stage must keep its project. Until it has been drawn it is
+   * session again; its record is kept. Artwork that cannot be decoded is left out and reported. During a render
+   * the tab is added when the render ends, since the stage must keep its project. Until it has been drawn it is
    * marked like a restored tab, so a crash holds it again. Rejects only on an unexpected failure, and the copy
    * then stays an unopened entry.
    */
@@ -150,9 +150,9 @@ export function keepSession(docs: Documents, exportBusy: Signal<boolean>): Sessi
     marker.begin([copy.id]);
     try {
       const { state, failed } = await hydrateProject(copy.project.file);
-      if (exportBusy.value) {
+      if (renderBusy.value) {
         notify.info('The project opens when the export ends.');
-        await exportEnded(exportBusy);
+        await renderEnded(renderBusy);
       }
       const initial = docs.activeId;
       const replaceInitial = docs.activeIsPristine();

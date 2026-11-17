@@ -101,7 +101,7 @@ export interface OrbitOptions {
 export interface Orbit {
   /** Whether a pointer is down or a Safari trackpad gesture runs. */
   isActive(): boolean;
-  /** Forget the pointers down (the animation export freezes the viewport); a running trackpad gesture stays. */
+  /** Forget the pointers down (the animation render freezes the viewport); a running trackpad gesture stays. */
   cancel(): void;
 }
 

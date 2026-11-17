@@ -67,7 +67,7 @@ const LAYERS: Record<string, number> = {
   models: 1,
   scene: 1,
   platform: 1, // imports only core: core is the one layer below it
-  export: 2,
+  render: 2,
   project: 3,
   documents: 4,
   ui: 5,
@@ -205,14 +205,14 @@ describe('the import order', () => {
   });
 
   it('knows which imports run against the layers', () => {
-    expect(breaksLayers('src/ui/app/index.ts', 'src/export/exporter')).toBe(false);
-    expect(breaksLayers('src/export/exporter.ts', 'src/ui/app')).toBe(true);
+    expect(breaksLayers('src/ui/app/index.ts', 'src/render/image')).toBe(false);
+    expect(breaksLayers('src/render/image.ts', 'src/ui/app')).toBe(true);
     expect(breaksLayers('src/project/format.ts', 'src/documents/store')).toBe(true);
     expect(breaksLayers('src/scene/stage/index.ts', 'src/models/params')).toBe(true);
     expect(breaksLayers('src/models/params.ts', 'src/scene/dispose')).toBe(true);
     expect(breaksLayers('src/models/box/slim.ts', 'src/models/geometry')).toBe(false);
     expect(breaksLayers('src/models/slots.ts', 'src/platform/log')).toBe(false);
-    expect(breaksLayers('src/export/exporter.ts', 'src/platform/files')).toBe(true);
+    expect(breaksLayers('src/render/image.ts', 'src/platform/files')).toBe(true);
     expect(breaksLayers('src/ui/app/index.ts', 'src/platform/files')).toBe(false);
     expect(breaksLayers('src/main.ts', 'src/platform/uncaught')).toBe(false);
     expect(breaksLayers('src/platform/storage.ts', 'src/core/types/project')).toBe(false);
@@ -228,8 +228,8 @@ describe('the import order', () => {
     expect(breaksLayers('src/ui/panels/scene/light.ts', 'src/ui/panels/model')).toBe(false);
     expect(breaksLayers('src/ui/app/actions/projects.ts', 'src/ui/app/tabbar')).toBe(false);
     expect(breaksLayers('src/ui/dialogs/batch/index.ts', 'src/ui/controls/progress')).toBe(false);
-    expect(breaksLayers('src/ui/app/actions/exporting.ts', 'src/ui/dialogs/batch')).toBe(false);
-    expect(breaksLayers('src/ui/panels/export/index.ts', 'src/ui/app')).toBe(true);
+    expect(breaksLayers('src/ui/app/actions/rendering.ts', 'src/ui/dialogs/batch')).toBe(false);
+    expect(breaksLayers('src/ui/panels/render/index.ts', 'src/ui/app')).toBe(true);
   });
 
   it('finds static, multi-line, re-exported and dynamic imports', () => {
@@ -243,11 +243,11 @@ describe('the import order', () => {
       "import { e } from '../core/math';",
       "import * as THREE from 'three';",
     ].join('\n');
-    expect(layerBreaches('src/export/x.ts', text)).toEqual([
-      'src/export/x.ts imports ../ui/dom',
-      'src/export/x.ts imports ../project/format',
-      'src/export/x.ts imports ../documents/store',
-      'src/export/x.ts imports ../ui/app',
+    expect(layerBreaches('src/render/x.ts', text)).toEqual([
+      'src/render/x.ts imports ../ui/dom',
+      'src/render/x.ts imports ../project/format',
+      'src/render/x.ts imports ../documents/store',
+      'src/render/x.ts imports ../ui/app',
     ]);
   });
 

@@ -177,7 +177,7 @@ describe('saveBlob in the desktop app, for a name without its extension', () => 
 
   it('saves at once when no file of the corrected name is there', async () => {
     shell.save.mockResolvedValue(BARE);
-    await expect(saveBlob(new Blob(['x']), 'export.png', PNG)).resolves.toBe('poster.png');
+    await expect(saveBlob(new Blob(['x']), 'image.png', PNG)).resolves.toBe('poster.png');
     expect(shell.save).toHaveBeenCalledTimes(1);
     expect(commands()).toEqual(['save_open', 'save_write', 'save_commit']);
     expect(shell.invoke).toHaveBeenCalledWith('save_open', { path: CORRECTED, replace: false });
@@ -187,9 +187,9 @@ describe('saveBlob in the desktop app, for a name without its extension', () => 
     existingCorrectedFile();
     shell.save.mockResolvedValueOnce(BARE).mockResolvedValueOnce(CORRECTED);
 
-    await expect(saveBlob(new Blob(['x']), 'export.png', PNG)).resolves.toBe('poster.png');
+    await expect(saveBlob(new Blob(['x']), 'image.png', PNG)).resolves.toBe('poster.png');
 
-    expect(shell.save.mock.calls.map(([options]) => options.defaultPath)).toEqual(['export.png', CORRECTED]);
+    expect(shell.save.mock.calls.map(([options]) => options.defaultPath)).toEqual(['image.png', CORRECTED]);
     // The second time the dialog asked about replacing it.
     expect(shell.invoke.mock.calls.filter(([command]) => command === 'save_open').map(([, args]) => args)).toEqual([
       { path: CORRECTED, replace: false },
@@ -202,7 +202,7 @@ describe('saveBlob in the desktop app, for a name without its extension', () => 
     existingCorrectedFile();
     shell.save.mockResolvedValueOnce(BARE).mockResolvedValueOnce(null);
 
-    await expect(saveBlob(new Blob(['x']), 'export.png', PNG)).resolves.toBeNull();
+    await expect(saveBlob(new Blob(['x']), 'image.png', PNG)).resolves.toBeNull();
     expect(shell.save).toHaveBeenCalledTimes(2);
     expect(commands()).toEqual(['save_open']);
   });

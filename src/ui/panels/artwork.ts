@@ -13,7 +13,7 @@ import { aspectMismatch, expectedAspects } from '../../models/slots';
 import { hasAny } from '../../documents/store';
 import { log } from '../../platform/log';
 
-/** Small cached thumbnails (data URLs of a downscaled copy) so re-renders don't decode huge images. */
+/** Small cached thumbnails (data URLs of a downscaled copy) so refreshes don't decode huge images. */
 const thumbCache = new WeakMap<Artwork, string>();
 const THUMB = 240;
 
@@ -183,7 +183,7 @@ export function createArtworkPanel(ctx: AppContext): { el: HTMLElement } {
     return el;
   };
 
-  const render = () => {
+  const refresh = () => {
     el.replaceChildren();
     warnUpdaters = [];
     const s = ctx.store.state;
@@ -206,13 +206,13 @@ export function createArtworkPanel(ctx: AppContext): { el: HTMLElement } {
   };
 
   ctx.store.subscribe((e) => {
-    if (hasAny(e, 'model', 'artwork')) render();
+    if (hasAny(e, 'model', 'artwork')) refresh();
     else if (e.kinds.has('params'))
       warnUpdaters.forEach((u) => {
         u();
       });
   });
-  ctx.loadingSlots.subscribe(() => render());
-  render();
+  ctx.loadingSlots.subscribe(() => refresh());
+  refresh();
   return { el };
 }
