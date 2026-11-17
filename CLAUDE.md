@@ -82,7 +82,7 @@ The goal is clean code, modularity, portability, and that anyone can make a conv
 
 ### Ease of use
 - A new user gets from download to an exported mockup without reading docs: sensible defaults for every model, its camera and its look.
-- Projects, the looks file and the session carry a `version`. A change that an older app would lose on re-save raises it and adds a migration; a file from a newer version is refused with a message to update Mockup Director. Until the first release there is no backwards-compatibility code.
+- Projects, the looks file and the session carry a `version`. From 1.0.0, the first release, a change that an older app would lose on re-save raises it and adds a migration. Until then there is no backwards-compatibility code: such a change is a breaking change (`!` and a `BREAKING-CHANGE:` footer) that the release notes describe. A file from a newer version is refused with a message to update Mockup Director.
 - The README and its screenshots are updated together with the features they show.
 
 ## Tooling

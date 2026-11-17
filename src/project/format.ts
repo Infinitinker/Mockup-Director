@@ -45,7 +45,7 @@ export function toProjectFile(s: DocumentState): ProjectFile {
     params: JSON.parse(JSON.stringify(s.params)) as Record<string, ParamValues>,
     artwork,
     scene: cloneScene(s.scene),
-    export: { ...s.render, ...(s.render.animation ? { animation: { ...s.render.animation } } : {}) },
+    render: { ...s.render, ...(s.render.animation ? { animation: { ...s.render.animation } } : {}) },
   };
 }
 
@@ -184,9 +184,9 @@ export function parseProjectFile(json: unknown): ParsedProject {
   const { params, dropped: droppedParams } = readParams(json.params);
   const { artwork, dropped: droppedArtwork } = readArtwork(json.artwork);
   const { scene, dropped: droppedScene } = readScene(json.scene);
-  const { settings, dropped: droppedRender } = readRenderSettings(json.export);
+  const { settings, dropped: droppedRender } = readRenderSettings(json.render);
   return {
-    file: { app: 'mockup-director', version: PROJECT_VERSION, modelId, params, artwork, scene, export: settings },
+    file: { app: 'mockup-director', version: PROJECT_VERSION, modelId, params, artwork, scene, render: settings },
     report: { settings: droppedParams + droppedScene + droppedRender, artwork: droppedArtwork },
   };
 }
@@ -266,7 +266,7 @@ export async function hydrateProject(file: ProjectFile): Promise<{ state: Docume
     }
   }
   return {
-    state: { modelId: file.modelId, params: file.params, artwork, scene: file.scene, render: file.export },
+    state: { modelId: file.modelId, params: file.params, artwork, scene: file.scene, render: file.render },
     failed,
   };
 }

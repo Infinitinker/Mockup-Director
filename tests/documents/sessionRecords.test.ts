@@ -4,6 +4,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UserError } from '../../src/core/errors';
+import { DEFAULT_RENDER } from '../../src/core/defaults';
 import { MAX_PROJECT_SIZE, toProjectFile } from '../../src/project/format';
 import {
   buildIndex,
@@ -118,6 +119,14 @@ describe('readIndex', () => {
 describe('readTabRecord', () => {
   it('reads the project of a record', () => {
     expect(readTabRecord(record)).toEqual({ project: { file, report: { settings: 0, artwork: 0 } } });
+  });
+
+  it('reopens a record of 0.1.0-beta.1, whose render settings are under export, with the default ones', () => {
+    const { render, ...rest } = file;
+    const beta = { savedAt: 1, file: { ...rest, export: { ...render, width: 800 } } };
+    expect(readTabRecord(beta)).toEqual({
+      project: { file: { ...file, render: DEFAULT_RENDER }, report: { settings: 0, artwork: 0 } },
+    });
   });
 
   it('marks a project that a newer version may open', () => {

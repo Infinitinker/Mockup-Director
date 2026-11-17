@@ -38,7 +38,7 @@ export interface ProjectFile {
   /** modelId -> slotId -> artwork */
   artwork: Record<string, Record<string, { name: string; dataUrl: string }>>;
   scene: SceneSettings;
-  export: RenderSettings;
+  render: RenderSettings;
 }
 
 /** Named, reusable look (stored in localStorage). */

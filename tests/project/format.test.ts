@@ -248,7 +248,13 @@ describe('parseProjectFile', () => {
     expect(file.params).toEqual({});
     expect(file.artwork).toEqual({});
     expect(file.scene).toEqual(DEFAULT_SCENE);
-    expect(file.export).toEqual(DEFAULT_RENDER);
+    expect(file.render).toEqual(DEFAULT_RENDER);
+    expect(report).toEqual({ settings: 0, artwork: 0 });
+  });
+
+  it('ignores render settings under the key export of 0.1.0-beta.1, without counting them', () => {
+    const { file, report } = parseProjectFile(project({ export: { width: 800, format: 'jpeg' } }));
+    expect(file.render).toEqual(DEFAULT_RENDER);
     expect(report).toEqual({ settings: 0, artwork: 0 });
   });
 
@@ -287,11 +293,11 @@ describe('parseProjectFile', () => {
 
   it('clamps scene and render values into their ranges without counting them', () => {
     const { file, report } = parseProjectFile(
-      project({ scene: { camera: { pitch: 500 } }, export: { width: 1e9, quality: 7 } }),
+      project({ scene: { camera: { pitch: 500 } }, render: { width: 1e9, quality: 7 } }),
     );
     expect(file.scene.camera.pitch).toBe(89);
-    expect(file.export.width).toBeLessThan(1e9);
-    expect(file.export.quality).toBe(1);
+    expect(file.render.width).toBeLessThan(1e9);
+    expect(file.render.quality).toBe(1);
     expect(report).toEqual({ settings: 0, artwork: 0 });
   });
 
@@ -304,7 +310,7 @@ describe('parseProjectFile', () => {
           shadow: 'soft',
           background: { mode: 'image' },
         },
-        export: { format: 'tiff', sizing: 'fit', dpi: 300, animation: { fps: 'fast', loops: 2 } },
+        render: { format: 'tiff', sizing: 'fit', dpi: 300, animation: { fps: 'fast', loops: 2 } },
       }),
     );
     expect(file.scene.camera.fov).toBe(DEFAULT_SCENE.camera.fov);
@@ -312,9 +318,9 @@ describe('parseProjectFile', () => {
     expect(file.scene.light.color).toBe(DEFAULT_SCENE.light.color);
     expect(file.scene.shadow).toEqual(DEFAULT_SCENE.shadow);
     expect(file.scene.background.mode).toBe(DEFAULT_SCENE.background.mode);
-    expect(file.export.format).toBe(DEFAULT_RENDER.format);
-    expect(file.export.sizing).toBe(DEFAULT_RENDER.sizing);
-    // Scene: fov, projection, tilt, color, shadow, mode. Export: format, sizing, dpi, fps, loops.
+    expect(file.render.format).toBe(DEFAULT_RENDER.format);
+    expect(file.render.sizing).toBe(DEFAULT_RENDER.sizing);
+    // Scene: fov, projection, tilt, color, shadow, mode. Render: format, sizing, dpi, fps, loops.
     expect(report).toEqual({ settings: 11, artwork: 0 });
   });
 });
