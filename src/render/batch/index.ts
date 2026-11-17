@@ -10,7 +10,7 @@
  *    finally block);
  *  - temporary artwork textures / models are disposed once the stage no longer shows them;
  *  - one failing item (e.g. an image that cannot be decoded) is reported and skipped – the batch goes on;
- *  - Cancel stops after the current item; what is done can still be saved.
+ *  - Cancel stops after the current item; what is done is still written to the ZIP file.
  */
 import type * as THREE from 'three';
 import type { ImageFormat } from '../../core/types/render';

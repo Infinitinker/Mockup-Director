@@ -58,7 +58,7 @@ The page also uses Tauri's own APIs, allowed in `src-tauri/capabilities/default.
 8. **The user renders.**
    - An image: `renderImage` in `src/ui/app/actions/rendering.ts` first runs the pending rebuild and scene update, then `src/render/image.ts` renders the stage off-screen, transparent and supersampled (`stage.renderToCanvas()`), crops it to the composition, scales it into the size minus the margins, paints the background, encodes the image and writes its print resolution (`src/render/png.ts`).
    - A turntable animation: `src/render/animation/index.ts` asks the stage for one fixed framing for all frames (`stage.beginAnimation()`, `src/scene/stage/turntable.ts`), renders each frame at the angles from `src/render/animation/turntable.ts`, and streams it into the GIF, WebP or MP4 encoder.
-   - A batch: the batch render dialog (`src/ui/dialogs/batch/`) asks for the items of the chosen mode (`src/render/batch/items.ts`) and runs them (`runBatch` in `src/render/batch/index.ts`), which drives the stage with temporary models (built with the model's `build()`) and scene settings, never touches the store, and packs the images into one ZIP file (`src/render/zip.ts`). When it ends, the project's scene and model are put back on the stage.
+   - A batch: the batch render dialog (`src/ui/dialogs/batch/`) asks for the items of the chosen mode (`src/render/batch/items.ts`) and runs them (`runBatch` in `src/render/batch/index.ts`), which drives the stage with temporary models (built with the model's `build()`) and scene settings, never touches the store, and packs the images into one ZIP file (`src/render/zip.ts`). When it ends, the project's scene and model are put back on the stage, and the file dialog for the ZIP file opens at once, as for an image; then the dialog shows the result (`batchOutcome` in `src/ui/dialogs/batch/outcome.ts`): the ZIP file written, not written when the file dialog was canceled (the images are dropped), or not written because the write failed, with **Try again…**.
    - A print template: `src/render/templates/` draws the slot's `template` as a 300 dpi PNG with trim, bleed and fold guides.
 
    Every file is saved with `saveBlob` (`src/platform/files.ts`): in the desktop app through the native save dialog and the save commands, in a browser through the save picker or a download. A download cannot report whether the file was saved, so a save that must be sure of it (`confirmed`, used by the recovery dialog) never falls back to one: it fails with a `UserError` instead.
@@ -152,8 +152,8 @@ src/
                 the batch and the animation render (progress.ts);
                 dialogs/: the builders the modal dialogs share (modal.ts), the recovery dialog for
                 the session's unopened entries (recovery.ts) and the batch render dialog (batch/: the
-                dialog in index.ts, its setup phase in setup.ts and what it remembers in
-                selection.ts);
+                dialog in index.ts, its setup phase in setup.ts, what it remembers in
+                selection.ts and what its result shows in outcome.ts);
                 panels/: the inspector's tabs: artwork.ts, model.ts, scene/: the Scene tab in
                 index.ts, one module per section (camera.ts, light.ts, shadow.ts, reflection.ts,
                 background.ts) and how they read and change the scene settings (settings.ts),

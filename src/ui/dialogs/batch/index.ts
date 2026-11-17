@@ -1,11 +1,12 @@
 /**
  * The batch render dialog: the user chooses a mode and its files or views (setup.ts), starts the batch,
- * follows its progress, then saves or discards the ZIP file. While it runs the stage belongs to the batch
- * (BatchHost, src/render/batch/), and Escape cancels instead of closing.
+ * follows its progress, then writes the ZIP file where the user chooses. While it runs the stage belongs to
+ * the batch (BatchHost, src/render/batch/), and Escape cancels instead of closing.
  */
 import { runBatch, type BatchHost, type BatchResult, type ItemNote } from '../../../render/batch';
 import { buildBatchItems } from '../../../render/batch/items';
 import { zipFileName } from '../../../render/fileNames';
+import type { ZipWriter } from '../../../render/zip';
 import { PROJECT_EXT, readProjectToRender } from '../../../project/format';
 import { saveBlob } from '../../../platform/files';
 import type { AppContext } from '../../context';
@@ -25,11 +26,13 @@ import {
   storedMode,
 } from './selection';
 import { createSetup, type SetupChoice } from './setup';
+import { batchOutcome, type ZipWrite } from './outcome';
 import { log } from '../../../platform/log';
 
 let dialogOpen = false;
 
-type Phase = 'setup' | 'running' | 'result' | 'saved';
+/** `writing`: the file dialog for the ZIP file is open. */
+type Phase = 'setup' | 'running' | 'writing' | 'result';
 
 /** Open the batch render dialog (no-op while it is already open). */
 export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: BatchHost): void {
@@ -39,8 +42,11 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
   const choice: SetupChoice = { mode: storedMode(), slotId: defaultSlot(ctx.store.state.modelId) };
   let phase: Phase = 'setup';
   let cancelRequested = false;
-  let result: BatchResult | null = null;
-  let savedName = '';
+  /** The last run without its images, which `zip` holds until they are written or dropped. */
+  let result: Omit<BatchResult, 'zip'> | null = null;
+  let zip: ZipWriter | null = null;
+  /** What became of the ZIP file; null until the file dialog has closed, and when nothing was rendered. */
+  let write: ZipWrite | null = null;
 
   const prevFocus = document.activeElement as HTMLElement | null;
   const titleId = nextId('batch-title');
@@ -95,26 +101,23 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
   const showResult = () => {
     const r = result;
     if (!r) return;
-    const status =
-      phase === 'saved'
-        ? `Wrote the ZIP file “${savedName}”.`
-        : r.canceled
-          ? `Stopped. Done: ${r.done} of ${r.total}.`
-          : `Done: ${r.done} of ${r.total}.`;
+    const outcome = batchOutcome(r, write);
     content.replaceChildren();
     append(
       content,
-      h('p', { class: `batch-status${r.errors.length ? ' has-errors' : ''}`, text: status }),
+      h('p', { class: `batch-status${r.errors.length ? ' has-errors' : ''}`, text: outcome.count }),
+      outcome.zip ? h('p', { class: 'batch-status', text: outcome.zip }) : null,
       r.done === 0 ? h('p', { class: 'ctl-note warn-note', text: 'No images were created.' }) : null,
       noteList(`Errors: ${r.errors.length}`, r.errors, 'is-error'),
       noteList(`Warnings: ${r.warnings.length}`, r.warnings, 'is-warning'),
     );
-    if (phase === 'saved' || r.done === 0) {
-      actions.replaceChildren(textButton('Close', 'btn-primary', close));
-    } else {
-      const save = textButton('Save ZIP…', 'btn-primary', () => void saveResult(save));
-      actions.replaceChildren(textButton('Discard', '', close), save);
-    }
+    if (phase === 'writing') actions.replaceChildren();
+    else if (outcome.retry) {
+      actions.replaceChildren(
+        textButton('Close', '', close),
+        textButton('Try again…', 'btn-primary', () => void writeZip()),
+      );
+    } else actions.replaceChildren(textButton('Close', 'btn-primary', close));
   };
 
   const refresh = () => {
@@ -134,10 +137,11 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
     try {
       phase = 'running';
       cancelRequested = false;
+      write = null;
       setProgress(0, items.length, items[0].label);
       refresh();
       actions.querySelector('button')?.focus();
-      result = await runBatch(items, host, ctx.stage, {
+      ({ zip, ...result } = await runBatch(items, host, ctx.stage, {
         onProgress: (i, label) => setProgress(i, items.length, label),
         isCanceled: () => cancelRequested,
         nextFrame,
@@ -145,7 +149,7 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
           logShownError(`Could not render the batch item ${label}`, e);
           return errorMessage(e);
         },
-      });
+      }));
     } catch (e) {
       // runBatch() reports item errors itself; this is an unexpected failure of the batch as a whole.
       logShownError('The batch could not be rendered', e);
@@ -157,29 +161,37 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
       return;
     }
     phase = 'result';
+    if (result?.done) {
+      await writeZip();
+      return;
+    }
+    zip = null;
     refresh();
     actions.querySelector<HTMLButtonElement>('.btn-primary')?.focus();
   };
 
-  const saveResult = async (btn: HTMLButtonElement) => {
-    const r = result;
-    if (!r || r.done === 0) return;
-    btn.disabled = true;
+  /**
+   * Asks where to write the ZIP file, as Render image… does, and writes it. A canceled file dialog drops
+   * the images; after a failed write they are kept for Try again….
+   */
+  const writeZip = async () => {
+    const images = zip;
+    if (!images || phase !== 'result') return;
+    phase = 'writing';
+    refresh();
     try {
-      const name = zipFileName();
-      const saved = await saveBlob(r.zip.finish(), name, [{ name: 'ZIP', extensions: ['zip'] }]);
-      if (!saved) return; // save panel canceled – keep the results
-      savedName = saved;
-      phase = 'saved';
-      notify.success('ZIP file written', saved);
-      refresh();
-      actions.querySelector<HTMLButtonElement>('.btn-primary')?.focus();
+      const name = await saveBlob(images.finish(), zipFileName(), [{ name: 'ZIP', extensions: ['zip'] }]);
+      write = name ? { kind: 'written', name } : { kind: 'canceled' };
+      if (name) notify.success('ZIP file written', name);
     } catch (e) {
       logShownError('Could not write the ZIP file', e);
       notify.error('Could not write the ZIP file', errorMessage(e));
-    } finally {
-      btn.disabled = false;
+      write = { kind: 'failed' };
     }
+    if (write.kind !== 'failed') zip = null;
+    phase = 'result';
+    refresh();
+    actions.querySelector<HTMLButtonElement>('.btn-primary')?.focus();
   };
 
   // Drop files onto the dialog.
@@ -218,12 +230,14 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
-      if (phase === 'setup' || phase === 'saved' || (phase === 'result' && result?.done === 0)) close();
+      if (phase === 'setup') close();
+      else if (phase === 'result' && result && batchOutcome(result, write).escapeCloses) close();
       else if (phase === 'running' && !cancelRequested) {
         cancelRequested = true;
         showRunning();
       }
-      // With unsaved results Escape does nothing – the user chooses Save or Discard explicitly.
+      // While the file dialog is open, and after a failed write, Escape does nothing: the user chooses
+      // Try again… or Close.
     } else if (e.key === 'Tab') {
       const focusables = Array.from(dialog.querySelectorAll<HTMLElement>('button, input, select, textarea')).filter(
         (x) => !x.hasAttribute('disabled') && x.tabIndex !== -1,
@@ -246,12 +260,13 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
   };
 
   function close(): void {
-    if (phase === 'running') return;
+    if (phase === 'running' || phase === 'writing') return;
     document.removeEventListener('keydown', onKey);
     backdrop.classList.remove('show');
     backdrop.classList.add('closing');
     setTimeout(() => backdrop.remove(), 160);
-    result = null; // release the encoded images
+    zip = null; // release the encoded images
+    result = null;
     dialogOpen = false;
     try {
       prevFocus?.focus();
