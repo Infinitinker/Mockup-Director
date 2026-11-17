@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { UserError } from '../../src/core/errors';
-import { LooksError } from '../../src/project/looks';
+import { NewerLooksError } from '../../src/project/looks';
 import { errorMessage } from '../../src/ui/errors';
 
 const unexpected = (detail: string): string =>
@@ -14,7 +14,7 @@ describe('errorMessage', () => {
   it('shows the message of a UserError and its subclasses as it is', () => {
     const message = 'Not enough memory to load artwork this large. Choose a smaller artwork file.';
     expect(errorMessage(new UserError(message))).toBe(message);
-    expect(errorMessage(new LooksError(message, true))).toBe(message);
+    expect(errorMessage(new NewerLooksError(message))).toBe(message);
   });
 
   it('names a UserError', () => {

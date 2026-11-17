@@ -90,7 +90,7 @@ export async function saveBlob(
 export async function writeBlob(blob: Blob, path: string): Promise<string> {
   const name = fileNameOf(path);
   try {
-    await writeInDesktopApp(blob, path, name, true);
+    await writeInDesktopApp(blob, { path, name }, { replace: true });
   } catch (e) {
     throw fromCommandError(e, 'save');
   }
@@ -103,7 +103,7 @@ function fileNameOf(path: string): string {
 }
 
 /** Let the user pick file(s). `accept` like "image/*" or ".mdproj". */
-export function pickFiles(accept: string, multiple = false): Promise<File[]> {
+export function pickFiles(accept: string, { multiple = false }: { multiple?: boolean } = {}): Promise<File[]> {
   return new Promise<File[]>((resolve) => {
     const input = document.createElement('input');
     input.type = 'file';
@@ -182,7 +182,7 @@ async function saveInDesktopApp(
     const refused = opts.refuse?.(path, name);
     if (refused) throw new UserError(refused);
     try {
-      await writeInDesktopApp(blob, path, name, replace);
+      await writeInDesktopApp(blob, { path, name }, { replace });
       return { name, path };
     } catch (e) {
       if (!replace && isCommandError(e) && e.kind === 'already-exists') {
@@ -199,7 +199,11 @@ async function saveInDesktopApp(
  * chunk is in memory besides the blob. When a chunk cannot be read or written, the save is aborted.
  * Unless `replace` is set, a file already at `path` is refused (`already-exists`).
  */
-async function writeInDesktopApp(blob: Blob, path: string, name: string, replace: boolean): Promise<void> {
+async function writeInDesktopApp(
+  blob: Blob,
+  { path, name }: { path: string; name: string },
+  { replace }: { replace: boolean },
+): Promise<void> {
   const id = await invoke<number>('save_open', { path, replace });
   try {
     for (const [start, end] of chunkRanges(blob.size)) {

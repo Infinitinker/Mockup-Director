@@ -96,8 +96,8 @@ export function createSetup(d: SetupHost): { refresh(): void } {
     try {
       const files =
         which === 'artwork'
-          ? (await pickFiles(ARTWORK_ACCEPT, true)).filter(isArtworkFile)
-          : (await pickFiles(`.${PROJECT_EXT}`, true)).filter(isProjectFile);
+          ? (await pickFiles(ARTWORK_ACCEPT, { multiple: true })).filter(isArtworkFile)
+          : (await pickFiles(`.${PROJECT_EXT}`, { multiple: true })).filter(isProjectFile);
       if (!files.length) return;
       if (which === 'artwork') selection.artworkFiles = addUnique(selection.artworkFiles, files);
       else selection.projectFiles = addUnique(selection.projectFiles, files);

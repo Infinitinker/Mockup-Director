@@ -52,7 +52,7 @@ async function readBatch(command: 'take_opened_files' | 'pick_project_files'): P
  */
 export async function pickProjectFiles(accept: string): Promise<OpenedProjects> {
   if (inDesktopApp()) return readBatch('pick_project_files');
-  const files = await pickFiles(accept, true);
+  const files = await pickFiles(accept, { multiple: true });
   return { projects: files.map((file) => ({ file, path: null })), errors: [] };
 }
 

@@ -140,7 +140,7 @@ export class Signal<T> {
 }
 
 /** Human-readable shortcut label: ⌘S on macOS, Ctrl+S elsewhere. */
-export function shortcutLabel(key: string, shift = false): string {
+export function shortcutLabel(key: string, { shift = false }: { shift?: boolean } = {}): string {
   if (isMac) return `${shift ? '⇧' : ''}⌘${key}`;
   return `Ctrl+${shift ? 'Shift+' : ''}${key}`;
 }

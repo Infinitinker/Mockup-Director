@@ -29,7 +29,7 @@ export function createToolbar(ctx: AppContext): { el: HTMLElement } {
     );
 
   const undoBtn = tbButton(ICONS.undo, 'Undo', `Undo (${shortcutLabel('Z')})`, () => a.undo());
-  const redoBtn = tbButton(ICONS.redo, 'Redo', `Redo (${shortcutLabel('Z', true)})`, () => a.redo());
+  const redoBtn = tbButton(ICONS.redo, 'Redo', `Redo (${shortcutLabel('Z', { shift: true })})`, () => a.redo());
   const renderBtn = h(
     'button',
     {
@@ -59,7 +59,7 @@ export function createToolbar(ctx: AppContext): { el: HTMLElement } {
       tbButton(
         ICONS.saveAs,
         'Save as…',
-        `Save project as… (${shortcutLabel('S', true)})`,
+        `Save project as… (${shortcutLabel('S', { shift: true })})`,
         () => void a.saveProjectAs(),
       ),
     ),

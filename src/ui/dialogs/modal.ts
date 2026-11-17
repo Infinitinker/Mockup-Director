@@ -56,7 +56,7 @@ function openDialog<T>(
     const backdrop = h('div', { class: 'modal-backdrop' }, form);
 
     const close = (result: T) => {
-      document.removeEventListener('keydown', onKey, true);
+      document.removeEventListener('keydown', onKey, { capture: true });
       backdrop.classList.remove('show');
       // Let clicks pass through while the fade-out runs.
       backdrop.classList.add('closing');
@@ -103,7 +103,7 @@ function openDialog<T>(
     backdrop.addEventListener('mousedown', (e) => {
       if (e.target === backdrop) close(cancelResult);
     });
-    document.addEventListener('keydown', onKey, true);
+    document.addEventListener('keydown', onKey, { capture: true });
     document.body.appendChild(backdrop);
     requestAnimationFrame(() => backdrop.classList.add('show'));
     const input = form.querySelector<HTMLInputElement>('input');

@@ -104,9 +104,7 @@ export function typedSize(
   which: 'width' | 'height',
   value: number,
   current: { width: number; height: number },
-  locked: boolean,
-  min: number,
-  max: number,
+  { locked, min, max }: { locked: boolean; min: number; max: number },
 ): [number, number] {
   const cw = current.width;
   const chh = current.height;
@@ -144,7 +142,7 @@ function dimField(which: 'width' | 'height', target: DimTarget, lock: AspectLock
       return;
     }
     const current = { width: target.get('width'), height: target.get('height') };
-    target.set(...typedSize(which, n, current, lock.locked, target.min, target.max()));
+    target.set(...typedSize(which, n, current, { locked: lock.locked, min: target.min, max: target.max() }));
   };
   input.addEventListener('change', commit);
   input.addEventListener('keydown', (e) => {

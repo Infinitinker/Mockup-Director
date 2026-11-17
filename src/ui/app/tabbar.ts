@@ -64,7 +64,7 @@ export function createTabBar(tabs: Tabs, opts: TabBarOptions): { el: HTMLElement
     }
   };
 
-  const tabItem = (tab: TabInfo, ids: string[], busy: boolean) => {
+  const tabItem = (tab: TabInfo, ids: string[], { busy }: { busy: boolean }) => {
     const label = tabLabel(tab);
     // The • is visual only; the unsaved state is part of the name a screen reader announces.
     const name = tab.dirty ? `${label} (unsaved changes)` : label;
@@ -152,7 +152,7 @@ export function createTabBar(tabs: Tabs, opts: TabBarOptions): { el: HTMLElement
     tabEls = new Map();
     clear(list);
     list.setAttribute('aria-label', 'Open projects');
-    for (const tab of shown) list.appendChild(tabItem(tab, ids, busy));
+    for (const tab of shown) list.appendChild(tabItem(tab, ids, { busy }));
     el.classList.toggle('busy', busy);
     newBtn.disabled = busy;
     newBtn.title = `New tab (${shortcutLabel('T')})`;

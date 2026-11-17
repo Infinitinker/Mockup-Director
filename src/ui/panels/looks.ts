@@ -213,7 +213,7 @@ export function createLooksPanel(ctx: AppContext): { el: HTMLElement } {
     const save = () => {
       const raw = nameInput.value.trim() || 'My look';
       const name = uniqueName(raw, looks);
-      looks.push(lookFromScene(name, ctx.store.state.scene, camInput.checked));
+      looks.push(lookFromScene(name, ctx.store.state.scene, { includeCamera: camInput.checked }));
       persist();
       notify.success(`Saved look “${name}”`);
       refresh();
@@ -280,7 +280,7 @@ export function createLooksPanel(ctx: AppContext): { el: HTMLElement } {
 
   const loadLooksFile = async () => {
     try {
-      const files = await pickFiles('.json,application/json', true);
+      const files = await pickFiles('.json,application/json', { multiple: true });
       if (!files.length) return;
       // Read every file before adding any look, so a file that fails leaves the list as it was.
       const imported: Look[] = [];

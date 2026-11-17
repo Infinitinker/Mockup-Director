@@ -61,28 +61,34 @@ const current = { width: 1600, height: 800 };
 
 describe('typedSize', () => {
   it('keeps the other side without the lock', () => {
-    expect(typedSize('width', 1000, current, false, 16, 4000)).toEqual([1000, 800]);
-    expect(typedSize('height', 1000, current, false, 16, 4000)).toEqual([1600, 1000]);
+    expect(typedSize('width', 1000, current, { locked: false, min: 16, max: 4000 })).toEqual([1000, 800]);
+    expect(typedSize('height', 1000, current, { locked: false, min: 16, max: 4000 })).toEqual([1600, 1000]);
   });
 
   it('scales the other side along with the lock', () => {
-    expect(typedSize('width', 1000, current, true, 16, 4000)).toEqual([1000, 500]);
-    expect(typedSize('height', 1000, current, true, 16, 4000)).toEqual([2000, 1000]);
+    expect(typedSize('width', 1000, current, { locked: true, min: 16, max: 4000 })).toEqual([1000, 500]);
+    expect(typedSize('height', 1000, current, { locked: true, min: 16, max: 4000 })).toEqual([2000, 1000]);
   });
 
   it('rounds the value and clamps it to the limits', () => {
-    expect(typedSize('width', 999.6, current, false, 16, 4000)).toEqual([1000, 800]);
-    expect(typedSize('width', 3, current, false, 16, 4000)).toEqual([16, 800]);
-    expect(typedSize('height', 9000, current, false, 16, 4000)).toEqual([1600, 4000]);
+    expect(typedSize('width', 999.6, current, { locked: false, min: 16, max: 4000 })).toEqual([1000, 800]);
+    expect(typedSize('width', 3, current, { locked: false, min: 16, max: 4000 })).toEqual([16, 800]);
+    expect(typedSize('height', 9000, current, { locked: false, min: 16, max: 4000 })).toEqual([1600, 4000]);
   });
 
   it('scales both sides down when the other side would pass the limit', () => {
-    expect(typedSize('height', 3000, current, true, 16, 4000)).toEqual([4000, 2000]);
-    expect(typedSize('width', 3000, { width: 800, height: 1600 }, true, 16, 4000)).toEqual([2000, 4000]);
+    expect(typedSize('height', 3000, current, { locked: true, min: 16, max: 4000 })).toEqual([4000, 2000]);
+    expect(typedSize('width', 3000, { width: 800, height: 1600 }, { locked: true, min: 16, max: 4000 })).toEqual([
+      2000, 4000,
+    ]);
   });
 
   it('keeps the other side when the current one is 0', () => {
-    expect(typedSize('width', 1000, { width: 0, height: 800 }, true, 16, 4000)).toEqual([1000, 800]);
-    expect(typedSize('height', 1000, { width: 1600, height: 0 }, true, 16, 4000)).toEqual([1600, 1000]);
+    expect(typedSize('width', 1000, { width: 0, height: 800 }, { locked: true, min: 16, max: 4000 })).toEqual([
+      1000, 800,
+    ]);
+    expect(typedSize('height', 1000, { width: 1600, height: 0 }, { locked: true, min: 16, max: 4000 })).toEqual([
+      1600, 1000,
+    ]);
   });
 });

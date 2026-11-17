@@ -81,17 +81,19 @@ export const BUILTIN_LOOKS: BuiltinLook[] = [
   },
 ];
 
-/**
- * A value that is not a looks file, or one this version cannot read. Its message is for the user;
- * `newer` is set when the looks come from a newer version.
- */
+/** A value that is not a looks file, or one this version cannot read. Its message is for the user. */
 export class LooksError extends UserError {
-  constructor(
-    message: string,
-    readonly newer = false,
-  ) {
+  constructor(message: string) {
     super(message);
     this.name = 'LooksError';
+  }
+}
+
+/** Looks from a newer version: this version cannot read them, but an update can. */
+export class NewerLooksError extends LooksError {
+  constructor(message: string) {
+    super(message);
+    this.name = 'NewerLooksError';
   }
 }
 
@@ -120,7 +122,7 @@ export function parseLooksFile(json: unknown): Look[] {
   if (typeof version !== 'number' || !Number.isInteger(version) || version < 1)
     throw new LooksError('The looks file could not be read: it is damaged. Choose another looks file.');
   if (version > LOOKS_VERSION)
-    throw new LooksError('The looks come from a newer Mockup Director. Update Mockup Director to use them.', true);
+    throw new NewerLooksError('The looks come from a newer Mockup Director. Update Mockup Director to use them.');
   if (!Array.isArray(json.looks)) throw new LooksError(NOT_A_LOOKS_FILE);
   return json.looks.map(sanitizeLook).filter((l): l is Look => !!l);
 }
@@ -158,7 +160,7 @@ export function readStoredLooks(raw: string | null): UserLooks {
     return { looks: parseLooksFile(json), stored: 'ok' };
   } catch (e) {
     if (!(e instanceof LooksError)) throw e;
-    return { looks: [], stored: e.newer ? 'newer' : 'damaged' };
+    return { looks: [], stored: e instanceof NewerLooksError ? 'newer' : 'damaged' };
   }
 }
 
@@ -224,7 +226,7 @@ export function createLooksSaver(user: UserLooks, storage: KeyValueStorage): Loo
 }
 
 /** Build a look from the current scene. */
-export function lookFromScene(name: string, scene: SceneSettings, includeCamera: boolean): Look {
+export function lookFromScene(name: string, scene: SceneSettings, { includeCamera }: { includeCamera: boolean }): Look {
   const { camera, ...rest } = cloneScene(scene);
   const look: Look = { name, scene: rest };
   if (includeCamera) look.scene.camera = { ...camera };

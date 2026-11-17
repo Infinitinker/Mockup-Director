@@ -28,14 +28,17 @@ export function createArtworkCommands({
 }: Pick<CommandContext, 'store' | 'tabs' | 'loadingSlots'>): ArtworkCommands {
   /** How many running commands mark each slot (`modelId/slotId`) as loading. */
   const loadingCounts = new Map<string, number>();
-  const setLoading = (keys: string[], on: boolean) => {
+  /** Adds `step` to the count of each slot and publishes the slots that are loading. */
+  const countLoading = (keys: string[], step: 1 | -1) => {
     for (const k of keys) {
-      const count = (loadingCounts.get(k) ?? 0) + (on ? 1 : -1);
+      const count = (loadingCounts.get(k) ?? 0) + step;
       if (count > 0) loadingCounts.set(k, count);
       else loadingCounts.delete(k);
     }
     loadingSlots.set(new Set(loadingCounts.keys()));
   };
+  const startLoading = (keys: string[]) => countLoading(keys, 1);
+  const endLoading = (keys: string[]) => countLoading(keys, -1);
 
   /** Shows an error toast with the title `title` and the message of `e`, and logs it. */
   const showFailure = (title: string, e: unknown) => {
@@ -72,7 +75,7 @@ export function createArtworkCommands({
       // Decoding takes a while: the artwork belongs to this tab, even if another one is shown by then.
       const tabId = tabs.activeId;
       const keys = pairs.map((p) => `${model.id}/${p.slotId}`);
-      setLoading(keys, true);
+      startLoading(keys);
       try {
         // One file after another, so that only one full-size image is in memory at once.
         const loaded: { slotId: string; file: File; was: Artwork | undefined; art: Artwork }[] = [];
@@ -118,13 +121,13 @@ export function createArtworkCommands({
         store.endBurst();
         if (model.id !== store.state.modelId) notify.info(`Artwork assigned to “${model.name}”`);
       } finally {
-        setLoading(keys, false);
+        endLoading(keys);
       }
     },
 
     async pickArtworkFor(slotId) {
       try {
-        const files = await pickFiles('image/*', false);
+        const files = await pickFiles('image/*');
         if (files.length) await commands.assignArtwork(files.slice(0, 1), [slotId]);
       } catch (e) {
         logShownError('Could not pick the file', e);

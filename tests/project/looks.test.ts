@@ -13,6 +13,7 @@ import {
   LOOKS_KEY,
   LOOKS_VERSION,
   LooksError,
+  NewerLooksError,
   MAX_LOOK_NAME,
   applyLook,
   createLooksSaver,
@@ -192,19 +193,22 @@ describe('parseLooksFile', () => {
     try {
       parseLooksFile(file([look], { version: LOOKS_VERSION + 1 }));
     } catch (e) {
-      expect(e instanceof LooksError && e.newer).toBe(true);
+      expect(e).toBeInstanceOf(NewerLooksError);
     }
     try {
       parseLooksFile(file([look], { version: 0 }));
     } catch (e) {
-      expect(e instanceof LooksError && e.newer).toBe(false);
+      expect(e).toBeInstanceOf(LooksError);
+      expect(e).not.toBeInstanceOf(NewerLooksError);
     }
   });
 
   it('checks the version before the shape: a newer version may store its looks in another shape', () => {
     const newer = { ...toLooksFile([]), version: LOOKS_VERSION + 1, looks: {} };
-    expect(() => parseLooksFile(newer)).toThrow(expect.objectContaining({ newer: true }));
-    expect(() => parseLooksFile({ ...toLooksFile([]), looks: {} })).toThrow(expect.objectContaining({ newer: false }));
+    expect(() => parseLooksFile(newer)).toThrow(NewerLooksError);
+    expect(() => parseLooksFile({ ...toLooksFile([]), looks: {} })).toThrow(
+      expect.objectContaining({ name: 'LooksError' }),
+    );
   });
 
   it('writes the shape it reads', () => {
@@ -234,15 +238,15 @@ describe('lookFromScene', () => {
   const scene: SceneSettings = { ...cloneScene(DEFAULT_SCENE), camera: CAMERA };
 
   it('takes the scene and the camera only when asked', () => {
-    expect(lookFromScene('With', scene, true)).toEqual({ name: 'With', scene });
-    const without = lookFromScene('Without', scene, false);
+    expect(lookFromScene('With', scene, { includeCamera: true })).toEqual({ name: 'With', scene });
+    const without = lookFromScene('Without', scene, { includeCamera: false });
     expect(without.scene).toEqual(sceneWithoutCamera());
     expect(without.scene).not.toHaveProperty('camera');
   });
 
   it('copies the scene so later changes do not reach the look', () => {
     const source = cloneScene(scene);
-    const look = lookFromScene('Copy', source, true);
+    const look = lookFromScene('Copy', source, { includeCamera: true });
     source.light.intensity = 2.5;
     source.camera.yaw = -90;
     expect(look.scene.light.intensity).toBe(DEFAULT_SCENE.light.intensity);
@@ -324,7 +328,7 @@ describe('stored looks', () => {
     version: LOOKS_VERSION + 1,
   });
   const twoLooks = (): Look[] => [
-    lookFromScene('One', cloneScene(DEFAULT_SCENE), true),
+    lookFromScene('One', cloneScene(DEFAULT_SCENE), { includeCamera: true }),
     { name: 'Two', scene: sceneWithoutCamera() },
   ];
 

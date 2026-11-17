@@ -45,7 +45,12 @@ function detailText(copy: KeptCopy): string {
  * A small button of a row; its click handler runs the row's action. `describedBy` lists the ids of
  * the texts that say which copy it acts on (and what it does), for screen readers.
  */
-function rowButton(label: string, describedBy: string, onClick: () => void, danger = false): HTMLButtonElement {
+function rowButton(
+  label: string,
+  describedBy: string,
+  onClick: () => void,
+  { danger = false }: { danger?: boolean } = {},
+): HTMLButtonElement {
   return h('button', {
     class: danger ? 'btn btn-small btn-danger' : 'btn btn-small',
     text: label,
@@ -76,7 +81,7 @@ function copyRow(copy: KeptCopy, { forget, open, refuse }: CopyCommands): HTMLLI
     status,
   );
 
-  const showStatus = (text: string, detail?: string, error = false) => {
+  const showStatus = (text: string, { detail, error = false }: { detail?: string; error?: boolean } = {}) => {
     clear(status);
     status.classList.toggle('is-error', error);
     append(status, h('div', { text }), detail ? h('div', { class: 'recovery-status-detail', text: detail }) : null);
@@ -102,7 +107,7 @@ function copyRow(copy: KeptCopy, { forget, open, refuse }: CopyCommands): HTMLLI
   const showConfirm = () => {
     clear(status);
     const note = h('span', { class: 'recovery-confirm', text: 'This cannot be undone.', attrs: { id: confirmId } });
-    const confirm = rowButton('Delete for good', `${nameId} ${confirmId}`, () => void deleteCopy(), true);
+    const confirm = rowButton('Delete for good', `${nameId} ${confirmId}`, () => void deleteCopy(), { danger: true });
     clear(actions);
     append(
       actions,
@@ -126,7 +131,7 @@ function copyRow(copy: KeptCopy, { forget, open, refuse }: CopyCommands): HTMLLI
     } catch (e) {
       setBusy(false);
       logShownError('Could not save the copy', e);
-      showStatus('Could not save the copy', errorMessage(e), true);
+      showStatus('Could not save the copy', { detail: errorMessage(e), error: true });
       return;
     }
     if (!saved) {
@@ -138,7 +143,7 @@ function copyRow(copy: KeptCopy, { forget, open, refuse }: CopyCommands): HTMLLI
     } catch (e) {
       setBusy(false);
       logShownError('Saved a copy, but could not remove it', e);
-      showStatus(`Saved as “${saved}”, but the copy could not be removed`, errorMessage(e), true);
+      showStatus(`Saved as “${saved}”, but the copy could not be removed`, { detail: errorMessage(e), error: true });
       return;
     }
     finish(`Saved as “${saved}”.`);
@@ -152,7 +157,7 @@ function copyRow(copy: KeptCopy, { forget, open, refuse }: CopyCommands): HTMLLI
     } catch (e) {
       showChoices('open');
       logShownError('Could not open the copy', e);
-      showStatus('Could not open the copy', errorMessage(e), true);
+      showStatus('Could not open the copy', { detail: errorMessage(e), error: true });
       return;
     }
     finish('Opened in a tab.');
@@ -165,7 +170,7 @@ function copyRow(copy: KeptCopy, { forget, open, refuse }: CopyCommands): HTMLLI
     } catch (e) {
       showChoices('delete');
       logShownError('Could not delete the copy', e);
-      showStatus('Could not delete the copy', errorMessage(e), true);
+      showStatus('Could not delete the copy', { detail: errorMessage(e), error: true });
       return;
     }
     finish('Deleted.');

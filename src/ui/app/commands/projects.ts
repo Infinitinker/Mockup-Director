@@ -102,7 +102,7 @@ export function createProjectCommands({
    * Saves the tab's project: to its file, or, with `ask` or when it has none, to a file the user picks, which
    * becomes its file. Resolves true when it was saved.
    */
-  const save = async (tabId: string, ask: boolean): Promise<boolean> => {
+  const save = async (tabId: string, { ask = false }: { ask?: boolean } = {}): Promise<boolean> => {
     try {
       // Everything is taken from the tab now: other tabs may become active while the save dialog
       // is open (a project opened from the system), and edits may continue while it writes.
@@ -152,9 +152,9 @@ export function createProjectCommands({
       }
     },
 
-    saveProject: (tabId = tabs.activeId) => save(tabId, false),
+    saveProject: (tabId = tabs.activeId) => save(tabId),
 
-    saveProjectAs: () => save(tabs.activeId, true),
+    saveProjectAs: () => save(tabs.activeId, { ask: true }),
 
     async closeProject(tabId = tabs.activeId) {
       if (renderBusy.value) return;
