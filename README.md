@@ -54,11 +54,11 @@ Drag in the preview to turn the camera, Shift-drag to pan, scroll or pinch to zo
   </tr>
   <tr>
     <td><img src="docs/images/model.png" alt="The Model tab: a laptop showing a weather app, with its size, lid angle, color and screen parameters"></td>
-    <td><img src="docs/images/export.png" alt="The Export tab: the front and back of a business card, with the image size, format and background"></td>
+    <td><img src="docs/images/render.png" alt="The Render tab: the front and back of a business card, with the image size, format and background"></td>
   </tr>
   <tr>
     <td align="center">A laptop and its parameters</td>
-    <td align="center">Exporting a business card, front and back</td>
+    <td align="center">Rendering a business card, front and back</td>
   </tr>
 </table>
 

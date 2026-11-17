@@ -282,7 +282,7 @@ How `main` is protected on GitHub is described in [releasing.md](releasing.md#re
 
 ## README screenshots
 
-The README's four screenshots, `docs/images/artwork.png`, `scene.png`, `model.png` and `export.png`, are taken in the e2e build of the app (see [End-to-end tests](#end-to-end-tests)) at its window size of 1440 × 900. `tests/e2e/screenshots.spec.ts` drops the made-up artwork in `docs/images/screenshot-artwork/` on a model's slots, sets what the shot shows, opens its tab and saves the page over the PNG. Take them on Windows, so that the fonts match those of the screenshots in the README:
+The README's four screenshots, `docs/images/artwork.png`, `scene.png`, `model.png` and `render.png`, are taken in the e2e build of the app (see [End-to-end tests](#end-to-end-tests)) at its window size of 1440 × 900. `tests/e2e/screenshots.spec.ts` drops the made-up artwork in `docs/images/screenshot-artwork/` on a model's slots, sets what the shot shows, opens its tab and saves the page over the PNG. Take them on Windows, so that the fonts match those of the screenshots in the README:
 
 ```bash
 npm run e2e:build

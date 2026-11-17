@@ -43,7 +43,7 @@ const SHOTS: Shot[] = [
   { file: 'scene.png', model: 'book-hardcover', artwork: { cover: 'book-cover.svg' }, tab: 'scene' },
   { file: 'model.png', model: 'device-laptop', artwork: { screen: 'laptop-screen.svg' }, tab: 'model' },
   {
-    file: 'export.png',
+    file: 'render.png',
     model: 'print-business-card',
     artwork: { front: 'card-front.svg', back: 'card-back.svg' },
     selects: { Arrangement: 'pair' },
