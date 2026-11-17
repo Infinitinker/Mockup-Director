@@ -3,7 +3,7 @@
  * WebView profile and session, and on Windows its log), its web engine's folders on macOS, and its logs
  * folder and file per system, the output folder for the report, the WebdriverIO logs and the
  * screenshot, and clearing the data, web engine and logs folders before a run, so the app starts with no
- * restored projects and a log of that run only.
+ * reopened projects and a log of that run only.
  */
 import { rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -76,7 +76,7 @@ function logRoot(): string {
 }
 
 /**
- * Deletes the folders of the e2e app's web data, so it starts with no restored projects and no recovery
+ * Deletes the folders of the e2e app's web data, so it starts with no reopened projects and no recovery
  * dialog, and its logs folder (on Windows inside the data folder), so the log holds this run only. The
  * retries cover WebView2 processes that hold files for a moment after a run.
  */

@@ -177,7 +177,7 @@ describe('readSession', () => {
     expect(readSession(undefined, new Map())).toBeNull();
   });
 
-  it('restores every tab in index order with the stored active tab', () => {
+  it('reopens every tab in index order with the stored active tab', () => {
     const loaded = read(index('b', 'a', 'b'), [
       ['a', record],
       ['b', record],
@@ -227,7 +227,7 @@ describe('readSession', () => {
     expect(read(raw, [['a', record]]).repair).toBe(true);
   });
 
-  it('restores the records no entry points to after the indexed tabs, oldest first, as unsaved projects', () => {
+  it('reopens the records no entry points to after the indexed tabs, oldest first, as unsaved projects', () => {
     const loaded = read(index('a', 'a'), [
       ['late', storedAt(30)],
       ['a', storedAt(50)],
@@ -248,7 +248,7 @@ describe('readSession', () => {
     expect(loaded.repair).toBe(true);
   });
 
-  it('restores every readable record of a damaged index and keeps the unreadable ones', () => {
+  it('reopens every readable record of a damaged index and keeps the unreadable ones', () => {
     const loaded = read({ version: SESSION_VERSION, tabs: 'damaged' }, [
       ['b', storedAt(2)],
       ['a', storedAt(1)],
@@ -267,7 +267,7 @@ describe('readSession', () => {
     expect(loaded).toMatchObject({ recovered: 2, missing: 0, indexDamaged: true, repair: true });
   });
 
-  it('restores the records when no index is stored', () => {
+  it('reopens the records when no index is stored', () => {
     const loaded = read(undefined, [['a', record]]);
     expect(ids(loaded)).toEqual(['a']);
     expect(loaded).toMatchObject({ recovered: 1, indexDamaged: false, repair: true });
@@ -278,7 +278,7 @@ describe('readSession', () => {
     expect(errorOf(() => readSession({ version: SESSION_VERSION + 1 }, records)).message).toBe(SESSION_NEWER);
   });
 
-  it('keeps the marked tabs as kept copies, with their records as stored and their projects to open, and restores the others', () => {
+  it('keeps the marked tabs as kept copies, with their records as stored and their projects to open, and reopens the others', () => {
     const marked = new Set(['b', 'late', 'n', 'gone']);
     const loaded = readSession(
       index('b', 'a', 'b', 'n'),
@@ -312,7 +312,7 @@ describe('readSession', () => {
     expect(loaded?.kept.map((t) => [t.id, t.reason])).toEqual([['a', 'interrupted']]);
   });
 
-  it('shows no tab when none is restored', () => {
+  it('shows no tab when none is reopened', () => {
     const empty = read(index('a', 'a'), [['a', newerRecord]]);
     expect(empty.session).toEqual({ activeId: '', tabs: [] });
     expect(keptIds(empty)).toEqual([['a', 'newer']]);

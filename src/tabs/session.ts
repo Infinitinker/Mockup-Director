@@ -41,7 +41,7 @@ interface SaveRequest {
 /**
  * Writes the session. A tab's record is written only when its revision changed since this saver
  * last wrote it. Records of closed tabs are deleted, but only those this saver owns: written by it
- * or adopted from the restored session. The kept copies of the restore are written into every
+ * or adopted from the reopened session. The kept copies of the reopening are written into every
  * index, after the open tabs, and their records are deleted only when the user chose to (`forget`), or become
  * an open tab's when the user opened the copy (`reopen`).
  * Saves never overlap: a save requested while one runs waits for it, and several such requests are
@@ -58,7 +58,7 @@ export class SessionSaver {
   /** Ids of the tab records this saver may delete when their tab is closed. */
   private owned = new Set<string>();
 
-  /** Entries of the restored session whose copy is not opened (./sessionRecords): in every index, their records kept. */
+  /** Entries of the reopened session whose copy is not opened (./sessionRecords): in every index, their records kept. */
   private kept: readonly IndexTab[] = [];
   /**
    * Kept copy id -> the save that leaves it out of the index and deletes its record. The ids
@@ -72,7 +72,7 @@ export class SessionSaver {
 
   constructor(private readonly store: SessionStore) {}
 
-  /** Takes ownership of the records of restored tabs, and keeps the kept copies. */
+  /** Takes ownership of the records of reopened tabs, and keeps the kept copies. */
   adopt(ids: readonly string[], kept: readonly IndexTab[]): void {
     ids.forEach((id) => {
       this.owned.add(id);

@@ -1,18 +1,18 @@
 /**
  * The marker that keeps a crash while reopening the session from repeating at every start: the ids
- * of the stored tabs whose restore started but did not finish, kept in localStorage under
- * `mockup-director.session.restoring` as a JSON array. The restore leaves the tabs it marks as kept
+ * of the stored tabs whose reopening started but did not finish, kept in localStorage under
+ * `mockup-director.session.reopening` as a JSON array. The reopening leaves the tabs it marks as kept
  * copies (`readSession` in ./sessionRecords) instead of decoding them again, so a project whose artwork
  * crashes the web engine is offered in the recovery dialog, and the others reopen. A marked copy the user
- * opens there is marked like a restored tab until it has been drawn, so a crash marks it again.
- * A value that cannot be read is ignored and logged; one that cannot be written leaves the restore
+ * opens there is marked like a reopened tab until it has been drawn, so a crash marks it again.
+ * A value that cannot be read is ignored and logged; one that cannot be written leaves the reopening
  * as it would be without the marker (`safeStorage` logs the failure).
  */
 import type { KeyValueStorage } from '../core/types/project';
 import { log } from '../platform/log';
 
 /** The localStorage key of the marker. */
-export const RESTORING_KEY = 'mockup-director.session.restoring';
+export const REOPENING_KEY = 'mockup-director.session.reopening';
 
 /** The ids in a stored marker; the ones that are not usable are left out, and logged. */
 function readIds(stored: string | null): Set<string> {
@@ -36,12 +36,12 @@ function readIds(stored: string | null): Set<string> {
 
 /**
  * The marker of one start: reads the marked ids once, then `keepOnly` keeps the marked ids that stay kept
- * copies, `begin` adds the tabs about to be decoded (the restored ones, or a marked copy the user opens),
+ * copies, `begin` adds the tabs about to be decoded (the reopened ones, or a marked copy the user opens),
  * `finish` takes them out once they are drawn, `cancel` takes them out when the window closes first, and
  * `forget` takes out a marked id the user saved to a file or deleted. The key is removed when no id is left.
  */
-export class RestoreMarker {
-  /** The ids of the tabs whose restore did not finish at the last start: they are not decoded again. */
+export class ReopenMarker {
+  /** The ids of the tabs whose reopening did not finish at the last start: they are not decoded again. */
   readonly marked: ReadonlySet<string>;
   /** The marked ids that stay in the marker. */
   private staying: Set<string>;
@@ -49,7 +49,7 @@ export class RestoreMarker {
   private reopening = new Set<string>();
 
   constructor(private readonly storage: KeyValueStorage) {
-    this.marked = readIds(storage.get(RESTORING_KEY));
+    this.marked = readIds(storage.get(REOPENING_KEY));
     this.staying = new Set(this.marked);
   }
 
@@ -100,7 +100,7 @@ export class RestoreMarker {
 
   private write(): void {
     const ids = [...this.staying, ...this.reopening];
-    if (ids.length) this.storage.set(RESTORING_KEY, JSON.stringify(ids));
-    else this.storage.remove(RESTORING_KEY);
+    if (ids.length) this.storage.set(REOPENING_KEY, JSON.stringify(ids));
+    else this.storage.remove(REOPENING_KEY);
   }
 }

@@ -22,10 +22,10 @@ const model = (id: string) => `nav.sidebar-left button.gallery-item[data-model="
 const SAVE = 'header.toolbar button[aria-label^="Save project ("]';
 const ACTIVE_TAB_LABEL = '.project-tabs .project-tab.active .project-tab-label';
 /**
- * How long the session restore, which starts after the toolbar appears, gets to open the recovery
- * dialog or restored tabs. With a clean profile it finds nothing at once.
+ * How long the session reopening, which starts after the toolbar appears, gets to open the recovery
+ * dialog or reopened tabs. With a clean profile it finds nothing at once.
  */
-const RESTORE_SETTLE_MS = 2000;
+const REOPEN_SETTLE_MS = 2000;
 
 /** What the page's own WebGL probe found. */
 interface Probe {
@@ -95,7 +95,7 @@ async function expectCleanProfile(firstTab: string): Promise<void> {
   const tabs = await tabIds();
   if (await $(RECOVERY).isExisting()) throw new Error('The e2e profile was not clean: the recovery dialog opened.');
   if (tabs.length !== 1 || tabs[0] !== firstTab)
-    throw new Error(`The e2e profile was not clean: the session restore opened tabs (now ${tabs.length}).`);
+    throw new Error(`The e2e profile was not clean: the session reopening opened tabs (now ${tabs.length}).`);
 }
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -132,7 +132,7 @@ describe('Mockup Director', () => {
     const tabs = await tabIds();
     expect(tabs.length).toBe(1);
     firstTab = tabs[0] ?? '';
-    await pause(RESTORE_SETTLE_MS);
+    await pause(REOPEN_SETTLE_MS);
     await expectCleanProfile(firstTab);
   });
 

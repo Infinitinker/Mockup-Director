@@ -31,7 +31,7 @@ export function createRenderActions({
   let animationAbort: AbortController | null = null;
 
   store.subscribe((e) => {
-    // A new / opened / restored project disposes the old project's artwork textures, which the
+    // A new / opened / reopened project disposes the old project's artwork textures, which the
     // (locked) model of a running animation render still renders – stop the render before its next
     // frame instead of encoding frames with blank artwork.
     if (preview.modelLocked && (e.source === 'project' || e.source === 'tab')) animationAbort?.abort();

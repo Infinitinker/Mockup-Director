@@ -71,7 +71,7 @@ describe('SessionSaver', () => {
     expect(store.writes.map((w) => w.deletes)).toEqual([['closed'], []]);
   });
 
-  it('deletes the record of a restored tab when it is closed', async () => {
+  it('deletes the record of a reopened tab when it is closed', async () => {
     const store = new FakeStore();
     const saver = new SessionSaver(store);
     saver.adopt(['r'], []);

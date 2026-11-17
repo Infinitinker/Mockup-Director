@@ -164,7 +164,7 @@ export class Store {
     this.emit(new Set(kinds), source);
   }
 
-  /** Replace the whole project (new / open project / restore). Clears the undo history. */
+  /** Replace the whole project (new / open project / reopen). Clears the undo history. */
   replace(next: ProjectState, source: ChangeSource = 'project'): void {
     this.endBurst();
     this.undoStack = [];

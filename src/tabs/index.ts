@@ -39,13 +39,13 @@ interface AddOptions {
   name?: string;
   /** The full path of the project's file. */
   path?: string | null;
-  /** The tab starts with unsaved changes (e.g. restored unsaved work). */
+  /** The tab starts with unsaved changes (e.g. reopened unsaved work). */
   dirty?: boolean;
   /** Switch to the new tab (default: true). */
   activate?: boolean;
-  /** Keep this id (restored tabs); a new one is made otherwise. */
+  /** Keep this id (reopened tabs); a new one is made otherwise. */
   id?: string;
-  /** Where the tab goes: next to the active tab (default), or last (restoring tabs in order). */
+  /** Where the tab goes: next to the active tab (default), or last (reopening tabs in order). */
   position?: 'next' | 'end';
 }
 

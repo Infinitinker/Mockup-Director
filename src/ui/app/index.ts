@@ -119,13 +119,13 @@ export function startApp(root: HTMLElement): void {
   // Keep the renderer sized to its container.
   preview.followSize();
 
-  // First frame, then the restore of the last session.
+  // First frame, then the reopening of the last session.
   preview.applyScene.schedule();
   preview.applyScene.flush();
   preview.rebuild.schedule();
   preview.rebuild.flush();
 
-  session.restore(() => {
+  session.reopen(() => {
     // Projects the system asked to open (a double-clicked .mdproj), each in a tab.
     void handleOpenedFiles(
       (projects) => void openProjectFiles(projects),

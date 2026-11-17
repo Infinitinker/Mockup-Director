@@ -90,7 +90,7 @@ function finish(tx: IDBTransaction, what: string): Promise<void> {
 }
 
 /**
- * Reads the autosaved session: the index and every tab record. The tabs of `marked` (./restoreMarker)
+ * Reads the autosaved session: the index and every tab record. The tabs of `marked` (./reopenMarker)
  * are kept copies. Null when nothing is stored.
  */
 export async function loadSession(marked: ReadonlySet<string>): Promise<LoadedSession | null> {
