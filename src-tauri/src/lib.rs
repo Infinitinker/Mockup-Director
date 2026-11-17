@@ -208,7 +208,7 @@ fn fail_to_start(what: &str, error: &tauri::Error, version: &str, log_dir: Optio
     std::process::exit(1)
 }
 
-const START_FAILURE_TITLE: &str = "Mockup Director cannot start";
+const START_FAILURE_TITLE: &str = "Mockup Director could not start";
 
 #[cfg(not(target_os = "linux"))]
 fn show_start_failure(text: &str) {

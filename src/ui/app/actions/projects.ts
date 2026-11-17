@@ -155,11 +155,11 @@ export function createProjectActions({
         docs.activate(tabId);
         const choice = await choiceDialog({
           title: `Save changes to “${tabLabel(tab)}”?`,
-          message: 'Your changes will be lost if you don’t save them.',
+          message: 'Your changes will be lost if you do not save them.',
           choices: [
             // Saving asks where only for a project without a file.
             { id: 'save', label: tab.path ? 'Save' : 'Save…', primary: true },
-            { id: 'discard', label: 'Don’t save', danger: true },
+            { id: 'discard', label: 'Do not save', danger: true },
             { id: 'cancel', label: 'Cancel' },
           ],
         });
