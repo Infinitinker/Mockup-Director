@@ -1,6 +1,6 @@
 /**
  * WebdriverIO config of the end-to-end tests: starts the e2e build of the desktop app (npm run
- * e2e:build) with the embedded WebDriver server, one instance at a time.
+ * e2e:build) with the embedded WebDriver server, one at a time.
  */
 import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,7 +21,7 @@ const capabilities: TauriCapabilities[] = [
 export const config: WebdriverIO.Config = {
   runner: 'local',
   specs: ['./smoke.spec.ts'],
-  // Mocks belong to the one app instance.
+  // Mocks belong to the one running app.
   maxInstances: 1,
   capabilities,
   services: [
