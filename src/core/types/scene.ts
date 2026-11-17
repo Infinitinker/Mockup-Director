@@ -1,6 +1,6 @@
 /**
  * The scene and the stage contract: the camera, light, shadow, reflection and preview background of a project,
- * and what the stage that shows them offers (`StageAPI`: showing a model, rendering images, turntable sessions).
+ * and what the stage that shows them offers (`StageAPI`: showing a model, rendering images, animation sessions).
  * Angles follow the 3D conventions in `./model.ts` (yaw 0 = front, + = toward +X; pitch + = from above).
  */
 import type * as THREE from 'three';
@@ -92,7 +92,7 @@ export interface StageAPI {
    */
   renderToCanvas(options: RenderOptions): HTMLCanvasElement;
   /**
-   * OPTIONAL (animation render): start a turntable render session with ONE fixed framing that fits
+   * OPTIONAL (animation render): start an animation render session with ONE fixed framing that fits
    * the union of all frames (the composition never jumps, breathes or gets cropped). The on-screen
    * viewport is frozen until `end()` is called; renderToCanvas() keeps its image-render behavior.
    */
@@ -116,7 +116,7 @@ export interface AnimationFramingOptions {
   useViewZoomPan?: boolean;
 }
 
-/** A running turntable render session (see StageAPI.beginAnimation). */
+/** A running animation render session (see StageAPI.beginAnimation). */
 export interface AnimationRenderSession {
   readonly frameCount: number;
   /**

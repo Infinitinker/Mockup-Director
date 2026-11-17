@@ -1,12 +1,12 @@
 /**
- * Tests the turntable motion in src/render/animation/turntable.ts: the product angle of every
+ * Tests the animation's motion in src/render/animation/motion.ts: the product angle of every
  * frame for a full turn and for a swing (sine and linear easing, both directions), and the
  * per-frame delays whose rounding errors are carried over.
  */
 import { describe, expect, it } from 'vitest';
 import type { AnimationSettings } from '../../../src/core/types/render';
 import { frameCountOf, normalizeAnimationSettings } from '../../../src/render/animation/settings';
-import { frameDelays, turntableAngles } from '../../../src/render/animation/turntable';
+import { frameDelays, motionAngles } from '../../../src/render/animation/motion';
 import { randomInt, seededRandom } from '../../random';
 
 type Motion = Pick<AnimationSettings, 'fps' | 'duration' | 'motion' | 'swingAngle' | 'direction' | 'easing'>;
@@ -27,19 +27,19 @@ const motion = (overrides: Partial<Motion>): Motion => ({
   ...overrides,
 });
 
-describe('turntableAngles, full turn', () => {
+describe('motionAngles, full turn', () => {
   it('turns at constant speed and leaves out the frame that would repeat the first', () => {
-    expect(turntableAngles(motion({ fps: 2, duration: 4 }))).toEqual([0, 45, 90, 135, 180, 225, 270, 315]);
+    expect(motionAngles(motion({ fps: 2, duration: 4 }))).toEqual([0, 45, 90, 135, 180, 225, 270, 315]);
   });
 
   it('turns clockwise with negative angles', () => {
-    expect(turntableAngles(motion({ fps: 1, duration: 4, direction: 'cw' }))).toEqual([0, -90, -180, -270]);
+    expect(motionAngles(motion({ fps: 1, duration: 4, direction: 'cw' }))).toEqual([0, -90, -180, -270]);
   });
 
   it('starts at exactly 0, never -0', () => {
     for (const direction of ['cw', 'ccw'] as const) {
       for (const kind of ['loop', 'swing'] as const) {
-        expect(Object.is(turntableAngles(motion({ direction, motion: kind }))[0], 0)).toBe(true);
+        expect(Object.is(motionAngles(motion({ direction, motion: kind }))[0], 0)).toBe(true);
       }
     }
   });
@@ -52,7 +52,7 @@ describe('turntableAngles, full turn', () => {
         duration: randomInt(random, 10, 200) / 10,
         direction: random() < 0.5 ? 'cw' : 'ccw',
       });
-      const angles = turntableAngles(s);
+      const angles = motionAngles(s);
       const n = frameCountOf(s);
       const sign = s.direction === 'cw' ? -1 : 1;
       expect(angles).toHaveLength(n);
@@ -64,9 +64,9 @@ describe('turntableAngles, full turn', () => {
   });
 });
 
-describe('turntableAngles, swing', () => {
+describe('motionAngles, swing', () => {
   it('follows a sine between -A and +A', () => {
-    const angles = turntableAngles(motion({ fps: 2, duration: 4, motion: 'swing', swingAngle: 40 }));
+    const angles = motionAngles(motion({ fps: 2, duration: 4, motion: 'swing', swingAngle: 40 }));
     const expected = [0, 40 * Math.SQRT1_2, 40, 40 * Math.SQRT1_2, 0, -40 * Math.SQRT1_2, -40, -40 * Math.SQRT1_2];
     expect(angles).toHaveLength(expected.length);
     angles.forEach((angle, k) => {
@@ -75,7 +75,7 @@ describe('turntableAngles, swing', () => {
   });
 
   it('follows a triangle wave with linear easing', () => {
-    const angles = turntableAngles(motion({ fps: 2, duration: 4, motion: 'swing', swingAngle: 40, easing: 'linear' }));
+    const angles = motionAngles(motion({ fps: 2, duration: 4, motion: 'swing', swingAngle: 40, easing: 'linear' }));
     const expected = [0, 20, 40, 20, 0, -20, -40, -20];
     angles.forEach((angle, k) => {
       expect(angle).toBeCloseTo(expected[k], 9);
@@ -84,8 +84,8 @@ describe('turntableAngles, swing', () => {
 
   it('mirrors the angles for clockwise swings', () => {
     for (const easing of ['sine', 'linear'] as const) {
-      const ccw = turntableAngles(motion({ motion: 'swing', easing, fps: 7, duration: 3 }));
-      const cw = turntableAngles(motion({ motion: 'swing', easing, fps: 7, duration: 3, direction: 'cw' }));
+      const ccw = motionAngles(motion({ motion: 'swing', easing, fps: 7, duration: 3 }));
+      const cw = motionAngles(motion({ motion: 'swing', easing, fps: 7, duration: 3, direction: 'cw' }));
       cw.forEach((angle, k) => {
         expect(angle).toBeCloseTo(-ccw[k], 12);
       });
@@ -103,7 +103,7 @@ describe('turntableAngles, swing', () => {
         direction: random() < 0.5 ? 'cw' : 'ccw',
         easing: random() < 0.5 ? 'sine' : 'linear',
       });
-      const angles = turntableAngles(s);
+      const angles = motionAngles(s);
       const n = angles.length;
       expect(n).toBe(frameCountOf(s));
       const wrong = angles.flatMap((angle, k) =>
@@ -117,7 +117,7 @@ describe('turntableAngles, swing', () => {
   });
 });
 
-describe('turntableAngles with normalized settings', () => {
+describe('motionAngles with normalized settings', () => {
   it('gives finite angles for any settings', () => {
     const random = seededRandom(3);
     for (let run = 0; run < 300; run++) {
@@ -129,7 +129,7 @@ describe('turntableAngles with normalized settings', () => {
         direction: random() < 0.5 ? 'cw' : 'ccw',
         easing: random() < 0.5 ? 'sine' : 'linear',
       });
-      const angles = turntableAngles(s);
+      const angles = motionAngles(s);
       expect(angles.length).toBeGreaterThanOrEqual(2);
       expect(
         angles.filter((angle) => !Number.isFinite(angle)),

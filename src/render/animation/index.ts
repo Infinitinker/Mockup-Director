@@ -1,5 +1,5 @@
 /**
- * Turntable animation render (GIF / animated WebP / MP4).
+ * Animation render (GIF / animated WebP / MP4).
  *
  * Pipeline per frame (frames are streamed – only the encoded output is kept in memory):
  *  1. stage.beginAnimation() computes ONE framing that fits the union of all frames for the
@@ -21,7 +21,7 @@ import { GifAnimationEncoder } from './gif';
 import { AnimatedWebpWriter } from './webp';
 import { Mp4Writer } from './mp4';
 import { normalizeAnimationSettings, outputSizeOf } from './settings';
-import { frameDelays, turntableAngles } from './turntable';
+import { frameDelays, motionAngles } from './motion';
 
 type AnimationPhase = 'prepare' | 'palette' | 'frames' | 'finalize';
 
@@ -55,7 +55,7 @@ const PALETTE_SAMPLES = 8;
 
 const QUALITY_WEBP: Record<AnimationSettings['quality'], number> = { low: 0.6, medium: 0.8, high: 0.92 };
 
-/** Render and encode the turntable animation of the current stage. */
+/** Render and encode the animation of the current stage. */
 export async function renderAnimation(
   stage: StageAPI,
   raw: AnimationSettings,
@@ -83,7 +83,7 @@ export async function renderAnimation(
   const factor = Math.max(1, Math.min(2, Math.sqrt(MAX_RENDER_PIXELS / (cw * ch))));
   const rw = Math.max(1, Math.round(cw * factor));
   const rh = Math.max(1, Math.round(ch * factor));
-  const angles = turntableAngles(s);
+  const angles = motionAngles(s);
   const n = angles.length;
   const fps = s.fps;
   progress('prepare', 0, n);

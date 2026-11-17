@@ -1,5 +1,5 @@
 /**
- * Default values and limits of the scene, the image render and the turntable animation, a model's default parameters,
+ * Default values and limits of the scene, the image render and the animation, a model's default parameters,
  * and copying scene settings.
  */
 import type { AnimationSettings, RenderSettings } from './types/render';
@@ -42,7 +42,7 @@ export const DEFAULT_RENDER: RenderSettings = {
 
 export const MAX_RENDER_SIZE = 4000;
 
-/** Turntable animation defaults (copy before mutating – see RenderSettings.animation). */
+/** Animation defaults (copy before mutating – see RenderSettings.animation). */
 export const DEFAULT_ANIMATION: AnimationSettings = {
   format: 'gif',
   width: 800,

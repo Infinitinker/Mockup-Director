@@ -1,5 +1,5 @@
 /**
- * The Animation render type of the Render tab (the turntable animation): its motion, its size, the summary and
+ * The Animation render type of the Render tab: its motion, its size, the summary and
  * the Render animation… button; the format section is in animationFormat.ts.
  */
 import type { AnimationSettings } from '../../../core/types/render';

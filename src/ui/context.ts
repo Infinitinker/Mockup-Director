@@ -31,7 +31,7 @@ export interface Actions {
   /** Switches to the next (+1) or previous (-1) project tab. */
   switchProject(step: 1 | -1): void;
   renderImage(): Promise<void>;
-  /** Render + save the turntable animation (Render panel → Animation). */
+  /** Render + save the animation (Render panel → Animation). */
   renderAnimation(): Promise<void>;
   /** Cancel a running animation render (no-op otherwise). */
   cancelAnimation(): void;

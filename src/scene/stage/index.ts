@@ -38,7 +38,7 @@ import { EMPTY_INFO, FitPoints, computeModelInfo, type ModelInfo } from './model
 import { gpuLimits, renderSize, renderTiles } from './tiles';
 import { attachOrbit } from './orbit';
 import { StudioLights } from './lighting';
-import { startAnimation, type AnimationHandle, type TurntableHost } from './turntable';
+import { startAnimation, type AnimationHandle, type AnimationHost } from './animation';
 import { log } from '../../platform/log';
 
 // Framing.
@@ -308,7 +308,7 @@ export function createStage(container: HTMLElement): StageAPI {
   window.addEventListener('resize', () => resize(), { signal });
   resize();
 
-  const turntable: TurntableHost = {
+  const animationHost: AnimationHost = {
     renderer,
     scene,
     wrapper,
@@ -430,7 +430,7 @@ export function createStage(container: HTMLElement): StageAPI {
     resize,
 
     beginAnimation(o: AnimationFramingOptions): AnimationRenderSession {
-      return startAnimation(turntable, o);
+      return startAnimation(animationHost, o);
     },
 
     dispose() {

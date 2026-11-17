@@ -1,5 +1,5 @@
 /**
- * The render actions: an image, the turntable animation (which locks the model while its frames render, and
+ * The render actions: an image, the animation (which locks the model while its frames render, and
  * stops when the project is replaced), and the batch render, which gets the stage to itself.
  */
 import { DEFAULT_ANIMATION } from '../../../core/defaults';

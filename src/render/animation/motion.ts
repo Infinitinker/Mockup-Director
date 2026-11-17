@@ -1,6 +1,6 @@
 /**
- * Turntable motion: product rotation angle per frame and per-frame delays. The stage renders the frames at these
- * angles (src/scene/stage/turntable.ts).
+ * The animation's motion: product rotation angle per frame and per-frame delays. The stage renders the frames at these
+ * angles (src/scene/stage/animation.ts).
  *
  * Angles are PRODUCT rotations in degrees around the vertical axis (+ = counter-clockwise seen
  * from above), relative to the current view – frame 0 is always exactly the current view.
@@ -13,7 +13,7 @@
 import type { AnimationSettings } from '../../core/types/render';
 import { frameCountOf } from './settings';
 
-export function turntableAngles(
+export function motionAngles(
   s: Pick<AnimationSettings, 'fps' | 'duration' | 'motion' | 'swingAngle' | 'direction' | 'easing'>,
 ): number[] {
   const n = frameCountOf(s);

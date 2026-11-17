@@ -10,7 +10,7 @@
  *  - Opaque output with a global palette: pixels that did not change since they were last drawn
  *    are written as the transparent index and every frame is cropped to the changed rectangle
  *    (disposal method 1 = keep). This keeps static backgrounds perfectly still (no dither
- *    "crawling") and makes turntables much smaller.
+ *    "crawling") and makes animations much smaller.
  *  - LZW (lzw.ts), NETSCAPE2.0 looping extension, per-frame delays in centiseconds.
  *
  * Frames are compressed as they arrive; only the compressed bytes are kept in memory.

@@ -187,7 +187,7 @@ export function fitCamera(
 
 /**
  * Streaming version of fitCamera() for ONE camera framing that fits the UNION of many point clouds
- * (turntable animations). Every cloud may be rotated around the vertical axis through the pivot
+ * (animations). Every cloud may be rotated around the vertical axis through the pivot
  * before it is measured – rotating the points by +a in front of a fixed camera is exactly the same
  * as orbiting the camera by -a, so one fit in the base camera's frame is valid for every frame.
  *

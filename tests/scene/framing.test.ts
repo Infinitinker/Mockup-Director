@@ -1,7 +1,7 @@
 /**
  * Tests the camera framing in src/scene/framing.ts: the camera basis for yaw, pitch and roll, the
  * exact fit of a point cloud in the view (perspective and orthographic), and that the streaming
- * union fit used by turntable animations gives the same framing as one fit of all the points.
+ * union fit used by animations gives the same framing as one fit of all the points.
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';

@@ -1,6 +1,6 @@
 /**
- * Tests the parts of src/scene/stage/turntable.ts that need no WebGL: the angles of the frames, and the one framing
- * that fits every frame of a turntable animation (the model, its reflection and each frame's shadow).
+ * Tests the parts of src/scene/stage/animation.ts that need no WebGL: the angles of the frames, and the one framing
+ * that fits every frame of an animation (the model, its reflection and each frame's shadow).
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
@@ -8,7 +8,7 @@ import { DEFAULT_SCENE, cloneScene } from '../../../src/core/defaults';
 import { type FitResult, fitCamera } from '../../../src/scene/framing';
 import { computeShadowLayout } from '../../../src/scene/shadows/layout';
 import { keyIntensity, keyLightDir } from '../../../src/scene/stage/lighting';
-import { animationAngles, turntableFit } from '../../../src/scene/stage/turntable';
+import { animationAngles, animationFit } from '../../../src/scene/stage/animation';
 
 describe('animationAngles', () => {
   it('keeps finite angles', () => {
@@ -82,16 +82,16 @@ function expectSameFit(a: FitResult, b: FitResult): void {
   expect(a.orthoHalfHeight).toBeCloseTo(b.orthoHalfHeight, 6);
 }
 
-describe('turntableFit', () => {
+describe('animationFit', () => {
   it('fits the base points like an image, one frame and no shadow', () => {
     const snap = snapshot();
-    const fit = turntableFit(BASE_POINTS, [0], snap, INFO, ASPECT, false);
+    const fit = animationFit(BASE_POINTS, [0], snap, INFO, ASPECT, false);
     expectSameFit(fit, fitCamera(BASE_POINTS, INFO.pivot, snap.camera, ASPECT, SLACK));
   });
 
   it('fits every frame turned by its angle', () => {
     const snap = snapshot();
-    const fit = turntableFit(BASE_POINTS, [0, 90, 200], snap, INFO, ASPECT, false);
+    const fit = animationFit(BASE_POINTS, [0, 90, 200], snap, INFO, ASPECT, false);
     const all = [...BASE_POINTS, ...turned(BASE_POINTS, 90), ...turned(BASE_POINTS, 200)];
     expectSameFit(fit, fitCamera(all, INFO.pivot, snap.camera, ASPECT, SLACK));
   });
@@ -99,21 +99,21 @@ describe('turntableFit', () => {
   it('gives the same framing when angles repeat, as in a swing', () => {
     const snap = snapshot();
     expectSameFit(
-      turntableFit(BASE_POINTS, [0, 30, 60, 30, 0], snap, INFO, ASPECT, true),
-      turntableFit(BASE_POINTS, [0, 30, 60], snap, INFO, ASPECT, true),
+      animationFit(BASE_POINTS, [0, 30, 60, 30, 0], snap, INFO, ASPECT, true),
+      animationFit(BASE_POINTS, [0, 30, 60], snap, INFO, ASPECT, true),
     );
   });
 
   it("keeps each frame's shadow in the framing", () => {
     const snap = snapshot();
-    const fit = turntableFit(BASE_POINTS, [0, 90], snap, INFO, ASPECT, true);
+    const fit = animationFit(BASE_POINTS, [0, 90], snap, INFO, ASPECT, true);
     const all = [
       ...BASE_POINTS,
       ...shadowCorners(snap, 0),
       ...turned([...BASE_POINTS, ...shadowCorners(snap, 90)], 90),
     ];
     expectSameFit(fit, fitCamera(all, INFO.pivot, snap.camera, ASPECT, SLACK));
-    const withoutShadow = turntableFit(BASE_POINTS, [0, 90], snap, INFO, ASPECT, false);
+    const withoutShadow = animationFit(BASE_POINTS, [0, 90], snap, INFO, ASPECT, false);
     expect(fit.position.distanceTo(withoutShadow.position)).toBeGreaterThan(1e-3);
   });
 });

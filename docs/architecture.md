@@ -57,7 +57,7 @@ The page also uses Tauri's own APIs, allowed in `src-tauri/capabilities/default.
 7. **The camera frames the composition.** `src/scene/framing.ts` places the camera so the model, its reflection and its shadow fit the view; zoom and pan are applied afterwards. Orbiting, zooming and panning in the viewport (`src/scene/stage/orbit.ts`) reach the store through `stage.onCameraChange()` with the source `stage`, so they are not pushed back to the stage. The camera's limits, cleaning and comparison are in `src/scene/camera.ts`, which the stage and the app share. The view bar and the keys 1–6 set one of the `VIEW_PRESETS` (`src/scene/views.ts`).
 8. **The user renders.**
    - An image: `renderImage` in `src/ui/app/actions/rendering.ts` first runs the pending rebuild and scene update, then `src/render/image.ts` renders the stage off-screen, transparent and supersampled (`stage.renderToCanvas()`), crops it to the composition, scales it into the size minus the margins, paints the background, encodes the image and writes its print resolution (`src/render/png.ts`).
-   - A turntable animation: `src/render/animation/index.ts` asks the stage for one fixed framing for all frames (`stage.beginAnimation()`, `src/scene/stage/turntable.ts`), renders each frame at the angles from `src/render/animation/turntable.ts`, and streams it into the GIF, WebP or MP4 encoder.
+   - An animation: `src/render/animation/index.ts` asks the stage for one fixed framing for all frames (`stage.beginAnimation()`, `src/scene/stage/animation.ts`), renders each frame at the angles from `src/render/animation/motion.ts`, and streams it into the GIF, WebP or MP4 encoder.
    - A batch: the batch render dialog (`src/ui/dialogs/batch/`) asks for the items of the chosen mode (`src/render/batch/items.ts`) and runs them (`runBatch` in `src/render/batch/index.ts`), which drives the stage with temporary models (built with the model's `build()`) and scene settings, never touches the store, and packs the images into one ZIP file (`src/render/zip.ts`). When it ends, the project's scene and model are put back on the stage, and the file dialog for the ZIP file opens at once, as for an image; then the dialog shows the result (`batchOutcome` in `src/ui/dialogs/batch/outcome.ts`): the ZIP file written, not written when the file dialog was canceled (the images are dropped), or not written because the write failed, with **Try again…**.
    - A print template: `src/render/templates/` draws the slot's `template` as a 300 dpi PNG with trim, bleed and fold guides.
 
@@ -110,7 +110,7 @@ src/
                 framing, image rendering and the StageAPI), with the model's measurements and the
                 points a view must keep in sight (modelInfo.ts), the lights and the environment
                 (lighting.ts), the viewport gestures (orbit.ts), off-screen rendering in tiles
-                (tiles.ts) and the stage's half of the turntable animation (turntable.ts); the
+                (tiles.ts) and the stage's half of an animation (animation.ts); the
                 camera's limits, cleaning and comparison, shared with the app (camera.ts), freeing a
                 model it stops showing (dispose.ts), light presets (lightPresets.ts), the ground shadow
                 (shadows/: rendering it in index.ts, where it falls and how soft it is in layout.ts),
@@ -122,8 +122,8 @@ src/
                 draw.ts and what they share in common.ts), ZIP (zip.ts), the formats this engine can
                 encode, their labels and save-dialog filters (formats.ts), the suggested file names
                 (fileNames.ts), batch/: the batch render (index.ts: running the items into one ZIP
-                file) and the items of each mode (items.ts), and animation/: the turntable render
-                (index.ts, turntable.ts, settings.ts, errors.ts) and its encoders (gif.ts, lzw.ts,
+                file) and the items of each mode (items.ts), and animation/: the animation render
+                (index.ts, motion.ts, settings.ts, errors.ts) and its encoders (gif.ts, lzw.ts,
                 quantize.ts, webp.ts, mp4.ts)
   project/      project files: writing, reading and validating them, their size limit, and decoding
                 their artwork (format.ts), cleaning the untrusted values read from them and from the stored looks

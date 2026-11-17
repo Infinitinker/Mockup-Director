@@ -1,11 +1,11 @@
 /**
- * Render settings saved with a project: images (`RenderSettings`) and turntable animations
+ * Render settings saved with a project: images (`RenderSettings`) and animations
  * (`AnimationSettings`).
  */
 
 export type AnimationFormat = 'gif' | 'webp' | 'mp4';
 
-/** Turntable animation render settings (stored in RenderSettings.animation). */
+/** Animation render settings (stored in RenderSettings.animation). */
 export interface AnimationSettings {
   format: AnimationFormat;
   /** Output size in px (GIF / WebP max 1200, MP4 max 1920 – MP4 sizes are rounded down to even). */
@@ -57,7 +57,7 @@ export interface RenderSettings {
   /** 'transparent' (png/webp only; jpeg falls back to white) or 'scene' (use the preview background). */
   background: 'transparent' | 'scene';
   /**
-   * Turntable animation settings (optional – older projects have none; see DEFAULT_ANIMATION).
+   * Animation settings (optional – older projects have none; see DEFAULT_ANIMATION).
    * Never share this object between open projects: copy it (it is mutated in place by the interface).
    */
   animation?: AnimationSettings;

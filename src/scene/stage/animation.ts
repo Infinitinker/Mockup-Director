@@ -1,9 +1,9 @@
 /**
- * The stage's half of a turntable animation, behind StageAPI.beginAnimation(): one fixed framing that fits every
+ * The stage's half of an animation, behind StageAPI.beginAnimation(): one fixed framing that fits every
  * frame, a frozen viewport while the frames are rendered, and each frame rendered off-screen. The angles and delays
- * of the frames come from src/render/animation/turntable.ts.
+ * of the frames come from src/render/animation/motion.ts.
  *
- * Turntable = the CAMERA orbits the vertical axis through the model's center. Because the light
+ * An animation turns the CAMERA around the vertical axis through the model's center. Because the light
  * rig, the environment rotation and the key-light shadow are all camera-relative, this is exactly
  * what a product turning on a turntable in front of a fixed studio looks like: highlights stay
  * put, the shadow swings around the product consistently and the floor reflection (a mirror
@@ -44,8 +44,8 @@ export interface AnimationHandle {
   end(): void;
 }
 
-/** What the turntable needs from the stage; the functions read the stage's state at the moment they are called. */
-export interface TurntableHost {
+/** What an animation needs from the stage; the functions read the stage's state at the moment they are called. */
+export interface AnimationHost {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene: THREE.Scene;
   readonly wrapper: HTMLElement;
@@ -88,7 +88,7 @@ export function animationAngles(angles: unknown): number[] {
  * One framing for the union of all frames: the model and reflection points `basePts` (fixed in world space) seen at
  * every angle, and with `shadowOn` the key-light shadow of each frame.
  */
-export function turntableFit(
+export function animationFit(
   basePts: Float32Array,
   angles: readonly number[],
   snap: SceneSettings,
@@ -123,8 +123,8 @@ export function turntableFit(
   return union.result();
 }
 
-/** Start rendering a turntable animation on the stage; it ends any animation that runs. */
-export function startAnimation(host: TurntableHost, o: AnimationFramingOptions): AnimationRenderSession {
+/** Start rendering an animation on the stage; it ends any animation that runs. */
+export function startAnimation(host: AnimationHost, o: AnimationFramingOptions): AnimationRenderSession {
   if (host.isDisposed() || host.isContextLost())
     throw new UserError('The 3D preview is not available right now. Try again in a moment.');
   host.animation()?.end();
@@ -152,7 +152,7 @@ export function startAnimation(host: TurntableHost, o: AnimationFramingOptions):
   // Model + reflection samples are fixed in world space (copy: FitPoints reuses its buffer).
   const basePts = host.fitPoints.build(startInfo.samples, reflDepth, Math.max(0, snap.reflection.gap), null).slice();
   const shadowOn = !!startModel && snap.shadow.enabled && snap.shadow.opacity > 0 && aboveFloor;
-  const baseFit = turntableFit(basePts, angles, snap, startInfo, aspect, shadowOn);
+  const baseFit = animationFit(basePts, angles, snap, startInfo, aspect, shadowOn);
 
   // Freeze the viewport.
   host.frameNow(); // fresh pixels in the drawing buffer – copied below in the same task
@@ -162,8 +162,8 @@ export function startAnimation(host: TurntableHost, o: AnimationFramingOptions):
   try {
     overlay.getContext('2d')?.drawImage(canvas, 0, 0);
   } catch (e) {
-    // An empty overlay still hides the turntable's frames, only without the last picture.
-    log.warn('Cannot copy the 3D preview onto the overlay that hides the turntable render', e);
+    // An empty overlay still hides the animation's frames, only without the last picture.
+    log.warn('Cannot copy the 3D preview onto the overlay that hides the animation’s frames', e);
   }
   overlay.className = 'mockup-director-stage-freeze';
   overlay.setAttribute('aria-hidden', 'true');

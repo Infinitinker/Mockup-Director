@@ -3,7 +3,7 @@
  *  - Image: output size, margin, sizing mode, format, quality and background (the toolbar's
  *    Render button always renders this image) plus "Batch render…", which opens the batch
  *    dialog (src/ui/dialogs/batch/: many mockups with these settings → one ZIP); see image.ts;
- *  - Animation: turntable motion, size, GIF / WebP / MP4 options, its own Render button
+ *  - Animation: its motion, size, GIF / WebP / MP4 options, its own Render button
  *    and a progress indicator with Cancel while the animation is rendered; see animation.ts.
  */
 import type { AnimationFormat } from '../../../core/types/render';
