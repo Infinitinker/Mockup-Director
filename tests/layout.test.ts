@@ -69,7 +69,7 @@ const LAYERS: Record<string, number> = {
   platform: 1, // imports only core: core is the one layer below it
   render: 2,
   project: 3,
-  documents: 4,
+  tabs: 4,
   ui: 5,
   'main.ts': 6,
 };
@@ -207,7 +207,7 @@ describe('the import order', () => {
   it('knows which imports run against the layers', () => {
     expect(breaksLayers('src/ui/app/index.ts', 'src/render/image')).toBe(false);
     expect(breaksLayers('src/render/image.ts', 'src/ui/app')).toBe(true);
-    expect(breaksLayers('src/project/format.ts', 'src/documents/store')).toBe(true);
+    expect(breaksLayers('src/project/format.ts', 'src/tabs/store')).toBe(true);
     expect(breaksLayers('src/scene/stage/index.ts', 'src/models/params')).toBe(true);
     expect(breaksLayers('src/models/params.ts', 'src/scene/dispose')).toBe(true);
     expect(breaksLayers('src/models/box/slim.ts', 'src/models/geometry')).toBe(false);
@@ -238,7 +238,7 @@ describe('the import order', () => {
       'import {',
       '  b,',
       "} from '../project/format';",
-      "export { c } from '../documents/store';",
+      "export { c } from '../tabs/store';",
       "const d = await import('../ui/app');",
       "import { e } from '../core/math';",
       "import * as THREE from 'three';",
@@ -246,7 +246,7 @@ describe('the import order', () => {
     expect(layerBreaches('src/render/x.ts', text)).toEqual([
       'src/render/x.ts imports ../ui/dom',
       'src/render/x.ts imports ../project/format',
-      'src/render/x.ts imports ../documents/store',
+      'src/render/x.ts imports ../tabs/store',
       'src/render/x.ts imports ../ui/app',
     ]);
   });

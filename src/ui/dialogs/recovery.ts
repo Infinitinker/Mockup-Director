@@ -1,6 +1,6 @@
 /**
  * The recovery dialog: the stored copies of the projects that were open but could not be reopened
- * (unopened entries, ../../documents/sessionRecords), one row each, where the user saves a copy to a project file
+ * (unopened entries, ../../tabs/sessionRecords), one row each, where the user saves a copy to a project file
  * or deletes it, and opens one that Mockup Director closed while reopening. A copy the user does none of that to
  * is kept and offered again at the next start.
  */
@@ -9,12 +9,7 @@ import { panelDialog } from './modal';
 import { append, clear, h } from '../dom';
 import { errorMessage, logShownError } from '../errors';
 import { PROJECT_FILE_FILTER } from '../../project/format';
-import {
-  type InterruptedTab,
-  type UnopenedTab,
-  unopenedFileName,
-  unopenedFileText,
-} from '../../documents/sessionRecords';
+import { type InterruptedTab, type UnopenedTab, unopenedFileName, unopenedFileText } from '../../tabs/sessionRecords';
 
 /** What the dialog asks the session to do with a copy. */
 export interface CopyActions {

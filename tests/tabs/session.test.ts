@@ -1,13 +1,13 @@
 /**
- * Tests the bookkeeping of the session saver in src/documents/session.ts, with a fake store: which tab
+ * Tests the bookkeeping of the session saver in src/tabs/session.ts, with a fake store: which tab
  * records it writes and deletes, the unopened entries, forgetting and reopening them, and saves requested while
  * one runs.
  */
 import { describe, expect, it } from 'vitest';
-import type { TabSnapshot } from '../../src/documents/tabs';
-import { SessionSaver, type SessionStore, type TabPut } from '../../src/documents/session';
-import type { IndexRecord } from '../../src/documents/sessionRecords';
-import { documentState } from '../fixtures';
+import type { TabSnapshot } from '../../src/tabs';
+import { SessionSaver, type SessionStore, type TabPut } from '../../src/tabs/session';
+import type { IndexRecord } from '../../src/tabs/sessionRecords';
+import { projectState } from '../fixtures';
 
 interface Write {
   index: IndexRecord;
@@ -41,7 +41,7 @@ const tab = (id: string, revision = 1): TabSnapshot => ({
   path: null,
   dirty: false,
   revision,
-  state: documentState('box'),
+  state: projectState('box'),
 });
 const kept = { id: 'k', name: 'Kept', path: null, dirty: true };
 const other = { id: 'o', name: '', path: null, dirty: true };

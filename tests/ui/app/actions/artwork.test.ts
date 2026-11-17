@@ -9,12 +9,12 @@ import { UserError } from '../../../../src/core/errors';
 import type { Artwork } from '../../../../src/core/types/project';
 import { disposeArtwork, loadImageFile } from '../../../../src/core/images';
 import { MAX_PROJECT_SIZE } from '../../../../src/project/format';
-import { Store } from '../../../../src/documents/store';
-import type { Documents } from '../../../../src/documents/tabs';
+import { Store } from '../../../../src/tabs/store';
+import type { Tabs } from '../../../../src/tabs';
 import { createArtworkActions } from '../../../../src/ui/app/actions/artwork';
 import { Signal } from '../../../../src/ui/dom';
 import { notify } from '../../../../src/ui/toast';
-import { documentState, fakeImage } from '../../../fixtures';
+import { projectState, fakeImage } from '../../../fixtures';
 
 vi.mock('../../../../src/core/images', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../../src/core/images')>()),
@@ -47,14 +47,14 @@ function artworkOf(name: string, dataUrl: string): Artwork {
 }
 
 function setup() {
-  const store = new Store(documentState('box'));
-  const docs = {
+  const store = new Store(projectState('box'));
+  const tabs = {
     activeId: 'tab',
     state: (id: string) => (id === 'tab' ? store.state : undefined),
     activate: vi.fn(),
-  } as unknown as Documents;
+  } as unknown as Tabs;
   const loadingSlots = new Signal<ReadonlySet<string>>(new Set());
-  return { store, docs, loadingSlots, actions: createArtworkActions({ store, docs, loadingSlots }) };
+  return { store, tabs, loadingSlots, actions: createArtworkActions({ store, tabs, loadingSlots }) };
 }
 
 describe('assignArtwork', () => {
@@ -69,7 +69,7 @@ describe('assignArtwork', () => {
       if (file.name === 'bad.png') throw new UserError('The file “bad.png” is damaged.');
       return fakeImage(file.name).asset;
     });
-    const { store, docs, loadingSlots, actions } = setup();
+    const { store, tabs, loadingSlots, actions } = setup();
     const files = ['front.png', 'bad.png', 'left.png'].map((name) => new File([], name));
     await actions.assignArtwork(files, ['front', 'back', 'left']);
     expect(most).toBe(1);
@@ -79,7 +79,7 @@ describe('assignArtwork', () => {
     expect(store.state.artwork.box?.left?.name).toBe('left.png');
     expect(notify.error).toHaveBeenCalledTimes(1);
     expect(notify.error).toHaveBeenCalledWith('Could not load “bad.png”', 'The file “bad.png” is damaged.');
-    expect(docs.activate).toHaveBeenCalledWith('tab');
+    expect(tabs.activate).toHaveBeenCalledWith('tab');
     expect(loadingSlots.value.size).toBe(0);
   });
 });
@@ -167,16 +167,16 @@ describe('assignArtwork while another one runs', () => {
     vi.mocked(loadImageFile).mockImplementation((file) =>
       file.name === 'front.png' ? dropped.promise : Promise.resolve(later),
     );
-    const { store, docs, actions } = setup();
+    const { store, tabs, actions } = setup();
     const drop = actions.assignArtwork([new File([], 'front.png')], ['front']);
     await actions.assignArtwork([new File([], 'later.png')], ['front']);
-    vi.mocked(docs.activate).mockClear();
+    vi.mocked(tabs.activate).mockClear();
     const front = fakeImage('front.png').asset;
     dropped.resolve(front);
     await drop;
     expect(store.state.artwork.box?.front).toBe(later);
     expect(disposeArtwork).toHaveBeenCalledWith(front);
-    expect(docs.activate).not.toHaveBeenCalled();
+    expect(tabs.activate).not.toHaveBeenCalled();
     expect(notify.error).not.toHaveBeenCalled();
   });
 

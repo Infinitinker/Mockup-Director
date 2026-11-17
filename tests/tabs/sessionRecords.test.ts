@@ -21,10 +21,10 @@ import {
   tabIdOf,
   unopenedFileName,
   unopenedFileText,
-} from '../../src/documents/sessionRecords';
-import { documentState } from '../fixtures';
+} from '../../src/tabs/sessionRecords';
+import { projectState } from '../fixtures';
 
-const file = toProjectFile(documentState('box'));
+const file = toProjectFile(projectState('box'));
 const record = { savedAt: 1, file };
 const newerRecord = { savedAt: 1, file: { ...file, version: file.version + 1 } };
 const entry = (id: string, name = '', dirty = false, path: string | null = null) => ({ id, name, path, dirty });

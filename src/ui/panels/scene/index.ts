@@ -4,7 +4,7 @@
 import type { AppContext } from '../../context';
 import { h } from '../../dom';
 import type { AddControl, Control } from '../../controls';
-import { hasAny } from '../../../documents/store';
+import { hasAny } from '../../../tabs/store';
 import { backgroundSection } from './background';
 import { cameraSection } from './camera';
 import { lightSection } from './light';

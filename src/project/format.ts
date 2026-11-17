@@ -3,7 +3,7 @@
  * added), and decoding their artwork. The session stores the open tabs in this format too.
  */
 import type { ParamValues } from '../core/types/model';
-import type { ArtworkMap, DocumentState, ProjectFile } from '../core/types/project';
+import type { ArtworkMap, ProjectState, ProjectFile } from '../core/types/project';
 import { cloneScene } from '../core/defaults';
 import { UserError } from '../core/errors';
 import { loadImageDataUrl } from '../core/images';
@@ -30,7 +30,7 @@ export function projectNameOf(fileName: string): string {
   return isProjectFileName(fileName) ? fileName.slice(0, -PROJECT_EXT.length - 1) : fileName;
 }
 
-export function toProjectFile(s: DocumentState): ProjectFile {
+export function toProjectFile(s: ProjectState): ProjectFile {
   const artwork: ProjectFile['artwork'] = {};
   for (const [modelId, slots] of Object.entries(s.artwork)) {
     const entries = Object.entries(slots).filter(([, a]) => !!a);
@@ -72,7 +72,7 @@ const pieceSize = (art: { name: string; dataUrl: string }): number => art.name.l
 
 /**
  * The length of the names and data URLs of every model's artwork in `artwork`: nearly all of a project file's text.
- * It takes a document's artwork, a project file's, or a stored copy's as it was read; anything in it that is not a
+ * It takes an open project's artwork, a project file's, or a stored copy's as it was read; anything in it that is not a
  * name and a data URL counts nothing.
  */
 export function artworkSize(artwork: unknown): number {
@@ -90,7 +90,7 @@ export function artworkSize(artwork: unknown): number {
 
 /**
  * Throws a UserError when the artwork `art`, put into the slot `slotId` of the model `modelId`, would make the
- * project of a document holding `artwork` larger than MAX_PROJECT_SIZE: the artwork of every model counts, less the
+ * project of an open project holding `artwork` larger than MAX_PROJECT_SIZE: the artwork of every model counts, less the
  * piece `art` replaces.
  */
 export function checkArtworkFits(
@@ -249,7 +249,7 @@ export function projectWarning(report: ProjectReport, failed: number, from: 'fil
  * Decode all artwork of a project, one after another, so that only one full-size image is in memory at once.
  * Artwork that cannot be decoded is skipped and counted.
  */
-export async function hydrateProject(file: ProjectFile): Promise<{ state: DocumentState; failed: number }> {
+export async function hydrateProject(file: ProjectFile): Promise<{ state: ProjectState; failed: number }> {
   const artwork: ArtworkMap = {};
   let failed = 0;
   for (const [mid, slots] of Object.entries(file.artwork)) {
@@ -275,7 +275,7 @@ export async function hydrateProject(file: ProjectFile): Promise<{ state: Docume
  * Reads a project file to render it once (the Many projects batch render): only the shown model's artwork is
  * decoded. The warning says what was left out, or is null when nothing was.
  */
-export async function readProjectToRender(file: File): Promise<{ state: DocumentState; warning: string | null }> {
+export async function readProjectToRender(file: File): Promise<{ state: ProjectState; warning: string | null }> {
   const { file: parsed, report } = await readProjectFile(file);
   // Only the shown model's artwork is needed: don't decode artwork of other models.
   const own = parsed.artwork[parsed.modelId];

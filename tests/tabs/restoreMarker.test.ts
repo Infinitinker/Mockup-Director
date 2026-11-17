@@ -1,11 +1,11 @@
 /**
- * Tests the marker of the tabs being reopened (src/documents/restoreMarker.ts) with a fake storage:
+ * Tests the marker of the tabs being reopened (src/tabs/restoreMarker.ts) with a fake storage:
  * what it holds at start, what keepOnly, begin, finish, cancel and forget write (for the restore, and for a held
  * copy opened from the recovery dialog), and that a damaged value is ignored and logged, never thrown.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { KeyValueStorage } from '../../src/core/types/project';
-import { RESTORING_KEY, RestoreMarker } from '../../src/documents/restoreMarker';
+import { RESTORING_KEY, RestoreMarker } from '../../src/tabs/restoreMarker';
 
 /** A storage that keeps the items in a map, and refuses every write while `full` is set. */
 function fakeStorage(stored?: string): KeyValueStorage & { items: Map<string, string>; full: boolean } {

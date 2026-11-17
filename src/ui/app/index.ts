@@ -1,11 +1,11 @@
 /**
  * Starts the app: creates the store and the open tabs, the 3D preview, the session keeper and the actions, builds
- * the layout and wires them together. Every open project is a tab (../../documents/tabs); the store works on the
+ * the layout and wires them together. Every open project is a tab (../../tabs); the store works on the
  * active one, and the whole set of tabs is autosaved as a session (./sessionKeeper).
  */
 import { MODELS } from '../../models/registry';
-import { Store, hasAny } from '../../documents/store';
-import { Documents, freshDocument } from '../../documents/tabs';
+import { Store, hasAny } from '../../tabs/store';
+import { Tabs, freshProject } from '../../tabs';
 import type { AnimationProgress } from '../../render/animation';
 import { inDesktopApp } from '../../platform/files';
 import { handleOpenedFiles } from '../../platform/opened';
@@ -36,19 +36,19 @@ export function startApp(root: HTMLElement): void {
   root.classList.toggle('has-traffic-lights', isMac && inDesktopApp());
   mountToasts(document.body);
 
-  const store = new Store(freshDocument(MODELS[0].id));
+  const store = new Store(freshProject(MODELS[0].id));
   /** The open projects (tabs); the store holds the active one. */
-  const docs = new Documents(store, () => freshDocument(store.state.modelId));
+  const tabs = new Tabs(store, () => freshProject(store.state.modelId));
   const renderBusy = new Signal(false);
   const animationProgress = new Signal<AnimationProgress | null>(null);
   const loadingSlots = new Signal<ReadonlySet<string>>(new Set());
 
   const viewport = createViewportShell();
   const preview = createPreview(store, viewport.host, (message) => viewport.showError(message));
-  const session = keepSession(docs, renderBusy);
+  const session = keepSession(tabs, renderBusy);
 
   let showTab: (tab: TabId) => void = () => undefined;
-  const { openProjectFiles, ...projectActions } = createProjectActions({ store, docs, renderBusy });
+  const { openProjectFiles, ...projectActions } = createProjectActions({ store, tabs, renderBusy });
   const actions: Actions = {
     ...createModelActions({ store }),
     ...projectActions,
@@ -60,7 +60,7 @@ export function startApp(root: HTMLElement): void {
       store.redo();
     },
     ...createViewActions({ store }),
-    ...createArtworkActions({ store, docs, loadingSlots }),
+    ...createArtworkActions({ store, tabs, loadingSlots }),
     showTab(tab) {
       showTab(tab);
     },
@@ -78,11 +78,11 @@ export function startApp(root: HTMLElement): void {
   const toolbar = createToolbar(ctx);
   const gallery = createGallery(ctx);
   const inspector = createInspector(ctx);
-  const tabBar = createTabBar(docs, {
+  const tabBar = createTabBar(tabs, {
     onNew: () => void actions.newProject(),
     onClose: (id) => void actions.closeProject(id),
     onActivate: (id) => {
-      if (!renderBusy.value) docs.activate(id);
+      if (!renderBusy.value) tabs.activate(id);
     },
     busy: renderBusy,
   });
@@ -101,10 +101,10 @@ export function startApp(root: HTMLElement): void {
 
   /** The window title names the active project, with a • when it has unsaved changes. */
   const updateTitle = () => {
-    const tab = docs.tab(docs.activeId);
+    const tab = tabs.tab(tabs.activeId);
     setWindowTitle(tab ? `${tabLabel(tab)}${tab.dirty ? ' •' : ''} – Mockup Director` : 'Mockup Director');
   };
-  docs.subscribe(updateTitle);
+  tabs.subscribe(updateTitle);
   updateTitle();
 
   installShortcuts(ctx);

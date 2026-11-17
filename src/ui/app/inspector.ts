@@ -10,7 +10,7 @@ import { createScenePanel } from '../panels/scene';
 import { createRenderPanel } from '../panels/render';
 import { createLooksPanel } from '../panels/looks';
 import { getModel } from '../../models/registry';
-import { hasAny } from '../../documents/store';
+import { hasAny } from '../../tabs/store';
 
 const TAB_KEY = 'mockup-director.ui.tab';
 const TABS: { id: TabId; label: string }[] = [

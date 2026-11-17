@@ -6,10 +6,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_SCENE } from '../../../../src/core/defaults';
 import type { Artwork } from '../../../../src/core/types/project';
 import { getModel } from '../../../../src/models/registry';
-import { Store, type ChangeEvent } from '../../../../src/documents/store';
+import { Store, type ChangeEvent } from '../../../../src/tabs/store';
 import { createModelActions } from '../../../../src/ui/app/actions/model';
 import { notify } from '../../../../src/ui/toast';
-import { documentState, fakeImage } from '../../../fixtures';
+import { projectState, fakeImage } from '../../../fixtures';
 
 vi.mock('../../../../src/ui/toast', () => ({
   notify: { error: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn() },
@@ -25,7 +25,7 @@ const SLOT = TO.slots.find((s) => FROM.slots.some((f) => f.id === s.id))?.id ?? 
 const PARAM = TO.params.find((p) => FROM.params.some((f) => f.id === p.id));
 
 function setup(modelId = FROM.id): { store: Store; events: ChangeEvent[]; selectModel: (id: string) => void } {
-  const store = new Store(documentState(modelId));
+  const store = new Store(projectState(modelId));
   const events: ChangeEvent[] = [];
   store.subscribe((e) => events.push(e));
   return { store, events, selectModel: createModelActions({ store }).selectModel };

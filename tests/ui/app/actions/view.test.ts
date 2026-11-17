@@ -3,12 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_SCENE } from '../../../../src/core/defaults';
 import { getModel } from '../../../../src/models/registry';
 import { VIEW_PRESETS } from '../../../../src/scene/views';
-import { Store, type ChangeEvent } from '../../../../src/documents/store';
+import { Store, type ChangeEvent } from '../../../../src/tabs/store';
 import { createViewActions } from '../../../../src/ui/app/actions/view';
-import { documentState } from '../../../fixtures';
+import { projectState } from '../../../fixtures';
 
 function setup(): { store: Store; events: ChangeEvent[]; actions: ReturnType<typeof createViewActions> } {
-  const store = new Store(documentState('box'));
+  const store = new Store(projectState('box'));
   store.update(['camera'], (s) => {
     s.scene.camera = { ...s.scene.camera, yaw: 77, pitch: 7, roll: 5, fov: 31, zoom: 2, panX: 0.5, panY: -0.5 };
   });

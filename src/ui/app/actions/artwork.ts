@@ -23,9 +23,9 @@ type ArtworkActions = Pick<Actions, 'assignArtwork' | 'pickArtworkFor' | 'remove
  */
 export function createArtworkActions({
   store,
-  docs,
+  tabs,
   loadingSlots,
-}: Pick<ActionContext, 'store' | 'docs' | 'loadingSlots'>): ArtworkActions {
+}: Pick<ActionContext, 'store' | 'tabs' | 'loadingSlots'>): ArtworkActions {
   /** How many running actions mark each slot (`modelId/slotId`) as loading. */
   const loadingCounts = new Map<string, number>();
   const setLoading = (keys: string[], on: boolean) => {
@@ -70,7 +70,7 @@ export function createArtworkActions({
       const before = store.state.artwork[model.id] ?? {};
       const pairs = targets.map((slotId, i) => ({ slotId, file: files[i], was: before[slotId] }));
       // Decoding takes a while: the artwork belongs to this tab, even if another one is shown by then.
-      const tabId = docs.activeId;
+      const tabId = tabs.activeId;
       const keys = pairs.map((p) => `${model.id}/${p.slotId}`);
       setLoading(keys, true);
       try {
@@ -84,7 +84,7 @@ export function createArtworkActions({
           }
         }
         if (!loaded.length) return;
-        const target = docs.state(tabId);
+        const target = tabs.state(tabId);
         if (!target) {
           // The tab was closed meanwhile.
           for (const { art } of loaded) disposeArtwork(art);
@@ -110,7 +110,7 @@ export function createArtworkActions({
           added[slotId] = art;
         }
         if (!Object.keys(added).length) return;
-        docs.activate(tabId);
+        tabs.activate(tabId);
         store.endBurst();
         store.update(['artwork'], (s) => {
           s.artwork[model.id] = { ...(s.artwork[model.id] ?? {}), ...added };

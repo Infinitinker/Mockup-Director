@@ -1,6 +1,6 @@
 /**
  * The 3D preview: creates the stage (or a stand-in when WebGL does not work) and keeps it showing the active
- * document, with model rebuilds and scene updates coalesced to one per frame. While an animation render renders
+ * tab's project, with model rebuilds and scene updates coalesced to one per frame. While an animation render renders
  * from the stage, the model is locked; a batch render gets the stage to itself. Camera moves made in the viewport
  * go back into the store.
  */
@@ -12,7 +12,7 @@ import { completeParams } from '../../models/params';
 import { slotTexture } from '../../models/slots';
 import { createStage } from '../../scene/stage';
 import { cameraEquals, normalizeCamera } from '../../scene/camera';
-import type { Store } from '../../documents/store';
+import type { Store } from '../../tabs/store';
 import { frameCoalescer } from '../dom';
 import { errorMessage, logShownError } from '../errors';
 import { notify } from '../toast';
@@ -53,7 +53,7 @@ export function createPreview(store: Store, host: HTMLElement, showError: (messa
   let rebuildDeferred = false;
   /**
    * While a batch render runs it drives the stage with temporary models and scene settings; the
-   * document's scene must not be pushed to the stage meanwhile (it is restored when the batch ends).
+   * project's scene must not be pushed to the stage meanwhile (it is restored when the batch ends).
    */
   let batchActive = false;
 
@@ -145,7 +145,7 @@ export function createPreview(store: Store, host: HTMLElement, showError: (messa
       } catch (e) {
         log.error('Cannot apply the scene settings', e);
       }
-      // Rebuild the document's model right away (replaces – and disposes – the last temporary model).
+      // Rebuild the project's model right away (replaces – and disposes – the last temporary model).
       rebuild.schedule();
       rebuild.flush();
     },

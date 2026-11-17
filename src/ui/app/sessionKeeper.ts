@@ -7,12 +7,12 @@
  * them again; closing the window before then is no crash and takes them out of the marker. An app that ends
  * without a close request (quit from the macOS menu or Dock, logging out, a shutdown) is taken for a crash.
  */
-import type { DocumentState } from '../../core/types/project';
-import { SessionSaver } from '../../documents/session';
-import { indexedDbSessionStore, loadSession } from '../../documents/sessionDb';
-import { RestoreMarker } from '../../documents/restoreMarker';
-import { type InterruptedTab, SESSION_DAMAGED, type UnopenedTab } from '../../documents/sessionRecords';
-import type { Documents } from '../../documents/tabs';
+import type { ProjectState } from '../../core/types/project';
+import { SessionSaver } from '../../tabs/session';
+import { indexedDbSessionStore, loadSession } from '../../tabs/sessionDb';
+import { RestoreMarker } from '../../tabs/restoreMarker';
+import { type InterruptedTab, SESSION_DAMAGED, type UnopenedTab } from '../../tabs/sessionRecords';
+import type { Tabs } from '../../tabs';
 import { hydrateProject, projectWarning } from '../../project/format';
 import { onWindowClose } from '../../platform/window';
 import { safeStorage } from '../../platform/storage';
@@ -59,10 +59,10 @@ function renderEnded(renderBusy: Signal<boolean>): Promise<void> {
 }
 
 /**
- * Keeps the session of `docs`: autosaves when the tabs change and before the window closes. `renderBusy` is set
+ * Keeps the session of `tabs`: autosaves when the tabs change and before the window closes. `renderBusy` is set
  * while a render runs, which a copy opened from the recovery dialog waits for.
  */
-export function keepSession(docs: Documents, renderBusy: Signal<boolean>): SessionKeeper {
+export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKeeper {
   const session = new SessionSaver(indexedDbSessionStore);
   /** The stored tabs whose restore did not finish at the last start, and the ones this start reopens. */
   const marker = new RestoreMarker(safeStorage);
@@ -88,7 +88,7 @@ export function keepSession(docs: Documents, renderBusy: Signal<boolean>): Sessi
     clearTimeout(autosaveTimer);
     if (!autosaveDirty || restoring || !sessionReadable) return saving;
     autosaveDirty = false;
-    saving = session.save(docs.snapshot(), docs.activeId).then(
+    saving = session.save(tabs.snapshot(), tabs.activeId).then(
       () => {
         if (autosaveFailure === null) return;
         autosaveFailure = null;
@@ -120,7 +120,7 @@ export function keepSession(docs: Documents, renderBusy: Signal<boolean>): Sessi
     autosaveTimer = window.setTimeout(() => void autosaveNow(), AUTOSAVE_MS);
   };
   // Tabs opened, closed, renamed or switched change the session too.
-  docs.subscribe(scheduleAutosave);
+  tabs.subscribe(scheduleAutosave);
   onWindowClose(() => {
     // A restore the window closes during did not crash: the next start reopens its tabs as usual. In a
     // browser this also runs when the page is hidden, so there a crash after that is not caught.
@@ -133,7 +133,7 @@ export function keepSession(docs: Documents, renderBusy: Signal<boolean>): Sessi
    * the open tabs as they are now. Rejects when it stays stored.
    */
   function forgetUnopened(id: string): Promise<void> {
-    const done = session.forget(id, docs.snapshot(), docs.activeId).then(() => marker.forget(id));
+    const done = session.forget(id, tabs.snapshot(), tabs.activeId).then(() => marker.forget(id));
     // The close flush waits for it, like for an autosave.
     saving = done.catch(() => undefined);
     return done;
@@ -154,12 +154,12 @@ export function keepSession(docs: Documents, renderBusy: Signal<boolean>): Sessi
         notify.info('The project opens when the render ends.');
         await renderEnded(renderBusy);
       }
-      const initial = docs.activeId;
-      const replaceInitial = docs.activeIsPristine();
-      docs.add(state, { id: copy.id, name: copy.name, path: copy.path, dirty: copy.dirty, position: 'end' });
+      const initial = tabs.activeId;
+      const replaceInitial = tabs.activeIsPristine();
+      tabs.add(state, { id: copy.id, name: copy.name, path: copy.path, dirty: copy.dirty, position: 'end' });
       // Only now, in the same run as the tab was added: no save comes in between, and a failed add keeps the entry.
       session.reopen(copy.id);
-      if (replaceInitial) docs.close(initial);
+      if (replaceInitial) tabs.close(initial);
       const warning = projectWarning(copy.project.report, failed, 'session');
       if (warning) notify.warning(warning);
     } catch (e) {
@@ -180,7 +180,7 @@ export function keepSession(docs: Documents, renderBusy: Signal<boolean>): Sessi
       return;
     }
     const { session: stored, recovered, missing, indexDamaged, repair } = loaded;
-    const restored: { id: string; name: string; path: string | null; dirty: boolean; state: DocumentState }[] = [];
+    const restored: { id: string; name: string; path: string | null; dirty: boolean; state: ProjectState }[] = [];
     let failedArtwork = 0;
     const leftOut = { settings: 0, artwork: 0 };
     marker.keepOnly(loaded.unopened.map((t) => t.id));
@@ -197,10 +197,10 @@ export function keepSession(docs: Documents, renderBusy: Signal<boolean>): Sessi
         restored.push({ id: tab.id, name: tab.name, path: tab.path, dirty: tab.dirty, state });
       }
       // The user may already have started working in the first tab while we were loading: keep it.
-      const initial = docs.activeId;
-      const replaceInitial = docs.activeIsPristine() && restored.length > 0;
+      const initial = tabs.activeId;
+      const replaceInitial = tabs.activeIsPristine() && restored.length > 0;
       for (const r of restored)
-        docs.add(r.state, { id: r.id, name: r.name, path: r.path, dirty: r.dirty, activate: false, position: 'end' });
+        tabs.add(r.state, { id: r.id, name: r.name, path: r.path, dirty: r.dirty, activate: false, position: 'end' });
       // The unopened entries stay in the index, and their records are deleted only when the user chooses to.
       session.adopt(
         restored.map((r) => r.id),
@@ -213,8 +213,8 @@ export function keepSession(docs: Documents, renderBusy: Signal<boolean>): Sessi
       // Restored without an error: autosave may write from now on.
       sessionReadable = true;
       if (replaceInitial) {
-        docs.activate(restored.some((r) => r.id === stored.activeId) ? stored.activeId : restored[0].id);
-        docs.close(initial);
+        tabs.activate(restored.some((r) => r.id === stored.activeId) ? stored.activeId : restored[0].id);
+        tabs.close(initial);
       }
     } catch (e) {
       marker.finish(reopening);

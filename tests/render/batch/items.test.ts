@@ -6,12 +6,12 @@
 import type * as THREE from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { RenderSettings } from '../../../src/core/types/render';
-import type { Artwork, DocumentState } from '../../../src/core/types/project';
+import type { Artwork, ProjectState } from '../../../src/core/types/project';
 import type { BatchStage } from '../../../src/render/batch';
 import { buildBatchItems, type ProjectReader } from '../../../src/render/batch/items';
 import { getModel } from '../../../src/models/registry';
 import { VIEW_PRESETS } from '../../../src/scene/views';
-import { documentState } from '../../fixtures';
+import { projectState } from '../../fixtures';
 import { artworkTexture, stubCanvasDocument } from '../../models/fakeContext';
 import { fakeStage, RENDER_STOPPED } from './fakeStage';
 
@@ -23,9 +23,9 @@ const file = (name: string) => new File([], name);
 const noReader: ProjectReader = () => Promise.reject(new Error('No project is read in this test.'));
 const allViews = () => [true, ...VIEW_PRESETS.map(() => true)];
 
-/** A document whose camera is turned, zoomed and panned, so a preset view visibly changes it. */
-function turnedDocument(): DocumentState {
-  const s = documentState('box');
+/** A project whose camera is turned, zoomed and panned, so a preset view visibly changes it. */
+function turnedDocument(): ProjectState {
+  const s = projectState('box');
   s.scene.camera = { ...s.scene.camera, yaw: 77, pitch: 7, roll: 5, fov: 31, zoom: 2, panX: 0.5, panY: -0.5 };
   return s;
 }
@@ -58,7 +58,7 @@ function artworkFor(modelId: string, slotIds = getModel(modelId).slots.map((s) =
 
 describe('the file-name stems', () => {
   const stemsOf = (...names: string[]) =>
-    buildBatchItems(documentState('box'), { mode: 'artwork', slotId: 'front', files: names.map(file) }, noReader).map(
+    buildBatchItems(projectState('box'), { mode: 'artwork', slotId: 'front', files: names.map(file) }, noReader).map(
       (i) => i.slug,
     );
 
@@ -88,7 +88,7 @@ describe('the file-name stems', () => {
 describe('buildBatchItems', () => {
   it('makes one item per artwork file, labeled with its name', () => {
     const items = buildBatchItems(
-      documentState('box'),
+      projectState('box'),
       { mode: 'artwork', slotId: 'front', files: [file('a.png'), file('b.webp')] },
       noReader,
     );
@@ -97,20 +97,20 @@ describe('buildBatchItems', () => {
 
   it('makes no artwork items for a slot the model does not have', () => {
     const request = { mode: 'artwork' as const, slotId: 'no-such-slot', files: [file('a.png')] };
-    expect(buildBatchItems(documentState('box'), request, noReader)).toEqual([]);
+    expect(buildBatchItems(projectState('box'), request, noReader)).toEqual([]);
   });
 
   it('makes one item per chosen view, the current view first', () => {
-    const items = buildBatchItems(documentState('box'), { mode: 'views', views: allViews() }, noReader);
+    const items = buildBatchItems(projectState('box'), { mode: 'views', views: allViews() }, noReader);
     expect(items.map((i) => i.label)).toEqual(['Current view', ...VIEW_PRESETS.map((v) => v.label)]);
     expect(items.map((i) => i.slug)).toEqual(['current-view', 'front', '3-4-left', '3-4-right', 'side', 'top', 'back']);
 
     const some = VIEW_PRESETS.map((_, i) => i === 1);
-    const chosen = buildBatchItems(documentState('box'), { mode: 'views', views: [false, ...some] }, noReader);
+    const chosen = buildBatchItems(projectState('box'), { mode: 'views', views: [false, ...some] }, noReader);
     expect(chosen.map((i) => i.label)).toEqual([VIEW_PRESETS[1].label]);
   });
 
-  it('renders the current view with the document camera and each preset like the view action', async () => {
+  it('renders the current view with the project’s camera and each preset like the view action', async () => {
     const s = turnedDocument();
     const before = structuredClone(s.scene);
     const items = buildBatchItems(s, { mode: 'views', views: allViews() }, noReader);
@@ -145,7 +145,7 @@ describe('buildBatchItems', () => {
   });
 
   it('renders WebP as PNG where the engine cannot encode WebP, instead of failing', async () => {
-    const s = documentState('box');
+    const s = projectState('box');
     s.render = { ...s.render, format: 'webp' };
     const [current] = buildBatchItems(s, { mode: 'views', views: [true] }, noReader);
     const { r, renders } = batchStage();
@@ -156,17 +156,17 @@ describe('buildBatchItems', () => {
 
 describe('the Many projects items', () => {
   /** A box project with artwork in every slot, rendered at 800 × 600 px. */
-  function boxProject(): { state: DocumentState; spies: ReturnType<typeof vi.spyOn>[] } {
-    const state = documentState('box');
+  function boxProject(): { state: ProjectState; spies: ReturnType<typeof vi.spyOn>[] } {
+    const state = projectState('box');
     const { artwork, spies } = artworkFor('box');
     state.artwork = { box: artwork };
     state.render = { ...state.render, width: 800, height: 600 };
     return { state, spies };
   }
 
-  /** What the views mode asks the stage to render for a document with these render settings. */
+  /** What the views mode asks the stage to render for a project with these render settings. */
   async function renderRequestFor(settings: RenderSettings) {
-    const s = documentState('box');
+    const s = projectState('box');
     s.render = settings;
     const [current] = buildBatchItems(s, { mode: 'views', views: [true] }, noReader);
     const { r, renders } = batchStage();
@@ -178,11 +178,11 @@ describe('the Many projects items', () => {
     stubCanvasDocument();
     const project = boxProject();
     const reader = vi.fn<ProjectReader>(async () => ({ state: project.state, warning: null }));
-    const doc = documentState('box');
+    const current = projectState('box');
     const projectFile = file('a.mdproj');
 
     for (const ownSettings of [false, true]) {
-      const [only] = buildBatchItems(doc, { mode: 'projects', files: [projectFile], ownSettings }, reader);
+      const [only] = buildBatchItems(current, { mode: 'projects', files: [projectFile], ownSettings }, reader);
       expect(only.label).toBe('a.mdproj');
       // The project extension has six characters, one more than the stem drops.
       expect(only.slug).toBe('a-mdproj');
@@ -191,9 +191,9 @@ describe('the Many projects items', () => {
       expect(reader).toHaveBeenLastCalledWith(projectFile);
       expect(models).toHaveLength(1);
       expect(scenes[0]).toBe(project.state.scene);
-      expect(renders[0]).toEqual(await renderRequestFor(ownSettings ? project.state.render : doc.render));
+      expect(renders[0]).toEqual(await renderRequestFor(ownSettings ? project.state.render : current.render));
     }
-    expect(await renderRequestFor(project.state.render)).not.toEqual(await renderRequestFor(doc.render));
+    expect(await renderRequestFor(project.state.render)).not.toEqual(await renderRequestFor(current.render));
   });
 
   it('frees the project artwork once the stage no longer shows it', async () => {
@@ -201,7 +201,7 @@ describe('the Many projects items', () => {
     const project = boxProject();
     const reader: ProjectReader = async () => ({ state: project.state, warning: null });
     const [only] = buildBatchItems(
-      documentState('box'),
+      projectState('box'),
       { mode: 'projects', files: [file('a.mdproj')], ownSettings: false },
       reader,
     );
@@ -214,14 +214,14 @@ describe('the Many projects items', () => {
 
   it('frees the project artwork at once when its model cannot be built', async () => {
     stubCanvasDocument();
-    const state = documentState('box');
+    const state = projectState('box');
     // One slot without artwork needs a placeholder, which cannot be drawn without a 2D context.
     const slots = getModel('box').slots.map((s) => s.id);
     const { artwork, spies } = artworkFor('box', slots.slice(1));
     state.artwork = { box: artwork };
     const reader: ProjectReader = async () => ({ state, warning: null });
     const [only] = buildBatchItems(
-      documentState('box'),
+      projectState('box'),
       { mode: 'projects', files: [file('a.mdproj')], ownSettings: false },
       reader,
     );

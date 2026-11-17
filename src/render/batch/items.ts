@@ -11,7 +11,7 @@
 import type * as THREE from 'three';
 import type { RenderSettings } from '../../core/types/render';
 import type { ModelContext, ParamValues } from '../../core/types/model';
-import type { Artwork, ArtworkMap, DocumentState } from '../../core/types/project';
+import type { Artwork, ArtworkMap, ProjectState } from '../../core/types/project';
 import type { SceneSettings, StageAPI } from '../../core/types/scene';
 import { cloneScene } from '../../core/defaults';
 import { UserError } from '../../core/errors';
@@ -42,7 +42,7 @@ export type BatchRequest =
  * Reads a project file for one item, with the warning about what was left out (null when nothing was).
  * The app passes readProjectToRender (src/project/format.ts), which this layer may not import.
  */
-export type ProjectReader = (file: File) => Promise<{ state: DocumentState; warning: string | null }>;
+export type ProjectReader = (file: File) => Promise<{ state: ProjectState; warning: string | null }>;
 
 /** Build a NEW object tree of a model from explicit params / artwork (never from the store). */
 function buildModel(
@@ -86,10 +86,10 @@ function disposeArtworkMap(m: ArtworkMap): void {
 }
 
 /**
- * The items of a batch, from the document state `s` when the batch starts (its render settings and scene
+ * The items of a batch, from the project state `s` when the batch starts (its render settings and scene
  * are copied now) and the user's `request`.
  */
-export function buildBatchItems(s: DocumentState, request: BatchRequest, readProject: ProjectReader): BatchItem[] {
+export function buildBatchItems(s: ProjectState, request: BatchRequest, readProject: ProjectReader): BatchItem[] {
   const settings: RenderSettings = { ...s.render };
   const scene = cloneScene(s.scene);
   switch (request.mode) {
@@ -97,7 +97,7 @@ export function buildBatchItems(s: DocumentState, request: BatchRequest, readPro
       const model = getModel(s.modelId);
       if (!model.slots.some((x) => x.id === request.slotId)) return [];
       const params = completeParams(model, s.params[model.id]);
-      // The document's assets stay owned by the store (alive while the dialog blocks the interface).
+      // The project's assets stay owned by the store (alive while the dialog blocks the interface).
       const baseArtwork: Record<string, Artwork> = { ...(s.artwork[model.id] ?? {}) };
       const slot = request.slotId;
       return request.files.map((file) => ({

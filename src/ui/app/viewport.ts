@@ -5,7 +5,7 @@ import { h } from '../dom';
 import { ICONS } from '../icons';
 import type { AppContext } from '../context';
 import { VIEW_PRESETS } from '../../scene/views';
-import { hasAny } from '../../documents/store';
+import { hasAny } from '../../tabs/store';
 import { isProjectFileName } from '../../project/format';
 import type { BackgroundSettings, CameraSettings } from '../../core/types/scene';
 import { applyCssBackground } from '../../scene/background';

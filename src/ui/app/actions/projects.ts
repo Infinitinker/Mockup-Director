@@ -2,7 +2,7 @@
  * The project actions: a new project, opening project files (each in its own tab, held back while a render runs),
  * saving to the tab's file or to one the user picks, closing with the unsaved-changes question, and switching tabs.
  */
-import { freshDocument } from '../../../documents/tabs';
+import { freshProject } from '../../../tabs';
 import { type SavedFile, saveBlobAs, writeBlob } from '../../../platform/files';
 import { type OpenedProject, pickProjectFiles } from '../../../platform/opened';
 import {
@@ -43,9 +43,9 @@ function reportOpenFailure(e: unknown, fileName?: string): void {
 /** The project actions; project files that arrive during a render open when it ends. */
 export function createProjectActions({
   store,
-  docs,
+  tabs,
   renderBusy,
-}: Pick<ActionContext, 'store' | 'docs' | 'renderBusy'>): ProjectActions {
+}: Pick<ActionContext, 'store' | 'tabs' | 'renderBusy'>): ProjectActions {
   /** Project files that arrived while a render ran; they open when it ends. */
   let waitingFiles: OpenedProject[] = [];
 
@@ -65,12 +65,12 @@ export function createProjectActions({
           const name = projectNameOf(f.name);
           // A render may have started while the file was read: the stage must keep its project.
           if (renderBusy.value) {
-            docs.add(state, { name, path, activate: false });
-          } else if (docs.activeIsPristine()) {
+            tabs.add(state, { name, path, activate: false });
+          } else if (tabs.activeIsPristine()) {
             store.replace(state, 'project');
-            docs.markActiveOpened(name, path);
+            tabs.markActiveOpened(name, path);
           } else {
-            docs.add(state, { name, path });
+            tabs.add(state, { name, path });
           }
           notify.success('Project opened', f.name);
           const warning = projectWarning(report, failed, 'file');
@@ -99,9 +99,9 @@ export function createProjectActions({
     try {
       // Everything is taken from the tab now: other tabs may become active while the save dialog
       // is open (a project opened from the system), and edits may continue while it writes.
-      const tab = docs.tab(tabId);
+      const tab = tabs.tab(tabId);
       if (!tab) return false;
-      docs.activate(tabId);
+      tabs.activate(tabId);
       const revision = store.revision;
       const blob = new Blob([projectFileText(toProjectFile(store.state))], { type: 'application/json' });
       let saved: SavedFile | null;
@@ -113,7 +113,7 @@ export function createProjectActions({
         saved = await saveBlobAs(blob, suggested, [PROJECT_FILE_FILTER]);
       }
       if (!saved) return false;
-      docs.markSaved(tabId, revision, projectNameOf(saved.name), saved.path);
+      tabs.markSaved(tabId, revision, projectNameOf(saved.name), saved.path);
       notify.success('Project saved', saved.name);
       return true;
     } catch (e) {
@@ -128,7 +128,7 @@ export function createProjectActions({
 
     async newProject() {
       if (renderBusy.value) return;
-      docs.add(freshDocument(store.state.modelId));
+      tabs.add(freshProject(store.state.modelId));
     },
 
     async openProject(file?: File) {
@@ -142,17 +142,17 @@ export function createProjectActions({
       }
     },
 
-    saveProject: (tabId = docs.activeId) => save(tabId, false),
+    saveProject: (tabId = tabs.activeId) => save(tabId, false),
 
-    saveProjectAs: () => save(docs.activeId, true),
+    saveProjectAs: () => save(tabs.activeId, true),
 
-    async closeProject(tabId = docs.activeId) {
+    async closeProject(tabId = tabs.activeId) {
       if (renderBusy.value) return;
-      const tab = docs.tab(tabId);
+      const tab = tabs.tab(tabId);
       if (!tab) return;
       if (tab.dirty) {
         // Show the project the question is about.
-        docs.activate(tabId);
+        tabs.activate(tabId);
         const choice = await choiceDialog({
           title: `Save changes to “${tabLabel(tab)}”?`,
           message: 'Your changes will be lost if you do not save them.',
@@ -164,19 +164,19 @@ export function createProjectActions({
           ],
         });
         // The tab may have been closed meanwhile; save exactly this tab, whatever is active now.
-        if (!docs.tab(tabId)) return;
+        if (!tabs.tab(tabId)) return;
         if (choice === 'save') {
           if (!(await actions.saveProject(tabId))) return;
         } else if (choice !== 'discard') {
           return;
         }
       }
-      docs.close(tabId);
+      tabs.close(tabId);
     },
 
     switchProject(step) {
       if (renderBusy.value) return;
-      docs.cycle(step);
+      tabs.cycle(step);
     },
   };
   return actions;

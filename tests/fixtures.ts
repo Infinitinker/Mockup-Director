@@ -1,11 +1,11 @@
-/** Shared test data: document states and image assets that need no browser. */
+/** Shared test data: project states and image assets that need no browser. */
 import type * as THREE from 'three';
 import { vi } from 'vitest';
-import type { Artwork, DocumentState } from '../src/core/types/project';
+import type { Artwork, ProjectState } from '../src/core/types/project';
 import { DEFAULT_RENDER, DEFAULT_SCENE, cloneScene } from '../src/core/defaults';
 
 /** An empty project with the given model. */
-export function documentState(modelId = 'box'): DocumentState {
+export function projectState(modelId = 'box'): ProjectState {
   return { modelId, params: {}, artwork: {}, scene: cloneScene(DEFAULT_SCENE), render: { ...DEFAULT_RENDER } };
 }
 

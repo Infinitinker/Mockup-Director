@@ -29,7 +29,7 @@ import {
   readProjectToRender,
   toProjectFile,
 } from '../../src/project/format';
-import { documentState, fakeImage } from '../fixtures';
+import { projectState, fakeImage } from '../fixtures';
 
 // The real decoder, which fails in Node, unless a test gives it another implementation.
 vi.mock('../../src/core/images', async (importOriginal) => {
@@ -80,7 +80,7 @@ describe('project file names', () => {
 
 describe('toProjectFile', () => {
   it('writes the current version, which the reader opens unchanged and with nothing left out', () => {
-    const state = documentState('box');
+    const state = projectState('box');
     state.params = { box: { width: 120 } };
     const file = toProjectFile(state);
     expect(file.version).toBe(PROJECT_VERSION);
@@ -93,7 +93,7 @@ describe('toProjectFile', () => {
     const laptop = getModel('device-laptop');
     const monitor = getModel('device-monitor');
     const prev = defaultParams(laptop);
-    const state = documentState(monitor.id);
+    const state = projectState(monitor.id);
     state.params = { [laptop.id]: prev, [monitor.id]: inheritedParams(monitor, prev) };
     const { report } = parseProjectFile(JSON.parse(JSON.stringify(toProjectFile(state))));
     expect(report).toEqual({ settings: 0, artwork: 0 });
@@ -146,14 +146,14 @@ describe('checkArtworkFits', () => {
 describe('projectFileText', () => {
   /** A project file of the box with `count` pieces of artwork, each named "a.png" with the data URL `dataUrl`. */
   function withArtwork(count: number, dataUrl: string): ProjectFile {
-    const file = toProjectFile(documentState('box'));
+    const file = toProjectFile(projectState('box'));
     file.artwork = { box: {} };
     for (let i = 0; i < count; i++) file.artwork.box[`slot${i}`] = { name: 'a.png', dataUrl };
     return file;
   }
 
   it('is the project as JSON, which reads back unchanged', () => {
-    const file = toProjectFile(documentState('box'));
+    const file = toProjectFile(projectState('box'));
     file.artwork = { box: { front: { name: 'front.png', dataUrl: PNG }, back: { name: 'back.png', dataUrl: PNG } } };
     const text = projectFileText(file);
     expect(text).toBe(JSON.stringify(file));
@@ -411,7 +411,7 @@ describe('hydrateProject', () => {
       if (name === 'bad.png') throw new UserError('damaged');
       return fakeImage(name).asset;
     });
-    const file = toProjectFile(documentState('box'));
+    const file = toProjectFile(projectState('box'));
     file.artwork = {
       box: { front: { name: 'front.png', dataUrl: PNG }, back: { name: 'bad.png', dataUrl: PNG } },
       'book-paperback': { front: { name: 'cover.png', dataUrl: PNG } },

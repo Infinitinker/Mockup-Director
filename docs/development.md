@@ -78,7 +78,7 @@ The same command then type-checks the command-line tools in `tools/` and `vite.c
 
 Last, it type-checks the end-to-end tests and their WebdriverIO config, which run in Node and drive the app's page, with `tests/e2e/tsconfig.json` (the Node and DOM types, see [End-to-end tests](#end-to-end-tests)). To run only this check: `node node_modules/typescript/bin/tsc -p tests/e2e`.
 
-The unit tests, in `tests/` (their folders mirror `src/` and `tools/`, e.g. `tests/documents/store.test.ts` tests `src/documents/store.ts` and `tests/tools/release.test.ts` tests `tools/release.mjs`). They use [Vitest](https://vitest.dev/) and run in Node without a browser, so they cover code that needs no DOM or WebGL:
+The unit tests, in `tests/` (their folders mirror `src/` and `tools/`, e.g. `tests/tabs/store.test.ts` tests `src/tabs/store.ts` and `tests/tools/release.test.ts` tests `tools/release.mjs`). They use [Vitest](https://vitest.dev/) and run in Node without a browser, so they cover code that needs no DOM or WebGL:
 
 ```bash
 npm test

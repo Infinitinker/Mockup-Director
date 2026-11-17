@@ -1,6 +1,6 @@
 /**
  * The render actions: an image, the turntable animation (which locks the model while its frames render, and
- * stops when the document is replaced), and the batch render, which gets the stage to itself.
+ * stops when the project is replaced), and the batch render, which gets the stage to itself.
  */
 import { DEFAULT_ANIMATION } from '../../../core/defaults';
 import { UserError } from '../../../core/errors';
@@ -31,21 +31,21 @@ export function createRenderActions({
   let animationAbort: AbortController | null = null;
 
   store.subscribe((e) => {
-    // A new / opened / restored document disposes the old document's artwork textures, which the
+    // A new / opened / restored project disposes the old project's artwork textures, which the
     // (locked) model of a running animation render still renders – stop the render before its next
     // frame instead of encoding frames with blank artwork.
-    if (preview.modelLocked && (e.source === 'project' || e.source === 'document')) animationAbort?.abort();
+    if (preview.modelLocked && (e.source === 'project' || e.source === 'tab')) animationAbort?.abort();
   });
 
   /**
    * Exclusive stage access for the batch render (src/render/batch/). The batch never touches the store:
-   * it renders temporary models / scene settings, and end() puts the document back on the stage –
-   * the exact scene settings and camera from the store plus a normal rebuild of the document's model.
+   * it renders temporary models / scene settings, and end() puts the project back on the stage –
+   * the exact scene settings and camera from the store plus a normal rebuild of the project's model.
    */
   const batchHost: BatchHost = {
     begin() {
       if (renderBusy.value || preview.batchActive) return false;
-      // Make sure the stage shows the latest document before it is frozen.
+      // Make sure the stage shows the latest project before it is frozen.
       preview.rebuild.flush();
       preview.applyScene.flush();
       renderBusy.set(true);

@@ -14,13 +14,13 @@ const TOOLBAR = 'header.toolbar';
 /** The last-resort screen of src/main.ts, which replaces everything in #app. */
 const START_FAILED = '#app > [role="alert"]';
 const RECOVERY = '.modal-backdrop form.dialog[role="dialog"]';
-const TAB = '.doctabs .doctab';
+const TAB = '.project-tabs .project-tab';
 const CANVAS = 'main.viewport .stage-host .mockup-director-stage > canvas';
 const NO_WEBGL = 'main.viewport .viewport-error[role="alert"]:not([hidden])';
 const NO_WEBGL_TEXT = 'The 3D preview is not available: WebGL does not work on this computer.';
 const model = (id: string) => `nav.sidebar-left button.gallery-item[data-model="${id}"]`;
 const SAVE = 'header.toolbar button[aria-label^="Save project ("]';
-const ACTIVE_TAB_LABEL = '.doctabs .doctab.active .doctab-label';
+const ACTIVE_TAB_LABEL = '.project-tabs .project-tab.active .project-tab-label';
 /**
  * How long the session restore, which starts after the toolbar appears, gets to open the recovery
  * dialog or restored tabs. With a clean profile it finds nothing at once.

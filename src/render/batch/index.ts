@@ -2,10 +2,10 @@
  * Runs a batch render: renders its items one after another on the stage and packs the images into ONE ZIP file.
  *
  * Correctness rules:
- *  - the batch NEVER touches the store (no undo entries, the document stays unchanged): every item is
+ *  - the batch NEVER touches the store (no undo entries, the project stays unchanged): every item is
  *    rendered from a TEMPORARY model built with the model's build() and temporary scene settings
  *    pushed straight to the stage (see items.ts);
- *  - the host (ui/app/actions/rendering.ts) freezes the document on the stage while the batch runs and
+ *  - the host (ui/app/actions/rendering.ts) freezes the project on the stage while the batch runs and
  *    restores the exact previous model, scene settings and camera afterwards (BatchHost.end() in a
  *    finally block);
  *  - temporary artwork textures / models are disposed once the stage no longer shows them;
@@ -26,7 +26,7 @@ export interface BatchHost {
    * deferred) and mark the render as busy. Returns false when another render is running.
    */
   begin(): boolean;
-  /** Restore the document's model, scene settings and camera on the stage and clear the busy state. */
+  /** Restore the project's model, scene settings and camera on the stage and clear the busy state. */
   end(): void;
 }
 

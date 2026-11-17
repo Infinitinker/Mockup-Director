@@ -7,7 +7,7 @@
  * it. The close buttons are for the mouse only and hidden from assistive technology, so the tab list
  * holds nothing but tabs.
  */
-import type { Documents, TabInfo } from '../../documents/tabs';
+import type { Tabs, TabInfo } from '../../tabs';
 import { h, clear, shortcutLabel, type Signal } from '../dom';
 import { isMac } from '../../platform/system';
 import { ICONS } from '../icons';
@@ -26,15 +26,15 @@ export function tabLabel(tab: TabInfo): string {
   return tab.untitledNumber > 1 ? `Untitled ${tab.untitledNumber}` : 'Untitled';
 }
 
-export function createTabBar(docs: Documents, opts: TabBarOptions): { el: HTMLElement } {
-  const list = h('div', { class: 'doctabs-list', attrs: { role: 'tablist', 'aria-orientation': 'horizontal' } });
+export function createTabBar(tabs: Tabs, opts: TabBarOptions): { el: HTMLElement } {
+  const list = h('div', { class: 'project-tabs-list', attrs: { role: 'tablist', 'aria-orientation': 'horizontal' } });
   const newBtn = h('button', {
-    class: 'doctabs-new',
+    class: 'project-tabs-new',
     html: ICONS.plus,
     attrs: { type: 'button' },
     on: { click: () => opts.onNew() },
   });
-  const el = h('div', { class: 'doctabs' }, list, newBtn);
+  const el = h('div', { class: 'project-tabs' }, list, newBtn);
 
   /** Tab button by tab id, from the last refresh. */
   let tabEls = new Map<string, HTMLButtonElement>();
@@ -71,7 +71,7 @@ export function createTabBar(docs: Documents, opts: TabBarOptions): { el: HTMLEl
     const button = h(
       'button',
       {
-        class: 'doctab-main',
+        class: 'project-tab-main',
         title: name,
         attrs: {
           type: 'button',
@@ -90,10 +90,10 @@ export function createTabBar(docs: Documents, opts: TabBarOptions): { el: HTMLEl
           keydown: (e) => onTabKey(e, tab, ids),
         },
       },
-      h('span', { class: 'doctab-label', text: label }),
+      h('span', { class: 'project-tab-label', text: label }),
     );
     const close = h('button', {
-      class: 'doctab-close',
+      class: 'project-tab-close',
       html: ICONS.close,
       label: 'Close tab',
       // Only the active tab closes with the shortcut.
@@ -104,7 +104,7 @@ export function createTabBar(docs: Documents, opts: TabBarOptions): { el: HTMLEl
     const item = h(
       'div',
       {
-        class: `doctab${tab.active ? ' active' : ''}${tab.dirty ? ' dirty' : ''}`,
+        class: `project-tab${tab.active ? ' active' : ''}${tab.dirty ? ' dirty' : ''}`,
         attrs: { role: 'presentation', 'data-tab': tab.id },
         on: {
           mousedown: (e) => {
@@ -124,8 +124,8 @@ export function createTabBar(docs: Documents, opts: TabBarOptions): { el: HTMLEl
       button,
       h(
         'span',
-        { class: 'doctab-end', attrs: { 'aria-hidden': 'true' } },
-        h('span', { class: 'doctab-dirty', text: '•' }),
+        { class: 'project-tab-end', attrs: { 'aria-hidden': 'true' } },
+        h('span', { class: 'project-tab-dirty', text: '•' }),
         close,
       ),
     );
@@ -135,7 +135,7 @@ export function createTabBar(docs: Documents, opts: TabBarOptions): { el: HTMLEl
 
   /** Scrolls the strip (and only the strip) so the active tab is fully visible. */
   const revealActive = () => {
-    const item = tabEls.get(docs.activeId)?.parentElement;
+    const item = tabEls.get(tabs.activeId)?.parentElement;
     if (!item) return;
     // A little room on both sides keeps the focus ring visible.
     const left = item.offsetLeft - 4;
@@ -147,19 +147,19 @@ export function createTabBar(docs: Documents, opts: TabBarOptions): { el: HTMLEl
   const refresh = () => {
     const busy = opts.busy.value;
     const focusedId = [...tabEls].find(([, b]) => b === document.activeElement)?.[0];
-    const tabs = docs.tabs();
-    const ids = tabs.map((tb) => tb.id);
+    const shown = tabs.list();
+    const ids = shown.map((tb) => tb.id);
     tabEls = new Map();
     clear(list);
     list.setAttribute('aria-label', 'Open projects');
-    for (const tab of tabs) list.appendChild(tabItem(tab, ids, busy));
+    for (const tab of shown) list.appendChild(tabItem(tab, ids, busy));
     el.classList.toggle('busy', busy);
     newBtn.disabled = busy;
     newBtn.title = `New tab (${shortcutLabel('T')})`;
     newBtn.setAttribute('aria-label', 'New tab');
     // Keep the keyboard focus in the strip across refreshes: on the same tab, or on the active
     // one when the focused tab was closed.
-    if (focusedId) focusTab(tabEls.has(focusedId) ? focusedId : docs.activeId);
+    if (focusedId) focusTab(tabEls.has(focusedId) ? focusedId : tabs.activeId);
     revealActive();
   };
 
@@ -177,7 +177,7 @@ export function createTabBar(docs: Documents, opts: TabBarOptions): { el: HTMLEl
   // The strip can be narrower than the active tab's position once the window shrinks.
   window.addEventListener('resize', revealActive);
 
-  docs.subscribe(refresh);
+  tabs.subscribe(refresh);
   opts.busy.subscribe(refresh);
   refresh();
   return { el };

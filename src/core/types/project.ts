@@ -19,8 +19,8 @@ export interface Artwork {
 /** modelId -> slotId -> artwork */
 export type ArtworkMap = Record<string, Record<string, Artwork>>;
 
-/** The state of one document (an open project). */
-export interface DocumentState {
+/** The state of one open project. */
+export interface ProjectState {
   modelId: string;
   /** modelId -> param values (may be partial – always complete with defaults before use) */
   params: Record<string, ParamValues>;

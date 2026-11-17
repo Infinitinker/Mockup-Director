@@ -4,8 +4,8 @@
  */
 import type { StageAPI } from '../core/types/scene';
 import type { Coalescer, Signal } from './dom';
-import type { Store } from '../documents/store';
-import type { Documents } from '../documents/tabs';
+import type { Store } from '../tabs/store';
+import type { Tabs } from '../tabs';
 import type { AnimationProgress } from '../render/animation';
 
 export type TabId = 'artwork' | 'model' | 'scene' | 'render' | 'looks';
@@ -66,9 +66,9 @@ export interface AppContext {
 export interface Preview {
   /** The stage, or the stand-in that refuses to render when WebGL does not work. */
   readonly stage: StageAPI;
-  /** Rebuilds the active document's model; while the model is locked, the rebuild waits. */
+  /** Rebuilds the active project's model; while the model is locked, the rebuild waits. */
   readonly rebuild: Coalescer;
-  /** Applies the document's scene settings; skipped while a batch render drives the stage. */
+  /** Applies the project's scene settings; skipped while a batch render drives the stage. */
   readonly applyScene: Coalescer;
   /** True while an animation or a batch render renders from the stage. */
   readonly modelLocked: boolean;
@@ -80,7 +80,7 @@ export interface Preview {
   unlockModel(): void;
   /** Hands the stage to a batch render: the model is locked and the scene settings are not applied. */
   beginBatch(): void;
-  /** Puts the document back on the stage after a batch render: its scene settings and a rebuild of its model. */
+  /** Puts the project back on the stage after a batch render: its scene settings and a rebuild of its model. */
   endBatch(): void;
   /** Keeps the renderer sized to the host. */
   followSize(): void;
@@ -91,6 +91,6 @@ export interface Preview {
  * they flush and hold. Each action module takes only the parts it names.
  */
 export interface ActionContext extends Omit<AppContext, 'actions'> {
-  docs: Documents;
+  tabs: Tabs;
   preview: Preview;
 }

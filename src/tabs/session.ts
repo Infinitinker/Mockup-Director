@@ -4,7 +4,7 @@
  * records to write and delete; the records themselves are built and read in ./sessionRecords.
  */
 import type { ProjectFile } from '../core/types/project';
-import type { TabSnapshot } from './tabs';
+import type { TabSnapshot } from './index';
 import { toProjectFile } from '../project/format';
 import { buildIndex, type IndexRecord, type IndexTab } from './sessionRecords';
 

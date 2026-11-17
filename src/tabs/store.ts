@@ -9,20 +9,20 @@
  * records ONE snapshot of the state before the burst. Artwork is shared by reference between
  * snapshots; an artwork is disposed only when neither the state nor any snapshot references it.
  *
- * Documents: every open project (a tab) is a StoreDocument – its state, its undo history and the
+ * Tabs: every open project (a tab) is an OpenProject – its state, its undo history and the
  * artwork it owns. The store works on one at a time; swap() puts another one in its place, and the
- * listeners see that as a change of everything (source 'document'). A document's `revision` changes
+ * listeners see that as a change of everything (source 'tab'). A project's `revision` changes
  * with every edit and comes back with undo, so "changed since saved" is a revision comparison.
  */
 import type { RenderSettings } from '../core/types/render';
 import type { ParamValues } from '../core/types/model';
-import type { Artwork, ArtworkMap, DocumentState } from '../core/types/project';
+import type { Artwork, ArtworkMap, ProjectState } from '../core/types/project';
 import type { SceneSettings } from '../core/types/scene';
 import { disposeArtworks } from '../core/images';
 import { log } from '../platform/log';
 
 type ChangeKind = 'model' | 'params' | 'artwork' | 'scene' | 'camera' | 'render';
-type ChangeSource = 'ui' | 'stage' | 'history' | 'project' | 'init' | 'document';
+type ChangeSource = 'ui' | 'stage' | 'history' | 'project' | 'init' | 'tab';
 
 export interface ChangeEvent {
   kinds: ReadonlySet<ChangeKind>;
@@ -43,15 +43,15 @@ interface Snapshot {
 }
 
 /** One open project, as the store holds it: state, undo history and owned artwork. */
-export interface StoreDocument {
-  readonly state: DocumentState;
+export interface OpenProject {
+  readonly state: ProjectState;
   readonly revision: number;
   readonly undoStack: Snapshot[];
   readonly redoStack: Snapshot[];
   readonly tracked: Set<Artwork>;
 }
 
-/** Revisions are unique across all documents, so two different states never share one. */
+/** Revisions are unique across all open projects, so two different states never share one. */
 let lastRevision = 0;
 const nextRevision = () => ++lastRevision;
 
@@ -84,7 +84,7 @@ function sameArtwork(a: ArtworkMap, b: ArtworkMap): boolean {
 }
 
 export class Store {
-  private s: DocumentState;
+  private s: ProjectState;
   private listeners = new Set<(e: ChangeEvent) => void>();
   private historyListeners = new Set<() => void>();
   private undoStack: Snapshot[] = [];
@@ -94,36 +94,36 @@ export class Store {
   private tracked = new Set<Artwork>();
   private rev = nextRevision();
 
-  constructor(initial: DocumentState) {
+  constructor(initial: ProjectState) {
     this.s = initial;
     this.track();
   }
 
-  /** A new document holding `state` (its artwork becomes owned by it), ready for swap(). */
-  static createDocument(state: DocumentState): StoreDocument {
+  /** A new open project holding `state` (its artwork becomes owned by it), ready for swap(). */
+  static createOpenProject(state: ProjectState): OpenProject {
     const tracked = new Set<Artwork>();
     collectArtwork(state.artwork, tracked);
     return { state, revision: nextRevision(), undoStack: [], redoStack: [], tracked };
   }
 
-  /** Frees a document that was swapped out and will not come back (its tab was closed). */
-  static disposeDocument(doc: StoreDocument): void {
-    disposeArtworks(doc.tracked);
-    doc.tracked.clear();
+  /** Frees an open project that was swapped out and will not come back (its tab was closed). */
+  static disposeOpenProject(open: OpenProject): void {
+    disposeArtworks(open.tracked);
+    open.tracked.clear();
   }
 
-  /** Changes with every edit of the current document; undo brings back the earlier value. */
+  /** Changes with every edit of the current project; undo brings back the earlier value. */
   get revision(): number {
     return this.rev;
   }
 
   /**
-   * Puts `next` in place of the current document and returns the current one (state, history and
+   * Puts `next` in place of the current project and returns the current one (state, history and
    * artwork move with it, nothing is disposed). Listeners get a change of everything.
    */
-  swap(next: StoreDocument): StoreDocument {
+  swap(next: OpenProject): OpenProject {
     this.endBurst();
-    const out: StoreDocument = {
+    const out: OpenProject = {
       state: { ...this.s },
       revision: this.rev,
       undoStack: this.undoStack,
@@ -136,12 +136,12 @@ export class Store {
     this.redoStack = next.redoStack;
     this.tracked = next.tracked;
     this.emitHistory();
-    this.emit(new Set<ChangeKind>(ALL_KINDS), 'document');
+    this.emit(new Set<ChangeKind>(ALL_KINDS), 'tab');
     return out;
   }
 
   /** Current state. Treat as read-only – mutate only inside update(). */
-  get state(): DocumentState {
+  get state(): ProjectState {
     return this.s;
   }
 
@@ -155,7 +155,7 @@ export class Store {
     return () => this.historyListeners.delete(fn);
   }
 
-  update(kinds: ChangeKind[], mutate: (s: DocumentState) => void, opts: UpdateOptions = {}): void {
+  update(kinds: ChangeKind[], mutate: (s: ProjectState) => void, opts: UpdateOptions = {}): void {
     const source = opts.source ?? 'ui';
     this.checkpoint();
     mutate(this.s);
@@ -164,8 +164,8 @@ export class Store {
     this.emit(new Set(kinds), source);
   }
 
-  /** Replace the whole document (new / open project / restore). Clears the undo history. */
-  replace(next: DocumentState, source: ChangeSource = 'project'): void {
+  /** Replace the whole project (new / open project / restore). Clears the undo history. */
+  replace(next: ProjectState, source: ChangeSource = 'project'): void {
     this.endBurst();
     this.undoStack = [];
     this.redoStack = [];

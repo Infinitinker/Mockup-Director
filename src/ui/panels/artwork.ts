@@ -10,7 +10,7 @@ import { h } from '../dom';
 import { ICONS } from '../icons';
 import { completeParams } from '../../models/params';
 import { aspectMismatch, expectedAspects } from '../../models/slots';
-import { hasAny } from '../../documents/store';
+import { hasAny } from '../../tabs/store';
 import { log } from '../../platform/log';
 
 /** Small cached thumbnails (data URLs of a downscaled copy) so refreshes don't decode huge images. */

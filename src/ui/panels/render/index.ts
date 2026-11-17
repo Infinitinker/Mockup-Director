@@ -7,7 +7,7 @@
  *    and a progress indicator with Cancel while the animation is rendered; see animation.ts.
  */
 import type { AnimationFormat } from '../../../core/types/render';
-import { hasAny } from '../../../documents/store';
+import { hasAny } from '../../../tabs/store';
 import { safeStorage } from '../../../platform/storage';
 import type { AppContext } from '../../context';
 import type { AddControl, Control } from '../../controls';

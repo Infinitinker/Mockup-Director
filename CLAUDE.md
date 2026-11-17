@@ -41,7 +41,7 @@ Code written before these rules is being brought in line with them, stage by sta
 - Commits follow Conventional Commits. The types `build`, `ci` and `docs` take no scope; the others name the part they change, from the list below, and leave the scope out when the change spans more than one part.
 <!-- shared-end -->
 
-- Commit scopes: `core`, `documents`, `render`, `models`, `platform`, `project`, `scene`, `styles`, `ui`, `shell`, `release`, as in `feat(models): add a vinyl sleeve`. `shell` is the Rust side in `src-tauri/`.
+- Commit scopes: `core`, `tabs`, `render`, `models`, `platform`, `project`, `scene`, `styles`, `ui`, `shell`, `release`, as in `feat(models): add a vinyl sleeve`. `shell` is the Rust side in `src-tauri/`.
 
 ## Open source
 
@@ -72,7 +72,7 @@ The goal is clean code, modularity, portability, and that anyone can make a conv
 ### Modularity
 - A model is a `ModelDefinition` in `src/models/`, listed in `src/models/registry.ts`; adding one must not need interface code. See `docs/models.md`.
 - A model, panel or subsystem is one module until it needs several files, then a folder. Never put a file next to a folder of the same name. A folder that grows past about a dozen modules is split into subfolders by role. See "How the folders are organized" in `docs/architecture.md`.
-- Imports run one way: `core` ← `models` and `scene` ← `render` ← `project` ← `documents` ← `ui`; `models` and `scene` never import each other. Only `ui` and the entry point `main.ts` use `platform`, except the log (`platform/log.ts`), which every module may use; `platform` itself imports only `core`. `tests/layout.test.ts` checks this.
+- Imports run one way: `core` ← `models` and `scene` ← `render` ← `project` ← `tabs` ← `ui`; `models` and `scene` never import each other. Only `ui` and the entry point `main.ts` use `platform`, except the log (`platform/log.ts`), which every module may use; `platform` itself imports only `core`. `tests/layout.test.ts` checks this.
 - Logic lives in TypeScript. The Rust shell only does what the web engine cannot: native dialogs, atomic file writes, a single running app, files the system opens with the app, closing the window, the log, and the web engine's settings that must be made before it starts (its data folder, WebKitGTK's renderer on Linux).
 
 ### Portability
