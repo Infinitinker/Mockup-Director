@@ -41,7 +41,7 @@ export interface SetupHost {
 const MODE_HINT: Record<BatchMode, string> = {
   artwork:
     'Every image file goes into the chosen slot of the current model and becomes a mockup of its own. The other slots, the model settings and the scene stay as they are.',
-  views: 'Exports one image of the current project for each view you choose.',
+  views: 'Renders one image of the current project for each view you choose.',
   projects: 'Every project file (.mdproj) is rendered with its own model, artwork and scene.',
 };
 
@@ -211,28 +211,28 @@ export function createSetup(d: SetupHost): { refresh(): void } {
         'label',
         { class: 'check-row batch-own', attrs: { for: id } },
         own,
-        h('span', { text: 'Use each project’s export settings' }),
+        h('span', { text: 'Use each project’s render settings' }),
       ),
     ];
   };
 
   const outputSummary = h('p', { class: 'batch-output-text' });
-  let startBtn: HTMLButtonElement | null = null;
+  let renderBtn: HTMLButtonElement | null = null;
 
   /** Refresh the parts of the setup phase that depend on the selection. */
   const syncSetup = () => {
     const n = itemCount();
     const settings =
       choice.mode === 'projects' && selection.ownSettings
-        ? 'each project’s export settings'
+        ? 'each project’s render settings'
         : settingsSummary(ctx.store.state.render);
     outputSummary.textContent = `Images: ${n} · ${settings} → one ZIP file`;
-    if (startBtn) startBtn.disabled = n === 0;
+    if (renderBtn) renderBtn.disabled = n === 0;
   };
 
   const refresh = () => {
     const modeCtl = segmentedControl<BatchMode>({
-      ariaLabel: 'Batch export mode',
+      ariaLabel: 'Batch mode',
       compact: true,
       options: [
         {
@@ -269,10 +269,10 @@ export function createSetup(d: SetupHost): { refresh(): void } {
       h('div', { class: 'batch-body' }, ...body),
       h('div', { class: 'batch-output' }, h('div', { class: 'ctl-label', text: 'Output' }), outputSummary),
     );
-    startBtn = textButton('Start', 'btn-primary', () => d.start());
+    renderBtn = textButton('Render', 'btn-primary', () => d.start());
     actions.replaceChildren(
       textButton('Close', '', () => d.close()),
-      startBtn,
+      renderBtn,
     );
     syncSetup();
   };

@@ -47,7 +47,7 @@ export interface Look {
   scene: Omit<SceneSettings, 'camera'> & { camera?: CameraSettings };
 }
 
-/** The looks file (exported and imported as JSON) and the stored looks: both have this shape. */
+/** The looks file (saved to and loaded from a file as JSON) and the stored looks: both have this shape. */
 export interface LooksFile {
   app: 'mockup-director';
   kind: 'looks';

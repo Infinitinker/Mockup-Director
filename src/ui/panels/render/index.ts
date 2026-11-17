@@ -1,9 +1,9 @@
 /**
  * The Render tab with its two render types:
  *  - Image: output size, margin, sizing mode, format, quality and background (the toolbar's
- *    Export button always exports this image) plus "Batch export…", which opens the batch
- *    export dialog (src/ui/dialogs/batch/: many mockups with these settings → one ZIP); see image.ts;
- *  - Animation: turntable motion, size, GIF / WebP / MP4 options, its own Export button
+ *    Render button always renders this image) plus "Batch render…", which opens the batch
+ *    dialog (src/ui/dialogs/batch/: many mockups with these settings → one ZIP); see image.ts;
+ *  - Animation: turntable motion, size, GIF / WebP / MP4 options, its own Render button
  *    and a progress indicator with Cancel while the animation is rendered; see animation.ts.
  */
 import type { AnimationFormat } from '../../../core/types/render';
@@ -52,7 +52,7 @@ export function createRenderPanel(ctx: AppContext): { el: HTMLElement } {
     };
 
     const typeCtl = segmentedControl<RenderType>({
-      ariaLabel: 'Export type',
+      ariaLabel: 'Render type',
       compact: true,
       options: [
         { value: 'image', label: 'Image', icon: ICONS.image },
@@ -91,14 +91,14 @@ export function createRenderPanel(ctx: AppContext): { el: HTMLElement } {
       imageBtn.disabled = busy;
       imageBtn.classList.toggle('busy', busy && !animating);
       const text = imageBtn.querySelector('.btn-text');
-      if (text) text.textContent = busy && !animating ? 'Exporting…' : 'Export image…';
+      if (text) text.textContent = busy && !animating ? 'Rendering…' : 'Render image…';
     }
     if (batchBtn) batchBtn.disabled = busy;
     if (animBtn) {
       animBtn.disabled = busy;
       animBtn.classList.toggle('busy', animating);
       const text = animBtn.querySelector('.btn-text');
-      if (text) text.textContent = animating ? 'Exporting…' : 'Export animation…';
+      if (text) text.textContent = animating ? 'Rendering…' : 'Render animation…';
     }
   };
 

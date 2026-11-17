@@ -388,7 +388,7 @@ export function createStage(container: HTMLElement): StageAPI {
       const outCtx = out.getContext('2d');
       if (!outCtx) {
         throw new UserError(
-          'The image could not be rendered: there may not be enough graphics memory. Reduce the export size.',
+          'The image could not be rendered: there may not be enough graphics memory. Choose a smaller size.',
         );
       }
       if (!o.transparent) paintBackground(outCtx, W, H, settings.background);
@@ -403,7 +403,7 @@ export function createStage(container: HTMLElement): StageAPI {
         target.width = RW;
         target.height = RH;
         const targetCtx = target.getContext('2d');
-        if (!targetCtx) throw new UserError('Not enough memory for an image this large. Reduce the export size.');
+        if (!targetCtx) throw new UserError('Not enough memory for an image this large. Choose a smaller size.');
         ctx = targetCtx;
       }
       const prevRatio = renderer.getPixelRatio();

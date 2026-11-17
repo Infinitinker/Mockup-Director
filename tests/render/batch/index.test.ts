@@ -15,7 +15,7 @@ import { fakeStage } from './fakeStage';
 
 const bytes = (text: string) => new TextEncoder().encode(text);
 
-/** An item that renders `text` as a still in `format`. */
+/** An item that renders `text` as an image in `format`. */
 function item(label: string, slug: string, text = label, format: ImageFormat = 'png'): BatchItem {
   return { label, slug, render: async () => ({ blob: new Blob([bytes(text)]), format }) };
 }

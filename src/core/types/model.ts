@@ -102,7 +102,7 @@ export interface ImageSlotDef {
    */
   fitsArtwork?: boolean;
   /**
-   * Print template description – used to generate a downloadable PNG template.
+   * Print template description – used to render a PNG template.
    * May be a function of the model's current params (e.g. box dimensions).
    */
   template?: PrintTemplate | ((params: ParamValues) => PrintTemplate);

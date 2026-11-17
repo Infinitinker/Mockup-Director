@@ -32,7 +32,7 @@ export function createRenderActions({
 
   store.subscribe((e) => {
     // A new / opened / restored document disposes the old document's artwork textures, which the
-    // (locked) model of a running animation render still renders – stop the export before its next
+    // (locked) model of a running animation render still renders – stop the render before its next
     // frame instead of encoding frames with blank artwork.
     if (preview.modelLocked && (e.source === 'project' || e.source === 'document')) animationAbort?.abort();
   });
@@ -74,13 +74,13 @@ export function createRenderActions({
         if (settings.format === 'webp' && !supportsWebpEncoding()) settings.format = 'png';
         const blob = await renderImage(stage, settings, { ...s.scene.background });
         if (!blob || blob.size === 0)
-          throw new UserError('The rendered image is empty. Export it again, or reduce the export size.');
+          throw new UserError('The rendered image is empty. Render it again, or choose a smaller size.');
         const name = suggestFileName(s.modelId, settings.format);
         const saved = await saveBlob(blob, name, [imageFileFilter(settings.format)]);
-        if (saved) notify.success('Saved', saved);
+        if (saved) notify.success('Image rendered', saved);
       } catch (e) {
-        logShownError('Export failed', e);
-        notify.error('Export failed', errorMessage(e));
+        logShownError('The image could not be rendered', e);
+        notify.error('The image could not be rendered', errorMessage(e));
       } finally {
         renderBusy.set(false);
       }
@@ -114,13 +114,13 @@ export function createRenderActions({
         animationProgress.set(null);
         const name = animationFileName(modelId, result.format);
         const saved = await saveBlob(result.blob, name, [animationFileFilter(result.format)]);
-        if (saved) notify.success('Saved', saved);
+        if (saved) notify.success('Animation rendered', saved);
       } catch (e) {
         if (isAnimationCanceled(e)) {
-          notify.info('Animation export canceled');
+          notify.info('Animation rendering canceled');
         } else {
-          logShownError('Animation export failed', e);
-          notify.error('Animation export failed', errorMessage(e));
+          logShownError('The animation could not be rendered', e);
+          notify.error('The animation could not be rendered', errorMessage(e));
         }
       } finally {
         animationAbort = null;
@@ -135,7 +135,7 @@ export function createRenderActions({
 
     openBatchRender() {
       if (renderBusy.value) {
-        notify.warning('Another export is running. Wait for it to finish.');
+        notify.warning('Another render is running. Wait for it to finish.');
         return;
       }
       openBatchDialog({ store, stage }, batchHost);

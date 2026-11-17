@@ -83,7 +83,7 @@ function expectSameFit(a: FitResult, b: FitResult): void {
 }
 
 describe('turntableFit', () => {
-  it('fits the base points like a still with one frame and no shadow', () => {
+  it('fits the base points like an image, one frame and no shadow', () => {
     const snap = snapshot();
     const fit = turntableFit(BASE_POINTS, [0], snap, INFO, ASPECT, false);
     expectSameFit(fit, fitCamera(BASE_POINTS, INFO.pivot, snap.camera, ASPECT, SLACK));

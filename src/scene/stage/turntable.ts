@@ -215,7 +215,7 @@ export function startAnimation(host: TurntableHost, o: AnimationFramingOptions):
       if (ended) throw new Error('The animation session has ended.');
       if (host.isDisposed() || host.isContextLost() || host.model() !== startModel) {
         throw new UserError(
-          'The model changed or the 3D preview was reset while the animation was being rendered. Export the animation again.',
+          'The model changed or the 3D preview was reset while the animation was being rendered. Render the animation again.',
         );
       }
       const i = THREE.MathUtils.clamp(Math.round(finite(index, 0)), 0, angles.length - 1);

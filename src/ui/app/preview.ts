@@ -32,7 +32,7 @@ function createNullStage(): StageAPI {
     },
     renderToCanvas() {
       throw new UserError(
-        'Export needs the 3D preview, but WebGL does not work on this computer. Update the graphics drivers, then restart Mockup Director.',
+        'Rendering needs the 3D preview, but WebGL does not work on this computer. Update the graphics drivers, then restart Mockup Director.',
       );
     },
     resize() {},

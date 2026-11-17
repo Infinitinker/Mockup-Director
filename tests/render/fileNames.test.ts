@@ -27,7 +27,7 @@ describe('slugify', () => {
 });
 
 describe('suggestFileName', () => {
-  it('names a still image after the model and the local time', () => {
+  it('names an image after the model and the local time', () => {
     expect(suggestFileName('dvd-case', 'png', afternoon)).toBe('mockup-director-dvd-case-2026-11-04-1530.png');
     expect(suggestFileName('dvd-case', 'jpeg', morning)).toBe('mockup-director-dvd-case-2026-01-05-0703.jpg');
     expect(suggestFileName('dvd-case', 'webp', afternoon)).toBe('mockup-director-dvd-case-2026-11-04-1530.webp');

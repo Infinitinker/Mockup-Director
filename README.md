@@ -17,7 +17,7 @@
   <img src="https://img.shields.io/badge/works-offline-2ea44f" alt="Works offline">
 </p>
 
-Mockup Director turns flat artwork into a picture of the finished product: drop your design on a box, a DVD case, a book cover, a business card or a laptop screen, set the light, and export a photorealistic image, a turning animation, or a whole series at once. It is free and open source, runs on Windows, macOS and Linux, and works offline.
+Mockup Director turns flat artwork into a picture of the finished product: drop your design on a box, a DVD case, a book cover, a business card or a laptop screen, set the light, and render a photorealistic image, a turning animation, or a whole series at once. It is free and open source, runs on Windows, macOS and Linux, and works offline.
 
 <p align="center">
   <a href="https://github.com/Infinitinker/Mockup-Director/releases/latest"><b>⬇️ Download Mockup Director for Windows, macOS and Linux</b></a>
@@ -28,9 +28,9 @@ Mockup Director turns flat artwork into a picture of the finished product: drop 
 - 📦 **Shows your artwork on 28 models**: boxes, disc cases and discs, books and notebooks, print and devices, each sized in real millimeters. See [Models](#models).
 - 📐 **Gives you print templates**: a 300 dpi PNG for each side of a printed model, with the exact size, bleed and guide lines, to design your artwork on.
 - 💡 **Lights the scene like a studio**: light presets, a soft shadow, a reflection on the floor, and a transparent, solid or gradient background.
-- 🖼️ **Exports images up to 4000 × 4000 px**: PNG with transparency, JPEG or WebP, ready for a shop, a website or a print proof.
+- 🖼️ **Renders images up to 4000 × 4000 px**: PNG with transparency, JPEG or WebP, ready for a shop, a website or a print proof.
 - 🎞️ **Makes animations**: the product turning a full 360° or swinging back and forth, as GIF, animated WebP or MP4.
-- 🗂️ **Exports in batches**: many images, views or projects in one ZIP file.
+- 🗂️ **Renders in batches**: many images, views or projects in one ZIP file.
 - 🔒 **Stays on your computer**: no account, no upload, no tracking. Your projects and artwork never leave your computer.
 
 ## Getting started
@@ -39,7 +39,7 @@ Mockup Director turns flat artwork into a picture of the finished product: drop 
 2. **Pick a model** in the gallery on the left.
 3. **Add your artwork** in the **Artwork** tab: drop image files on a card or on the preview.
 4. **Shape the model** in the **Model** tab and **set the scene** in the **Scene** tab.
-5. **Export** in the **Export** tab: an image, an animation or a batch.
+5. **Render** in the **Render** tab: an image, an animation or a batch.
 
 Drag in the preview to turn the camera, Shift-drag to pan, scroll or pinch to zoom, and double-click to reset the view.
 
@@ -130,28 +130,28 @@ To make sure a download is complete and unchanged, check it as the answer “How
 
 Each side of a model has its own card in the **Artwork** tab: drop an image file on it or on the preview, or choose one from disk. PNG, JPEG, WebP, GIF, SVG and AVIF are supported. A file can have up to 100 MB and 100 megapixels, enough for an A1 poster at 300 dpi. When the artwork's proportions don't match its side, the card warns you and the model shows the artwork's center, cropped to fit, never stretched; screens follow their **Artwork fit** setting.
 
-Print models (boxes, cases, discs, books and print) have a **Template…** button on the card of each side. It saves a 300 dpi PNG with the exact size, bleed and guide lines. Design your artwork on it and it fits the model exactly. Phones and tablets get a template of the screen without bleed; laptops, monitors, screenshots and browser windows have none.
+Print models (boxes, cases, discs, books and print) have a **Template…** button on the card of each side. It renders a 300 dpi PNG with the exact size, bleed and guide lines. Design your artwork on it and it fits the model exactly. Phones and tablets get a template of the screen without bleed; laptops, monitors, screenshots and browser windows have none.
 
 ## The scene and looks
 
 The **Scene** tab sets the camera (perspective or orthographic), a light preset with its direction and color, a soft shadow, a reflection on the floor, and the background: transparent, a solid color or a gradient. The buttons at the bottom of the preview, or the keys 1–6, show the model from the front, 3/4 left, 3/4 right, the side, the top and the back.
 
-The **Looks** tab has a few built-in looks (named scene settings: light, shadow, reflection, background, optionally the camera) and saves your own, to use them again in other projects. Your looks can be exported to a file and imported on another computer.
+The **Looks** tab has a few built-in looks (named scene settings: light, shadow, reflection, background, optionally the camera) and saves your own, to use them again in other projects. **Save to file…** writes your looks to a file, and **Load from file…** adds them on another computer.
 
-## Exporting
+## Rendering
 
-The **Export** tab makes:
+The **Render** tab makes:
 
 - **an image:** PNG (with transparency), JPEG or WebP, up to 4000 × 4000 px, square or in another aspect ratio (4:5, 3:2, 16:9, 9:16 or your own), with a margin. PNG and JPEG also store the print resolution (DPI) in the file.
 - **an animation:** the product turning a full 360° or swinging back and forth, as a GIF, animated WebP or MP4 (H.264), 1–20 seconds long. It starts from the current view and keeps the light, shadow and reflection, with one fixed framing so nothing is cropped. You can follow the progress and cancel.
 - **a batch:** many mockups in one ZIP file: many images in one side of a model, several views of the current project, or many project files at once.
 
-Some formats depend on your system's web engine: WebP export is available where the engine can encode WebP (Windows), and MP4 needs WebCodecs (Windows, or macOS 13.3 and later; on Linux it depends on the WebKitGTK version). Formats your system cannot make are shown grayed out, with a note explaining why.
+Some formats depend on your system's web engine: WebP images can be rendered where the engine can encode WebP (Windows), and MP4 needs WebCodecs (Windows, or macOS 13.3 and later; on Linux it depends on the WebKitGTK version). Formats your system cannot make are shown grayed out, with a note explaining why.
 
 ## Projects and tabs
 
-- **Projects** are saved as `.mdproj` files, which hold the model, your artwork, the scene and the export settings. **Save** writes the project to its file; a new project asks where to save it the first time. **Save as…** saves it to a new file, which **Save** then writes to. A project can hold up to 400 MB, counting the artwork of every model you used in it (artwork carried over when you switch models counts again); a file that would make it larger is refused, and artwork is not carried over to another model when it would, so remove artwork or use smaller files. Double-click one to open it in Mockup Director (the installer and the Linux packages register the file type; with the AppImage, use the app's **Open…** button).
-- **Tabs:** every open project is a tab above the 3D preview, with its own undo history. **New** opens a new tab; **Open…** opens each project in its own tab, taking the place of an untouched new tab. A project you double-click while the app is open arrives as a new tab in the same window (during an export, it opens when the export ends). A • marks a tab with unsaved changes; closing it asks whether to save them.
+- **Projects** are saved as `.mdproj` files, which hold the model, your artwork, the scene and the render settings. **Save** writes the project to its file; a new project asks where to save it the first time. **Save as…** saves it to a new file, which **Save** then writes to. A project can hold up to 400 MB, counting the artwork of every model you used in it (artwork carried over when you switch models counts again); a file that would make it larger is refused, and artwork is not carried over to another model when it would, so remove artwork or use smaller files. Double-click one to open it in Mockup Director (the installer and the Linux packages register the file type; with the AppImage, use the app's **Open…** button).
+- **Tabs:** every open project is a tab above the 3D preview, with its own undo history. **New** opens a new tab; **Open…** opens each project in its own tab, taking the place of an untouched new tab. A project you double-click while the app is open arrives as a new tab in the same window (during a render, it opens when the render ends). A • marks a tab with unsaved changes; closing it asks whether to save them.
 - **Your open tabs are saved automatically** a moment after each change and when you close the window, unsaved changes included, and come back the next time you start the app. So closing the window does not ask. On macOS, quitting the app (⌘Q, **Quit** in the Dock, logging out) skips that last save, so changes from the last second or two may be missing: close the window first, or save the project.
 - **Projects that cannot be reopened are never thrown away.** If a project that was open comes from a newer version of Mockup Director, or its stored copy is damaged, a dialog at the start lists it: save it to a file, delete it, or leave it for the next start. A newer Mockup Director reopens the ones from a newer version by itself. If Mockup Director closed while reopening your projects (for example, because their artwork took more memory than the computer has, or because it was quit or the computer shut down meanwhile), the next start does not try those projects again but lists them in the same dialog: open one again there, or save it to a file.
 
@@ -167,7 +167,7 @@ On macOS use ⌘ instead of Ctrl, except for switching tabs (Ctrl+Tab / Ctrl+Shi
 | Ctrl+Shift+S | Save the project in the active tab as a new file |
 | Ctrl+W | Close the active tab |
 | Ctrl+Tab / Ctrl+Shift+Tab (also Ctrl+PageDown / Ctrl+PageUp) | Next / previous tab (on macOS also ⇧⌘] / ⇧⌘[) |
-| Ctrl+E | Export an image |
+| Ctrl+E | Render an image |
 | Ctrl+Z | Undo |
 | Ctrl+Shift+Z (or Ctrl+Y on Windows and Linux) | Redo |
 | 1–6 | Camera views (front, 3/4 left, 3/4 right, side, top, back) |
@@ -234,7 +234,7 @@ Your system's web engine cannot encode that format; see the note under the forma
 No. It makes no network connections: no accounts, no telemetry and no update check, and your projects and artwork never leave your computer.
 
 **Can I use the mockups commercially?**
-Yes. The images you export are yours, and the app contains no third-party templates, artwork or logos. If your design needs a logo such as the DVD Video, Blu-ray Disc or Apple logos, add it to your own artwork under its owner's terms.
+Yes. The images and animations you render are yours, and the app contains no third-party templates, artwork or logos. If your design needs a logo such as the DVD Video, Blu-ray Disc or Apple logos, add it to your own artwork under its owner's terms.
 
 **Where are my settings and open tabs?**
 Your looks, the open tabs and a few interface choices are kept in the `webview` folder of the app's data folder, a folder named `Mockup Director`: on Windows in `%LOCALAPPDATA%`, on Linux in `~/.local/share`. On macOS the system keeps them in a folder named after the app's identifier, `~/Library/WebKit/io.github.infinitinker.mockupdirector`. Your projects are wherever you saved the `.mdproj` files.

@@ -67,7 +67,7 @@ export async function renderAnimation(
   }
   if (!stage.beginAnimation) {
     throw new UserError(
-      'Animation export needs the 3D preview, but WebGL does not work on this computer. Update the graphics drivers, then restart Mockup Director.',
+      'Rendering an animation needs the 3D preview, but WebGL does not work on this computer. Update the graphics drivers, then restart Mockup Director.',
     );
   }
   const signal = opts.signal;
@@ -196,7 +196,7 @@ export async function renderAnimation(
     if (gif) blob = gif.finish();
     else if (webp) blob = webp.finish();
     else if (mp4) blob = await mp4.finish();
-    else throw new Error('The animation export has no encoder.');
+    else throw new Error('The animation has no encoder.');
     finished = true;
     // Cancel pressed while the file was being finished: do not hand the file to the save dialog.
     checkAbort();

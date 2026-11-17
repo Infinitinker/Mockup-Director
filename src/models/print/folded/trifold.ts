@@ -91,7 +91,7 @@ const trifoldSlots: ImageSlotDef[] = [
     label: 'Outside',
     hint:
       'The whole outside of the sheet, its 3 panels from left to right. Roll fold: Inner flap | Back | Front cover. ' +
-      'Z-fold: Panel 1 | Panel 2 | Front cover. For A4: 297 × 210 mm + 3 mm bleed, 303 × 216 mm in all (download the template).',
+      'Z-fold: Panel 1 | Panel 2 | Front cover. For A4: 297 × 210 mm + 3 mm bleed, 303 × 216 mm in all (see the print template).',
     aspect: TRI_ASPECT,
     template: (p) => trifoldTemplate(p, 'outside'),
   },

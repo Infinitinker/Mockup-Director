@@ -35,7 +35,7 @@ function bookSlots(kind: BookKind): ImageSlotDef[] {
       label: 'Cover wrap',
       hint:
         `The whole cover, left to right: Back | Spine | Front. By default ${round1(w.L)} × ${h} mm + 3 mm bleed ` +
-        `(the ${round1(sp)} mm spine changes with the page block thickness; download the template). ` +
+        `(the ${round1(sp)} mm spine changes with the page block thickness; see the print template). ` +
         `It takes priority over the separate Front / Spine / Back slots.${hardNote}`,
       aspect: aspect(w.L),
       template: (params) => bookWrapTemplate(params, kind),

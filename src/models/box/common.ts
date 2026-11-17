@@ -1,7 +1,7 @@
 /**
  * Shared pieces of the box models: parameter definitions, surface finishes and print-template
  * helpers. The UV mapping of every model is derived FROM its print template (regionMapper), so the
- * downloadable template and the 3D mapping can never drift apart.
+ * rendered template and the 3D mapping can never drift apart.
  */
 import * as THREE from 'three';
 import type {

@@ -72,7 +72,7 @@ Before each release, test the files of the trial run by hand on Windows:
 
 - [ ] **The installer** (`-setup.exe`): SmartScreen warns about an unknown publisher; **More info → Run anyway** installs it, and the app starts from the Start menu.
 - [ ] **A project file:** double-clicking a `.mdproj` file opens it in the app; with the app already open, it opens in that window instead of a second one.
-- [ ] **A mockup:** add artwork to a model, export a still and an animation, save the project through the save dialog, close the app and open the project again.
+- [ ] **A mockup:** add artwork to a model, render an image and an animation, save the project through the save dialog, close the app and open the project again.
 - [ ] **An update:** installing the new version over the last release keeps the looks and the session.
 - [ ] **The ZIP:** unzipped to a folder, `mockup-director.exe` starts without installing.
 - [ ] **Uninstalling** from **Settings → Apps** removes the app and its Start menu entry.

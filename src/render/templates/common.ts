@@ -35,7 +35,7 @@ export const TEXTS = {
   hole: 'Hole',
   hub: 'Hub area (often unprinted)',
   reduced: 'reduced from',
-  hint: 'Guide layer: hide it before export.',
+  hint: 'Guide layer: hide it in the finished artwork.',
   tooLarge: 'Not enough memory for a print template this large. Close other tabs and try again.',
 };
 

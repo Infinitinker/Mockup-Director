@@ -22,7 +22,7 @@ export const discSlot: ImageSlotDef = {
   label: 'Disc label',
   hint: 'A 120 × 120 mm square whose center is the disc’s center. The print covers Ø 118 mm, from the label inner diameter (36 mm by default) outward. Extend the background to the 120 mm edge: it acts as bleed. Transparent PNG areas show the silver disc, or white when “Transparent label areas” is set to White base coat.',
   aspect: 1,
-  // A function of the params, so the downloaded template follows 'discInner' / 'discFullFace'
+  // A function of the params, so the rendered template follows 'discInner' / 'discFullFace'
   // exactly like the 3D label does (placeholder.ts resolves it with defaults for the round
   // placeholder).
   template: (params: ParamValues) => {

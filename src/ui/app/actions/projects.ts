@@ -53,7 +53,7 @@ export function createProjectActions({
     if (!projects.length) return;
     if (renderBusy.value) {
       waitingFiles.push(...projects);
-      notify.info(`Projects to open: ${projects.length}. They open when the export ends.`);
+      notify.info(`Projects to open: ${projects.length}. They open when the render ends.`);
       return;
     }
     document.body.classList.add('is-busy');

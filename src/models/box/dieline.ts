@@ -101,7 +101,7 @@ export const dielineBoxModel: ModelDefinition = {
     {
       id: 'net',
       label: 'Box net',
-      hint: 'A cross-shaped net: left | front | right | back in one row, with the top above the front and the bottom below it. Download the template for the exact sizes.',
+      hint: 'A cross-shaped net: left | front | right | back in one row, with the top above the front and the bottom below it. The print template has the exact sizes.',
       aspect: aspectOf(netTemplate(DEFAULTS.w, DEFAULTS.h, DEFAULTS.d, BLEED_MM)),
       template: templateFor,
     },

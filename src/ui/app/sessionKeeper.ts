@@ -151,7 +151,7 @@ export function keepSession(docs: Documents, renderBusy: Signal<boolean>): Sessi
     try {
       const { state, failed } = await hydrateProject(copy.project.file);
       if (renderBusy.value) {
-        notify.info('The project opens when the export ends.');
+        notify.info('The project opens when the render ends.');
         await renderEnded(renderBusy);
       }
       const initial = docs.activeId;

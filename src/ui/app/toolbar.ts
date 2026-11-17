@@ -27,12 +27,12 @@ export function createToolbar(ctx: AppContext): { el: HTMLElement } {
     'button',
     {
       class: 'btn btn-primary tb-render',
-      title: `Export image… (${shortcutLabel('E')})`,
+      title: `Render image… (${shortcutLabel('E')})`,
       attrs: { type: 'button' },
       on: { click: () => void a.renderImage() },
     },
     h('span', { class: 'btn-icon', html: ICONS.render }),
-    h('span', { class: 'btn-text', text: 'Export…' }),
+    h('span', { class: 'btn-text', text: 'Render…' }),
   );
   el.append(
     h('div', { class: 'tb-traffic', attrs: { 'data-tauri-drag-region': true } }),

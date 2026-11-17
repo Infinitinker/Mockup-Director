@@ -1,6 +1,6 @@
 /**
  * The artwork actions: loading artwork files into the model's slots (empty slots first, as long as the project stays
- * within the size a project file can hold), choosing a file for one slot, removing artwork, and downloading a slot's
+ * within the size a project file can hold), choosing a file for one slot, removing artwork, and rendering a slot's
  * print template.
  */
 import type { Artwork, ArtworkMap } from '../../../core/types/project';
@@ -15,7 +15,7 @@ import type { ActionContext, Actions } from '../../context';
 import { errorMessage, logShownError } from '../../errors';
 import { notify } from '../../toast';
 
-type ArtworkActions = Pick<Actions, 'assignArtwork' | 'pickArtworkFor' | 'removeArtwork' | 'downloadTemplate'>;
+type ArtworkActions = Pick<Actions, 'assignArtwork' | 'pickArtworkFor' | 'removeArtwork' | 'renderTemplateFile'>;
 
 /**
  * The artwork actions; the slots being decoded are marked in `loadingSlots`. A slot whose artwork changes while
@@ -143,7 +143,7 @@ export function createArtworkActions({
       store.endBurst();
     },
 
-    async downloadTemplate(slotId) {
+    async renderTemplateFile(slotId) {
       try {
         const s = store.state;
         const model = getModel(s.modelId);
@@ -158,10 +158,10 @@ export function createArtworkActions({
         // The name carries the dpi the template was rendered at: very large templates get less.
         const name = templateFileName(model.id, slot, res.dpi, params);
         const saved = await saveBlob(res.blob, name, [{ name: 'PNG', extensions: ['png'] }]);
-        if (saved) notify.success('Saved', saved);
+        if (saved) notify.success('Print template rendered', saved);
       } catch (e) {
-        logShownError('Could not create the print template', e);
-        notify.error('Could not create the print template', errorMessage(e));
+        logShownError('The print template could not be rendered', e);
+        notify.error('The print template could not be rendered', errorMessage(e));
       }
     },
   };

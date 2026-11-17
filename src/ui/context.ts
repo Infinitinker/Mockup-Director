@@ -46,7 +46,7 @@ export interface Actions {
   assignArtwork(files: File[], slotIds?: string[]): Promise<void>;
   pickArtworkFor(slotId: string): Promise<void>;
   removeArtwork(slotId: string): void;
-  downloadTemplate(slotId: string): Promise<void>;
+  renderTemplateFile(slotId: string): Promise<void>;
   showTab(tab: TabId): void;
 }
 

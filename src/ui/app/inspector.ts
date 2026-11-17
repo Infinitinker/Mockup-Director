@@ -17,7 +17,7 @@ const TABS: { id: TabId; label: string }[] = [
   { id: 'artwork', label: 'Artwork' },
   { id: 'model', label: 'Model' },
   { id: 'scene', label: 'Scene' },
-  { id: 'render', label: 'Export' },
+  { id: 'render', label: 'Render' },
   { id: 'looks', label: 'Looks' },
 ];
 

@@ -45,7 +45,7 @@ export function backgroundSection(ctx: AppContext, add: AddControl): HTMLElement
     ).el,
     h('p', {
       class: 'ctl-note',
-      text: 'The preview background can also be used for export (Export → Background: As preview).',
+      text: 'The preview background can also be used in renders (Render → Background: As preview).',
     }),
   ]);
 }

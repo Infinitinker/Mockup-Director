@@ -67,7 +67,7 @@ async function renderItemImage(stage: StageAPI, settings: RenderSettings, scene:
   if (s.format === 'webp' && !supportsWebpEncoding()) s.format = 'png';
   const blob = await renderImage(stage, s, { ...scene.background });
   if (!blob || blob.size === 0)
-    throw new UserError('The rendered image is empty. Export it again, or reduce the export size.');
+    throw new UserError('The rendered image is empty. Render it again, or choose a smaller size.');
   return { blob, format: s.format };
 }
 

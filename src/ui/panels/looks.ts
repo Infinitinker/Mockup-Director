@@ -1,5 +1,5 @@
 /**
- * "Looks" tab: named looks – built-in and the user's own, imported and exported as JSON, with a
+ * "Looks" tab: named looks – built-in and the user's own, loaded from and saved to a JSON file, with a
  * note when the stored looks could not be read and a warning when they cannot be saved.
  */
 import type { Look } from '../../core/types/project';
@@ -32,11 +32,11 @@ import {
 
 /** What the Looks tab says when the stored looks are damaged. */
 const STORED_LOOKS_DAMAGED =
-  'Your saved looks are damaged and could not be read. Until you delete them, looks you save here are not kept after Mockup Director closes: export your looks to a file to keep them.';
+  'Your saved looks are damaged and could not be read. Until you delete them, looks you save here are not kept after Mockup Director closes: save your looks to a file to keep them.';
 
 /** What the Looks tab says when the stored looks come from a newer version. */
 const STORED_LOOKS_NEWER =
-  'Your saved looks come from a newer Mockup Director: update Mockup Director to use them. Until then, looks you save here are not kept after Mockup Director closes: export your looks to a file to keep them.';
+  'Your saved looks come from a newer Mockup Director: update Mockup Director to use them. Until then, looks you save here are not kept after Mockup Director closes: save your looks to a file to keep them.';
 
 /** The valid looks of a chosen looks file. Throws a UserError when the file cannot be read. */
 async function readLooksFile(f: File): Promise<Look[]> {
@@ -45,7 +45,7 @@ async function readLooksFile(f: File): Promise<Look[]> {
     text = await f.text();
   } catch (e) {
     throw new UserError(
-      'The file could not be read: it may have been moved, deleted or locked. Check that it still exists and can be opened, then import it again.',
+      'The file could not be read: it may have been moved, deleted or locked. Check that it still exists and can be opened, then load it again.',
       { cause: e },
     );
   }
@@ -81,7 +81,7 @@ export function createLooksPanel(ctx: AppContext): { el: HTMLElement } {
       log.warn('Could not save looks');
       notify.warning(
         'Could not save looks',
-        'The storage for looks is full or blocked. Delete looks you no longer need, or export your looks to a file to keep them.',
+        'The storage for looks is full or blocked. Delete looks you no longer need, or save your looks to a file to keep them.',
       );
     }
   };
@@ -99,7 +99,7 @@ export function createLooksPanel(ctx: AppContext): { el: HTMLElement } {
       log.error('Could not delete the saved looks');
       notify.error(
         'Could not delete the saved looks',
-        'The storage for looks is full or blocked. Export your looks to a file to keep them.',
+        'The storage for looks is full or blocked. Save your looks to a file to keep them.',
       );
     } else {
       notify.success('Deleted the saved looks');
@@ -256,13 +256,13 @@ export function createLooksPanel(ctx: AppContext): { el: HTMLElement } {
       h(
         'div',
         { class: 'ctl-actions' },
-        iconButton(ICONS.upload, 'Import looks from a JSON file…', () => void importLooks(), {
+        iconButton(ICONS.upload, 'Load looks from a JSON file…', () => void loadLooksFile(), {
           cls: 'btn-small',
-          text: 'Import…',
+          text: 'Load from file…',
         }),
-        iconButton(ICONS.download, 'Export my looks to a JSON file…', () => void exportLooks(), {
+        iconButton(ICONS.download, 'Save my looks to a JSON file…', () => void saveLooksFile(), {
           cls: 'btn-small',
-          text: 'Export…',
+          text: 'Save to file…',
         }),
       ),
     ]);
@@ -278,7 +278,7 @@ export function createLooksPanel(ctx: AppContext): { el: HTMLElement } {
     el.append(...(note ? [note] : []), saveSection, userSection, builtinSection);
   };
 
-  const importLooks = async () => {
+  const loadLooksFile = async () => {
     try {
       const files = await pickFiles('.json,application/json', true);
       if (!files.length) return;
@@ -290,37 +290,37 @@ export function createLooksPanel(ctx: AppContext): { el: HTMLElement } {
             imported.push({ ...look, name: uniqueName(look.name, [...looks, ...imported]) });
           }
         } catch (e) {
-          logShownError(`Could not import looks from ${f.name}`, e);
-          notify.error('Could not import looks', `${f.name}: ${errorMessage(e)}`);
+          logShownError(`Could not load looks from ${f.name}`, e);
+          notify.error('Could not load looks', `${f.name}: ${errorMessage(e)}`);
           return;
         }
       }
       if (!imported.length) {
-        notify.warning('No looks were found. Choose a looks file exported from the Looks tab.');
+        notify.warning('No looks were found. Choose a looks file saved from the Looks tab.');
         return;
       }
       looks.push(...imported);
       persist();
       refresh();
-      notify.success(`Imported looks: ${imported.length}`);
+      notify.success(`Loaded looks: ${imported.length}`);
     } catch (e) {
-      logShownError('Could not import looks', e);
-      notify.error('Could not import looks', errorMessage(e));
+      logShownError('Could not load looks', e);
+      notify.error('Could not load looks', errorMessage(e));
     }
   };
 
-  const exportLooks = async () => {
+  const saveLooksFile = async () => {
     try {
       if (!looks.length) {
-        notify.info('There are no saved looks to export yet. Save the current look first.');
+        notify.info('You have no saved looks yet. Save the current look first.');
         return;
       }
       const blob = new Blob([JSON.stringify(toLooksFile(looks), null, 2)], { type: 'application/json' });
       const saved = await saveBlob(blob, LOOKS_FILE_NAME, [{ name: 'JSON', extensions: ['json'] }]);
       if (saved) notify.success('Saved', saved);
     } catch (e) {
-      logShownError('Could not export looks', e);
-      notify.error('Could not export looks', errorMessage(e));
+      logShownError('Could not save the looks file', e);
+      notify.error('Could not save the looks file', errorMessage(e));
     }
   };
 

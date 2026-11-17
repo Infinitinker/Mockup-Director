@@ -2,7 +2,7 @@
 # Security
 <!-- shared-end -->
 
-Mockup Director opens project files, looks and artwork that people share with each other, and writes the files it exports, so security problems in it matter. Thank you for reporting them.
+Mockup Director opens project files, looks and artwork that people share with each other, and writes the files it renders and saves, so security problems in it matter. Thank you for reporting them.
 
 <!-- shared-start [github]: the text up to shared-end is the same in every project; change it only where all projects change together. -->
 ## Reporting a vulnerability

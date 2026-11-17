@@ -105,9 +105,9 @@ export function createArtworkPanel(ctx: AppContext): { el: HTMLElement } {
             'button',
             {
               class: 'btn btn-small',
-              title: 'Download print template… (PNG, 300 dpi)',
+              title: 'Render print template… (PNG, 300 dpi)',
               attrs: { type: 'button' },
-              on: { click: () => void ctx.actions.downloadTemplate(slot.id) },
+              on: { click: () => void ctx.actions.renderTemplateFile(slot.id) },
             },
             h('span', { class: 'btn-icon', html: ICONS.template }),
             h('span', { class: 'btn-text', text: 'Template…' }),

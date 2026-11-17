@@ -1,6 +1,6 @@
 /**
  * The Animation render type of the Render tab (the turntable animation): its motion, its size, the summary and
- * the Export animation… button; the format section is in animationFormat.ts.
+ * the Render animation… button; the format section is in animationFormat.ts.
  */
 import type { AnimationSettings } from '../../../core/types/render';
 import { MAX_ANIMATION_DURATION, MIN_ANIMATION_DURATION } from '../../../core/defaults';
@@ -204,13 +204,13 @@ export function animationSections(
     'button',
     {
       class: 'btn btn-primary btn-large render-btn',
-      title: 'Export animation…',
+      title: 'Render animation…',
       attrs: { type: 'button' },
       on: { click: () => void ctx.actions.renderAnimation() },
     },
     h('span', { class: 'spinner small' }),
     h('span', { class: 'btn-icon', html: ICONS.render }),
-    h('span', { class: 'btn-text', text: 'Export animation…' }),
+    h('span', { class: 'btn-text', text: 'Render animation…' }),
   );
   const footer = h('div', { class: 'render-footer' }, summary, animBtn);
   return { parts: [motionSection, sizeSection, formatPart, footer], animBtn };

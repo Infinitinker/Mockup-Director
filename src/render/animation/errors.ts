@@ -17,7 +17,7 @@ export const MP4_SIZE_UNSUPPORTED =
 /** Thrown when the user cancels a running render (AbortSignal). Not an error for the interface. */
 export class AnimationCanceled extends Error {
   constructor() {
-    super('The animation export was canceled.');
+    super('Rendering the animation was canceled.');
     this.name = 'AbortError';
   }
 }

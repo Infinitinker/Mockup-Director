@@ -64,7 +64,7 @@ export async function renderImage(
   const rh = src.height;
   if (!rw || !rh) {
     throw new UserError(
-      'The image could not be rendered: there may not be enough graphics memory. Reduce the export size.',
+      'The image could not be rendered: there may not be enough graphics memory. Choose a smaller size.',
     );
   }
 
@@ -234,7 +234,7 @@ function canvasToBlob(c: HTMLCanvasElement, mime: string, quality?: number): Pro
         if (b) resolve(b);
         else {
           reject(
-            new UserError('The image could not be encoded: there may not be enough memory. Reduce the export size.'),
+            new UserError('The image could not be encoded: there may not be enough memory. Choose a smaller size.'),
           );
         }
       },
@@ -254,7 +254,7 @@ function createCanvas(w: number, h: number): HTMLCanvasElement {
 function get2d(c: HTMLCanvasElement): CanvasRenderingContext2D {
   const g = c.getContext('2d');
   if (!g) {
-    throw new UserError('Not enough memory for an image this large. Reduce the export size.');
+    throw new UserError('Not enough memory for an image this large. Choose a smaller size.');
   }
   return g;
 }

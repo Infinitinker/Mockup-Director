@@ -1,6 +1,6 @@
 /**
  * The Image render type of the Render tab: size, format and background, the summary, and the
- * Export image… and Batch export… buttons.
+ * Render image… and Batch render… buttons.
  */
 import type { ImageFormat, RenderSettings } from '../../../core/types/render';
 import { MAX_RENDER_SIZE } from '../../../core/defaults';
@@ -163,24 +163,24 @@ export function imageSections(
     'button',
     {
       class: 'btn btn-primary btn-large render-btn',
-      title: `Export image… (${shortcutLabel('E')})`,
+      title: `Render image… (${shortcutLabel('E')})`,
       attrs: { type: 'button' },
       on: { click: () => void ctx.actions.renderImage() },
     },
     h('span', { class: 'spinner small' }),
     h('span', { class: 'btn-icon', html: ICONS.render }),
-    h('span', { class: 'btn-text', text: 'Export image…' }),
+    h('span', { class: 'btn-text', text: 'Render image…' }),
   );
   const batchBtn = h(
     'button',
     {
       class: 'btn batch-btn',
-      title: 'Exports many mockups at once into one ZIP file, with the current export settings.',
+      title: 'Renders many mockups at once into one ZIP file, with the current render settings.',
       attrs: { type: 'button' },
       on: { click: () => ctx.actions.openBatchRender() },
     },
     h('span', { class: 'btn-icon', html: ICONS.folderImg }),
-    h('span', { class: 'btn-text', text: 'Batch export…' }),
+    h('span', { class: 'btn-text', text: 'Batch render…' }),
   );
   const footer = h('div', { class: 'render-footer' }, summary, imageBtn, batchBtn);
   return { parts: [sizeSection, formatSection, footer], imageBtn, batchBtn };

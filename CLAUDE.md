@@ -1,6 +1,6 @@
 # Mockup Director
 
-A desktop app that turns flat artwork into photorealistic 3D mockups (boxes, disc cases, books, print, devices) and exports stills, turntable animations and batches. Tauri v2 (Rust shell in `src-tauri/`) with a TypeScript + three.js interface in `src/`, for Windows, macOS and Linux.
+A desktop app that turns flat artwork into photorealistic 3D mockups (boxes, disc cases, books, print, devices) and renders images, animations and batches. Tauri v2 (Rust shell in `src-tauri/`) with a TypeScript + three.js interface in `src/`, for Windows, macOS and Linux.
 
 `README.md` is for users. Developer documentation is in `docs/`: `architecture.md` (design, code map, folders, files and data), `first-model.md` (a first model, step by step, for readers new to the code), `models.md` (the model contract), `development.md` (setup and checks), `terms.md` (the one name for each concept), `interface-texts.md` (the rules for the interface's texts), `releasing.md` and `licenses.md`. Keep them current when the code changes.
 
@@ -81,7 +81,7 @@ The goal is clean code, modularity, portability, and that anyone can make a conv
 - Follow the 3D conventions in `src/core/types/model.ts`: millimeters, floor at y = 0, front facing +Z, shared textures never modified.
 
 ### Ease of use
-- A new user gets from download to an exported mockup without reading docs: sensible defaults for every model, its camera and its look.
+- A new user gets from download to a rendered mockup without reading docs: sensible defaults for every model, its camera and its look.
 - Projects, the looks file and the session carry a `version`. From 1.0.0, the first release, a change that an older app would lose on re-save raises it and adds a migration. Until then there is no backwards-compatibility code: such a change is a breaking change (`!` and a `BREAKING-CHANGE:` footer) that the release notes describe. A file from a newer version is refused with a message to update Mockup Director.
 - The README and its screenshots are updated together with the features they show.
 

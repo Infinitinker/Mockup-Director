@@ -49,7 +49,7 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
   const dialog = h(
     'div',
     { class: 'dialog dialog-batch', attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': titleId } },
-    h('h2', { class: 'dialog-title', text: 'Batch export', attrs: { id: titleId } }),
+    h('h2', { class: 'dialog-title', text: 'Batch render', attrs: { id: titleId } }),
     content,
     actions,
   );
@@ -97,7 +97,7 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
     if (!r) return;
     const status =
       phase === 'saved'
-        ? `Saved the ZIP file “${savedName}”.`
+        ? `Wrote the ZIP file “${savedName}”.`
         : r.canceled
           ? `Stopped. Done: ${r.done} of ${r.total}.`
           : `Done: ${r.done} of ${r.total}.`;
@@ -128,7 +128,7 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
     const items = buildBatchItems(ctx.store.state, batchRequest(choice.mode, choice.slotId), readProjectToRender);
     if (!items.length) return;
     if (!host.begin()) {
-      notify.warning('Another export is running. Wait for it to finish.');
+      notify.warning('Another render is running. Wait for it to finish.');
       return;
     }
     try {
@@ -142,15 +142,15 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
         isCanceled: () => cancelRequested,
         nextFrame,
         describeError: (label, e) => {
-          logShownError(`Batch item ${label} failed`, e);
+          logShownError(`Could not render the batch item ${label}`, e);
           return errorMessage(e);
         },
       });
     } catch (e) {
       // runBatch() reports item errors itself; this is an unexpected failure of the batch as a whole.
-      logShownError('Batch export failed', e);
+      logShownError('The batch could not be rendered', e);
       host.end(); // idempotent – runBatch() normally calls host.end() itself
-      notify.error('Batch export failed', errorMessage(e));
+      notify.error('The batch could not be rendered', errorMessage(e));
       result = null;
       phase = 'setup';
       refresh();
@@ -171,12 +171,12 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
       if (!saved) return; // save panel canceled – keep the results
       savedName = saved;
       phase = 'saved';
-      notify.success('ZIP file saved', saved);
+      notify.success('ZIP file written', saved);
       refresh();
       actions.querySelector<HTMLButtonElement>('.btn-primary')?.focus();
     } catch (e) {
-      logShownError('Could not save the ZIP file', e);
-      notify.error('Could not save the ZIP file', errorMessage(e));
+      logShownError('Could not write the ZIP file', e);
+      notify.error('Could not write the ZIP file', errorMessage(e));
     } finally {
       btn.disabled = false;
     }

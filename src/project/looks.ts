@@ -17,7 +17,7 @@ export const LOOKS_VERSION = 1;
 /** The longest name a look can have. */
 export const MAX_LOOK_NAME = 80;
 
-/** The name the looks file is exported under. */
+/** The name the looks file is saved under. */
 export const LOOKS_FILE_NAME = 'mockup-director-looks.json';
 
 interface BuiltinLook {
@@ -97,7 +97,7 @@ export class LooksError extends UserError {
 
 /** The message for a file that is not a looks file, or not JSON at all. */
 export const NOT_A_LOOKS_FILE =
-  'The file could not be read: it is not a Mockup Director looks file. Choose a file exported from the Looks tab.';
+  'The file could not be read: it is not a Mockup Director looks file. Choose a looks file saved from the Looks tab.';
 
 /** Validate one untrusted look. */
 export function sanitizeLook(raw: unknown): Look | null {
