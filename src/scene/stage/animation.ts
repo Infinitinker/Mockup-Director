@@ -62,7 +62,7 @@ export interface AnimationHost {
   /** Forget the pointers down. */
   cancelGestures(): void;
   /** Lights, shadow and reflection for a camera yaw, at the render's shadow resolution. */
-  layoutRenderEffects(s: SceneSettings, yaw: number, aboveFloor: boolean): void;
+  layoutRenderEffects(s: SceneSettings, view: { yaw: number; aboveFloor: boolean }): void;
   /** Configure (and activate) the camera for a solved framing. */
   applyCamera(
     cam: CameraSettings,
@@ -86,15 +86,14 @@ export function animationAngles(angles: unknown): number[] {
 
 /**
  * One framing for the union of all frames: the model and reflection points `basePts` (fixed in world space) seen at
- * every angle, and with `shadowOn` the key-light shadow of each frame.
+ * every angle, and with `shadow` the key-light shadow of each frame.
  */
 export function animationFit(
   basePts: Float32Array,
   angles: readonly number[],
   snap: SceneSettings,
   info: Pick<ModelInfo, 'bounds' | 'pivot'>,
-  aspect: number,
-  shadowOn: boolean,
+  { aspect, shadow }: { aspect: number; shadow: boolean },
 ): FitResult {
   const baseCam = snap.camera;
   const key = keyIntensity(snap.light);
@@ -107,7 +106,7 @@ export function animationFit(
     if (seen.has(k)) continue; // swings repeat every angle twice
     seen.add(k);
     union.add(basePts, a);
-    if (shadowOn) {
+    if (shadow) {
       // The key-light shadow follows the camera-relative light: its rectangle differs per frame.
       keyLightDir(snap, baseCam.yaw - a, dir);
       const r = computeShadowLayout({
@@ -147,12 +146,12 @@ export function startAnimation(host: AnimationHost, o: AnimationFramingOptions):
   const useZoomPan = !!o.useViewZoomPan;
 
   // One framing for the union of all frames.
-  reflection.update(snap.reflection, aboveFloor);
+  reflection.update(snap.reflection, { visible: aboveFloor });
   const reflDepth = reflection.group.visible ? reflection.visibleDepth(snap.reflection) : null;
   // Model + reflection samples are fixed in world space (copy: FitPoints reuses its buffer).
   const basePts = host.fitPoints.build(startInfo.samples, reflDepth, Math.max(0, snap.reflection.gap), null).slice();
   const shadowOn = !!startModel && snap.shadow.enabled && snap.shadow.opacity > 0 && aboveFloor;
-  const baseFit = animationFit(basePts, angles, snap, startInfo, aspect, shadowOn);
+  const baseFit = animationFit(basePts, angles, snap, startInfo, { aspect, shadow: shadowOn });
 
   // Freeze the viewport.
   host.frameNow(); // fresh pixels in the drawing buffer – copied below in the same task
@@ -241,7 +240,7 @@ export function startAnimation(host: AnimationHost, o: AnimationFramingOptions):
       }
       try {
         renderer.setPixelRatio(1);
-        host.layoutRenderEffects(snap, baseCam.yaw - a, aboveFloor);
+        host.layoutRenderEffects(snap, { yaw: baseCam.yaw - a, aboveFloor });
         // Camera yaw offset = -angle: rotate the base framing around the vertical pivot axis.
         dq.setFromAxisAngle(yAxis, -a * DEG);
         const position = baseFit.position.clone().sub(startInfo.pivot).applyQuaternion(dq).add(startInfo.pivot);
@@ -249,7 +248,7 @@ export function startAnimation(host: AnimationHost, o: AnimationFramingOptions):
         host.applyCamera(baseCam, aspect, { ...baseFit, position, quaternion }, useZoomPan ? baseCam.zoom : 1);
         const shiftX = useZoomPan ? (-baseCam.panX * RW) / 2 : 0;
         const shiftY = useZoomPan ? (baseCam.panY * RH) / 2 : 0;
-        renderTiles(renderer, scene, host.activeCamera(), ctx, RW, RH, tile, shiftX, shiftY);
+        renderTiles(renderer, scene, host.activeCamera(), ctx, { width: RW, height: RH, tile, shiftX, shiftY });
         if (low) {
           outCtx.imageSmoothingEnabled = true;
           outCtx.imageSmoothingQuality = 'high';

@@ -45,11 +45,20 @@ export function renderSize(
   return { scale, width: Math.max(1, Math.floor(width * scale)), height: Math.max(1, Math.floor(height * scale)) };
 }
 
+/** The frame a view is rendered into: its size and the tile size, in px. */
+export interface TileFrame {
+  width: number;
+  height: number;
+  tile: number;
+  /** Moves the whole window, in px of the frame – used for the viewport pan in animations. Default 0. */
+  shiftX?: number;
+  shiftY?: number;
+}
+
 /**
- * Render the camera's view (already laid out for an RW × RH frame) tile by tile into ctx.
+ * Render the camera's view (already laid out for the frame's size) tile by tile into ctx.
  * Each tile is an off-axis slice of the same projection, drawn into the 2D canvas right after
- * rendering (same task) – drawImage un-premultiplies correctly. shiftX / shiftY move the whole
- * window (in px of the RW × RH frame) – used for the viewport pan in animations.
+ * rendering (same task) – drawImage un-premultiplies correctly.
  * The caller must set the pixel ratio to 1 and restore the renderer size afterwards.
  */
 export function renderTiles(
@@ -57,11 +66,7 @@ export function renderTiles(
   scene: THREE.Scene,
   cam: THREE.PerspectiveCamera | THREE.OrthographicCamera,
   ctx: Pick<CanvasRenderingContext2D, 'drawImage'>,
-  RW: number,
-  RH: number,
-  tile: number,
-  shiftX: number,
-  shiftY: number,
+  { width: RW, height: RH, tile, shiftX = 0, shiftY = 0 }: TileFrame,
 ): void {
   const canvas = renderer.domElement;
   for (let y = 0; y < RH; y += tile) {

@@ -63,7 +63,13 @@ describe('renderTiles', () => {
     } as unknown as CanvasRenderingContext2D;
     const cam = new THREE.PerspectiveCamera();
 
-    renderTiles(renderer, new THREE.Scene(), cam, ctx, 5000, 3000, 2048, 10, -20);
+    renderTiles(renderer, new THREE.Scene(), cam, ctx, {
+      width: 5000,
+      height: 3000,
+      tile: 2048,
+      shiftX: 10,
+      shiftY: -20,
+    });
 
     const tiles: [number, number, number, number][] = [
       [0, 0, 2048, 2048],

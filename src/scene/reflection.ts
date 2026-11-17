@@ -144,7 +144,7 @@ export class Reflection {
     this.content = content;
   }
 
-  update(settings: ReflectionSettings, visible: boolean): void {
+  update(settings: ReflectionSettings, { visible }: { visible: boolean }): void {
     const gap = Math.max(0, settings.gap);
     this.group.position.y = -gap;
     this.uniforms.uReflTop.value = -gap;

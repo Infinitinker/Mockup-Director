@@ -243,9 +243,10 @@ export class GroundShadow {
     }
 
     try {
-      this.renderLayer(model, layout.contact, p, W, D, maxRes, this.contactRT);
+      const plane = { rect: p, width: W, depth: D };
+      this.renderLayer(model, layout.contact, plane, { maxRes, targets: this.contactRT });
       if (layout.key.weight > 0) {
-        this.renderLayer(model, layout.key, p, W, D, maxRes, this.keyRT);
+        this.renderLayer(model, layout.key, plane, { maxRes, targets: this.keyRT });
       } else {
         r.setRenderTarget(this.keyRT.a);
         r.clear(true, false, false);
@@ -264,11 +265,8 @@ export class GroundShadow {
   private renderLayer(
     model: THREE.Object3D | null,
     layer: LayerLayout,
-    p: ShadowRect,
-    W: number,
-    D: number,
-    maxRes: number,
-    rts: LayerTargets,
+    { rect: p, width: W, depth: D }: { rect: ShadowRect; width: number; depth: number },
+    { maxRes, targets: rts }: { maxRes: number; targets: LayerTargets },
   ): void {
     const r = this.renderer;
     // Resolution: aim for sigma ≈ 3.5 texels (a blurred shadow needs few texels), capped.

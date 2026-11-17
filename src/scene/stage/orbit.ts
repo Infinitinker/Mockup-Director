@@ -67,7 +67,10 @@ export function zoomCameraAt(cam: CameraSettings, sx: number, sy: number, factor
 }
 
 /** The zoom factor of a wheel event; `pageHeight` is the view's height, for deltas in pages. */
-export function wheelZoomFactor(deltaY: number, deltaMode: number, ctrlKey: boolean, pageHeight: number): number {
+export function wheelZoomFactor(
+  { deltaY, deltaMode, ctrlKey }: Pick<WheelEvent, 'deltaY' | 'deltaMode' | 'ctrlKey'>,
+  pageHeight: number,
+): number {
   let dy = deltaY;
   if (deltaMode === 1) dy *= 16;
   else if (deltaMode === 2) dy *= pageHeight;
@@ -211,7 +214,7 @@ export function attachOrbit(canvas: HTMLCanvasElement, options: OrbitOptions): O
       e.preventDefault(); // also blocks browser pinch-zoom (ctrl+wheel)
       if (gestureActive) return;
       const pageHeight = e.deltaMode === 2 ? options.viewSize().h : 0;
-      zoomAt(e.clientX, e.clientY, wheelZoomFactor(e.deltaY, e.deltaMode, e.ctrlKey, pageHeight));
+      zoomAt(e.clientX, e.clientY, wheelZoomFactor(e, pageHeight));
     },
     { passive: false },
   );

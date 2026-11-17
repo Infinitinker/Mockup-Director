@@ -12,9 +12,17 @@ const BOUNDS = new THREE.Box3(new THREE.Vector3(-50, 0, -30), new THREE.Vector3(
 /** Its footprint on the floor. */
 const FOOT: ShadowRect = { minX: -50, maxX: 50, minZ: -30, maxZ: 30 };
 
-/** The layout for a light toward (x, y, z), normalized, with softness 0.5 and the given key intensity. */
-const layoutFor = (x: number, y: number, z: number, keyIntensity = 1.2, softness = 0.5, bounds = BOUNDS) =>
-  computeShadowLayout({ bounds, lightDir: new THREE.Vector3(x, y, z).normalize(), softness, keyIntensity });
+/** The layout for a light toward (x, y, z), normalized; key intensity 1.2, softness 0.5 and BOUNDS by default. */
+const layoutFor = (
+  x: number,
+  y: number,
+  z: number,
+  {
+    keyIntensity = 1.2,
+    softness = 0.5,
+    bounds = BOUNDS,
+  }: { keyIntensity?: number; softness?: number; bounds?: THREE.Box3 } = {},
+) => computeShadowLayout({ bounds, lightDir: new THREE.Vector3(x, y, z).normalize(), softness, keyIntensity });
 
 const grow = (r: ShadowRect, m: number): ShadowRect => ({
   minX: r.minX - m,
@@ -86,30 +94,32 @@ describe('computeShadowLayout', () => {
   });
 
   it('weighs the key-light shadow by the key intensity, up to 1.25 times the weight at 1.2', () => {
-    expect(layoutFor(0, 1, 0, 0).key.weight).toBe(0);
-    expect(layoutFor(0, 1, 0, 0.6).key.weight).toBeCloseTo(0.3, 9);
-    expect(layoutFor(0, 1, 0, 1.5).key.weight).toBeCloseTo(0.75, 9);
-    expect(layoutFor(0, 1, 0, 3).key.weight).toBeCloseTo(0.75, 9);
+    expect(layoutFor(0, 1, 0, { keyIntensity: 0 }).key.weight).toBe(0);
+    expect(layoutFor(0, 1, 0, { keyIntensity: 0.6 }).key.weight).toBeCloseTo(0.3, 9);
+    expect(layoutFor(0, 1, 0, { keyIntensity: 1.5 }).key.weight).toBeCloseTo(0.75, 9);
+    expect(layoutFor(0, 1, 0, { keyIntensity: 3 }).key.weight).toBeCloseTo(0.75, 9);
   });
 
   it('shows only the contact shadow when the key light is off', () => {
-    const layout = layoutFor(1, 1, 0, 0);
+    const layout = layoutFor(1, 1, 0, { keyIntensity: 0 });
     expect(layout.visible).toEqual(layout.contactVisible);
     expectRect(layout.plane, grow(FOOT, layout.contact.sigma * 3.5));
   });
 
   it('clamps the softness to 0..1', () => {
-    expect(layoutFor(1, 1, 0, 1.2, 2)).toEqual(layoutFor(1, 1, 0, 1.2, 1));
-    expect(layoutFor(1, 1, 0, 1.2, -1)).toEqual(layoutFor(1, 1, 0, 1.2, 0));
-    expect(layoutFor(1, 1, 0, 1.2, 1).contact.sigma).toBeGreaterThan(layoutFor(1, 1, 0, 1.2, 0).contact.sigma);
+    expect(layoutFor(1, 1, 0, { softness: 2 })).toEqual(layoutFor(1, 1, 0, { softness: 1 }));
+    expect(layoutFor(1, 1, 0, { softness: -1 })).toEqual(layoutFor(1, 1, 0, { softness: 0 }));
+    expect(layoutFor(1, 1, 0, { softness: 1 }).contact.sigma).toBeGreaterThan(
+      layoutFor(1, 1, 0, { softness: 0 }).contact.sigma,
+    );
   });
 
   it('keeps the key for equal input and changes it when the bounds or the light change', () => {
     const base = layoutFor(1, 1, 0.5).key_;
     expect(layoutFor(1, 1, 0.5).key_).toBe(base);
     const taller = new THREE.Box3(new THREE.Vector3(-50, 0, -30), new THREE.Vector3(50, 120, 30));
-    expect(layoutFor(1, 1, 0.5, 1.2, 0.5, taller).key_).not.toBe(base);
+    expect(layoutFor(1, 1, 0.5, { bounds: taller }).key_).not.toBe(base);
     expect(layoutFor(-1, 1, 0.5).key_).not.toBe(base);
-    expect(layoutFor(1, 1, 0.5, 0.6).key_).not.toBe(base);
+    expect(layoutFor(1, 1, 0.5, { keyIntensity: 0.6 }).key_).not.toBe(base);
   });
 });

@@ -141,15 +141,19 @@ export function createStage(container: HTMLElement): StageAPI {
 
   /**
    * Update lights, shadow, reflection and camera for a view of the given aspect ratio.
-   * `interactive` = apply zoom / pan (preview); renders ignore them.
+   * The preview applies zoom / pan; renders ignore them.
    */
-  function layoutScene(aspect: number, slack: number, interactive: boolean, shadowRes: number): void {
+  function layoutScene(
+    { aspect, slack, shadowRes }: { aspect: number; slack: number; shadowRes: number },
+    { mode }: { mode: 'preview' | 'render' },
+  ): void {
+    const interactive = mode === 'preview';
     const s = settings;
     const cam = s.camera;
     // Floor effects only make sense when the camera is above the floor.
     const aboveFloor = cam.pitch >= 0;
 
-    const shadowLayout = layoutEffects(s, cam.yaw, aboveFloor, shadowRes);
+    const shadowLayout = layoutEffects(s, { yaw: cam.yaw, aboveFloor, shadowRes });
     const reflOn = reflection.group.visible;
 
     // Camera fit.
@@ -208,7 +212,10 @@ export function createStage(container: HTMLElement): StageAPI {
    * Lights, environment rotation, ground shadow and reflection for a camera yaw.
    * Returns the shadow layout (null = no shadow).
    */
-  function layoutEffects(s: SceneSettings, yaw: number, aboveFloor: boolean, shadowRes: number): ShadowLayout | null {
+  function layoutEffects(
+    s: SceneSettings,
+    { yaw, aboveFloor, shadowRes }: { yaw: number; aboveFloor: boolean; shadowRes: number },
+  ): ShadowLayout | null {
     const { lightDir, keyIntensity } = lights.update(s, yaw, info.pivot, info.size);
 
     // Ground shadow.
@@ -222,7 +229,7 @@ export function createStage(container: HTMLElement): StageAPI {
     shadow.mesh.visible = shadowOn;
 
     // Reflection.
-    reflection.update(s.reflection, aboveFloor);
+    reflection.update(s.reflection, { visible: aboveFloor });
     return shadowLayout;
   }
 
@@ -232,7 +239,7 @@ export function createStage(container: HTMLElement): StageAPI {
     // While an animation is rendered the viewport shows a frozen snapshot; repaint at the end.
     if (anim) return;
     const { w, h } = viewSize();
-    layoutScene(w / h, PREVIEW_SLACK, true, PREVIEW_SHADOW_RES);
+    layoutScene({ aspect: w / h, slack: PREVIEW_SLACK, shadowRes: PREVIEW_SHADOW_RES }, { mode: 'preview' });
     renderer.render(scene, activeCam);
     if (emitPending) {
       emitPending = false;
@@ -322,8 +329,8 @@ export function createStage(container: HTMLElement): StageAPI {
     frameNow,
     resize,
     cancelGestures: () => orbit.cancel(),
-    layoutRenderEffects(s, yaw, aboveFloor) {
-      layoutEffects(s, yaw, aboveFloor, RENDER_SHADOW_RES);
+    layoutRenderEffects(s, { yaw, aboveFloor }) {
+      layoutEffects(s, { yaw, aboveFloor, shadowRes: RENDER_SHADOW_RES });
     },
     applyCamera,
     activeCamera: () => activeCam,
@@ -410,8 +417,8 @@ export function createStage(container: HTMLElement): StageAPI {
       const prevSize = renderer.getSize(new THREE.Vector2());
       try {
         renderer.setPixelRatio(1);
-        layoutScene(RW / RH, RENDER_SLACK, false, RENDER_SHADOW_RES);
-        renderTiles(renderer, scene, activeCam, ctx, RW, RH, tile, 0, 0);
+        layoutScene({ aspect: RW / RH, slack: RENDER_SLACK, shadowRes: RENDER_SHADOW_RES }, { mode: 'render' });
+        renderTiles(renderer, scene, activeCam, ctx, { width: RW, height: RH, tile });
         if (target !== out) {
           outCtx.imageSmoothingEnabled = true;
           outCtx.imageSmoothingQuality = 'high';

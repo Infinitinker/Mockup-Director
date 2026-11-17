@@ -85,13 +85,13 @@ function expectSameFit(a: FitResult, b: FitResult): void {
 describe('animationFit', () => {
   it('fits the base points like an image, one frame and no shadow', () => {
     const snap = snapshot();
-    const fit = animationFit(BASE_POINTS, [0], snap, INFO, ASPECT, false);
+    const fit = animationFit(BASE_POINTS, [0], snap, INFO, { aspect: ASPECT, shadow: false });
     expectSameFit(fit, fitCamera(BASE_POINTS, INFO.pivot, snap.camera, ASPECT, SLACK));
   });
 
   it('fits every frame turned by its angle', () => {
     const snap = snapshot();
-    const fit = animationFit(BASE_POINTS, [0, 90, 200], snap, INFO, ASPECT, false);
+    const fit = animationFit(BASE_POINTS, [0, 90, 200], snap, INFO, { aspect: ASPECT, shadow: false });
     const all = [...BASE_POINTS, ...turned(BASE_POINTS, 90), ...turned(BASE_POINTS, 200)];
     expectSameFit(fit, fitCamera(all, INFO.pivot, snap.camera, ASPECT, SLACK));
   });
@@ -99,21 +99,21 @@ describe('animationFit', () => {
   it('gives the same framing when angles repeat, as in a swing', () => {
     const snap = snapshot();
     expectSameFit(
-      animationFit(BASE_POINTS, [0, 30, 60, 30, 0], snap, INFO, ASPECT, true),
-      animationFit(BASE_POINTS, [0, 30, 60], snap, INFO, ASPECT, true),
+      animationFit(BASE_POINTS, [0, 30, 60, 30, 0], snap, INFO, { aspect: ASPECT, shadow: true }),
+      animationFit(BASE_POINTS, [0, 30, 60], snap, INFO, { aspect: ASPECT, shadow: true }),
     );
   });
 
   it("keeps each frame's shadow in the framing", () => {
     const snap = snapshot();
-    const fit = animationFit(BASE_POINTS, [0, 90], snap, INFO, ASPECT, true);
+    const fit = animationFit(BASE_POINTS, [0, 90], snap, INFO, { aspect: ASPECT, shadow: true });
     const all = [
       ...BASE_POINTS,
       ...shadowCorners(snap, 0),
       ...turned([...BASE_POINTS, ...shadowCorners(snap, 90)], 90),
     ];
     expectSameFit(fit, fitCamera(all, INFO.pivot, snap.camera, ASPECT, SLACK));
-    const withoutShadow = animationFit(BASE_POINTS, [0, 90], snap, INFO, ASPECT, false);
+    const withoutShadow = animationFit(BASE_POINTS, [0, 90], snap, INFO, { aspect: ASPECT, shadow: false });
     expect(fit.position.distanceTo(withoutShadow.position)).toBeGreaterThan(1e-3);
   });
 });
