@@ -171,6 +171,11 @@ impl AtomicWrite {
     }
 
     #[cfg(not(unix))]
+    #[expect(
+        clippy::unused_self,
+        clippy::unnecessary_wraps,
+        reason = "the same signature as the Unix version, which uses both"
+    )]
     fn keep_permissions(&self) -> io::Result<()> {
         Ok(())
     }

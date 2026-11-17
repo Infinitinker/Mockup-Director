@@ -53,6 +53,10 @@ fn hand_over(app: &AppHandle, paths: Vec<PathBuf>) {
 /// exits right away and passes its arguments (the first one is the program) and its working
 /// directory here.
 #[cfg(not(target_os = "macos"))]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the callback's signature is the one tauri_plugin_single_instance::init asks for"
+)]
 fn on_second_launch(app: &AppHandle, args: Vec<String>, cwd: String) {
     let paths = opened::project_paths(args.into_iter().skip(1), Path::new(&cwd));
     hand_over(app, paths);

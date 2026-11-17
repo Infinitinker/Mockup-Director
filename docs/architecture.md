@@ -186,8 +186,9 @@ src-tauri/      the Tauri v2 shell (Rust): main.rs starts lib.rs, which sets up 
                 (closing.rs), the app's folders (folders.rs), the log (log.rs), disabling WebKitGTK's
                 DMA-BUF renderer on Linux (webkit.rs); build.rs generates the Tauri context; tests in
                 src-tauri/tests/ (common/ holds the helpers the saving tests share)
-  Cargo.toml                the crate (library mockup_director_lib) and its dependencies; no version
-                            (the one in package.json is the app's)
+  Cargo.toml                the crate (library mockup_director_lib), its dependencies and its Clippy
+                            lints; no version (the one in package.json is the app's)
+  clippy.toml               the product names Clippy's doc check accepts
   tauri.conf.json           shared configuration
   tauri.windows.conf.json   Windows: no Tauri installer (tools/installer.iss makes it), merged by
                             Tauri automatically
