@@ -20,16 +20,16 @@ import { animationOf } from './settings';
 import { animationDims, createAspectLock, imageDims } from './size';
 import { imageSections } from './image';
 
-const MODE_KEY = 'mockup-director.ui.exportMode';
+const TYPE_KEY = 'mockup-director.ui.renderType';
 
-/** The render type; its values are stored as `mockup-director.ui.exportMode`. */
+/** The render type; its values are stored as `mockup-director.ui.renderType`. */
 type RenderType = 'image' | 'animation';
 
 export function createRenderPanel(ctx: AppContext): { el: HTMLElement } {
   const el = h('div', { class: 'panel panel-render' });
   let controls: Control[] = [];
   const lock = createAspectLock();
-  let renderType: RenderType = safeStorage.get(MODE_KEY) === 'animation' ? 'animation' : 'image';
+  let renderType: RenderType = safeStorage.get(TYPE_KEY) === 'animation' ? 'animation' : 'image';
   let imageBtn: HTMLButtonElement | null = null;
   let animBtn: HTMLButtonElement | null = null;
   let batchBtn: HTMLButtonElement | null = null;
@@ -61,7 +61,7 @@ export function createRenderPanel(ctx: AppContext): { el: HTMLElement } {
       get: () => renderType,
       set: (v) => {
         renderType = v;
-        safeStorage.set(MODE_KEY, v);
+        safeStorage.set(TYPE_KEY, v);
         refresh();
         syncAll();
       },

@@ -421,8 +421,8 @@ The desktop app writes its diagnostics to `mockup-director.log` in the logs fold
 | `mockup-director.session.restoring` | localStorage | the ids of the stored tabs whose restore started but did not finish, a JSON array; removed when there are none | `src/documents/restoreMarker.ts` |
 | `mockup-director.ui.tab` | localStorage | the inspector tab last shown | `src/ui/app/inspector.ts` |
 | `mockup-director.ui.collapsed` | localStorage | the keys of the collapsed inspector sections, a JSON array | `src/ui/controls/section.ts` |
-| `mockup-director.ui.exportMode` | localStorage | the export type last chosen: `image` or `animation` | `src/ui/panels/render/index.ts` |
-| `mockup-director.ui.lockAspect` | localStorage | whether the export size keeps its aspect ratio: `1` or `0` | `src/ui/panels/render/size.ts` |
-| `mockup-director.ui.batchMode` | localStorage | the batch export mode last chosen: `artwork`, `views` or `projects` | `src/ui/dialogs/batch/selection.ts` |
+| `mockup-director.ui.renderType` | localStorage | the render type last chosen: `image` or `animation` | `src/ui/panels/render/index.ts` |
+| `mockup-director.ui.lockAspect` | localStorage | whether the render size keeps its aspect ratio: `1` or `0` | `src/ui/panels/render/size.ts` |
+| `mockup-director.ui.batchMode` | localStorage | the batch mode last chosen: `artwork`, `views` or `projects` | `src/ui/dialogs/batch/selection.ts` |
 
 localStorage is read and written through `safeStorage` (`src/platform/storage.ts`, behind the `KeyValueStorage` interface in `src/core/types/project.ts`), which never throws: where storage is blocked, nothing is read, and `set` and `remove` return false when a value cannot be written or removed. The interface choices and the restore marker ignore a failed write, so they are simply not kept; the looks report it (above).

@@ -133,7 +133,7 @@ export function animationSections(
       set: (v) => updA((a) => (a.useViewZoomPan = v)),
     }),
   );
-  const motionSection = section('export.anim.motion', 'Motion', [
+  const motionSection = section('render.anim.motion', 'Motion', [
     h('p', {
       class: 'ctl-note',
       text: 'The animation starts from the current view: the camera angle, light, shadow and reflection are kept, and the framing is fixed for all frames.',
@@ -179,7 +179,7 @@ export function animationSections(
       set: (v) => updA((a) => (a.margin = Math.round(clamp(v, 0, maxMarginFor(a.width, a.height))))),
     }),
   );
-  const sizeSection = section('export.anim.size', 'Size', [
+  const sizeSection = section('render.anim.size', 'Size', [
     rows.aspects,
     rows.sizes,
     rows.dims,

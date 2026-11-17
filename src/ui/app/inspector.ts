@@ -17,7 +17,7 @@ const TABS: { id: TabId; label: string }[] = [
   { id: 'artwork', label: 'Artwork' },
   { id: 'model', label: 'Model' },
   { id: 'scene', label: 'Scene' },
-  { id: 'export', label: 'Export' },
+  { id: 'render', label: 'Export' },
   { id: 'looks', label: 'Looks' },
 ];
 
@@ -33,7 +33,7 @@ export function createInspector(ctx: AppContext): { el: HTMLElement; show(tab: T
     artwork: createArtworkPanel(ctx).el,
     model: createModelPanel(ctx).el,
     scene: createScenePanel(ctx).el,
-    export: createRenderPanel(ctx).el,
+    render: createRenderPanel(ctx).el,
     looks: createLooksPanel(ctx).el,
   };
   const buttons = new Map<TabId, HTMLButtonElement>();

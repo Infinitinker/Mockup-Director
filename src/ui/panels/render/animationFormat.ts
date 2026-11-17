@@ -122,7 +122,7 @@ export function formatSection(
       mp4AlphaNote.hidden = !(a.format === 'mp4' && transparent);
     },
   });
-  return section('export.anim.format', 'Format & background', [
+  return section('render.anim.format', 'Format & background', [
     format.el,
     ...unsupportedNotes,
     quality.el,

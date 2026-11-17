@@ -8,7 +8,7 @@ import type { Store } from '../documents/store';
 import type { Documents } from '../documents/tabs';
 import type { AnimationProgress } from '../render/animation';
 
-export type TabId = 'artwork' | 'model' | 'scene' | 'export' | 'looks';
+export type TabId = 'artwork' | 'model' | 'scene' | 'render' | 'looks';
 
 export interface Actions {
   selectModel(id: string): void;

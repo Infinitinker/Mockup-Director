@@ -76,7 +76,7 @@ export function imageSections(
     sync: () => (sizingNote.textContent = SIZING_HINT[ex().sizing]),
   });
 
-  const sizeSection = section('export.size', 'Size', [
+  const sizeSection = section('render.size', 'Size', [
     rows.aspects,
     rows.sizes,
     rows.dims,
@@ -139,7 +139,7 @@ export function imageSections(
     el: jpegNote,
     sync: () => (jpegNote.hidden = !(ex().format === 'jpeg' && ex().background === 'transparent')),
   });
-  const formatSection = section('export.format', 'Format & background', [
+  const formatSection = section('render.format', 'Format & background', [
     format.el,
     !webp ? h('p', { class: 'ctl-note', text: WEBP_IMAGE_UNSUPPORTED }) : null,
     quality.el,

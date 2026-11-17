@@ -23,7 +23,7 @@ interface Shot {
   model: string;
   artwork: Record<string, string>;
   selects?: Record<string, string>;
-  tab: 'artwork' | 'model' | 'scene' | 'export';
+  tab: 'artwork' | 'model' | 'scene' | 'render';
 }
 
 const SHOTS: Shot[] = [
@@ -47,7 +47,7 @@ const SHOTS: Shot[] = [
     model: 'print-business-card',
     artwork: { front: 'card-front.svg', back: 'card-back.svg' },
     selects: { Arrangement: 'pair' },
-    tab: 'export',
+    tab: 'render',
   },
 ];
 
