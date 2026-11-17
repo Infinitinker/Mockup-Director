@@ -19,7 +19,7 @@ The `Release` workflow (`.github/workflows/release.yml`) checks the version and 
 
 <!-- shared-end -->
 
-The version is the one in `package.json`, the app's only version: `src-tauri/tauri.conf.json` reads it from there for the app, its packages and the Windows version resource, and `src-tauri/Cargo.toml` has none. Versions are `major.minor.patch`; a version with a hyphen, such as `0.3.0-beta.1`, is a pre-release, which can be tagged on any branch.
+The version is the one in `package.json`, the app's only version: `src-tauri/tauri.conf.json` reads it from there for the app, its packages and the Windows version resource, and `src-tauri/Cargo.toml` has none. Versions are `major.minor.patch`, with no leading zeros; a pre-release adds `-alpha.<n>`, `-beta.<n>` or `-rc.<n>`, such as `0.3.0-beta.1`, which can be tagged on any branch.
 
 When updating Tauri, raise the npm packages (`@tauri-apps/api`, `@tauri-apps/plugin-dialog`, `@tauri-apps/cli`) together with the `~2.x` ranges in `src-tauri/Cargo.toml`: the Tauri CLI stops the build when the Rust crates and the npm packages differ in `major.minor`.
 

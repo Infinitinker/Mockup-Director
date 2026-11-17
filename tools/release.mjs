@@ -4,9 +4,10 @@
  * docs/releasing.md). The version is the one in package.json, the app's only version.
  *
  *   node tools/release.mjs check [tag]
- *     Checks that the version is of the form 1.2.3 or 1.2.3-beta.1 and, given a tag, that the tag is
- *     v<version>. Prints the version and whether it is a pre-release (a version with a hyphen, such
- *     as 0.3.0-beta.1); in GitHub Actions also as the step outputs `version` and `prerelease`.
+ *     Checks that the version is of the form 1.2.3, with no leading zeros, or a pre-release of it
+ *     with -alpha.<n>, -beta.<n> or -rc.<n>, such as 0.3.0-beta.1, and, given a tag, that the tag is
+ *     v<version>. Prints the version and whether it is a pre-release; in GitHub Actions also as the
+ *     step outputs `version` and `prerelease`.
  *
  *   node tools/release.mjs files <windows|macos|linux> <folder>
  *     Checks that <folder> holds exactly the files that build makes for a release, as files.
@@ -82,7 +83,7 @@ export function releaseFiles(version, part) {
 export function checkVersion({ version, tag }) {
   if (!version) return { errors: ['package.json has no version.'] };
   const errors = [];
-  if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(version))
+  if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-(alpha|beta|rc)\.(0|[1-9]\d*))?$/.test(version))
     errors.push(`The version ${version} is not of the form 1.2.3 or 1.2.3-beta.1.`);
   if (tag !== undefined && tag !== `v${version}`)
     errors.push(`The tag is ${tag}, but the version in package.json is ${version}: the tag must be v${version}.`);
