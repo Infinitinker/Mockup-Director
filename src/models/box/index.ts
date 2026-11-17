@@ -149,7 +149,7 @@ export const boxModel: ModelDefinition = {
   id: 'box',
   category: 'box',
   name: 'Box',
-  description: 'Cardboard product box with separate artwork for every face.',
+  description: 'Cardboard product box with separate artwork for every slot.',
   icon: icon('<path d="M14 20 H40 V56 H14 Z"/><path d="M14 20 L25 9 H51 L40 20"/><path d="M40 56 L51 45 V9"/>'),
   slots: BOX_SLOTS,
   params: [

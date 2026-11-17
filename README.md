@@ -26,7 +26,7 @@ Mockup Director turns flat artwork into a picture of the finished product: drop 
 ## What it does
 
 - 📦 **Shows your artwork on 28 models**: boxes, disc cases and discs, books and notebooks, print and devices, each sized in real millimeters. See [Models](#models).
-- 📐 **Gives you print templates**: a 300 dpi PNG for each side of a printed model, with the exact size, bleed and guide lines, to design your artwork on.
+- 📐 **Gives you print templates**: a 300 dpi PNG for each slot of a printed model, with the exact size, bleed and guide lines, to design your artwork on.
 - 💡 **Lights the scene like a studio**: light presets, a soft shadow, a reflection on the floor, and a transparent, solid or gradient background.
 - 🖼️ **Renders images up to 4000 × 4000 px**: PNG with transparency, JPEG or WebP, ready for a shop, a website or a print proof.
 - 🎞️ **Makes animations**: the product turning a full 360° or swinging back and forth, as GIF, animated WebP or MP4.
@@ -45,11 +45,11 @@ Drag in the preview to turn the camera, Shift-drag to pan, scroll or pinch to zo
 
 <table>
   <tr>
-    <td><img src="docs/images/artwork.png" alt="The Artwork tab: a green tea box with its front, back, sides, top and bottom artwork, and a card for each side"></td>
+    <td><img src="docs/images/artwork.png" alt="The Artwork tab: a green tea box with its front, back, sides, top and bottom artwork, and a card for each slot"></td>
     <td><img src="docs/images/scene.png" alt="The Scene tab: a hardcover book with the camera and light settings"></td>
   </tr>
   <tr>
-    <td align="center">Artwork for every side of a box</td>
+    <td align="center">Artwork in every slot of a box</td>
     <td align="center">Camera and light for a book</td>
   </tr>
   <tr>
@@ -128,9 +128,9 @@ To make sure a download is complete and unchanged, check it as the answer “How
 
 ## Artwork
 
-Each side of a model has its own card in the **Artwork** tab: drop an artwork file on it or on the preview, or choose one from disk. PNG, JPEG, WebP, GIF, SVG and AVIF are supported. A file can have up to 100 MB and 100 megapixels, enough for an A1 poster at 300 dpi. When the artwork's proportions don't match its side, the card warns you and the model shows the artwork's center, cropped to fit, never stretched; screens follow their **Artwork fit** parameter.
+Each slot of a model has its own card in the **Artwork** tab: drop an artwork file on it or on the preview, or choose one from disk. PNG, JPEG, WebP, GIF, SVG and AVIF are supported. A file can have up to 100 MB and 100 megapixels, enough for an A1 poster at 300 dpi. When the artwork's proportions don't match its slot, the card warns you and the model shows the artwork's center, cropped to fit, never stretched; screens follow their **Artwork fit** parameter.
 
-Print models (boxes, cases, discs, books and print) have a **Template…** button on the card of each side. It renders a 300 dpi PNG with the exact size, bleed and guide lines. Design your artwork on it and it fits the model exactly. Phones and tablets get a template of the screen without bleed; laptops, monitors, screenshots and browser windows have none.
+Print models (boxes, cases, discs, books and print) have a **Template…** button on the card of each slot. It renders a 300 dpi PNG with the exact size, bleed and guide lines. Design your artwork on it and it fits the model exactly. Phones and tablets get a template of the screen without bleed; laptops, monitors, screenshots and browser windows have none.
 
 ## The scene and looks
 
