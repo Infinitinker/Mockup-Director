@@ -17,6 +17,7 @@
  */
 import { ColorHistogram, PaletteMapper, buildPalette, mapFrame, type DitherMode } from './quantize';
 import { LzwEncoder } from './lzw';
+import type { PixelRect } from '../layout';
 
 export interface GifEncoderOptions {
   width: number;
@@ -31,6 +32,18 @@ export interface GifEncoderOptions {
   palette: 'global' | 'frame';
   /** 0 = loop forever (default). */
   loopCount?: number;
+}
+
+/** How one frame is shown: its delay, what happens to it before the next one, and its colors. */
+interface FrameOptions {
+  delayCs: number;
+  /** 1 = leave the frame in place, 2 = clear it to the background. */
+  disposal: number;
+  /** < 0 = no transparency. */
+  transparentIndex: number;
+  /** The frame's own color table; left out for the global one. */
+  localTable?: Uint8Array;
+  bits: number;
 }
 
 /** Max color difference (per channel) for a pixel to count as unchanged between frames. */
@@ -110,7 +123,11 @@ export class GifAnimationEncoder {
         const rect = this.markUnchanged();
         if (!rect) {
           // Nothing changed: a 1x1 transparent frame keeps the timing.
-          this.writeFrame(new Uint8Array([g.transparentIndex]), 0, 0, 1, 1, delay, 1, g.transparentIndex, null, g.bits);
+          this.writeFrame(
+            new Uint8Array([g.transparentIndex]),
+            { x: 0, y: 0, w: 1, h: 1 },
+            { delayCs: delay, disposal: 1, transparentIndex: g.transparentIndex, bits: g.bits },
+          );
           this.frames++;
           return;
         }
@@ -132,15 +149,13 @@ export class GifAnimationEncoder {
       const useTransparency = this.o.transparent || (diff && this.frames > 0);
       this.writeFrame(
         sub,
-        x0,
-        y0,
-        x1 - x0 + 1,
-        y1 - y0 + 1,
-        delay,
-        this.o.transparent ? 2 : 1,
-        useTransparency ? g.transparentIndex : -1,
-        null,
-        g.bits,
+        { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 },
+        {
+          delayCs: delay,
+          disposal: this.o.transparent ? 2 : 1,
+          transparentIndex: useTransparency ? g.transparentIndex : -1,
+          bits: g.bits,
+        },
       );
     } else {
       // Local palette per frame.
@@ -165,15 +180,8 @@ export class GifAnimationEncoder {
       });
       this.writeFrame(
         this.indices,
-        0,
-        0,
-        this.w,
-        this.h,
-        delay,
-        this.o.transparent ? 2 : 1,
-        transparentIndex,
-        table,
-        bits,
+        { x: 0, y: 0, w: this.w, h: this.h },
+        { delayCs: delay, disposal: this.o.transparent ? 2 : 1, transparentIndex, localTable: table, bits },
       );
     }
     this.frames++;
@@ -327,21 +335,11 @@ export class GifAnimationEncoder {
     this.chunks.push(loop.bytes());
   }
 
-  /**
-   * Graphic control extension + image descriptor (+ local color table) + LZW image data.
-   * transparentIndex < 0 = no transparency.
-   */
+  /** Graphic control extension + image descriptor (+ local color table) + LZW image data. */
   private writeFrame(
     indices: Uint8Array,
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    delayCs: number,
-    disposal: number,
-    transparentIndex: number,
-    localTable: Uint8Array | null,
-    bits: number,
+    { x, y, w, h }: PixelRect,
+    { delayCs, disposal, transparentIndex, localTable, bits }: FrameOptions,
   ): void {
     const head = new ByteWriter(24);
     head.u8(0x21);

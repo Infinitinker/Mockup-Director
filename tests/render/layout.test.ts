@@ -88,7 +88,10 @@ describe('supersampleSize', () => {
       const factor = randomInt(random, 1, 4);
       const maxSide = randomInt(random, 256, 8192);
       const maxPixels = randomInt(random, 1_000_000, 48_000_000);
-      const { width, height, scale } = supersampleSize(targetW, targetH, factor, maxSide, maxPixels);
+      const { width, height, scale } = supersampleSize(
+        { width: targetW, height: targetH },
+        { factor, maxSide, maxPixels },
+      );
 
       expect(Number.isInteger(width) && Number.isInteger(height)).toBe(true);
       expect(width).toBeGreaterThanOrEqual(1);
@@ -103,20 +106,24 @@ describe('supersampleSize', () => {
   });
 
   it('uses the full factor when the limits allow it', () => {
-    expect(supersampleSize(1000, 500)).toEqual({ width: 2000, height: 1000, scale: 2 });
-    expect(supersampleSize(1000, 500, 3)).toEqual({ width: 3000, height: 1500, scale: 3 });
+    expect(supersampleSize({ width: 1000, height: 500 })).toEqual({ width: 2000, height: 1000, scale: 2 });
+    expect(supersampleSize({ width: 1000, height: 500 }, { factor: 3 })).toEqual({
+      width: 3000,
+      height: 1500,
+      scale: 3,
+    });
   });
 
   it('lowers the factor for the longest side and for the pixel count', () => {
-    expect(supersampleSize(6000, 3000)).toEqual({ width: 8192, height: 4096, scale: 8192 / 6000 });
-    const big = supersampleSize(6000, 6000);
+    expect(supersampleSize({ width: 6000, height: 3000 })).toEqual({ width: 8192, height: 4096, scale: 8192 / 6000 });
+    const big = supersampleSize({ width: 6000, height: 6000 });
     expect(big.scale).toBeCloseTo(Math.sqrt(48_000_000 / 36_000_000), 12);
     expect(big.width).toBe(6928);
     expect(big.height).toBe(6928);
   });
 
   it('treats sizes below one pixel as one pixel', () => {
-    expect(supersampleSize(0, -5)).toEqual({ width: 2, height: 2, scale: 2 });
+    expect(supersampleSize({ width: 0, height: -5 })).toEqual({ width: 2, height: 2, scale: 2 });
   });
 });
 

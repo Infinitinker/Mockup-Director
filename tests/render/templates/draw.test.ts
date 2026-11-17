@@ -56,7 +56,7 @@ describe('Draw', () => {
 
   it('writes text at a position in millimeters', () => {
     const { d, drawn } = pen(10);
-    d.text('Fold', 1, 2, 2, '#0f9d6b', 'left', 'bottom', 600);
+    d.text('Fold', { x: 1, y: 2 }, { size: 2, color: '#0f9d6b', align: 'left', baseline: 'bottom', weight: 600 });
     expect(drawn.slice(1)).toEqual([
       'textAlign=left',
       'textBaseline=bottom',
@@ -69,7 +69,11 @@ describe('Draw', () => {
     // 'abcd' is 40 px wide; 2 mm at 10 px/mm is 20 px high, padded by 4 px at the sides and 2 px above and below.
     const backdrop = (align: CanvasTextAlign, baseline: CanvasTextBaseline) => {
       const { d, drawn } = pen(10);
-      d.textAt('abcd', 100, 50, 2, '#1f2533', align, baseline, 500, true);
+      d.textAt(
+        'abcd',
+        { x: 100, y: 50 },
+        { size: 2, color: '#1f2533', align: align, baseline: baseline, weight: 500, backdrop: true },
+      );
       expect(drawn[3]).toBe('fillStyle=rgba(255,255,255,0.85)');
       expect(drawn.slice(5)).toEqual(['fillStyle=#1f2533', 'fillText(abcd,100,50)']);
       return drawn[4];
@@ -83,7 +87,11 @@ describe('Draw', () => {
 
   it('draws no backdrop unless asked', () => {
     const { d, drawn } = pen(10);
-    d.textAt('abcd', 100, 50, 2, '#1f2533', 'center', 'middle', 500);
+    d.textAt(
+      'abcd',
+      { x: 100, y: 50 },
+      { size: 2, color: '#1f2533', align: 'center', baseline: 'middle', weight: 500 },
+    );
     expect(drawn.some((call) => call.startsWith('fillRect('))).toBe(false);
   });
 });

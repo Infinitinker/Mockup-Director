@@ -5,6 +5,16 @@
 
 const FONT = '-apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Arial, sans-serif';
 
+/** How a text is drawn: its size in mm, color, alignment, weight, and an optional light backdrop behind it. */
+export interface TextStyle {
+  size: number;
+  color: string;
+  align: CanvasTextAlign;
+  baseline: CanvasTextBaseline;
+  weight: number;
+  backdrop?: boolean;
+}
+
 /** Draws on a 2D canvas at k pixels per millimeter. */
 export class Draw {
   readonly g: CanvasRenderingContext2D;
@@ -53,31 +63,15 @@ export class Draw {
   }
 
   /** Text at a position in mm (absolute). */
-  text(
-    s: string,
-    xMm: number,
-    yMm: number,
-    sizeMm: number,
-    color: string,
-    align: CanvasTextAlign,
-    baseline: CanvasTextBaseline,
-    weight: number,
-    backdrop = false,
-  ): void {
-    this.textAt(s, this.px(xMm), this.px(yMm), sizeMm, color, align, baseline, weight, backdrop);
+  text(s: string, { x, y }: { x: number; y: number }, style: TextStyle): void {
+    this.textAt(s, { x: this.px(x), y: this.px(y) }, style);
   }
 
   /** Text at a position in px in the CURRENT transform (used after translate/rotate). */
   textAt(
     s: string,
-    xPx: number,
-    yPx: number,
-    sizeMm: number,
-    color: string,
-    align: CanvasTextAlign,
-    baseline: CanvasTextBaseline,
-    weight: number,
-    backdrop = false,
+    { x: xPx, y: yPx }: { x: number; y: number },
+    { size: sizeMm, color, align, baseline, weight, backdrop = false }: TextStyle,
   ): void {
     const g = this.g;
     g.font = this.font(sizeMm, weight);

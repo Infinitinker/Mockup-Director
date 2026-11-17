@@ -10,7 +10,7 @@ export interface PixelRect {
 }
 
 /** True on little-endian hosts (every Mac / PC today) – decides where alpha sits in a Uint32 RGBA word. */
-const LITTLE_ENDIAN = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
+const HOST_LITTLE_ENDIAN = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
 
 /**
  * Bounding box of all pixels whose alpha is > `minAlpha` (0..255) in RGBA8 data.
@@ -29,7 +29,7 @@ export function findAlphaBounds(
   if (width <= 0 || height <= 0 || data.length < width * height * 4) return null;
   const aligned = data.byteOffset % 4 === 0;
   const words = aligned ? new Uint32Array(data.buffer, data.byteOffset, width * height) : null;
-  const shift = LITTLE_ENDIAN ? 24 : 0;
+  const shift = HOST_LITTLE_ENDIAN ? 24 : 0;
   const alphaAt: (i: number) => number = words ? (i) => (words[i] >>> shift) & 0xff : (i) => data[i * 4 + 3];
 
   const rowHasContent = (y: number): boolean => {
@@ -73,11 +73,12 @@ export function findAlphaBounds(
  * Keeps the target aspect ratio.
  */
 export function supersampleSize(
-  targetW: number,
-  targetH: number,
-  factor = 2,
-  maxSide = 8192,
-  maxPixels = 48_000_000,
+  { width: targetW, height: targetH }: { width: number; height: number },
+  {
+    factor = 2,
+    maxSide = 8192,
+    maxPixels = 48_000_000,
+  }: { factor?: number; maxSide?: number; maxPixels?: number } = {},
 ): { width: number; height: number; scale: number } {
   const tw = Math.max(1, targetW);
   const th = Math.max(1, targetH);

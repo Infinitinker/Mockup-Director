@@ -6,7 +6,7 @@ import type { SlotDef, ParamValues, PrintTemplate } from '../../core/types/model
 import { UserError } from '../../core/errors';
 import { resolveTemplate } from '../../models/slots';
 import { setPngDpi } from '../image';
-import { TEXTS } from './common';
+import { TEXTS, type TemplateResolution } from './common';
 import { Draw } from './draw';
 import { drawRectTemplate } from './rect';
 import { drawCircleTemplate } from './circle';
@@ -16,13 +16,8 @@ import { drawLegend } from './legend';
 const MAX_SIDE_PX = 12000;
 const MAX_PIXELS = 60_000_000;
 
-interface TemplateRenderResult {
+interface TemplateRenderResult extends TemplateResolution {
   blob: Blob;
-  /** Effective resolution (may be lower than requested for very large templates). */
-  dpi: number;
-  requestedDpi: number;
-  widthPx: number;
-  heightPx: number;
   template: PrintTemplate;
 }
 
@@ -51,7 +46,7 @@ export async function renderTemplateDetailed(
     canvas.height = h;
     const g = canvas.getContext('2d');
     if (g && canvas.width === w) {
-      drawTemplate(g, tpl, slot, k, eff, requested, w, h);
+      drawTemplate(g, tpl, slot, { dpi: eff, requestedDpi: requested, widthPx: w, heightPx: h });
       const raw = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/png'));
       canvas.width = 0;
       canvas.height = 0;
@@ -77,16 +72,12 @@ function drawTemplate(
   g: CanvasRenderingContext2D,
   tpl: PrintTemplate,
   slot: SlotDef,
-  k: number,
-  dpi: number,
-  requestedDpi: number,
-  wPx: number,
-  hPx: number,
+  resolution: TemplateResolution,
 ): void {
-  const d = new Draw(g, k);
+  const d = new Draw(g, resolution.dpi / 25.4);
   g.fillStyle = '#ffffff';
-  g.fillRect(0, 0, wPx, hPx);
+  g.fillRect(0, 0, resolution.widthPx, resolution.heightPx);
   if (tpl.circle) drawCircleTemplate(d, tpl, tpl.circle, slot);
   else drawRectTemplate(d, tpl, slot);
-  drawLegend(d, tpl, slot, dpi, requestedDpi, wPx, hPx);
+  drawLegend(d, tpl, slot, resolution);
 }

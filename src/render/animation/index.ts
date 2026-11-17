@@ -116,7 +116,7 @@ export async function renderAnimation(
         g.fillStyle = '#ffffff';
         g.fillRect(0, 0, W, H);
       }
-      if (wantScene) paintBackground(g, opts.background, W, H, opaque);
+      if (wantScene) paintBackground(g, opts.background, { width: W, height: H }, { opaque });
     }
     const transparentOut = !bg;
 
@@ -145,7 +145,7 @@ export async function renderAnimation(
     render = renderCanvas;
     const outCanvas = createCanvas(W, H);
     out = outCanvas;
-    const og = get2d(outCanvas, s.format === 'gif');
+    const og = get2d(outCanvas, { willReadFrequently: s.format === 'gif' });
     checkAbort();
     const activeSession = stage.beginAnimation({ angles, width: rw, height: rh, useViewZoomPan: s.useViewZoomPan });
     session = activeSession;
@@ -252,7 +252,10 @@ function createCanvas(w: number, h: number): HTMLCanvasElement {
   return c;
 }
 
-function get2d(c: HTMLCanvasElement, willReadFrequently = false): CanvasRenderingContext2D {
+function get2d(
+  c: HTMLCanvasElement,
+  { willReadFrequently = false }: { willReadFrequently?: boolean } = {},
+): CanvasRenderingContext2D {
   const g = c.getContext('2d', willReadFrequently ? { willReadFrequently: true } : undefined);
   if (!g) {
     throw new UserError('Not enough memory for an animation this large. Reduce the size.');

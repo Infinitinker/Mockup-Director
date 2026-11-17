@@ -2,7 +2,7 @@
  * The rectangular print template: bleed, regions, safe areas, fold guides, the trim line and the region labels. The
  * fold guide is also drawn on round templates.
  */
-import type { SlotDef, PrintTemplate, TemplateRegion } from '../../core/types/model';
+import type { SlotDef, PrintTemplate, TemplateGuide, TemplateRegion } from '../../core/types/model';
 import { clampBleed, COLORS, fmtMm, SAFE_MARGIN_MM, TEXTS } from './common';
 import type { Draw } from './draw';
 
@@ -40,7 +40,7 @@ export function drawRectTemplate(d: Draw, tpl: PrintTemplate, slot: SlotDef): vo
   }
 
   // Fold guides.
-  for (const gd of tpl.guides ?? []) drawGuide(d, gd.orientation, gd.posMm, gd.label ?? TEXTS.fold, W, H, trim);
+  for (const gd of tpl.guides ?? []) drawGuide(d, gd, { width: W, height: H }, trim);
 
   // Trim line (on top of everything else). Without bleed it coincides with the artboard edge,
   // so inset it by half the stroke to keep it fully visible.
@@ -54,13 +54,8 @@ export function drawRectTemplate(d: Draw, tpl: PrintTemplate, slot: SlotDef): vo
     if (fs >= 0.9) {
       d.text(
         `${TEXTS.trim} · ${TEXTS.bleed} ${fmtMm(b)} mm`,
-        trim.x + 2,
-        b / 2,
-        fs,
-        COLORS.trim,
-        'left',
-        'middle',
-        500,
+        { x: trim.x + 2, y: b / 2 },
+        { size: fs, color: COLORS.trim, align: 'left', baseline: 'middle', weight: 500 },
       );
     }
   }
@@ -78,11 +73,8 @@ export function drawRectTemplate(d: Draw, tpl: PrintTemplate, slot: SlotDef): vo
 /** Draws a fold guide across the whole artboard, labeled along the line just inside the safe area. */
 export function drawGuide(
   d: Draw,
-  orientation: 'v' | 'h',
-  pos: number,
-  label: string,
-  W: number,
-  H: number,
+  { orientation, posMm: pos, label = TEXTS.fold }: TemplateGuide,
+  { width: W, height: H }: { width: number; height: number },
   trim: { x: number; y: number; w: number; h: number },
 ): void {
   const g = d.g;
@@ -102,10 +94,18 @@ export function drawGuide(
     g.save();
     g.translate(d.px(pos - 0.5), d.px(trim.y + SAFE_MARGIN_MM + 1));
     g.rotate(-Math.PI / 2);
-    d.textAt(label, 0, 0, fs, COLORS.fold, 'right', 'bottom', 600, true);
+    d.textAt(
+      label,
+      { x: 0, y: 0 },
+      { size: fs, color: COLORS.fold, align: 'right', baseline: 'bottom', weight: 600, backdrop: true },
+    );
     g.restore();
   } else {
-    d.text(label, trim.x + SAFE_MARGIN_MM + 1, pos - 0.5, fs, COLORS.fold, 'left', 'bottom', 600, true);
+    d.text(
+      label,
+      { x: trim.x + SAFE_MARGIN_MM + 1, y: pos - 0.5 },
+      { size: fs, color: COLORS.fold, align: 'left', baseline: 'bottom', weight: 600, backdrop: true },
+    );
   }
 }
 
@@ -114,8 +114,8 @@ function drawRegionLabel(d: Draw, r: TemplateRegion): void {
   const { label } = r;
   const dims = `${fmtMm(r.wMm)} × ${fmtMm(r.hMm)} mm`;
   const maxFont = 16;
-  const fitH = fitLabel(d, label, dims, r.wMm * 0.86, r.hMm * 0.8, maxFont);
-  const fitV = fitLabel(d, label, dims, r.hMm * 0.86, r.wMm * 0.8, maxFont);
+  const fitH = fitLabel(d, { label, dims }, { width: r.wMm * 0.86, height: r.hMm * 0.8 }, maxFont);
+  const fitV = fitLabel(d, { label, dims }, { width: r.hMm * 0.86, height: r.wMm * 0.8 }, maxFont);
   const rotate = fitV > fitH * 1.3;
   const fs = rotate ? fitV : fitH;
   if (fs < 0.8) return;
@@ -127,13 +127,26 @@ function drawRegionLabel(d: Draw, r: TemplateRegion): void {
   const gap = fs * 0.25;
   const total = fs + gap + dimFs;
   // textAt() works in px of the current (translated/rotated) transform.
-  d.textAt(label, 0, d.px(-total / 2 + fs * 0.5), fs, COLORS.label, 'center', 'middle', 700);
-  d.textAt(dims, 0, d.px(total / 2 - dimFs * 0.5), dimFs, COLORS.labelDim, 'center', 'middle', 500);
+  d.textAt(
+    label,
+    { x: 0, y: d.px(-total / 2 + fs * 0.5) },
+    { size: fs, color: COLORS.label, align: 'center', baseline: 'middle', weight: 700 },
+  );
+  d.textAt(
+    dims,
+    { x: 0, y: d.px(total / 2 - dimFs * 0.5) },
+    { size: dimFs, color: COLORS.labelDim, align: 'center', baseline: 'middle', weight: 500 },
+  );
   g.restore();
 }
 
-/** Largest font size (mm) for label + dims lines inside maxW × maxH. */
-function fitLabel(d: Draw, label: string, dims: string, maxW: number, maxH: number, maxFont: number): number {
+/** Largest font size (mm), up to maxFont, for the label and dims lines inside a box of the given size. */
+function fitLabel(
+  d: Draw,
+  { label, dims }: { label: string; dims: string },
+  { width: maxW, height: maxH }: { width: number; height: number },
+  maxFont: number,
+): number {
   if (maxW <= 0 || maxH <= 0) return 0;
   const ref = 10; // mm
   const wLabel = d.measure(label, ref, 700);

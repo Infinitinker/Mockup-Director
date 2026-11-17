@@ -58,7 +58,10 @@ export async function renderImage(
   // 1. Supersampled transparent render.
   const availW = Math.max(1, s.width - 2 * s.margin);
   const availH = Math.max(1, s.height - 2 * s.margin);
-  const req = supersampleSize(availW, availH, SUPERSAMPLE, MAX_RENDER_SIDE, MAX_RENDER_PIXELS);
+  const req = supersampleSize(
+    { width: availW, height: availH },
+    { factor: SUPERSAMPLE, maxSide: MAX_RENDER_SIDE, maxPixels: MAX_RENDER_PIXELS },
+  );
   const src = stage.renderToCanvas({ width: req.width, height: req.height, transparent: true });
   const rw = src.width;
   const rh = src.height;
@@ -84,7 +87,7 @@ export async function renderImage(
   const out = createCanvas(outW, outH);
   const g = get2d(out);
   if (s.background === 'scene') {
-    paintBackground(g, background, outW, outH, opaque);
+    paintBackground(g, background, { width: outW, height: outH }, { opaque });
   } else if (opaque) {
     g.fillStyle = '#ffffff';
     g.fillRect(0, 0, outW, outH);
@@ -146,9 +149,8 @@ async function setJpegDpi(blob: Blob, dpi: number): Promise<Blob> {
 export function paintBackground(
   g: CanvasRenderingContext2D,
   bg: BackgroundSettings,
-  width: number,
-  height: number,
-  opaque = false,
+  { width, height }: { width: number; height: number },
+  { opaque = false }: { opaque?: boolean } = {},
 ): void {
   if (bg.mode === 'transparent') {
     if (!opaque) return;

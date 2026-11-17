@@ -3,7 +3,7 @@
  * the hint to hide the layer.
  */
 import type { SlotDef, PrintTemplate } from '../../core/types/model';
-import { clampBleed, COLORS, fmtMm, SAFE_MARGIN_MM, TEXTS } from './common';
+import { clampBleed, COLORS, fmtMm, SAFE_MARGIN_MM, TEXTS, type TemplateResolution } from './common';
 import type { Draw } from './draw';
 
 /** Draws the legend in the bottom-left corner, inside the trim where it fits. */
@@ -11,10 +11,7 @@ export function drawLegend(
   d: Draw,
   tpl: PrintTemplate,
   slot: SlotDef,
-  dpi: number,
-  requestedDpi: number,
-  wPx: number,
-  hPx: number,
+  { dpi, requestedDpi, widthPx, heightPx }: TemplateResolution,
 ): void {
   const g = d.g;
   const W = tpl.widthMm;
@@ -43,7 +40,7 @@ export function drawLegend(
   items.push({ kind: 'none', text: sizeTxt });
   const reduced =
     Math.round(dpi) < Math.round(requestedDpi) ? ` (${TEXTS.reduced} ${Math.round(requestedDpi)} dpi)` : '';
-  const dpiTxt = `${Math.round(dpi)} dpi · ${wPx} × ${hPx} px${reduced}`;
+  const dpiTxt = `${Math.round(dpi)} dpi · ${widthPx} × ${heightPx} px${reduced}`;
   items.push({ kind: 'none', text: dpiTxt });
   items.push({ kind: 'none', text: TEXTS.hint });
 
@@ -96,6 +93,16 @@ export function drawLegend(
       }
       tx += sw + fs * 0.6;
     }
-    d.text(it.text, tx, cyMm, fs, it.bold ? COLORS.ink : 'rgba(31,37,51,0.85)', 'left', 'middle', it.bold ? 700 : 500);
+    d.text(
+      it.text,
+      { x: tx, y: cyMm },
+      {
+        size: fs,
+        color: it.bold ? COLORS.ink : 'rgba(31,37,51,0.85)',
+        align: 'left',
+        baseline: 'middle',
+        weight: it.bold ? 700 : 500,
+      },
+    );
   });
 }

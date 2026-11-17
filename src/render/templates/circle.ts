@@ -87,12 +87,17 @@ export function drawCircleTemplate(
 
   // Fold guides (unusual on discs, but honor them).
   for (const gd of tpl.guides ?? []) {
-    drawGuide(d, gd.orientation, gd.posMm, gd.label ?? TEXTS.fold, W, H, {
-      x: b,
-      y: b,
-      w: W - 2 * b,
-      h: H - 2 * b,
-    });
+    drawGuide(
+      d,
+      gd,
+      { width: W, height: H },
+      {
+        x: b,
+        y: b,
+        w: W - 2 * b,
+        h: H - 2 * b,
+      },
+    );
   }
 
   // Labels: slot name in the upper printable band, diameters in the lower one, hub note near it.
@@ -100,24 +105,31 @@ export function drawCircleTemplate(
   const name = slot.label;
   const fs = Math.min(12, band * 0.28, (R * 1.2) / Math.max(1, name.length * 0.55));
   if (fs >= 0.8) {
-    d.text(name, cx, cy - hubR - band * 0.5, fs, COLORS.label, 'center', 'middle', 700);
+    d.text(
+      name,
+      { x: cx, y: cy - hubR - band * 0.5 },
+      { size: fs, color: COLORS.label, align: 'center', baseline: 'middle', weight: 700 },
+    );
     const dims = `Ø ${fmtMm(circle.outerMm)} mm · ${TEXTS.hole} Ø ${fmtMm(circle.innerMm)} mm`;
     // Kept in the upper half of the lower band so it stays clear of the corner legend.
-    d.text(dims, cx, cy + hubR + band * 0.4, fs * 0.42, COLORS.labelDim, 'center', 'middle', 500);
+    d.text(
+      dims,
+      { x: cx, y: cy + hubR + band * 0.4 },
+      { size: fs * 0.42, color: COLORS.labelDim, align: 'center', baseline: 'middle', weight: 500 },
+    );
   }
   const hubFs = Math.min(2.2, (hubR - r) * 0.22);
   if (hubR > r && hubFs >= 0.8)
-    d.text(TEXTS.hub, cx, cy + hubR + hubFs * 1.1, hubFs, COLORS.safe, 'center', 'middle', 500);
+    d.text(
+      TEXTS.hub,
+      { x: cx, y: cy + hubR + hubFs * 1.1 },
+      { size: hubFs, color: COLORS.safe, align: 'center', baseline: 'middle', weight: 500 },
+    );
   if (R - SAFE_MARGIN_MM > hubR) {
     d.text(
       TEXTS.safe,
-      cx,
-      cy - R + SAFE_MARGIN_MM + 2.2,
-      Math.min(2.2, band * 0.12),
-      COLORS.safe,
-      'center',
-      'middle',
-      500,
+      { x: cx, y: cy - R + SAFE_MARGIN_MM + 2.2 },
+      { size: Math.min(2.2, band * 0.12), color: COLORS.safe, align: 'center', baseline: 'middle', weight: 500 },
     );
   }
 }
