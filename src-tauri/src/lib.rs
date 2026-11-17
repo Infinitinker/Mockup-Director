@@ -5,7 +5,7 @@
 //!  - saving (`saves.rs`, `files.rs`): writes files made by the web UI (exports, project files) to
 //!    a path the user chose in the native save panel, in chunks and atomically,
 //!  - project files to open, with their paths (`opened.rs`): `take_opened_files` for those the
-//!    operating system asked the app to open, `pick_project_files` for those picked in the open
+//!    system asked the app to open, `pick_project_files` for those picked in the open
 //!    dialog,
 //!  - a single app process: on Windows and Linux, launching the app again hands the new launch's
 //!    project files to the running app (which opens them in tabs) and brings its window forward;

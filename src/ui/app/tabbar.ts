@@ -9,7 +9,7 @@
  */
 import type { Documents, TabInfo } from '../../documents/tabs';
 import { h, clear, shortcutLabel, type Signal } from '../dom';
-import { isMac } from '../../platform/os';
+import { isMac } from '../../platform/system';
 import { ICONS } from '../icons';
 
 interface TabBarOptions {

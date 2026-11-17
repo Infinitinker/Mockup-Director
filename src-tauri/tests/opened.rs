@@ -1,4 +1,4 @@
-//! Tests of `src/opened.rs`: which files the operating system's arguments ask to open, the queue that
+//! Tests of `src/opened.rs`: which files the system's arguments ask to open, the queue that
 //! hands them out once, and reading them, with the kind and path of each error.
 
 use std::ffi::OsString;

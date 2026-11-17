@@ -1,6 +1,6 @@
 /**
  * Project files to open, each with its path, so a project can be saved back to its file: those the
- * operating system asked the app to open (a double-clicked .mdproj file, or "Open with"), at start-up
+ * system asked the app to open (a double-clicked .mdproj file, or "Open with"), at start-up
  * or later (an event, from macOS or from a second launch of the app), and those the user picks in
  * the open dialog. The desktop shell reads both (src-tauri/src/opened.rs); in a browser the system
  * opens none, and a picked file has no path.

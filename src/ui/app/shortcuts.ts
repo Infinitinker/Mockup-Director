@@ -6,7 +6,7 @@
  *  macOS, like its browsers), plus ⇧⌘] / ⇧⌘[ on macOS.
  */
 import { isTextEditing } from '../dom';
-import { isMac } from '../../platform/os';
+import { isMac } from '../../platform/system';
 import type { AppContext } from '../context';
 import { VIEW_PRESETS } from '../../scene/views';
 

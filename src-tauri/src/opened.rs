@@ -1,4 +1,4 @@
-//! Project files the operating system asks the app to open: a double-clicked `.mdproj` file, or
+//! Project files the system asks the app to open: a double-clicked `.mdproj` file, or
 //! "Open with". Windows and Linux pass them as command-line arguments when the app starts (there a
 //! second launch hands its arguments to the running app, see `lib.rs`); macOS sends them as an
 //! event, at start-up and while the app is running.

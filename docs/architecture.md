@@ -133,11 +133,12 @@ src/
                 saver (session.ts), its records (sessionRecords.ts), IndexedDB (sessionDb.ts) and the
                 marker of the tabs being reopened (restoreMarker.ts)
   platform/     reading and saving files (files.ts: the Tauri save dialog in the desktop app, the
-                browser otherwise), project files to open with their paths, those the operating
-                system asks the app to open and those picked in the open dialog (opened.ts), the messages for the shell's file errors (commandErrors.ts), localStorage
-                through calls that never throw (storage.ts), the operating system (os.ts: isMac),
-                the window: its title and a last save before it closes (window.ts), and the log
-                (log.ts; uncaught.ts logs the errors no code catches)
+                browser otherwise), project files to open with their paths, those the system asks
+                the app to open and those picked in the open dialog (opened.ts), the messages for
+                the shell's file errors (commandErrors.ts), localStorage through calls that never
+                throw (storage.ts), the system (system.ts: isMac), the window: its title and a last
+                save before it closes (window.ts), and the log (log.ts; uncaught.ts logs the errors
+                no code catches)
   ui/           the interface (vanilla TypeScript; its CSS is in styles/), in four parts, each importing
                 only the parts before it and what they all use, directly in ui/: the shared context, the actions,
                 what they work on and the 3D preview's contract (context.ts), DOM helpers (dom.ts),

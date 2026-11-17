@@ -9,7 +9,7 @@ import { Documents, freshDocument } from '../../documents/tabs';
 import type { AnimationProgress } from '../../export/animation';
 import { inDesktopApp } from '../../platform/files';
 import { handleOpenedFiles } from '../../platform/opened';
-import { isMac } from '../../platform/os';
+import { isMac } from '../../platform/system';
 import { setWindowTitle } from '../../platform/window';
 import { createArtworkActions } from './actions/artwork';
 import { createExportingActions } from './actions/exporting';
@@ -126,7 +126,7 @@ export function startApp(root: HTMLElement): void {
   preview.rebuild.flush();
 
   session.restore(() => {
-    // Projects the operating system asked to open (a double-clicked .mdproj), each in a tab.
+    // Projects the system asked to open (a double-clicked .mdproj), each in a tab.
     void handleOpenedFiles(
       (projects) => void openProjectFiles(projects),
       (e) => {
