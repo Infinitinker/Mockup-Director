@@ -1,10 +1,17 @@
 /**
- * Top toolbar (unified macOS-style title bar). The background is a Tauri drag region.
+ * Top toolbar (unified macOS-style title bar). The background is a Tauri drag region; the app's name
+ * shows its version and license (brandTitle).
  */
 import { h, shortcutLabel } from '../dom';
 import { ICONS, LOGO_SVG } from '../icons';
 import type { AppContext } from '../context';
 import { version } from '../../../package.json';
+
+/** The tooltip of the app's name: its version, then its license and copyright. */
+export function brandTitle(appVersion: string): string {
+  return `Mockup Director ${appVersion}
+Free software under the GPL-3.0-or-later. Copyright © 2026 Infinitinker.`;
+}
 
 export function createToolbar(ctx: AppContext): { el: HTMLElement } {
   // "deep": with current Tauri 2.x the whole header (incl. children such as the logo, separators and
@@ -38,7 +45,7 @@ export function createToolbar(ctx: AppContext): { el: HTMLElement } {
     h('div', { class: 'tb-traffic', attrs: { 'data-tauri-drag-region': true } }),
     h(
       'div',
-      { class: 'tb-brand', title: `Mockup Director ${version}`, attrs: { 'data-tauri-drag-region': true } },
+      { class: 'tb-brand', title: brandTitle(version), attrs: { 'data-tauri-drag-region': true } },
       h('span', { class: 'tb-logo', html: LOGO_SVG, attrs: { 'data-tauri-drag-region': true } }),
       h('span', { class: 'tb-name', text: 'Mockup Director', attrs: { 'data-tauri-drag-region': true } }),
     ),
