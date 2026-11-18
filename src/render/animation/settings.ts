@@ -1,6 +1,7 @@
 /**
  * Animation settings: limits, normalization (used for persisted projects and defensively by the
- * image render), switching the format, and small derived values (frame count, effective size).
+ * animation render, in index.ts), switching the format, and small derived values (frame count,
+ * effective size).
  */
 import type { AnimationFormat, AnimationSettings } from '../../core/types/render.ts';
 import { clamp } from '../../core/math.ts';

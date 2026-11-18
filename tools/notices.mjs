@@ -30,7 +30,7 @@ const TOML_COMMENT = /#.*$/u;
 const TOML_TABLE = /^\[[^\]]*\]$/u;
 /** A plain TOML string in double quotes, and its text. */
 const TOML_STRING = /^"(?<text>[^"\\]*)"$/u;
-/** The name of a license file: LICENSE, LICENCE or COPYING, maybe with a suffix such as -MIT. */
+/** The name of a license file: `LICENSE`, `LICENCE` or `COPYING`, maybe with a suffix such as `-MIT`. */
 const LICENSE_FILE = /^(?:licen[cs]e|copying)(?:[-._][\w.-]*)?$/iu;
 /** An SPDX document, which is not a license text. */
 const SPDX_FILE = /\.spdx$/iu;

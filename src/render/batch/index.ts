@@ -22,8 +22,9 @@ import { log } from '../../platform/log.ts';
 /** Implemented by ui/app/commands/rendering.ts: exclusive access to the stage for the duration of a batch. */
 export interface BatchHost {
   /**
-   * Make the stage show the latest document, then freeze it (document rebuilds / scene updates are
-   * deferred) and mark the render as busy. Returns false when another render is running.
+   * Make the stage show the active project as it is now, then freeze it (the project's rebuilds and
+   * scene updates are deferred) and mark the render as busy. Returns false when another render is
+   * running.
    */
   begin: () => boolean;
   /** Restore the project's model, scene settings and camera on the stage and clear the busy state. */

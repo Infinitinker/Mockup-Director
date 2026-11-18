@@ -70,6 +70,10 @@ export interface SceneSettings {
   background: BackgroundSettings;
 }
 
+/**
+ * The options of one `renderToCanvas` call: the size and transparency the image render works out
+ * for one image from the project's `RenderSettings`. Nothing keeps them.
+ */
 export interface RenderOptions {
   width: number;
   height: number;

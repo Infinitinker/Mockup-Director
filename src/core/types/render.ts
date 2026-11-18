@@ -39,6 +39,10 @@ export interface AnimationSettings {
 
 export type ImageFormat = 'png' | 'jpeg' | 'webp';
 
+/**
+ * What a project keeps of how it is rendered: its render settings, saved with it. The image render
+ * works out the `RenderOptions` of each image from them.
+ */
 export interface RenderSettings {
   /** Output canvas size in px (max 4000 each). */
   width: number;
