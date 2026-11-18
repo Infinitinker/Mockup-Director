@@ -29,56 +29,76 @@ export function findAlphaBounds(
   if (width <= 0 || height <= 0 || data.length < width * height * 4) {
     return null;
   }
-  const aligned = data.byteOffset % 4 === 0;
-  const words = aligned ? new Uint32Array(data.buffer, data.byteOffset, width * height) : null;
-  const shift = HOST_LITTLE_ENDIAN ? 24 : 0;
-  const alphaAt: (i: number) => number = words ? (i) => (words[i] >>> shift) & 0xff : (i) => data[i * 4 + 3];
-
-  const rowHasContent = (y: number): boolean => {
-    const base = y * width;
-    for (let x = 0; x < width; x++) {
-      if (alphaAt(base + x) > minAlpha) {
-        return true;
-      }
-    }
-    return false;
-  };
-
+  const scan: AlphaScan = { alphaAt: alphaReader(data, width, height), width, minAlpha };
   let top = 0;
-  while (top < height && !rowHasContent(top)) {
+  while (top < height && !rowHasContent(scan, top)) {
     top++;
   }
   if (top === height) {
     return null;
   }
   let bottom = height - 1;
-  while (bottom > top && !rowHasContent(bottom)) {
+  while (bottom > top && !rowHasContent(scan, bottom)) {
     bottom--;
   }
-
   let left = width;
   let right = -1;
   for (let y = top; y <= bottom; y++) {
-    const base = y * width;
-    // Scan from the left only up to the current left edge…
-    for (let x = 0; x < left; x++) {
-      if (alphaAt(base + x) > minAlpha) {
-        left = x;
-        break;
-      }
-    }
-    // …and from the right only down to the current right edge.
-    for (let x = width - 1; x > right; x--) {
-      if (alphaAt(base + x) > minAlpha) {
-        right = x;
-        break;
-      }
-    }
+    left = leftContent(scan, y, left);
+    right = rightContent(scan, y, right);
   }
   if (right < left) {
     return null;
   }
   return { x: left, y: top, w: right - left + 1, h: bottom - top + 1 };
+}
+
+/** What a scan for content reads: each pixel's alpha, the image's width and the alpha that counts as content. */
+interface AlphaScan {
+  alphaAt: (i: number) => number;
+  width: number;
+  minAlpha: number;
+}
+
+/** The alpha of pixel `i`, read from whole 32-bit words when the data is aligned to them. */
+function alphaReader(data: Uint8Array | Uint8ClampedArray, width: number, height: number): (i: number) => number {
+  const aligned = data.byteOffset % 4 === 0;
+  const words = aligned ? new Uint32Array(data.buffer, data.byteOffset, width * height) : null;
+  const shift = HOST_LITTLE_ENDIAN ? 24 : 0;
+  return words ? (i) => (words[i] >>> shift) & 0xff : (i) => data[i * 4 + 3];
+}
+
+/** Row `y` has a pixel of content. */
+function rowHasContent({ alphaAt, width, minAlpha }: AlphaScan, y: number): boolean {
+  const base = y * width;
+  for (let x = 0; x < width; x++) {
+    if (alphaAt(base + x) > minAlpha) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** The left edge after row `y`: its first pixel of content, scanned from the left only up to the edge `left`. */
+function leftContent({ alphaAt, width, minAlpha }: AlphaScan, y: number, left: number): number {
+  const base = y * width;
+  for (let x = 0; x < left; x++) {
+    if (alphaAt(base + x) > minAlpha) {
+      return x;
+    }
+  }
+  return left;
+}
+
+/** The right edge after row `y`: its last pixel of content, scanned from the right only down to the edge `right`. */
+function rightContent({ alphaAt, width, minAlpha }: AlphaScan, y: number, right: number): number {
+  const base = y * width;
+  for (let x = width - 1; x > right; x--) {
+    if (alphaAt(base + x) > minAlpha) {
+      return x;
+    }
+  }
+  return right;
 }
 
 /**

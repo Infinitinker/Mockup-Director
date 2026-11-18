@@ -51,13 +51,27 @@ export async function renderImage(
   background: BackgroundSettings,
 ): Promise<Blob> {
   const s = normalizeSettings(settings);
-  const { format } = s;
-  if (format === 'webp' && !supportsWebpEncoding()) {
+  if (s.format === 'webp' && !supportsWebpEncoding()) {
     throw webpError();
   }
-  const opaque = format === 'jpeg';
+  const { content, placement } = renderContent(stage, s);
+  const out = composite(content, placement, s, background);
+  return encodeImage(out, s);
+}
 
-  // 1. Supersampled transparent render.
+/** Where the scaled content goes in the output: the output's size and the content's offset in it. */
+interface Placement {
+  width: number;
+  height: number;
+  x: number;
+  y: number;
+}
+
+/**
+ * Steps 1–3: render the stage transparently, supersampled; find the content's bounds from alpha; crop and scale
+ * it into the content box, and place it in the output (centered on the canvas, or inside the margins for 'trim').
+ */
+function renderContent(stage: StageAPI, s: RenderSettings): { content: HTMLCanvasElement; placement: Placement } {
   const availW = Math.max(1, s.width - 2 * s.margin);
   const availH = Math.max(1, s.height - 2 * s.margin);
   const req = supersampleSize(
@@ -72,34 +86,44 @@ export async function renderImage(
       'The image could not be rendered: there may not be enough graphics memory. Choose a smaller size.',
     );
   }
-
-  // 2. Content bounds from alpha.
   const crop = measureContent(src) ?? { x: 0, y: 0, w: rw, h: rh };
-
-  // 3. Crop and scale.
   const fit = fitInside(crop.w, crop.h, availW, availH);
   const content = resampleRegion(src, crop, fit.width, fit.height);
+  if (s.sizing === 'canvas') {
+    const x = Math.round((s.width - fit.width) / 2);
+    const y = Math.round((s.height - fit.height) / 2);
+    return { content, placement: { width: s.width, height: s.height, x, y } };
+  }
+  const placement = { width: fit.width + 2 * s.margin, height: fit.height + 2 * s.margin, x: s.margin, y: s.margin };
+  return { content, placement };
+}
 
-  const outW = s.sizing === 'canvas' ? s.width : fit.width + 2 * s.margin;
-  const outH = s.sizing === 'canvas' ? s.height : fit.height + 2 * s.margin;
-  const ox = s.sizing === 'canvas' ? Math.round((outW - fit.width) / 2) : s.margin;
-  const oy = s.sizing === 'canvas' ? Math.round((outH - fit.height) / 2) : s.margin;
-
-  // 4. Background and composite.
-  const out = createCanvas(outW, outH);
+/** Step 4: paint the background over the whole output and composite the content over it. */
+function composite(
+  content: HTMLCanvasElement,
+  { width, height, x, y }: Placement,
+  s: RenderSettings,
+  background: BackgroundSettings,
+): HTMLCanvasElement {
+  const opaque = s.format === 'jpeg';
+  const out = createCanvas(width, height);
   const g = get2d(out);
   if (s.background === 'scene') {
-    paintBackground(g, background, { width: outW, height: outH }, { opaque });
+    paintBackground(g, background, { width, height }, { opaque });
   } else if (opaque) {
     g.fillStyle = '#ffffff';
-    g.fillRect(0, 0, outW, outH);
+    g.fillRect(0, 0, width, height);
   }
-  g.drawImage(content, ox, oy);
+  g.drawImage(content, x, y);
   releaseCanvas(content);
+  return out;
+}
 
-  // 5. Encode.
+/** Step 5: encode the output in the settings' format, with the print resolution for PNG and JPEG. */
+async function encodeImage(out: HTMLCanvasElement, s: RenderSettings): Promise<Blob> {
+  const { format } = s;
   const mime = mimeFor(format);
-  let blob = await canvasToBlob(out, mime, format === 'png' ? undefined : s.quality);
+  const blob = await canvasToBlob(out, mime, format === 'png' ? undefined : s.quality);
   releaseCanvas(out);
   if (blob.type && blob.type !== mime) {
     // Engines fall back to PNG silently for unsupported types (Safari + WebP).
@@ -109,9 +133,10 @@ export async function renderImage(
     throw new UserError(`The image could not be encoded as ${format.toUpperCase()}. Choose another format.`);
   }
   if (format === 'png') {
-    blob = await setPngDpi(blob, RENDER_DPI);
-  } else if (format === 'jpeg') {
-    blob = await setJpegDpi(blob, RENDER_DPI);
+    return setPngDpi(blob, RENDER_DPI);
+  }
+  if (format === 'jpeg') {
+    return setJpegDpi(blob, RENDER_DPI);
   }
   return blob;
 }

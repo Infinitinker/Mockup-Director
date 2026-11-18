@@ -6,67 +6,30 @@ import type { SlotDef, PrintTemplate, TemplateGuide, TemplateRegion } from '../.
 import { clampBleed, COLORS, fmtMm, SAFE_MARGIN_MM, TEXTS } from './common.ts';
 import type { Draw } from './draw.ts';
 
+/** A box in millimeters. */
+interface MmBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
 /** Draws a rectangular template; regions are labeled with their trimmed size, or the slot when it has none. */
 export function drawRectTemplate(d: Draw, tpl: PrintTemplate, slot: SlotDef): void {
   const W = tpl.widthMm;
   const H = tpl.heightMm;
   const b = clampBleed(tpl);
   const trim = { x: b, y: b, w: W - 2 * b, h: H - 2 * b };
-  const { g } = d;
-
-  // Bleed zone: tint everything, then clear the trimmed area back to white.
-  if (b > 0) {
-    g.fillStyle = COLORS.bleed;
-    g.fillRect(0, 0, d.px(W), d.px(H));
-    g.fillStyle = '#ffffff';
-    g.fillRect(d.px(trim.x), d.px(trim.y), d.px(trim.w), d.px(trim.h));
-  }
-
-  // Regions: alternating tints + thin border.
   const regions = tpl.regions ?? [];
-  regions.forEach((r, i) => {
-    g.fillStyle = COLORS.regionTints[i % COLORS.regionTints.length];
-    g.fillRect(d.px(r.xMm), d.px(r.yMm), d.px(r.wMm), d.px(r.hMm));
-    d.stroke(COLORS.regionBorder, 0.15, []);
-    g.strokeRect(d.px(r.xMm), d.px(r.yMm), d.px(r.wMm), d.px(r.hMm));
-  });
-
-  // Safe area: per region (clipped to the trim box) or for the whole trim box.
-  d.stroke(COLORS.safe, 0.2, [1.6, 1.0]);
-  const safeBoxes = regions.length > 0 ? regions.map((r) => intersect(r, trim)).filter(nonNull) : [trim];
-  for (const r of safeBoxes) {
-    const s = SAFE_MARGIN_MM;
-    if (r.w > 2 * s + 0.5 && r.h > 2 * s + 0.5) {
-      d.rect(r.x + s, r.y + s, r.w - 2 * s, r.h - 2 * s);
-    }
+  if (b > 0) {
+    drawBleed(d, tpl, trim);
   }
-
-  // Fold guides.
+  drawRegions(d, regions);
+  drawSafeAreas(d, regions, trim);
   for (const gd of tpl.guides ?? []) {
     drawGuide(d, gd, { width: W, height: H }, trim);
   }
-
-  // Trim line (on top of everything else). Without bleed it coincides with the artboard edge,
-  // so inset it by half the stroke to keep it fully visible.
-  const lw = d.lineMm(0.25);
-  d.stroke(COLORS.trim, 0.25, [3, 1.5]);
-  if (b > 0) {
-    d.rect(trim.x, trim.y, trim.w, trim.h);
-  } else {
-    d.rect(lw / 2, lw / 2, W - lw, H - lw);
-  }
-  if (b > 0) {
-    // Small "cut" caption in the top bleed area.
-    const fs = Math.min(b * 0.6, 2.4);
-    if (fs >= 0.9) {
-      d.text(
-        `${TEXTS.trim} · ${TEXTS.bleed} ${fmtMm(b)} mm`,
-        { x: trim.x + 2, y: b / 2 },
-        { size: fs, color: COLORS.trim, align: 'left', baseline: 'middle', weight: 500 },
-      );
-    }
-  }
-
+  drawTrimLine(d, tpl, trim);
   // Region labels (or one label for the whole template).
   // Labels show the TRIMMED (finished) size of each region and are centered on its visible part.
   if (regions.length > 0) {
@@ -81,12 +44,67 @@ export function drawRectTemplate(d: Draw, tpl: PrintTemplate, slot: SlotDef): vo
   }
 }
 
+/** Bleed zone: tint everything, then clear the trimmed area back to white. */
+function drawBleed(d: Draw, tpl: PrintTemplate, trim: MmBox): void {
+  const { g } = d;
+  g.fillStyle = COLORS.bleed;
+  g.fillRect(0, 0, d.px(tpl.widthMm), d.px(tpl.heightMm));
+  g.fillStyle = '#ffffff';
+  g.fillRect(d.px(trim.x), d.px(trim.y), d.px(trim.w), d.px(trim.h));
+}
+
+/** Regions: alternating tints + thin border. */
+function drawRegions(d: Draw, regions: TemplateRegion[]): void {
+  const { g } = d;
+  regions.forEach((r, i) => {
+    g.fillStyle = COLORS.regionTints[i % COLORS.regionTints.length];
+    g.fillRect(d.px(r.xMm), d.px(r.yMm), d.px(r.wMm), d.px(r.hMm));
+    d.stroke(COLORS.regionBorder, 0.15, []);
+    g.strokeRect(d.px(r.xMm), d.px(r.yMm), d.px(r.wMm), d.px(r.hMm));
+  });
+}
+
+/** Safe area: per region (clipped to the trim box) or for the whole trim box. */
+function drawSafeAreas(d: Draw, regions: TemplateRegion[], trim: MmBox): void {
+  d.stroke(COLORS.safe, 0.2, [1.6, 1.0]);
+  const safeBoxes = regions.length > 0 ? regions.map((r) => intersect(r, trim)).filter(nonNull) : [trim];
+  for (const r of safeBoxes) {
+    const s = SAFE_MARGIN_MM;
+    if (r.w > 2 * s + 0.5 && r.h > 2 * s + 0.5) {
+      d.rect(r.x + s, r.y + s, r.w - 2 * s, r.h - 2 * s);
+    }
+  }
+}
+
+/**
+ * Trim line (on top of everything else), with a small "cut" caption in the top bleed area. Without bleed it
+ * coincides with the artboard edge, so it is inset by half the stroke to keep it fully visible.
+ */
+function drawTrimLine(d: Draw, tpl: PrintTemplate, trim: MmBox): void {
+  const b = clampBleed(tpl);
+  const lw = d.lineMm(0.25);
+  d.stroke(COLORS.trim, 0.25, [3, 1.5]);
+  if (b <= 0) {
+    d.rect(lw / 2, lw / 2, tpl.widthMm - lw, tpl.heightMm - lw);
+    return;
+  }
+  d.rect(trim.x, trim.y, trim.w, trim.h);
+  const fs = Math.min(b * 0.6, 2.4);
+  if (fs >= 0.9) {
+    d.text(
+      `${TEXTS.trim} · ${TEXTS.bleed} ${fmtMm(b)} mm`,
+      { x: trim.x + 2, y: b / 2 },
+      { size: fs, color: COLORS.trim, align: 'left', baseline: 'middle', weight: 500 },
+    );
+  }
+}
+
 /** Draws a fold guide across the whole artboard, labeled along the line just inside the safe area. */
 export function drawGuide(
   d: Draw,
   { orientation, posMm: pos, label = TEXTS.fold }: TemplateGuide,
   { width: W, height: H }: { width: number; height: number },
-  trim: { x: number; y: number; w: number; h: number },
+  trim: MmBox,
 ): void {
   const { g } = d;
   d.stroke(COLORS.fold, 0.22, [2.2, 0.8, 0.5, 0.8]); // dash-dot = fold convention
@@ -174,10 +192,7 @@ function fitLabel(
 }
 
 /** The part of a region inside a box, or null when they do not overlap. */
-function intersect(
-  r: TemplateRegion,
-  box: { x: number; y: number; w: number; h: number },
-): { x: number; y: number; w: number; h: number } | null {
+function intersect(r: TemplateRegion, box: MmBox): MmBox | null {
   const x0 = Math.max(r.xMm, box.x);
   const y0 = Math.max(r.yMm, box.y);
   const x1 = Math.min(r.xMm + r.wMm, box.x + box.w);

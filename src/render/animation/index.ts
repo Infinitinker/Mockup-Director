@@ -12,16 +12,14 @@
  * The stage is always restored (try/finally), also on errors and cancellation.
  */
 import type { AnimationFormat, AnimationSettings } from '../../core/types/render.ts';
-import type { BackgroundSettings, StageAPI } from '../../core/types/scene.ts';
+import type { AnimationRenderSession, BackgroundSettings, StageAPI } from '../../core/types/scene.ts';
 import { UserError } from '../../core/errors.ts';
 import { paintBackground } from '../image.ts';
 import { animationFormatSupport } from '../formats.ts';
-import { AnimationCanceled, MP4_SIZE_UNSUPPORTED, MP4_UNSUPPORTED, WEBP_ANIMATION_UNSUPPORTED } from './errors.ts';
-import { GifAnimationEncoder } from './gif.ts';
-import { AnimatedWebpWriter } from './webp.ts';
-import { Mp4Writer } from './mp4.ts';
+import { AnimationCanceled, MP4_UNSUPPORTED, WEBP_ANIMATION_UNSUPPORTED } from './errors.ts';
+import { createEncoder, encodeFailed, type FrameEncoder, type OutputFrame } from './encoders.ts';
 import { normalizeAnimationSettings, outputSizeOf } from './settings.ts';
-import { frameDelays, motionAngles } from './motion.ts';
+import { motionAngles } from './motion.ts';
 
 type AnimationPhase = 'prepare' | 'palette' | 'frames' | 'finalize';
 
@@ -48,12 +46,40 @@ export interface AnimationResult {
   frames: number;
 }
 
+/** The output size, the margin and the content box inside it, and the size of the supersampled render. */
+interface FrameLayout {
+  width: number;
+  height: number;
+  margin: number;
+  contentWidth: number;
+  contentHeight: number;
+  renderWidth: number;
+  renderHeight: number;
+}
+
+/** What a render holds until it ends: its canvases, the encoder and the stage's animation session. */
+interface Held {
+  canvases: HTMLCanvasElement[];
+  encoder: FrameEncoder | null;
+  session: AnimationRenderSession | null;
+  /** The encoder finished its file, so there is nothing to cancel. */
+  finished: boolean;
+}
+
+/** What the steps of a render share: cancellation, progress, the number of frames and drawing one. */
+interface Job {
+  checkAbort: () => void;
+  progress: (phase: AnimationPhase, done: number, total: number) => void;
+  frames: number;
+  /** Draw frame `i` into the output canvas. */
+  draw: (i: number) => void;
+  out: OutputFrame;
+}
+
 /** Pixel budget of one supersampled render (keeps per-frame GPU readback reasonable). */
 const MAX_RENDER_PIXELS = 6_000_000;
 /** Global GIF palette: number of evenly spaced frames sampled before encoding. */
 const PALETTE_SAMPLES = 8;
-
-const QUALITY_WEBP: Record<AnimationSettings['quality'], number> = { low: 0.6, medium: 0.8, high: 0.92 };
 
 /** Render and encode the animation of the current stage. */
 export async function renderAnimation(
@@ -78,163 +104,175 @@ export async function renderAnimation(
   };
   const progress = (phase: AnimationPhase, done: number, total: number) => opts.onProgress?.({ phase, done, total });
 
-  const { width: W, height: H } = outputSizeOf(s);
-  const margin = Math.min(s.margin, Math.max(0, Math.floor((Math.min(W, H) - 2) / 2)));
-  const cw = Math.max(1, W - 2 * margin);
-  const ch = Math.max(1, H - 2 * margin);
-  const factor = Math.max(1, Math.min(2, Math.sqrt(MAX_RENDER_PIXELS / (cw * ch))));
-  const rw = Math.max(1, Math.round(cw * factor));
-  const rh = Math.max(1, Math.round(ch * factor));
+  const layout = frameLayout(s);
+  const { width: W, height: H } = layout;
   const angles = motionAngles(s);
   const n = angles.length;
-  const { fps } = s;
   progress('prepare', 0, n);
-
-  const opaque = s.format === 'mp4';
-  const wantScene = s.background === 'scene';
-  const delaysCs = frameDelays(n, fps, 100);
-  const delaysMs = frameDelays(n, fps, 1000);
 
   // Everything that allocates (canvases, the MP4 encoder) happens inside the try block, so the
   // finally clause releases it on every path – errors and cancellation included.
-  let bg: HTMLCanvasElement | null = null;
-  let render: HTMLCanvasElement | null = null;
-  let out: HTMLCanvasElement | null = null;
-  let gif: GifAnimationEncoder | null = null;
-  let webp: AnimatedWebpWriter | null = null;
-  let mp4: Mp4Writer | null = null;
-  let session: ReturnType<NonNullable<StageAPI['beginAnimation']>> | null = null;
-  let finished = false;
+  const held: Held = { canvases: [], encoder: null, session: null, finished: false };
   try {
     checkAbort();
-
-    // Background (painted once, reused for every frame).
-    if (opaque || (wantScene && opts.background.mode !== 'transparent')) {
-      bg = createCanvas(W, H);
-      const g = get2d(bg);
-      if (opaque) {
-        // MP4 has no alpha: start from white so a (partly) transparent scene background can never
-        // leave undefined pixels behind.
-        g.fillStyle = '#ffffff';
-        g.fillRect(0, 0, W, H);
-      }
-      if (wantScene) {
-        paintBackground(g, opts.background, { width: W, height: H }, { opaque });
-      }
-    }
-    const transparentOut = !bg;
-
-    // Encoder.
-    if (s.format === 'gif') {
-      gif = new GifAnimationEncoder({
-        width: W,
-        height: H,
-        transparent: transparentOut,
-        matte: matteFor(opts.background),
-        dither: s.dither,
-        palette: s.palette,
-      });
-    } else if (s.format === 'webp') {
-      webp = new AnimatedWebpWriter(W, H);
-    } else {
-      try {
-        mp4 = await Mp4Writer.create(W, H, fps, s.quality);
-      } catch (e) {
-        throw new UserError(MP4_SIZE_UNSUPPORTED, { cause: e });
-      }
-      if (!mp4) {
-        throw new UserError(MP4_SIZE_UNSUPPORTED);
-      }
-    }
-
-    const renderCanvas = createCanvas(rw, rh);
-    render = renderCanvas;
-    const outCanvas = createCanvas(W, H);
-    out = outCanvas;
-    const og = get2d(outCanvas, { willReadFrequently: s.format === 'gif' });
+    const bg = backgroundCanvas(s, layout, opts.background, held);
+    const encoder = await createEncoder(s, {
+      width: W,
+      height: H,
+      frames: n,
+      transparent: !bg,
+      background: opts.background,
+    });
+    held.encoder = encoder;
+    const renderCanvas = hold(held, createCanvas(layout.renderWidth, layout.renderHeight));
+    const outCanvas = hold(held, createCanvas(W, H));
+    const out = { canvas: outCanvas, context: get2d(outCanvas, { willReadFrequently: s.format === 'gif' }) };
     checkAbort();
-    const activeSession = stage.beginAnimation({ angles, width: rw, height: rh, useViewZoomPan: s.useViewZoomPan });
-    session = activeSession;
-    const frame = (i: number) => {
-      activeSession.renderFrame(i, renderCanvas);
-      og.clearRect(0, 0, W, H);
-      if (bg) {
-        og.drawImage(bg, 0, 0);
-      }
-      og.imageSmoothingEnabled = true;
-      og.imageSmoothingQuality = 'high';
-      og.drawImage(renderCanvas, 0, 0, rw, rh, margin, margin, cw, ch);
+    const session = stage.beginAnimation({
+      angles,
+      width: layout.renderWidth,
+      height: layout.renderHeight,
+      useViewZoomPan: s.useViewZoomPan,
+    });
+    held.session = session;
+    const draw = (i: number) => {
+      session.renderFrame(i, renderCanvas);
+      drawFrame(out.context, renderCanvas, bg, layout);
     };
-
-    // GIF with a global palette: analyze a few evenly spaced frames first.
-    if (gif?.needsPaletteSamples) {
-      const count = Math.min(n, PALETTE_SAMPLES);
-      for (let k = 0; k < count; k++) {
-        checkAbort();
-        frame(Math.floor((k * n) / count));
-        gif.addPaletteSample(og.getImageData(0, 0, W, H).data);
-        progress('palette', k + 1, count);
-        await yieldToUi();
-      }
-    }
-
-    for (let i = 0; i < n; i++) {
-      checkAbort();
-      frame(i);
-      if (gif) {
-        gif.addFrame(og.getImageData(0, 0, W, H).data, delaysCs[i]);
-      } else if (webp) {
-        const blob = await canvasToBlob(outCanvas, 'image/webp', QUALITY_WEBP[s.quality]);
-        if (blob.type && blob.type !== 'image/webp') {
-          throw new UserError(WEBP_ANIMATION_UNSUPPORTED);
-        }
-        webp.addFrame(new Uint8Array(await blob.arrayBuffer()), delaysMs[i]);
-      } else if (mp4) {
-        await mp4.addFrame(outCanvas);
-      }
-      progress('frames', i + 1, n);
-      await yieldToUi();
-    }
+    const job: Job = { checkAbort, progress, frames: n, draw, out };
+    await samplePalette(job, encoder);
+    await encodeFrames(job, encoder);
     // The 3D work is done – give the viewport back before the (possibly slower) finishing step.
     session.end();
-    session = null;
-
-    checkAbort();
-    progress('finalize', 0, 1);
-    await yieldToUi();
-    let blob: Blob;
-    if (gif) {
-      blob = gif.finish();
-    } else if (webp) {
-      blob = webp.finish();
-    } else if (mp4) {
-      blob = await mp4.finish();
-    } else {
-      throw new Error('The animation has no encoder.');
-    }
-    finished = true;
-    // Cancel pressed while the file was being finished: do not hand the file to the save dialog.
-    checkAbort();
-    progress('finalize', 1, 1);
-    if (blob.size === 0) {
-      throw encodeFailed();
-    }
+    held.session = null;
+    const blob = await finishFile(job, held, encoder);
     return { blob, format: s.format, width: W, height: H, frames: n };
   } finally {
-    session?.end();
-    if (mp4 && !finished) {
-      void mp4.cancel();
-    }
-    if (render) {
-      release(render);
-    }
-    if (out) {
-      release(out);
-    }
-    if (bg) {
-      release(bg);
-    }
+    releaseHeld(held);
   }
+}
+
+/** The output size, its margin (at most what leaves a pixel of content) and the render size, up to 2× supersampled. */
+function frameLayout(s: AnimationSettings): FrameLayout {
+  const { width, height } = outputSizeOf(s);
+  const margin = Math.min(s.margin, Math.max(0, Math.floor((Math.min(width, height) - 2) / 2)));
+  const contentWidth = Math.max(1, width - 2 * margin);
+  const contentHeight = Math.max(1, height - 2 * margin);
+  const factor = Math.max(1, Math.min(2, Math.sqrt(MAX_RENDER_PIXELS / (contentWidth * contentHeight))));
+  return {
+    width,
+    height,
+    margin,
+    contentWidth,
+    contentHeight,
+    renderWidth: Math.max(1, Math.round(contentWidth * factor)),
+    renderHeight: Math.max(1, Math.round(contentHeight * factor)),
+  };
+}
+
+/**
+ * The background painted once and reused for every frame, or null when the output stays transparent: MP4 has no
+ * alpha, so it starts from white and a (partly) transparent scene background can never leave undefined pixels behind.
+ */
+function backgroundCanvas(
+  s: AnimationSettings,
+  layout: FrameLayout,
+  background: BackgroundSettings,
+  held: Held,
+): HTMLCanvasElement | null {
+  const opaque = s.format === 'mp4';
+  const wantScene = s.background === 'scene';
+  if (!(opaque || (wantScene && background.mode !== 'transparent'))) {
+    return null;
+  }
+  const { width, height } = layout;
+  const bg = hold(held, createCanvas(width, height));
+  const g = get2d(bg);
+  if (opaque) {
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, width, height);
+  }
+  if (wantScene) {
+    paintBackground(g, background, { width, height }, { opaque });
+  }
+  return bg;
+}
+
+/** Draw the rendered frame into the output canvas, over the background, scaled into the content box. */
+function drawFrame(
+  og: CanvasRenderingContext2D,
+  rendered: HTMLCanvasElement,
+  bg: HTMLCanvasElement | null,
+  layout: FrameLayout,
+): void {
+  const { width, height, margin, contentWidth, contentHeight, renderWidth, renderHeight } = layout;
+  og.clearRect(0, 0, width, height);
+  if (bg) {
+    og.drawImage(bg, 0, 0);
+  }
+  og.imageSmoothingEnabled = true;
+  og.imageSmoothingQuality = 'high';
+  og.drawImage(rendered, 0, 0, renderWidth, renderHeight, margin, margin, contentWidth, contentHeight);
+}
+
+/** GIF with a global palette: analyze a few evenly spaced frames first. */
+async function samplePalette(job: Job, encoder: FrameEncoder): Promise<void> {
+  if (!encoder.needsPaletteSamples) {
+    return;
+  }
+  const n = job.frames;
+  const count = Math.min(n, PALETTE_SAMPLES);
+  for (let k = 0; k < count; k++) {
+    job.checkAbort();
+    job.draw(Math.floor((k * n) / count));
+    encoder.addPaletteSample(job.out);
+    job.progress('palette', k + 1, count);
+    await yieldToUi();
+  }
+}
+
+/** Draw and encode every frame. */
+async function encodeFrames(job: Job, encoder: FrameEncoder): Promise<void> {
+  for (let i = 0; i < job.frames; i++) {
+    job.checkAbort();
+    job.draw(i);
+    await encoder.addFrame(job.out, i);
+    job.progress('frames', i + 1, job.frames);
+    await yieldToUi();
+  }
+}
+
+/** Finish the encoder's file; Cancel pressed while it was being finished still cancels. */
+async function finishFile(job: Job, held: Held, encoder: FrameEncoder): Promise<Blob> {
+  job.checkAbort();
+  job.progress('finalize', 0, 1);
+  await yieldToUi();
+  const blob = await encoder.finish();
+  held.finished = true;
+  // Cancel pressed while the file was being finished: do not hand the file to the save dialog.
+  job.checkAbort();
+  job.progress('finalize', 1, 1);
+  if (blob.size === 0) {
+    throw encodeFailed();
+  }
+  return blob;
+}
+
+/** Give back what the render holds: the stage's viewport, an unfinished encoder and the canvases' memory. */
+function releaseHeld(held: Held): void {
+  held.session?.end();
+  if (held.encoder && !held.finished) {
+    held.encoder.cancel();
+  }
+  for (const c of held.canvases) {
+    release(c);
+  }
+}
+
+/** Keep `c` among the canvases the render releases, and return it. */
+function hold(held: Held, c: HTMLCanvasElement): HTMLCanvasElement {
+  held.canvases.push(c);
+  return c;
 }
 
 /**
@@ -268,19 +306,6 @@ function yieldToUi(): Promise<void> {
   });
 }
 
-/** A `#rrggbb` color and its three channels. */
-const HEX_COLOR = /^#(?<r>[0-9a-f]{2})(?<g>[0-9a-f]{2})(?<b>[0-9a-f]{2})$/iu;
-
-/** Matte for GIF anti-aliased / semi-transparent pixels: the scene's main color, else white. */
-function matteFor(bg: BackgroundSettings): [number, number, number] {
-  const channels = bg.mode === 'transparent' ? undefined : HEX_COLOR.exec(bg.color)?.groups;
-  if (!channels) {
-    return [255, 255, 255];
-  }
-  const { r, g, b } = channels;
-  return [Number.parseInt(r, 16), Number.parseInt(g, 16), Number.parseInt(b, 16)];
-}
-
 function createCanvas(w: number, h: number): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = w;
@@ -302,14 +327,4 @@ function get2d(
 function release(c: HTMLCanvasElement): void {
   c.width = 0;
   c.height = 0;
-}
-
-function canvasToBlob(c: HTMLCanvasElement, mime: string, quality: number): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    c.toBlob((b) => (b ? resolve(b) : reject(encodeFailed())), mime, quality);
-  });
-}
-
-function encodeFailed(): UserError {
-  return new UserError('The animation could not be encoded: there may not be enough memory. Reduce the size.');
 }

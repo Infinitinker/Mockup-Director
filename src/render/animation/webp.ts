@@ -31,57 +31,88 @@ export function parseWebp(bytes: Uint8Array): ParsedFrame {
     throw new Error('Not a WebP file');
   }
   const end = Math.min(bytes.length, 8 + u32(bytes, 4));
-  const keep: Uint8Array[] = [];
-  let width = 0;
-  let height = 0;
-  let hasAlpha = false;
+  const frame: FrameChunks = { keep: [], width: 0, height: 0, hasAlpha: false };
   let o = 12;
   while (o + 8 <= end) {
-    const id = fourcc(bytes, o);
     const size = u32(bytes, o + 4);
-    const payload = o + 8;
-    if (payload + size > end) {
+    if (o + 8 + size > end) {
       throw new Error('Truncated WebP chunk');
     }
-    const total = 8 + size + (size & 1);
-    if (id === 'VP8X') {
-      hasAlpha = hasAlpha || (bytes[payload] & 0x10) !== 0;
-      width = u24(bytes, payload + 4) + 1;
-      height = u24(bytes, payload + 7) + 1;
-    } else if (id === 'ALPH') {
-      hasAlpha = true;
-      keep.push(chunkCopy(bytes, o, size));
-    } else if (id === 'VP8 ') {
-      // Frame header: 3-byte frame tag, start code 9d 01 2a, 14-bit width / height.
-      if (!width && size >= 10) {
-        width = (bytes[payload + 6] | (bytes[payload + 7] << 8)) & 0x3f_ff;
-        height = (bytes[payload + 8] | (bytes[payload + 9] << 8)) & 0x3f_ff;
-      }
-      keep.push(chunkCopy(bytes, o, size));
-    } else if (id === 'VP8L') {
-      // Signature 0x2f, then 14 bit width-1, 14 bit height-1, 1 bit alpha_is_used, 3 bit version.
-      if (size >= 5) {
-        const bits = u32(bytes, payload + 1);
-        if (!width) {
-          width = (bits & 0x3f_ff) + 1;
-          height = ((bits >>> 14) & 0x3f_ff) + 1;
-        }
-        hasAlpha = hasAlpha || ((bits >>> 28) & 1) === 1;
-      }
-      keep.push(chunkCopy(bytes, o, size));
-    }
     // ICCP / EXIF / XMP / ANIM are not needed for animation frames.
-    o += total;
+    CHUNK_READERS.get(fourcc(bytes, o))?.({ bytes, offset: o, size }, frame);
+    o += 8 + size + (size & 1);
   }
   if (
-    !keep.some((c) => {
+    !frame.keep.some((c) => {
       const id = fourcc(c, 0);
       return id === 'VP8 ' || id === 'VP8L';
     })
   ) {
     throw new Error('WebP without image data');
   }
-  return { data: concat(keep), width, height, hasAlpha };
+  return { data: concat(frame.keep), width: frame.width, height: frame.height, hasAlpha: frame.hasAlpha };
+}
+
+/** What the chunks read so far give a frame: the chunks it keeps, its size and whether it has alpha. */
+interface FrameChunks {
+  keep: Uint8Array[];
+  width: number;
+  height: number;
+  hasAlpha: boolean;
+}
+
+/** One chunk of a WebP file: the file, the offset of the chunk's header and the size of its payload. */
+interface Chunk {
+  bytes: Uint8Array;
+  offset: number;
+  size: number;
+}
+
+/** The readers of the chunks a frame needs, by their FourCC. */
+const CHUNK_READERS = new Map<string, (chunk: Chunk, frame: FrameChunks) => void>([
+  ['VP8X', readVp8x],
+  ['ALPH', readAlph],
+  ['VP8 ', readVp8],
+  ['VP8L', readVp8l],
+]);
+
+/** VP8X: the alpha flag and the canvas size, 24 bits each less one. */
+function readVp8x({ bytes, offset }: Chunk, frame: FrameChunks): void {
+  const payload = offset + 8;
+  frame.hasAlpha = frame.hasAlpha || (bytes[payload] & 0x10) !== 0;
+  frame.width = u24(bytes, payload + 4) + 1;
+  frame.height = u24(bytes, payload + 7) + 1;
+}
+
+/** ALPH: the alpha of a lossy frame, kept. */
+function readAlph({ bytes, offset, size }: Chunk, frame: FrameChunks): void {
+  frame.hasAlpha = true;
+  frame.keep.push(chunkCopy(bytes, offset, size));
+}
+
+/** VP8 (lossy), kept. Frame header: 3-byte frame tag, start code 9d 01 2a, 14-bit width / height. */
+function readVp8({ bytes, offset, size }: Chunk, frame: FrameChunks): void {
+  const payload = offset + 8;
+  if (!frame.width && size >= 10) {
+    frame.width = (bytes[payload + 6] | (bytes[payload + 7] << 8)) & 0x3f_ff;
+    frame.height = (bytes[payload + 8] | (bytes[payload + 9] << 8)) & 0x3f_ff;
+  }
+  frame.keep.push(chunkCopy(bytes, offset, size));
+}
+
+/**
+ * VP8L (lossless), kept. Signature 0x2f, then 14 bit width-1, 14 bit height-1, 1 bit alpha_is_used, 3 bit version.
+ */
+function readVp8l({ bytes, offset, size }: Chunk, frame: FrameChunks): void {
+  if (size >= 5) {
+    const bits = u32(bytes, offset + 9);
+    if (!frame.width) {
+      frame.width = (bits & 0x3f_ff) + 1;
+      frame.height = ((bits >>> 14) & 0x3f_ff) + 1;
+    }
+    frame.hasAlpha = frame.hasAlpha || ((bits >>> 28) & 1) === 1;
+  }
+  frame.keep.push(chunkCopy(bytes, offset, size));
 }
 
 /** Copy a chunk (header + payload + padding byte). */

@@ -168,15 +168,24 @@ function fail(errors) {
 }
 
 /**
- * Checks the version in package.json, and the tag if there is one.
+ * The version in package.json, its tag and whether it is a pre-release; exits with the errors when the version, or
+ * the tag if there is one, is wrong.
  * @param {string | undefined} tag
- * @returns {VersionCheck}
+ * @returns {{ version: string, tag: string, prerelease: boolean }}
  */
 function readVersion(tag) {
   const { version } = /** @type {{ version?: string }} */ (
     JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
   );
-  return checkVersion({ version, tag });
+  const result = checkVersion({ version, tag });
+  if (result.errors.length > 0) {
+    fail(result.errors);
+  }
+  return {
+    version: /** @type {string} */ (result.version),
+    tag: /** @type {string} */ (result.tag),
+    prerelease: /** @type {boolean} */ (result.prerelease),
+  };
 }
 
 /**
@@ -192,68 +201,83 @@ function listFolder(folder) {
 }
 
 /**
+ * `check [tag]`: prints the version and whether it is a pre-release, and in GitHub Actions writes them as the step
+ * outputs.
+ * @param {string[]} args
+ */
+function runCheck([tag]) {
+  const { version, prerelease } = readVersion(tag);
+  console.log(`version ${version}${prerelease ? ' (pre-release)' : ''}`);
+  if (process.env.GITHUB_OUTPUT) {
+    appendFileSync(
+      process.env.GITHUB_OUTPUT,
+      `version=${version}
+prerelease=${prerelease}
+`,
+    );
+  }
+}
+
+/**
+ * `files <part> <folder>`: checks that the folder holds exactly the part's files, as files.
+ * @param {string[]} args
+ */
+function runFiles([part, folder]) {
+  const { version } = readVersion(undefined);
+  const names = listFolder(folder);
+  const errors = checkFiles(names, version, part);
+  for (const name of names) {
+    if (!statSync(join(folder, name)).isFile()) {
+      errors.push(`${name} did not arrive as a file.`);
+    }
+  }
+  if (errors.length > 0) {
+    fail(errors);
+  }
+  console.log(`the ${part} files of ${version} are complete: ${names.join(', ')}`);
+}
+
+/**
+ * `notes <folder> <notes.md>`: checks that the folder holds exactly the release's files, and writes the notes with
+ * their checksums.
+ * @param {string[]} args
+ */
+function runNotes([folder, out]) {
+  const { version, tag } = readVersion(undefined);
+  const names = listFolder(folder);
+  const errors = checkFiles(names, version);
+  if (errors.length > 0) {
+    fail(errors);
+  }
+  const checksums = releaseFiles(version).map((name) => ({ name, sha256: sha256(join(folder, name)) }));
+  const template = readFileSync(join(ROOT, 'tools', 'release-notes.md'), 'utf8');
+  const repository = process.env.GITHUB_REPOSITORY || 'Infinitinker/Mockup-Director';
+  writeFileSync(out, renderNotes(template, { version, tag, repository, checksums }));
+  console.log(`release notes written to ${out}`);
+}
+
+/**
+ * The commands: which arguments each accepts, and what it runs.
+ * @type {Record<string, { accepts: (args: string[]) => boolean, run: (args: string[]) => void }>}
+ */
+const COMMANDS = {
+  check: { accepts: () => true, run: runCheck },
+  files: { accepts: (args) => args.length === 2 && Object.hasOwn(PARTS, args[0]), run: runFiles },
+  notes: { accepts: (args) => args.length === 2, run: runNotes },
+};
+
+/**
  * Runs the command named by the first argument.
  * @param {string[]} argv the arguments after the script
  */
 function main([command, ...args]) {
-  if (command === 'check') {
-    const result = readVersion(args[0]);
-    if (result.errors.length > 0) {
-      fail(result.errors);
-    }
-    console.log(`version ${result.version}${result.prerelease ? ' (pre-release)' : ''}`);
-    if (process.env.GITHUB_OUTPUT) {
-      appendFileSync(process.env.GITHUB_OUTPUT, `version=${result.version}\nprerelease=${result.prerelease}\n`);
-    }
-  } else if (command === 'files' && args.length === 2 && Object.hasOwn(PARTS, args[0])) {
-    const [part, folder] = args;
-    const result = readVersion(undefined);
-    if (result.errors.length > 0) {
-      fail(result.errors);
-    }
-    const names = listFolder(folder);
-    const errors = checkFiles(names, /** @type {string} */ (result.version), part);
-    for (const name of names) {
-      if (!statSync(join(folder, name)).isFile()) {
-        errors.push(`${name} did not arrive as a file.`);
-      }
-    }
-    if (errors.length > 0) {
-      fail(errors);
-    }
-    console.log(`the ${part} files of ${result.version} are complete: ${names.join(', ')}`);
-  } else if (command === 'notes' && args.length === 2) {
-    const [folder, out] = args;
-    const result = readVersion(undefined);
-    if (result.errors.length > 0) {
-      fail(result.errors);
-    }
-    const names = listFolder(folder);
-    const errors = checkFiles(names, /** @type {string} */ (result.version));
-    if (errors.length > 0) {
-      fail(errors);
-    }
-    const checksums = releaseFiles(/** @type {string} */ (result.version)).map((name) => ({
-      name,
-      sha256: sha256(join(folder, name)),
-    }));
-    const template = readFileSync(join(ROOT, 'tools', 'release-notes.md'), 'utf8');
-    const repository = process.env.GITHUB_REPOSITORY || 'Infinitinker/Mockup-Director';
-    writeFileSync(
-      out,
-      renderNotes(template, {
-        version: /** @type {string} */ (result.version),
-        tag: /** @type {string} */ (result.tag),
-        repository,
-        checksums,
-      }),
-    );
-    console.log(`release notes written to ${out}`);
-  } else {
+  const entry = command !== undefined && Object.hasOwn(COMMANDS, command) ? COMMANDS[command] : undefined;
+  if (!entry?.accepts(args)) {
     fail([
       'Usage: node tools/release.mjs check [tag] | files <windows|macos|linux> <folder> | notes <folder> <notes.md>',
     ]);
   }
+  entry.run(args);
 }
 
 // Run as a script, not imported (by the tests). Node resolves links (symlinks, junctions, short names) in

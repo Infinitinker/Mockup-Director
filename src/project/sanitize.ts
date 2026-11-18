@@ -221,18 +221,23 @@ export function readArtwork(raw: unknown): { artwork: ProjectFile['artwork']; dr
       continue;
     }
     for (const [sid, art] of Object.entries(slots)) {
-      const known = model.slots.some((s) => s.id === sid);
-      if (!known || !isPlain(art) || typeof art.dataUrl !== 'string' || !IMAGE_DATA_URL.test(art.dataUrl)) {
+      const piece = model.slots.some((s) => s.id === sid) ? readPiece(sid, art) : null;
+      if (!piece) {
         dropped += 1;
         continue;
       }
       const forModel = artwork[mid] ?? {};
       artwork[mid] = forModel;
-      forModel[sid] = {
-        name: typeof art.name === 'string' ? art.name.slice(0, 255) : sid,
-        dataUrl: art.dataUrl,
-      };
+      forModel[sid] = piece;
     }
   }
   return { artwork, dropped };
+}
+
+/** One slot's stored artwork: an image data URL and a name (the slot's id when it has none), or null if invalid. */
+function readPiece(sid: string, art: unknown): ProjectFile['artwork'][string][string] | null {
+  if (!isPlain(art) || typeof art.dataUrl !== 'string' || !IMAGE_DATA_URL.test(art.dataUrl)) {
+    return null;
+  }
+  return { name: typeof art.name === 'string' ? art.name.slice(0, 255) : sid, dataUrl: art.dataUrl };
 }

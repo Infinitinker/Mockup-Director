@@ -31,12 +31,7 @@ export function drawLegend(
   const lh = fs * 1.45;
   const sw = fs * 2.4; // swatch width
 
-  interface Item {
-    kind: 'bleed' | 'trim' | 'safe' | 'fold' | 'hole' | 'none';
-    text: string;
-    bold?: boolean;
-  }
-  const items: Item[] = [{ kind: 'none', text: slot.label, bold: true }];
+  const items: LegendItem[] = [{ kind: 'none', text: slot.label, bold: true }];
   if (b > 0) {
     items.push({ kind: 'bleed', text: `${TEXTS.bleed}: ${fmtMm(b)} mm` });
   }
@@ -76,44 +71,71 @@ export function drawLegend(
   d.stroke('rgba(60,70,90,0.35)', 0.12, []);
   g.strokeRect(d.px(x), d.px(y), d.px(boxW), d.px(boxH));
 
+  const metrics: LegendMetrics = { fs, sw };
   items.forEach((it, i) => {
-    const cyMm = y + pad + fs / 2 + i * lh;
-    let tx = x + pad;
-    if (it.kind !== 'none') {
-      const sx = tx;
-      const sy = cyMm;
-      if (it.kind === 'bleed' || it.kind === 'hole') {
-        g.fillStyle = it.kind === 'bleed' ? COLORS.bleed : COLORS.hole;
-        g.fillRect(d.px(sx), d.px(sy - fs * 0.4), d.px(sw), d.px(fs * 0.8));
-        if (it.kind === 'hole') {
-          d.stroke(COLORS.ink, 0.15, []);
-          g.strokeRect(d.px(sx), d.px(sy - fs * 0.4), d.px(sw), d.px(fs * 0.8));
-        }
-      } else {
-        const style = LINE_STYLES[it.kind];
-        // Scale dashes down so the pattern is recognizable inside the small swatch.
-        d.stroke(
-          style[0],
-          style[1],
-          style[2].map((v) => v * Math.min(1, sw / 8)),
-        );
-        g.beginPath();
-        g.moveTo(d.px(sx), d.px(sy));
-        g.lineTo(d.px(sx + sw), d.px(sy));
-        g.stroke();
-      }
-      tx += sw + fs * 0.6;
-    }
-    d.text(
-      it.text,
-      { x: tx, y: cyMm },
-      {
-        size: fs,
-        color: it.bold ? COLORS.ink : 'rgba(31,37,51,0.85)',
-        align: 'left',
-        baseline: 'middle',
-        weight: it.bold ? 700 : 500,
-      },
-    );
+    drawItem(d, it, { x: x + pad, y: y + pad + fs / 2 + i * lh }, metrics);
   });
+}
+
+/** One line of the legend: a sample of what it explains, if any, and its text. */
+interface LegendItem {
+  kind: 'bleed' | 'trim' | 'safe' | 'fold' | 'hole' | 'none';
+  text: string;
+  bold?: boolean;
+}
+
+/** The legend's font size and the width of its samples, in millimeters. */
+interface LegendMetrics {
+  fs: number;
+  sw: number;
+}
+
+/** Draws one line of the legend, its middle at `at` (mm): the sample, then the text. */
+function drawItem(d: Draw, it: LegendItem, at: { x: number; y: number }, { fs, sw }: LegendMetrics): void {
+  let tx = at.x;
+  if (it.kind !== 'none') {
+    drawSample(d, it.kind, at, { fs, sw });
+    tx += sw + fs * 0.6;
+  }
+  d.text(
+    it.text,
+    { x: tx, y: at.y },
+    {
+      size: fs,
+      color: it.bold ? COLORS.ink : 'rgba(31,37,51,0.85)',
+      align: 'left',
+      baseline: 'middle',
+      weight: it.bold ? 700 : 500,
+    },
+  );
+}
+
+/** Draws the sample of an area (a filled swatch) or of a line, starting at `at` (mm). */
+function drawSample(
+  d: Draw,
+  kind: Exclude<LegendItem['kind'], 'none'>,
+  { x: sx, y: sy }: { x: number; y: number },
+  { fs, sw }: LegendMetrics,
+): void {
+  const { g } = d;
+  if (kind === 'bleed' || kind === 'hole') {
+    g.fillStyle = kind === 'bleed' ? COLORS.bleed : COLORS.hole;
+    g.fillRect(d.px(sx), d.px(sy - fs * 0.4), d.px(sw), d.px(fs * 0.8));
+    if (kind === 'hole') {
+      d.stroke(COLORS.ink, 0.15, []);
+      g.strokeRect(d.px(sx), d.px(sy - fs * 0.4), d.px(sw), d.px(fs * 0.8));
+    }
+    return;
+  }
+  const style = LINE_STYLES[kind];
+  // Scale dashes down so the pattern is recognizable inside the small swatch.
+  d.stroke(
+    style[0],
+    style[1],
+    style[2].map((v) => v * Math.min(1, sw / 8)),
+  );
+  g.beginPath();
+  g.moveTo(d.px(sx), d.px(sy));
+  g.lineTo(d.px(sx + sw), d.px(sy));
+  g.stroke();
 }

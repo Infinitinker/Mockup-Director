@@ -239,33 +239,11 @@ export function checkLicenses(packages, exceptions = BUILD_ONLY_EXCEPTIONS) {
 
 function main() {
   const packages = npmPackages();
-  const shipped = packages.filter((p) => p.shipped);
-  console.log(`npm packages checked: ${packages.length} (${shipped.length} shipped in the app)`);
-  for (const p of shipped) {
-    console.log(`  ${p.name}@${p.version}  ${p.license}`);
-  }
-
+  printChecked(packages);
   const { bad, excepted, stale } = checkLicenses(packages);
-  if (excepted.length > 0) {
-    console.log(`\nBuild-only exceptions (${excepted.length}):`);
-    for (const p of excepted) {
-      console.log(`  ${keyOf(p)}  ${BUILD_ONLY_EXCEPTIONS.get(keyOf(p))}`);
-    }
-  }
-  if (bad.length > 0) {
-    console.error(`\nDisallowed or missing licenses (${bad.length}):`);
-    for (const p of bad) {
-      console.error(`  ${p.name}@${p.version}  ${p.license ?? '(none)'}${p.shipped ? '  [shipped]' : ''}`);
-    }
-  }
-  if (stale.length > 0) {
-    console.error(
-      `\nExceptions that match no installed package, to remove from BUILD_ONLY_EXCEPTIONS (${stale.length}):`,
-    );
-    for (const key of stale) {
-      console.error(`  ${key}`);
-    }
-  }
+  printExceptions(excepted);
+  printBad(bad);
+  printStale(stale);
   if (bad.length > 0 || stale.length > 0) {
     process.exit(1);
   }
@@ -274,6 +252,63 @@ function main() {
       ? `All npm licenses are allowed, apart from ${excepted.length} build-only exceptions.`
       : 'All npm licenses are allowed.',
   );
+}
+
+/**
+ * Prints how many packages were checked, and the license of each one the app ships.
+ * @param {NpmPackage[]} packages
+ */
+function printChecked(packages) {
+  const shipped = packages.filter((p) => p.shipped);
+  console.log(`npm packages checked: ${packages.length} (${shipped.length} shipped in the app)`);
+  for (const p of shipped) {
+    console.log(`  ${p.name}@${p.version}  ${p.license}`);
+  }
+}
+
+/**
+ * Prints the build-only exceptions in use, with their reasons.
+ * @param {NpmPackage[]} excepted
+ */
+function printExceptions(excepted) {
+  if (excepted.length === 0) {
+    return;
+  }
+  console.log(`
+Build-only exceptions (${excepted.length}):`);
+  for (const p of excepted) {
+    console.log(`  ${keyOf(p)}  ${BUILD_ONLY_EXCEPTIONS.get(keyOf(p))}`);
+  }
+}
+
+/**
+ * Prints the packages whose license is not allowed or missing.
+ * @param {NpmPackage[]} bad
+ */
+function printBad(bad) {
+  if (bad.length === 0) {
+    return;
+  }
+  console.error(`
+Disallowed or missing licenses (${bad.length}):`);
+  for (const p of bad) {
+    console.error(`  ${p.name}@${p.version}  ${p.license ?? '(none)'}${p.shipped ? '  [shipped]' : ''}`);
+  }
+}
+
+/**
+ * Prints the exceptions that match no installed package.
+ * @param {string[]} stale
+ */
+function printStale(stale) {
+  if (stale.length === 0) {
+    return;
+  }
+  console.error(`
+Exceptions that match no installed package, to remove from BUILD_ONLY_EXCEPTIONS (${stale.length}):`);
+  for (const key of stale) {
+    console.error(`  ${key}`);
+  }
 }
 
 // Run as a script, not imported (by tools/notices.mjs, tools/sources.mjs and the tests).

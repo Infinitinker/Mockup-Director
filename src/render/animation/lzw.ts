@@ -18,6 +18,11 @@ export class LzwEncoder {
   private readonly used = new Int32Array(MAX_CODES);
   private usedCount = 0;
 
+  // Code state of the image being compressed.
+  private minSize = 2;
+  private size = 3;
+  private nextCode = 0;
+
   // Bit packer state.
   private buf = new Uint8Array(1 << 16);
   private len = 0;
@@ -29,73 +34,91 @@ export class LzwEncoder {
    * the LZW minimum code size byte, the data sub-blocks and the block terminator.
    */
   encode(indices: Uint8Array, minCodeSize: number): Uint8Array {
-    const minSize = Math.max(2, Math.min(8, minCodeSize));
-    const clear = 1 << minSize;
+    this.minSize = Math.max(2, Math.min(8, minCodeSize));
+    const clear = 1 << this.minSize;
     const eoi = clear + 1;
     this.len = 0;
     this.acc = 0;
     this.accBits = 0;
     this.reset();
+    this.restartCodes();
 
-    let size = minSize + 1;
-    let nextCode = eoi + 1;
-    const write = (code: number) => {
-      this.acc |= code << this.accBits;
-      this.accBits += size;
-      while (this.accBits >= 8) {
-        this.push(this.acc & 0xff);
-        this.acc >>>= 8;
-        this.accBits -= 8;
-      }
-    };
-
-    write(clear);
-    const n = indices.length;
-    if (n > 0) {
-      const { table } = this;
-      let prefix = indices[0];
-      for (let i = 1; i < n; i++) {
-        const k = indices[i];
-        const slot = prefix * 256 + k;
-        const hit = table[slot];
-        if (hit) {
-          prefix = hit - 1;
-          continue;
-        }
-        write(prefix);
-        if (nextCode < MAX_CODES) {
-          // The code becomes known to the decoder one step later – grow the size when the new
-          // next code would not fit any more (see the module comment).
-          table[slot] = nextCode + 1;
-          this.used[this.usedCount++] = slot;
-          nextCode++;
-          if (nextCode > 1 << size && size < 12) {
-            size++;
-          }
-        } else {
-          write(clear);
-          this.reset();
-          nextCode = eoi + 1;
-          size = minSize + 1;
-        }
-        prefix = k;
-      }
-      write(prefix);
-      // The decoder adds one more entry after reading this code; keep its code size in sync.
-      if (nextCode < MAX_CODES && nextCode + 1 > 1 << size && size < 12) {
-        size++;
-      }
+    this.write(clear);
+    if (indices.length > 0) {
+      this.compress(indices);
     }
-    write(eoi);
+    this.write(eoi);
     if (this.accBits > 0) {
       this.push(this.acc & 0xff);
     }
+    return this.subBlocks();
+  }
 
-    // Split into sub-blocks.
+  /** Write the codes of `indices` (at least one), each the longest string the table knows. */
+  private compress(indices: Uint8Array): void {
+    const { table } = this;
+    const n = indices.length;
+    let prefix = indices[0];
+    for (let i = 1; i < n; i++) {
+      const k = indices[i];
+      const slot = prefix * 256 + k;
+      const hit = table[slot];
+      if (hit) {
+        prefix = hit - 1;
+        continue;
+      }
+      this.write(prefix);
+      this.addCode(slot);
+      prefix = k;
+    }
+    this.write(prefix);
+    // The decoder adds one more entry after reading this code; keep its code size in sync.
+    if (this.nextCode < MAX_CODES && this.nextCode + 1 > 1 << this.size && this.size < 12) {
+      this.size++;
+    }
+  }
+
+  /** Give the string at `slot` the next code, or write a clear code and start over when the table is full. */
+  private addCode(slot: number): void {
+    if (this.nextCode < MAX_CODES) {
+      // The code becomes known to the decoder one step later – grow the size when the new
+      // next code would not fit any more (see the module comment).
+      this.table[slot] = this.nextCode + 1;
+      this.used[this.usedCount++] = slot;
+      this.nextCode++;
+      if (this.nextCode > 1 << this.size && this.size < 12) {
+        this.size++;
+      }
+    } else {
+      this.write(1 << this.minSize);
+      this.reset();
+      this.restartCodes();
+    }
+  }
+
+  /** The code size and the next free code after a clear code. */
+  private restartCodes(): void {
+    this.size = this.minSize + 1;
+    this.nextCode = (1 << this.minSize) + 2;
+  }
+
+  /** Pack `code` with the current code size, LSB-first. */
+  private write(code: number): void {
+    this.acc |= code << this.accBits;
+    this.accBits += this.size;
+    while (this.accBits >= 8) {
+      this.push(this.acc & 0xff);
+      this.acc >>>= 8;
+      this.accBits -= 8;
+    }
+  }
+
+  /** The packed bytes as the image-data payload: the minimum code size, the sub-blocks and the terminator. */
+  private subBlocks(): Uint8Array {
     const data = this.buf.subarray(0, this.len);
     const blocks = Math.ceil(data.length / 255);
     const out = new Uint8Array(1 + data.length + blocks + 1);
-    out[0] = minSize;
+    out[0] = this.minSize;
     let o = 1;
     for (let i = 0; i < data.length; i += 255) {
       const chunk = Math.min(255, data.length - i);

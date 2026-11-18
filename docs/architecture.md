@@ -123,8 +123,8 @@ src/
                 encode, their labels and save-dialog filters (formats.ts), the suggested file names
                 (fileNames.ts), batch/: the batch render (index.ts: running the items into one ZIP
                 file) and the items of each mode (items.ts), and animation/: the animation render
-                (index.ts, motion.ts, settings.ts, errors.ts) and its encoders (gif.ts, lzw.ts,
-                quantize.ts, webp.ts, mp4.ts)
+                (index.ts, motion.ts, settings.ts, errors.ts), the formats' encoders behind one
+                interface (encoders.ts) and their writers (gif.ts, lzw.ts, quantize.ts, webp.ts, mp4.ts)
   project/      project files: writing, reading and validating them, their size limit, and decoding
                 their artwork (format.ts), cleaning the untrusted values read from them and from the stored looks
                 (sanitize.ts), and looks: the built-in ones, the looks file and the stored looks (looks.ts)

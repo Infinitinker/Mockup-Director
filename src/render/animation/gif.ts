@@ -46,6 +46,22 @@ interface FrameOptions {
   bits: number;
 }
 
+/** The palette all frames share: its mapper, color table, size exponent and the index kept for transparency. */
+interface GlobalPalette {
+  mapper: PaletteMapper;
+  table: Uint8Array;
+  bits: number;
+  transparentIndex: number;
+}
+
+/** Diff mode: the rectangle of changed pixels, by its first and last column and row. */
+interface ChangedRect {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
 /** Max color difference (per channel) for a pixel to count as unchanged between frames. */
 const KEEP_TOLERANCE = 2;
 /** Histogram sampling: at most this many pixels per frame. */
@@ -61,7 +77,7 @@ export class GifAnimationEncoder {
   private readonly visible: Uint8Array | null;
   private readonly indices: Uint8Array;
   private histogram: ColorHistogram | null = null;
-  private global: { mapper: PaletteMapper; table: Uint8Array; bits: number; transparentIndex: number } | null = null;
+  private global: GlobalPalette | null = null;
   /** Diff mode (opaque + global palette): source color of the currently displayed pixels. */
   private shown: Uint8Array | null = null;
   private keep: Uint8Array | null = null;
@@ -102,99 +118,104 @@ export class GifAnimationEncoder {
 
   /** Encode one frame (RGBA, width * height, un-premultiplied – as from getImageData). */
   addFrame(rgba: Uint8ClampedArray, delayCs: number): void {
-    const n = this.w * this.h;
-    if (rgba.length < n * 4) {
+    if (rgba.length < this.w * this.h * 4) {
       throw new Error('GIF frame has the wrong size');
     }
+    this.startFile(rgba);
+    this.prepare(rgba);
+    const delay = Math.max(0, Math.min(65_535, Math.round(delayCs)));
+    if (this.global) {
+      this.addGlobalFrame(this.global, delay);
+    } else {
+      this.addLocalFrame(delay);
+    }
+    this.frames++;
+  }
+
+  /** Before the first frame: the global palette (from this frame when no samples were given) and the header. */
+  private startFile(firstFrame: Uint8ClampedArray): void {
     if (this.o.palette === 'global' && !this.global) {
-      // No samples were given – build the palette from this first frame.
       if (!this.histogram) {
-        this.addPaletteSample(rgba);
+        this.addPaletteSample(firstFrame);
       }
       this.finishGlobalPalette();
     }
     if (!this.headerWritten) {
       this.writeHeader();
     }
-    this.prepare(rgba);
-    const delay = Math.max(0, Math.min(65_535, Math.round(delayCs)));
+  }
 
-    if (this.global) {
-      const g = this.global;
-      // Diff mode: only for opaque output (transparent output needs full frames + disposal 2).
-      const diff = !this.o.transparent;
-      let x0 = 0;
-      let y0 = 0;
-      let x1 = this.w - 1;
-      let y1 = this.h - 1;
-      if (diff) {
-        const rect = this.markUnchanged();
-        if (!rect) {
-          // Nothing changed: a 1x1 transparent frame keeps the timing.
-          this.writeFrame(
-            new Uint8Array([g.transparentIndex]),
-            { x: 0, y: 0, w: 1, h: 1 },
-            { delayCs: delay, disposal: 1, transparentIndex: g.transparentIndex, bits: g.bits },
-          );
-          this.frames++;
-          return;
-        }
-        ({ x0, y0, x1, y1 } = rect);
-      }
-      mapFrame({
-        rgb: this.rgb,
-        width: this.w,
-        height: this.h,
-        mapper: g.mapper,
-        dither: this.o.dither,
-        out: this.indices,
-        visible: this.visible,
-        keep: diff && this.frames > 0 ? this.keep : null,
-        transparentIndex: g.transparentIndex,
-      });
-      if (diff) {
-        this.rememberShown();
-      }
-      const sub = this.crop(x0, y0, x1, y1);
-      const useTransparency = this.o.transparent || (diff && this.frames > 0);
+  /**
+   * Write the prepared frame with the global palette. Opaque output uses diff mode (transparent output needs full
+   * frames and disposal 2): only the changed rectangle is written, and a frame where nothing changed is a 1x1
+   * transparent frame that keeps the timing.
+   */
+  private addGlobalFrame(g: GlobalPalette, delay: number): void {
+    const diff = !this.o.transparent;
+    const rect = diff ? this.markUnchanged() : { x0: 0, y0: 0, x1: this.w - 1, y1: this.h - 1 };
+    if (!rect) {
       this.writeFrame(
-        sub,
-        { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 },
-        {
-          delayCs: delay,
-          disposal: this.o.transparent ? 2 : 1,
-          transparentIndex: useTransparency ? g.transparentIndex : -1,
-          bits: g.bits,
-        },
+        new Uint8Array([g.transparentIndex]),
+        { x: 0, y: 0, w: 1, h: 1 },
+        { delayCs: delay, disposal: 1, transparentIndex: g.transparentIndex, bits: g.bits },
       );
-    } else {
-      // Local palette per frame.
-      const hist = new ColorHistogram();
-      hist.addRgb(this.rgb, this.visible, Math.ceil(n / HIST_SAMPLES));
-      const colors = this.o.transparent ? 255 : 256;
-      const pal = buildPalette(hist, colors);
-      const count = Math.floor(pal.length / 3);
-      const transparentIndex = this.o.transparent ? count : -1;
-      const bits = bitsFor(count + (this.o.transparent ? 1 : 0));
-      const table = new Uint8Array((1 << bits) * 3);
-      table.set(pal);
-      mapFrame({
-        rgb: this.rgb,
-        width: this.w,
-        height: this.h,
-        mapper: new PaletteMapper(pal),
-        dither: this.o.dither,
-        out: this.indices,
-        visible: this.visible,
-        transparentIndex: Math.max(0, transparentIndex),
-      });
-      this.writeFrame(
-        this.indices,
-        { x: 0, y: 0, w: this.w, h: this.h },
-        { delayCs: delay, disposal: this.o.transparent ? 2 : 1, transparentIndex, localTable: table, bits },
-      );
+      return;
     }
-    this.frames++;
+    const { x0, y0, x1, y1 } = rect;
+    mapFrame({
+      rgb: this.rgb,
+      width: this.w,
+      height: this.h,
+      mapper: g.mapper,
+      dither: this.o.dither,
+      out: this.indices,
+      visible: this.visible,
+      keep: diff && this.frames > 0 ? this.keep : null,
+      transparentIndex: g.transparentIndex,
+    });
+    if (diff) {
+      this.rememberShown();
+    }
+    const sub = this.crop(x0, y0, x1, y1);
+    const useTransparency = this.o.transparent || (diff && this.frames > 0);
+    this.writeFrame(
+      sub,
+      { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 },
+      {
+        delayCs: delay,
+        disposal: this.o.transparent ? 2 : 1,
+        transparentIndex: useTransparency ? g.transparentIndex : -1,
+        bits: g.bits,
+      },
+    );
+  }
+
+  /** Write the prepared frame as a full frame with a palette of its own. */
+  private addLocalFrame(delay: number): void {
+    const hist = new ColorHistogram();
+    hist.addRgb(this.rgb, this.visible, Math.ceil((this.w * this.h) / HIST_SAMPLES));
+    const colors = this.o.transparent ? 255 : 256;
+    const pal = buildPalette(hist, colors);
+    const count = Math.floor(pal.length / 3);
+    const transparentIndex = this.o.transparent ? count : -1;
+    const bits = bitsFor(count + (this.o.transparent ? 1 : 0));
+    const table = new Uint8Array((1 << bits) * 3);
+    table.set(pal);
+    mapFrame({
+      rgb: this.rgb,
+      width: this.w,
+      height: this.h,
+      mapper: new PaletteMapper(pal),
+      dither: this.o.dither,
+      out: this.indices,
+      visible: this.visible,
+      transparentIndex: Math.max(0, transparentIndex),
+    });
+    this.writeFrame(
+      this.indices,
+      { x: 0, y: 0, w: this.w, h: this.h },
+      { delayCs: delay, disposal: this.o.transparent ? 2 : 1, transparentIndex, localTable: table, bits },
+    );
   }
 
   /** Finish the file and return it. */
@@ -258,8 +279,8 @@ export class GifAnimationEncoder {
   }
 
   /** Diff mode: mark unchanged pixels in `keep`; returns the changed rectangle (null = none). */
-  private markUnchanged(): { x0: number; y0: number; x1: number; y1: number } | null {
-    const { w, h, rgb } = this;
+  private markUnchanged(): ChangedRect | null {
+    const { w, h } = this;
     const { keep, shown } = this.diffBuffers();
     if (this.frames === 0) {
       keep.fill(0);
@@ -270,31 +291,34 @@ export class GifAnimationEncoder {
     let x1 = -1;
     let y1 = -1;
     for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const p = y * w + x;
-        const i = p * 3;
-        const same =
-          Math.abs(rgb[i] - shown[i]) <= KEEP_TOLERANCE &&
-          Math.abs(rgb[i + 1] - shown[i + 1]) <= KEEP_TOLERANCE &&
-          Math.abs(rgb[i + 2] - shown[i + 2]) <= KEEP_TOLERANCE;
-        keep[p] = same ? 1 : 0;
-        if (!same) {
-          if (x < x0) {
-            x0 = x;
-          }
-          if (x > x1) {
-            x1 = x;
-          }
-          if (y < y0) {
-            y0 = y;
-          }
-          if (y > y1) {
-            y1 = y;
-          }
-        }
+      const changed = this.markRow(y, keep, shown);
+      if (changed) {
+        x0 = Math.min(x0, changed[0]);
+        x1 = Math.max(x1, changed[1]);
+        y0 = Math.min(y0, y);
+        y1 = y;
       }
     }
     return x1 < 0 ? null : { x0, y0, x1, y1 };
+  }
+
+  /** Diff mode: mark row `y`'s unchanged pixels in `keep`; returns its first and last changed x (null = none). */
+  private markRow(y: number, keep: Uint8Array, shown: Uint8Array): [number, number] | null {
+    const { w, rgb } = this;
+    let first = -1;
+    let last = -1;
+    for (let x = 0; x < w; x++) {
+      const p = y * w + x;
+      const same = isSameColor(rgb, shown, p * 3);
+      keep[p] = same ? 1 : 0;
+      if (!same) {
+        if (first < 0) {
+          first = x;
+        }
+        last = x;
+      }
+    }
+    return first < 0 ? null : [first, last];
   }
 
   /** Diff mode: remember the source color of every pixel drawn in this frame. */
@@ -391,6 +415,15 @@ export class GifAnimationEncoder {
     }
     this.chunks.push(this.lzw.encode(indices, Math.max(2, bits)));
   }
+}
+
+/** The RGB colors at `i` in `a` and `b` differ by at most KEEP_TOLERANCE per channel. */
+function isSameColor(a: Uint8Array, b: Uint8Array, i: number): boolean {
+  return (
+    Math.abs(a[i] - b[i]) <= KEEP_TOLERANCE &&
+    Math.abs(a[i + 1] - b[i + 1]) <= KEEP_TOLERANCE &&
+    Math.abs(a[i + 2] - b[i + 2]) <= KEEP_TOLERANCE
+  );
 }
 
 /** Color table size exponent (1..8) for `count` entries. */

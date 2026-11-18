@@ -50,6 +50,24 @@ export function parseDataUrl(url: string): { mime: string; bytes: Uint8Array<Arr
  * e.g. files without extension or from some file pickers). Falls back to the declared type.
  */
 export function sniffMime(b: Uint8Array, declared: string, name = ''): string {
+  const binary = binaryMime(b);
+  if (binary) {
+    return binary;
+  }
+  if (isSvgText(b)) {
+    return 'image/svg+xml';
+  }
+  if (declared) {
+    return declared.toLowerCase();
+  }
+  if (SVG_EXTENSION.test(name)) {
+    return 'image/svg+xml';
+  }
+  return 'application/octet-stream';
+}
+
+/** The type of a binary image format from its signature at the start of `b`, or null when none matches. */
+function binaryMime(b: Uint8Array): string | null {
   const at = (o: number, ...v: number[]) => v.every((x, i) => b[o + i] === x);
   const ascii = (o: number, s: string) => at(o, ...Array.from(s, (c) => c.charCodeAt(0)));
   if (at(0, 0x89, 0x50, 0x4e, 0x47)) {
@@ -64,14 +82,9 @@ export function sniffMime(b: Uint8Array, declared: string, name = ''): string {
   if (ascii(0, 'RIFF') && ascii(8, 'WEBP')) {
     return 'image/webp';
   }
-  if (ascii(4, 'ftyp')) {
-    const brand = String.fromCharCode(b[8], b[9], b[10], b[11]);
-    if (brand === 'avif' || brand === 'avis') {
-      return 'image/avif';
-    }
-    if (HEIF_BRAND.test(brand)) {
-      return 'image/heic';
-    }
+  const brand = ascii(4, 'ftyp') ? ftypMime(b) : null;
+  if (brand) {
+    return brand;
   }
   if (ascii(0, 'BM')) {
     return 'image/bmp';
@@ -79,16 +92,23 @@ export function sniffMime(b: Uint8Array, declared: string, name = ''): string {
   if (at(0, 0x49, 0x49, 0x2a, 0x00) || at(0, 0x4d, 0x4d, 0x00, 0x2a)) {
     return 'image/tiff';
   }
-  // SVG: text starting (after optional BOM / whitespace / XML prolog / comments) with <svg
+  return null;
+}
+
+/** The image type the brand in an ISO media file's `ftyp` box names (AVIF or HEIF), or null for other brands. */
+function ftypMime(b: Uint8Array): string | null {
+  const brand = String.fromCharCode(b[8], b[9], b[10], b[11]);
+  if (brand === 'avif' || brand === 'avis') {
+    return 'image/avif';
+  }
+  if (HEIF_BRAND.test(brand)) {
+    return 'image/heic';
+  }
+  return null;
+}
+
+/** SVG: text starting (after optional BOM / whitespace / XML prolog / comments) with <svg. */
+function isSvgText(b: Uint8Array): boolean {
   const head = new TextDecoder('utf-8', { fatal: false }).decode(b.subarray(0, 2048)).toLowerCase();
-  if (SVG_TAG.test(head) && !CONTROL_CHARACTER.test(head)) {
-    return 'image/svg+xml';
-  }
-  if (declared) {
-    return declared.toLowerCase();
-  }
-  if (SVG_EXTENSION.test(name)) {
-    return 'image/svg+xml';
-  }
-  return 'application/octet-stream';
+  return SVG_TAG.test(head) && !CONTROL_CHARACTER.test(head);
 }
