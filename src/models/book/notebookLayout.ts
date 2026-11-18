@@ -37,6 +37,36 @@ export interface NoteGeom {
 
 const INCH = 25.4;
 
+/** The wire and holes of a binding: pitch, wire radius, the double loop's pair gap and the hole size. */
+type Wire = Pick<NoteGeom, 'pitch' | 'rw' | 'pairGap' | 'holeAlong' | 'holeAcross'>;
+
+/** Double loop wire with ring radius R: 3:1 pitch up to 9/16" loops, 2:1 above. */
+function doubleLoopWire(R: number): Wire {
+  const small = 2 * R <= 14.3;
+  const pairGap = small ? 2 : 2.7;
+  return {
+    pitch: small ? INCH / 3 : INCH / 2,
+    rw: small ? 0.5 : 0.62,
+    pairGap,
+    holeAlong: pairGap + 2.8,
+    holeAcross: small ? 3.2 : 3.8,
+  };
+}
+
+/** Single coil with ring radius R: 5:1 pitch for small coils, 4:1 above; round holes. */
+function spiralWire(R: number): Wire {
+  const small = 2 * R <= 12;
+  const hole = small ? 3.6 : 4.2;
+  return { pitch: small ? INCH / 5 : INCH / 4, rw: small ? 0.55 : 0.65, pairGap: 0, holeAlong: hole, holeAcross: hole };
+}
+
+/** Positions of the holes along a binding edge of length edgeLen, centered on 0. */
+function holePositions(edgeLen: number, pitch: number): number[] {
+  const margin = Math.max(5, pitch * 0.6);
+  const n = Math.max(2, Math.floor((edgeLen - 2 * margin) / pitch) + 1);
+  return Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * pitch);
+}
+
 export function noteGeom(p: ParamValues): NoteGeom {
   const W = clamp(num(p, 'width', 148), 50, 600);
   const H = clamp(num(p, 'height', 210), 50, 800);
@@ -52,31 +82,8 @@ export function noteGeom(p: ParamValues): NoteGeom {
   // center sits at least 1.2 mm nearer the edge than halfway between the hole and the edge.
   const R = Math.max(Tf + 1.2, Math.sqrt(Tf * Tf + (hd / 2 + 1.2) ** 2));
   const sOff = Math.sqrt(R * R - Tf * Tf);
-  let pitch: number;
-  let rw: number;
-  let pairGap = 0;
-  let holeAlong: number;
-  let holeAcross: number;
-  if (coil === 'doubleLoop') {
-    // Double loop wire: 3:1 pitch up to 9/16" loops, 2:1 above.
-    const small = 2 * R <= 14.3;
-    pitch = small ? INCH / 3 : INCH / 2;
-    rw = small ? 0.5 : 0.62;
-    pairGap = small ? 2 : 2.7;
-    holeAlong = pairGap + 2.8;
-    holeAcross = small ? 3.2 : 3.8;
-  } else {
-    // Single coil: 5:1 pitch for small coils, 4:1 above; round holes.
-    const small = 2 * R <= 12;
-    pitch = small ? INCH / 5 : INCH / 4;
-    rw = small ? 0.55 : 0.65;
-    holeAlong = small ? 3.6 : 4.2;
-    holeAcross = holeAlong;
-  }
-  const edgeLen = binding === 'left' ? H : W;
-  const margin = Math.max(5, pitch * 0.6);
-  const n = Math.max(2, Math.floor((edgeLen - 2 * margin) / pitch) + 1);
-  const positions = Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * pitch);
+  const { pitch, rw, pairGap, holeAlong, holeAcross } = coil === 'doubleLoop' ? doubleLoopWire(R) : spiralWire(R);
+  const positions = holePositions(binding === 'left' ? H : W, pitch);
   return { W, H, P, tc, rc, binding, coil, Tf, hd, holeAlong, holeAcross, R, rw, sOff, pitch, pairGap, positions };
 }
 

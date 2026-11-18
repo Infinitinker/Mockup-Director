@@ -90,81 +90,98 @@ function axisCoords(h: number, r: number, nb: number): number[] {
   return out;
 }
 
+/** The box's half sizes, its core box (half sizes minus the radius), the radius and the segments per half rounding. */
+interface BoxShape {
+  half: number[];
+  core: number[];
+  rad: number;
+  nb: number;
+}
+
+/** The arrays the geometry is built from. */
+interface BoxArrays {
+  positions: number[];
+  normals: number[];
+  uvs: number[];
+  indices: number[];
+}
+
+/** Writes the vertex at grid point p of face f: on the sharp box when there is no rounding, else inflated round the core. */
+function pushVertex(box: BoxShape, f: FaceFrame, p: number[], out: BoxArrays): void {
+  if (box.rad === 0) {
+    out.positions.push(p[0], p[1], p[2]);
+    const nn = [0, 0, 0];
+    nn[f.n[0]] = f.n[1];
+    out.normals.push(nn[0], nn[1], nn[2]);
+    return;
+  }
+  // Offset from the core box; its length is >= r because the normal component is exactly r.
+  const { core, rad } = box;
+  const d = p.map((v, a) => v - Math.max(-core[a], Math.min(core[a], v)));
+  const len = Math.hypot(d[0], d[1], d[2]);
+  const nx = d[0] / len;
+  const ny = d[1] / len;
+  const nz = d[2] / len;
+  out.positions.push(p[0] - d[0] + nx * rad, p[1] - d[1] + ny * rad, p[2] - d[2] + nz * rad);
+  out.normals.push(nx, ny, nz);
+}
+
+/** Two triangles for every cell of a grid of ns × nt vertices starting at vertex `base`. */
+function pushGridIndices(base: number, ns: number, nt: number, indices: number[]): void {
+  for (let j = 0; j < nt - 1; j++) {
+    for (let i = 0; i < ns - 1; i++) {
+      const a = base + j * ns + i;
+      const b = a + 1;
+      const c = a + ns + 1;
+      const e = a + ns;
+      indices.push(a, b, c, a, c, e);
+    }
+  }
+}
+
+/** Writes the grid of face `fid` and adds its group. */
+function addFace(box: BoxShape, fid: FaceId, mapUV: FaceUVMapper, out: BoxArrays, geo: THREE.BufferGeometry): void {
+  const { half, rad, nb } = box;
+  const f = FRAMES[fid];
+  const hs = half[f.s[0]];
+  const ht = half[f.t[0]];
+  const sc = axisCoords(hs, rad, nb);
+  const tc = axisCoords(ht, rad, nb);
+  const base = out.positions.length / 3;
+  const start = out.indices.length;
+  const p = [0, 0, 0];
+  for (const t of tc) {
+    for (const s of sc) {
+      p[f.n[0]] = f.n[1] * half[f.n[0]];
+      p[f.s[0]] = f.s[1] * s;
+      p[f.t[0]] = f.t[1] * t;
+      pushVertex(box, f, p, out);
+      const [u, v] = mapUV((s + hs) / (2 * hs), (t + ht) / (2 * ht));
+      out.uvs.push(u, v);
+    }
+  }
+  pushGridIndices(base, sc.length, tc.length, out.indices);
+  geo.addGroup(start, out.indices.length - start, FACE_INDEX[fid]);
+}
+
 /** Build a rounded box centered on the origin. Groups use FACE_INDEX as materialIndex. */
 export function roundedBoxGeometry(spec: RoundedBoxSpec): THREE.BufferGeometry {
   const half = [spec.width / 2, spec.height / 2, spec.depth / 2];
   const r = Math.max(0, Math.min(spec.radius, Math.min(half[0], half[1], half[2]) * 0.98));
-  const sharp = r < 0.01;
-  const rad = sharp ? 0 : r;
+  const rad = r < 0.01 ? 0 : r;
   const nb = Math.max(1, Math.round(spec.segments ?? (rad >= 1 ? 3 : 2)));
-  const core = half.map((h) => h - rad);
-
-  const positions: number[] = [];
-  const normals: number[] = [];
-  const uvs: number[] = [];
-  const indices: number[] = [];
+  const box: BoxShape = { half, core: half.map((h) => h - rad), rad, nb };
+  const out: BoxArrays = { positions: [], normals: [], uvs: [], indices: [] };
   const geo = new THREE.BufferGeometry();
-
-  const p = [0, 0, 0];
-  const d = [0, 0, 0];
-
   for (const fid of FACES) {
-    if (spec.skip?.includes(fid)) {
-      continue;
+    if (!spec.skip?.includes(fid)) {
+      addFace(box, fid, spec.uv?.[fid] ?? FULL_FACE, out, geo);
     }
-    const f = FRAMES[fid];
-    const hs = half[f.s[0]];
-    const ht = half[f.t[0]];
-    const sc = axisCoords(hs, rad, nb);
-    const tc = axisCoords(ht, rad, nb);
-    const mapUV = spec.uv?.[fid] ?? FULL_FACE;
-    const base = positions.length / 3;
-    const start = indices.length;
-
-    for (const t of tc) {
-      for (const s of sc) {
-        p[f.n[0]] = f.n[1] * half[f.n[0]];
-        p[f.s[0]] = f.s[1] * s;
-        p[f.t[0]] = f.t[1] * t;
-        if (sharp) {
-          positions.push(p[0], p[1], p[2]);
-          const nn = [0, 0, 0];
-          nn[f.n[0]] = f.n[1];
-          normals.push(nn[0], nn[1], nn[2]);
-        } else {
-          // Offset from the core box; its length is >= r because the normal component is exactly r.
-          for (let a = 0; a < 3; a++) {
-            d[a] = p[a] - Math.max(-core[a], Math.min(core[a], p[a]));
-          }
-          const len = Math.hypot(d[0], d[1], d[2]);
-          const nx = d[0] / len;
-          const ny = d[1] / len;
-          const nz = d[2] / len;
-          positions.push(p[0] - d[0] + nx * rad, p[1] - d[1] + ny * rad, p[2] - d[2] + nz * rad);
-          normals.push(nx, ny, nz);
-        }
-        const [u, v] = mapUV((s + hs) / (2 * hs), (t + ht) / (2 * ht));
-        uvs.push(u, v);
-      }
-    }
-
-    const ns = sc.length;
-    for (let j = 0; j < tc.length - 1; j++) {
-      for (let i = 0; i < ns - 1; i++) {
-        const a = base + j * ns + i;
-        const b = a + 1;
-        const c = a + ns + 1;
-        const e = a + ns;
-        indices.push(a, b, c, a, c, e);
-      }
-    }
-    geo.addGroup(start, indices.length - start, FACE_INDEX[fid]);
   }
-
-  geo.setIndex(indices);
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(out.indices);
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(out.positions, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(out.normals, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(out.uvs, 2));
   geo.computeBoundingBox();
   geo.computeBoundingSphere();
   return geo;

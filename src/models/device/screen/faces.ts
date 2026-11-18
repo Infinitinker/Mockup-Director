@@ -90,23 +90,27 @@ export function faceStrip(
   return g;
 }
 
+/** A point of a panel's outline with its outward 2D normal. */
+interface LoopPt {
+  x: number;
+  y: number;
+  nx: number;
+  ny: number;
+}
+
+/** A ring of the edge profile: inward offset o, depth z, normal = (n2D·c, s). */
+interface ProfileRing {
+  o: number;
+  z: number;
+  c: number;
+  s: number;
+}
+
 /**
- * Side wall of a rounded-rectangle panel (outer size 2·halfW × 2·halfH, corner radius r,
- * thickness t) with half-round-ish long edges of radius e. The outline loop runs counter-
- * clockwise seen from +Z; each loop point is swept through the edge profile from the front
- * (z = 0, inset e) to the back (z = -t, inset e), meeting the front/back faces exactly. The long
- * sides have `midSegments` pieces, as the faces' columns do.
+ * The outline of a rounded rectangle (half sizes halfW × halfH, corner radius r), counter-clockwise
+ * seen from +Z, with `midSegs` pieces along each long side.
  */
-export function sideWall(
-  { halfW, halfH, r, t, e }: { halfW: number; halfH: number; r: number; t: number; e: number },
-  { midSegments: midSegs }: { midSegments: number },
-): THREE.BufferGeometry {
-  interface LoopPt {
-    x: number;
-    y: number;
-    nx: number;
-    ny: number;
-  }
+function outlineLoop(halfW: number, halfH: number, r: number, midSegs: number): LoopPt[] {
   const loop: LoopPt[] = [];
   const cx = halfW - r;
   const cy = halfH - r;
@@ -130,23 +134,32 @@ export function sideWall(
   arc(-cx, cy, Math.PI / 2, Math.PI);
   arc(-cx, -cy, Math.PI, (3 * Math.PI) / 2);
   line(-cx, cx, -halfH, -1);
+  return loop;
+}
 
-  /** Profile rings: inward offset o, depth z, normal = (n2D·c, s). */
-  const prof: { o: number; z: number; c: number; s: number }[] = [];
+/** The edge profile from the front (z = 0) to the back (z = -t): straight below e = 0.01, else rounded with radius e. */
+function edgeProfile(t: number, e: number): ProfileRing[] {
   if (e < 0.01) {
-    prof.push({ o: 0, z: 0, c: 1, s: 0 }, { o: 0, z: -t, c: 1, s: 0 });
-  } else {
-    for (let k = 0; k <= PROFILE_SEGS; k++) {
-      const b = Math.PI / 2 - (Math.PI / 2) * (k / PROFILE_SEGS);
-      prof.push({ o: e * (1 - Math.cos(b)), z: -e + e * Math.sin(b), c: Math.cos(b), s: Math.sin(b) });
-    }
-    const straight = t - 2 * e > 0.01;
-    for (let k = straight ? 0 : 1; k <= PROFILE_SEGS; k++) {
-      const b = -(Math.PI / 2) * (k / PROFILE_SEGS);
-      prof.push({ o: e * (1 - Math.cos(b)), z: -(t - e) + e * Math.sin(b), c: Math.cos(b), s: Math.sin(b) });
-    }
+    return [
+      { o: 0, z: 0, c: 1, s: 0 },
+      { o: 0, z: -t, c: 1, s: 0 },
+    ];
   }
+  const prof: ProfileRing[] = [];
+  for (let k = 0; k <= PROFILE_SEGS; k++) {
+    const b = Math.PI / 2 - (Math.PI / 2) * (k / PROFILE_SEGS);
+    prof.push({ o: e * (1 - Math.cos(b)), z: -e + e * Math.sin(b), c: Math.cos(b), s: Math.sin(b) });
+  }
+  const straight = t - 2 * e > 0.01;
+  for (let k = straight ? 0 : 1; k <= PROFILE_SEGS; k++) {
+    const b = -(Math.PI / 2) * (k / PROFILE_SEGS);
+    prof.push({ o: e * (1 - Math.cos(b)), z: -(t - e) + e * Math.sin(b), c: Math.cos(b), s: Math.sin(b) });
+  }
+  return prof;
+}
 
+/** Each point of the closed loop swept through the profile, the rings joined into quads. */
+function sweepGeometry(loop: LoopPt[], prof: ProfileRing[]): THREE.BufferGeometry {
   const loopLength = loop.length;
   const R = prof.length;
   const pos = new Float32Array(loopLength * R * 3);
@@ -176,4 +189,18 @@ export function sideWall(
   g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
   g.setIndex(idx);
   return g;
+}
+
+/**
+ * Side wall of a rounded-rectangle panel (outer size 2·halfW × 2·halfH, corner radius r,
+ * thickness t) with half-round-ish long edges of radius e. The outline loop runs counter-
+ * clockwise seen from +Z; each loop point is swept through the edge profile from the front
+ * (z = 0, inset e) to the back (z = -t, inset e), meeting the front/back faces exactly. The long
+ * sides have `midSegments` pieces, as the faces' columns do.
+ */
+export function sideWall(
+  { halfW, halfH, r, t, e }: { halfW: number; halfH: number; r: number; t: number; e: number },
+  { midSegments }: { midSegments: number },
+): THREE.BufferGeometry {
+  return sweepGeometry(outlineLoop(halfW, halfH, r, midSegments), edgeProfile(t, e));
 }

@@ -37,6 +37,29 @@ const SEG = 160;
 type RingUV = 'label' | 'polar';
 
 /**
+ * Triangles of a ring grid with SEG + 1 columns and radialSegments + 1 rows, wound counter-clockwise
+ * seen from the side it faces.
+ */
+function ringIndices(radialSegments: number, up: boolean): number[] {
+  const cols = SEG + 1;
+  const idx: number[] = [];
+  for (let i = 0; i < radialSegments; i++) {
+    for (let j = 0; j < SEG; j++) {
+      const a = i * cols + j;
+      const b = a + 1;
+      const c = a + cols;
+      const d = c + 1;
+      if (up) {
+        idx.push(a, c, d, a, d, b);
+      } else {
+        idx.push(a, d, c, a, b, d);
+      }
+    }
+  }
+  return idx;
+}
+
+/**
  * Flat annulus in the XZ plane at height y, facing +Y (up) or -Y (down).
  *  - uv 'label': planar projection of the 120 mm square label image. Viewed from above with the
  *    disc's front (+Z) toward the viewer, the image reads upright: u = right (+X), v = up (-Z).
@@ -82,20 +105,6 @@ function ringGeometry(
       }
     }
   }
-  const idx: number[] = [];
-  for (let i = 0; i < radialSegments; i++) {
-    for (let j = 0; j < SEG; j++) {
-      const a = i * cols + j;
-      const b = a + 1;
-      const c = a + cols;
-      const d = c + 1;
-      if (up) {
-        idx.push(a, c, d, a, d, b);
-      } else {
-        idx.push(a, d, c, a, b, d);
-      }
-    }
-  }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
@@ -103,7 +112,7 @@ function ringGeometry(
   if (tan) {
     g.setAttribute('tangent', new THREE.BufferAttribute(tan, 4));
   }
-  g.setIndex(idx);
+  g.setIndex(ringIndices(radialSegments, up));
   return g;
 }
 

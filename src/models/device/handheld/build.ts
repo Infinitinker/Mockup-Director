@@ -17,7 +17,8 @@
  *    texture, emissive white, dark base color, clearcoat for glass reflections,
  *  - phone: frosted BACK GLASS; tablet: the frame forms a metal unibody back,
  *  - generic side buttons, optional punch-hole / bezel front camera, generic rear camera module
- *    (rounded rectangle with 1–2 lenses + flash), tablet: optional generic stylus lying in front.
+ *    (rounded rectangle with 1–2 lenses + flash, `rearCamera.ts`), tablet: optional generic stylus
+ *    lying in front.
  *
  * Designs are deliberately generic (no logos, no brand-specific camera layouts or notches).
  */
@@ -26,7 +27,8 @@ import type { ModelContext } from '../../../core/types/model.ts';
 import { clamp } from '../../../core/math.ts';
 import { castShadows, placeOnGround, planarUVs } from '../../geometry.ts';
 import { bool, num, str } from '../../params.ts';
-import { orientedScreen, resolveDims } from './dims.ts';
+import { type Dims, orientedScreen, resolveDims } from './dims.ts';
+import { rearCamera } from './rearCamera.ts';
 import { type DeviceSpec, FINISHES, GLASS_INSET, SCREEN_LIFT } from './spec.ts';
 import { buildStylus } from './stylus.ts';
 import { buttonGeometry, edgeArc, type ProfilePt, roundedShape, slabGeometry } from './sweep.ts';
@@ -54,32 +56,20 @@ function coverRect(tex: THREE.Texture, targetAspect: number): [number, number, n
   return [0, 0.5 - k / 2, 1, 0.5 + k / 2];
 }
 
-export function buildDevice(ctx: ModelContext, spec: DeviceSpec): THREE.Object3D {
-  const p = ctx.params;
-  const d = resolveDims(spec, p);
-  const { W, H, T, r } = d;
+/** The body's materials: the frame, the front glass and the back (frosted glass or metal unibody). */
+interface BodyMaterials {
+  frameMat: THREE.Material;
+  glassMat: THREE.Material;
+  backMat: THREE.Material;
+}
 
-  const finishId = str(p, 'frame', spec.defaultFrame);
-  const finish = FINISHES[finishId] ?? FINISHES[spec.defaultFrame];
-  const custom = finishId === 'custom' ? str(p, 'frameColor', '#7a7f88') : null;
-  const frameColor = custom ?? finish.frame;
-  const backColor = custom ?? finish.back;
-
-  const root = new THREE.Group();
-  root.name = spec.kind === 'phone' ? 'Smartphone' : 'Tablet';
-  const device = new THREE.Group();
-  device.name = 'device';
-  root.add(device);
-  const add = (geo: THREE.BufferGeometry, mat: THREE.Material, name: string) => {
-    const m = new THREE.Mesh(geo, mat);
-    m.name = name;
-    device.add(m);
-    return m;
-  };
-
-  // Materials.
+function bodyMaterials(
+  spec: DeviceSpec,
+  finish: (typeof FINISHES)[string],
+  colors: { frame: string; back: string },
+): BodyMaterials {
   const frameMat = new THREE.MeshPhysicalMaterial({
-    color: frameColor,
+    color: colors.frame,
     metalness: finish.metalness,
     roughness: finish.roughness,
     clearcoat: finish.metalness < 0.5 ? 0.6 : 0.15,
@@ -96,7 +86,7 @@ export function buildDevice(ctx: ModelContext, spec: DeviceSpec): THREE.Object3D
     spec.backGlassT > 0
       ? // Frosted back glass.
         new THREE.MeshPhysicalMaterial({
-          color: backColor,
+          color: colors.back,
           metalness: 0,
           roughness: 0.48,
           clearcoat: 0.7,
@@ -104,47 +94,71 @@ export function buildDevice(ctx: ModelContext, spec: DeviceSpec): THREE.Object3D
         })
       : // Bead-blasted metal unibody back (same metal as the frame, a bit rougher).
         new THREE.MeshPhysicalMaterial({
-          color: backColor,
+          color: colors.back,
           metalness: finish.metalness,
           roughness: Math.min(0.6, finish.roughness + 0.14),
         });
+  return { frameMat, glassMat, backMat };
+}
 
-  // Frame (body).
+/** The frame's extent in z (back zf0 to front zf1, under the front glass), its height and its front / back edge roundings. */
+interface FrameLayout {
+  zf0: number;
+  zf1: number;
+  frameT: number;
+  eFront: number;
+  eBack: number;
+}
+
+function frameLayout(spec: DeviceSpec, T: number): FrameLayout {
   const gB = spec.backGlassT;
-  const zf0 = -T / 2 + gB; // frame bottom (back)
-  const zf1 = T / 2 - spec.glassT; // frame top (under the front glass)
+  const zf0 = -T / 2 + gB;
+  const zf1 = T / 2 - spec.glassT;
   const frameT = zf1 - zf0;
   const eFront = Math.min(0.45, frameT / 2 - 0.05);
   // Phones: small radius under the back glass; tablets: softly rounded metal back edge.
   const eBack = gB > 0 ? eFront : clamp(frameT * 0.4, 0.5, 2.2);
-  const frameProfile: ProfilePt[] = [...edgeArc(zf0, eBack, -1).reverse(), ...edgeArc(zf1, eFront, 1)];
-  // With a metal back the frame's back cap IS the visible back, so it uses the back material.
+  return { zf0, zf1, frameT, eFront, eBack };
+}
+
+/** A mesh with a name. */
+function named(geo: THREE.BufferGeometry, mat: THREE.Material | THREE.Material[], name: string): THREE.Mesh {
+  return Object.assign(new THREE.Mesh(geo, mat), { name });
+}
+
+/** The frame (body). With a metal back the frame's back cap IS the visible back, so it uses the back material. */
+function frameMesh(spec: DeviceSpec, d: Dims, f: FrameLayout, mats: BodyMaterials): THREE.Mesh {
+  const gB = spec.backGlassT;
+  const frameProfile: ProfilePt[] = [...edgeArc(f.zf0, f.eBack, -1).reverse(), ...edgeArc(f.zf1, f.eFront, 1)];
   // Geometry groups: 0 = sides + front cap (frame material), 1 = back cap (back material).
-  const frameGeo = slabGeometry({ w: W, h: H, r }, frameProfile, { start: gB === 0, end: true, startGroup: 1 });
-  if (gB === 0) {
-    const m = new THREE.Mesh(frameGeo, [frameMat, backMat]);
-    m.name = 'frame';
-    device.add(m);
-  } else {
-    add(frameGeo, frameMat, 'frame');
-  }
+  const frameGeo = slabGeometry({ w: d.W, h: d.H, r: d.r }, frameProfile, {
+    start: gB === 0,
+    end: true,
+    startGroup: 1,
+  });
+  return named(frameGeo, gB === 0 ? [mats.frameMat, mats.backMat] : mats.frameMat, 'frame');
+}
 
-  // Front glass.
-  // Vertical side from the frame up, then a quarter-round "2.5D" edge into the flat top.
+/**
+ * The front glass, a vertical side from the frame up, then a quarter-round "2.5D" edge into the
+ * flat top; and on a phone the back glass.
+ */
+function glassMeshes(spec: DeviceSpec, d: Dims, f: FrameLayout, mats: BodyMaterials): THREE.Mesh[] {
+  const { T } = d;
   const eg = spec.glassEdge;
-  const gw = W - 2 * GLASS_INSET;
-  const gh = H - 2 * GLASS_INSET;
-  const gr = r - GLASS_INSET;
-  const glassProfile: ProfilePt[] = [{ d: 0, z: zf1 - 0.05, a: 0 }, ...edgeArc(T / 2, eg, 1)];
-  add(slabGeometry({ w: gw, h: gh, r: gr }, glassProfile, { start: false, end: true }), glassMat, 'front-glass');
-
-  // Back glass (phone).
-  if (gB > 0) {
-    const backProfile: ProfilePt[] = [{ d: 0, z: zf0 + 0.05, a: 0 }, ...edgeArc(-T / 2, eg, -1)];
-    add(slabGeometry({ w: gw, h: gh, r: gr }, backProfile, { start: false, end: true }), backMat, 'back-glass');
+  const outline = { w: d.W - 2 * GLASS_INSET, h: d.H - 2 * GLASS_INSET, r: d.r - GLASS_INSET };
+  const glassProfile: ProfilePt[] = [{ d: 0, z: f.zf1 - 0.05, a: 0 }, ...edgeArc(T / 2, eg, 1)];
+  const out = [named(slabGeometry(outline, glassProfile, { start: false, end: true }), mats.glassMat, 'front-glass')];
+  if (spec.backGlassT > 0) {
+    const backProfile: ProfilePt[] = [{ d: 0, z: f.zf0 + 0.05, a: 0 }, ...edgeArc(-T / 2, eg, -1)];
+    out.push(named(slabGeometry(outline, backProfile, { start: false, end: true }), mats.backMat, 'back-glass'));
   }
+  return out;
+}
 
-  // Screen.
+/** The lit screen: a flat rounded rectangle just above the glass, its image upright in the chosen orientation. */
+function litScreen(ctx: ModelContext, d: Dims): THREE.Mesh {
+  const p = ctx.params;
   const tex = ctx.getTexture('screen');
   const [ow, oh] = orientedScreen(d);
   const screenGeo = new THREE.ShapeGeometry(roundedShape(d.sw, d.sh, d.sr), 24);
@@ -159,7 +173,7 @@ export function buildDevice(ctx: ModelContext, spec: DeviceSpec): THREE.Object3D
   if (d.landscape) {
     screenGeo.rotateZ(-Math.PI / 2);
   }
-  screenGeo.translate(0, 0, T / 2 + SCREEN_LIFT);
+  screenGeo.translate(0, 0, d.T / 2 + SCREEN_LIFT);
   const matte = str(p, 'screenFinish', 'glossy') === 'matte';
   const screenMat = new THREE.MeshPhysicalMaterial({
     color: '#1e1e1e',
@@ -175,180 +189,147 @@ export function buildDevice(ctx: ModelContext, spec: DeviceSpec): THREE.Object3D
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1,
   });
-  add(screenGeo, screenMat, 'screen');
+  return named(screenGeo, screenMat, 'screen');
+}
 
-  // Front camera.
-  if (d.cam) {
-    const zc = T / 2 + (d.cam.inScreen ? SCREEN_LIFT : 0) + 0.04;
-    const holeMat = new THREE.MeshPhysicalMaterial({
-      color: '#020203',
-      roughness: 0.15,
-      clearcoat: 1,
-      clearcoatRoughness: 0.03,
-      polygonOffset: true,
-      polygonOffsetFactor: -2,
-      polygonOffsetUnits: -2,
-    });
-    const lensMat = new THREE.MeshPhysicalMaterial({
-      color: '#18202e',
-      roughness: 0.1,
-      clearcoat: 1,
-      clearcoatRoughness: 0.02,
-      polygonOffset: true,
-      polygonOffsetFactor: -3,
-      polygonOffsetUnits: -3,
-    });
-    const hole = new THREE.CircleGeometry(d.cam.r, 32).translate(d.cam.x, d.cam.y, zc);
-    const lens = new THREE.CircleGeometry(d.cam.r * 0.42, 24).translate(d.cam.x, d.cam.y, zc + 0.02);
-    add(hole, holeMat, 'front-camera');
-    add(lens, lensMat, 'front-camera-lens');
+/** The front camera, a punch hole in the screen or a dot in the bezel, and its lens; none when it is off. */
+function frontCamera(d: Dims): THREE.Mesh[] {
+  if (!d.cam) {
+    return [];
   }
+  const zc = d.T / 2 + (d.cam.inScreen ? SCREEN_LIFT : 0) + 0.04;
+  const holeMat = new THREE.MeshPhysicalMaterial({
+    color: '#020203',
+    roughness: 0.15,
+    clearcoat: 1,
+    clearcoatRoughness: 0.03,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+  });
+  const lensMat = new THREE.MeshPhysicalMaterial({
+    color: '#18202e',
+    roughness: 0.1,
+    clearcoat: 1,
+    clearcoatRoughness: 0.02,
+    polygonOffset: true,
+    polygonOffsetFactor: -3,
+    polygonOffsetUnits: -3,
+  });
+  const hole = new THREE.CircleGeometry(d.cam.r, 32).translate(d.cam.x, d.cam.y, zc);
+  const lens = new THREE.CircleGeometry(d.cam.r * 0.42, 24).translate(d.cam.x, d.cam.y, zc + 0.02);
+  return [named(hole, holeMat, 'front-camera'), named(lens, lensMat, 'front-camera-lens')];
+}
 
-  // Side buttons.
+/** The side buttons' width, protrusion, center in z and material. */
+interface ButtonPlace {
+  bw: number;
+  prot: number;
+  zMid: number;
+  mat: THREE.Material;
+}
+
+/**
+ * Buttons are centered on the VERTICAL part of the side wall (between the back and front edge
+ * roundings), so they never sit over the strongly rounded metal back edge of the tablet.
+ */
+function buttonPlace(f: FrameLayout, mat: THREE.Material): ButtonPlace {
+  const wall0 = f.zf0 + f.eBack;
+  const wall1 = f.zf1 - f.eFront;
+  const bw = clamp(Math.min(f.frameT * 0.42, wall1 - wall0 + 0.6), 1.2, 2.6);
+  return { bw, prot: 0.55, zMid: (wall0 + wall1) / 2, mat };
+}
+
+/**
+ * A button of length len on the right side (+X), centered at height y: rotateY(+90°) maps local +Z
+ * (protrusion) -> +X, local x (bw) -> -Z.
+ */
+function rightButton(b: ButtonPlace, W: number, [len, y]: [number, number], name: string): THREE.Mesh {
+  const g = buttonGeometry(len, b.bw, b.prot)
+    .rotateY(Math.PI / 2)
+    .translate(W / 2, y, b.zMid);
+  return named(g, b.mat, name);
+}
+
+/**
+ * A phone's volume rocker above the power key, both on the right side (clear of the ground in
+ * landscape, where the right side becomes the top). The rocker's top end is kept on the straight
+ * part of the side (below the corner arc), otherwise a large corner radius on a short body would
+ * leave it floating beside the receding corner.
+ */
+function phoneButtons(d: Dims, b: ButtonPlace): THREE.Mesh[] {
+  const { W, H, r } = d;
+  const volLen = H * 0.16;
+  const volTop = Math.min(H * 0.38, H / 2 - r - 2);
+  const powLen = H * 0.085;
+  const powTop = volTop - volLen - H * 0.0575;
+  return [
+    rightButton(b, W, [volLen, volTop - volLen / 2], 'volume-button'),
+    rightButton(b, W, [powLen, powTop - powLen / 2], 'power-button'),
+  ];
+}
+
+/** A tablet's volume key on the right side and its power key on the top edge near the right corner. */
+function tabletButtons(d: Dims, b: ButtonPlace): THREE.Mesh[] {
+  const { W, H, r } = d;
+  const volume = rightButton(b, W, [H * 0.09, H / 2 - r - 6 - H * 0.045], 'volume-button');
+  // Power key: rotateX(-90°) maps local +Z -> +Y.
+  const len = H * 0.07;
+  const g = buttonGeometry(len, b.bw, b.prot)
+    .rotateZ(Math.PI / 2) // outline: len along X, bw along Y
+    .rotateX(-Math.PI / 2)
+    .translate(W / 2 - r - 6 - len / 2, H / 2, b.zMid);
+  return [volume, named(g, b.mat, 'power-button')];
+}
+
+/** The generic side buttons, in the frame's material. */
+function sideButtons(spec: DeviceSpec, d: Dims, f: FrameLayout, frameMat: THREE.Material): THREE.Mesh[] {
+  const b = buttonPlace(f, frameMat);
+  return spec.kind === 'phone' ? phoneButtons(d, b) : tabletButtons(d, b);
+}
+
+/** The stylus lying on the ground in front of the placed device, slightly turned for a natural look. */
+function stylusInFront(device: THREE.Object3D, frameColor: string): THREE.Object3D {
+  device.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(device, true);
+  const dark = new THREE.Color(frameColor).getHSL({ h: 0, s: 0, l: 0 }).l < 0.3;
+  const stylus = buildStylus({ dark });
+  stylus.position.set(0, 0, box.max.z + 16);
+  stylus.rotation.y = -0.1;
+  return stylus;
+}
+
+export function buildDevice(ctx: ModelContext, spec: DeviceSpec): THREE.Object3D {
+  const p = ctx.params;
+  const d = resolveDims(spec, p);
+
+  const finishId = str(p, 'frame', spec.defaultFrame);
+  const finish = FINISHES[finishId] ?? FINISHES[spec.defaultFrame];
+  const custom = finishId === 'custom' ? str(p, 'frameColor', '#7a7f88') : null;
+  const frameColor = custom ?? finish.frame;
+  const backColor = custom ?? finish.back;
+  const mats = bodyMaterials(spec, finish, { frame: frameColor, back: backColor });
+  const f = frameLayout(spec, d.T);
+
+  const root = new THREE.Group();
+  root.name = spec.kind === 'phone' ? 'Smartphone' : 'Tablet';
+  const device = new THREE.Group();
+  device.name = 'device';
+  root.add(device);
+  device.add(frameMesh(spec, d, f, mats), ...glassMeshes(spec, d, f, mats), litScreen(ctx, d), ...frontCamera(d));
   if (bool(p, 'buttons', { fallback: true })) {
-    const prot = 0.55;
-    // Centered on the VERTICAL part of the side wall (between the back and front edge roundings),
-    // so the buttons never sit over the strongly rounded metal back edge of the tablet.
-    const wall0 = zf0 + eBack;
-    const wall1 = zf1 - eFront;
-    const bw = clamp(Math.min(frameT * 0.42, wall1 - wall0 + 0.6), 1.2, 2.6);
-    const zMid = (wall0 + wall1) / 2;
-    // Right side (+X): rotateY(+90°) maps local +Z (protrusion) -> +X, local x (bw) -> -Z.
-    const rightButton = (len: number, y: number, name: string) => {
-      const g = buttonGeometry(len, bw, prot)
-        .rotateY(Math.PI / 2)
-        .translate(W / 2, y, zMid);
-      add(g, frameMat, name);
-    };
-    if (spec.kind === 'phone') {
-      // Volume rocker above the power key, both on the right side (stays clear of the ground in
-      // landscape, where the right side becomes the top). The rocker's top end is kept on the
-      // straight part of the side (below the corner arc), otherwise a large corner radius on a
-      // short body would leave it floating beside the receding corner.
-      const volLen = H * 0.16;
-      const volTop = Math.min(H * 0.38, H / 2 - r - 2);
-      const powLen = H * 0.085;
-      const powTop = volTop - volLen - H * 0.0575;
-      rightButton(volLen, volTop - volLen / 2, 'volume-button');
-      rightButton(powLen, powTop - powLen / 2, 'power-button');
-    } else {
-      rightButton(H * 0.09, H / 2 - r - 6 - H * 0.045, 'volume-button');
-      // Power key on the top edge near the right corner: rotateX(-90°) maps local +Z -> +Y.
-      const len = H * 0.07;
-      const g = buttonGeometry(len, bw, prot)
-        .rotateZ(Math.PI / 2) // outline: len along X, bw along Y
-        .rotateX(-Math.PI / 2)
-        .translate(W / 2 - r - 6 - len / 2, H / 2, zMid);
-      add(g, frameMat, 'power-button');
-    }
+    device.add(...sideButtons(spec, d, f, mats.frameMat));
   }
-
-  // Rear camera module.
   if (bool(p, 'rearCamera', { fallback: true })) {
-    const rs = spec.rear;
-    const s = clamp(W / spec.width.def, 0.75, 1.25);
-    const mw = rs.w * s;
-    const mh = rs.h * s;
-    const bump = Math.min(rs.bump, T * 0.2);
-    // Module at the portrait top on the local +X side = top-LEFT when looking at the back.
-    const mx = W / 2 - rs.margin * s - mw / 2;
-    const my = H / 2 - rs.margin * s - mh / 2;
-    const zBack = -T / 2;
-    const zEnd = zBack - bump;
-    const em = Math.min(0.5, bump * 0.6);
-    const modProfile: ProfilePt[] = [{ d: 0, z: zBack + 0.25, a: 0 }, ...edgeArc(zEnd, em, -1)];
-    const modMat =
-      spec.backGlassT > 0
-        ? new THREE.MeshPhysicalMaterial({
-            color: backColor,
-            metalness: 0,
-            roughness: 0.2,
-            clearcoat: 1,
-            clearcoatRoughness: 0.05,
-          })
-        : backMat;
-    add(
-      slabGeometry({ w: mw, h: mh, r: rs.r * s }, modProfile, { start: false, end: true }).translate(mx, my, 0),
-      modMat,
-      'camera-module',
-    );
-
-    const ringMat = new THREE.MeshPhysicalMaterial({ color: '#1b1b1e', metalness: 0.85, roughness: 0.3 });
-    const lensGlass = new THREE.MeshPhysicalMaterial({
-      color: '#07080b',
-      roughness: 0.08,
-      clearcoat: 1,
-      clearcoatRoughness: 0.02,
-    });
-    const pupilMat = new THREE.MeshPhysicalMaterial({
-      color: '#1d2638',
-      roughness: 0.1,
-      clearcoat: 1,
-      clearcoatRoughness: 0.02,
-    });
-    const lr = rs.lensR * s;
-    const ringH = 0.5;
-    // Lens geometries are shared between the lenses of this build. Circles face -Z (rotateY π;
-    // they are rotationally symmetric, so the mirroring is irrelevant).
-    const ringGeo = new THREE.CylinderGeometry(lr, lr, ringH, 48).rotateX(Math.PI / 2);
-    const glassGeo = new THREE.CircleGeometry(lr * 0.8, 40).rotateY(Math.PI);
-    const pupilGeo = new THREE.CircleGeometry(lr * 0.36, 32).rotateY(Math.PI);
-    const zRing = zEnd - ringH / 2 + 0.1;
-    const zFace = zEnd - ringH + 0.1;
-    for (const [lx, ly] of rs.lenses) {
-      const x = mx + lx * s;
-      const y = my + ly * s;
-      const ring = new THREE.Mesh(ringGeo, ringMat);
-      ring.position.set(x, y, zRing);
-      ring.name = 'lens-ring';
-      const glass = new THREE.Mesh(glassGeo, lensGlass);
-      glass.position.set(x, y, zFace - 0.03);
-      glass.name = 'lens';
-      const pupil = new THREE.Mesh(pupilGeo, pupilMat);
-      pupil.position.set(x, y, zFace - 0.06);
-      pupil.name = 'lens-pupil';
-      device.add(ring, glass, pupil);
-    }
-    // Flash: inside the module when its x offset is 0, otherwise on the back beside the module.
-    const fx = mx + rs.flash[0] * s;
-    const fy = my + rs.flash[1] * s;
-    const onModule = rs.flash[0] === 0;
-    const fz = (onModule ? zEnd : zBack) - 0.04;
-    // Decals 0.04 mm off the surface: polygonOffset keeps them free of z-fighting from afar.
-    const decal = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 };
-    const flashMat = new THREE.MeshPhysicalMaterial({
-      color: '#f2ecdc',
-      roughness: 0.35,
-      clearcoat: 1,
-      clearcoatRoughness: 0.1,
-      ...decal,
-    });
-    add(new THREE.CircleGeometry(rs.flashR * s, 28).rotateY(Math.PI).translate(fx, fy, fz), flashMat, 'flash');
-    // Tiny microphone hole next to the flash (offset scaled with the module so it stays on its
-    // flat face on small tablets).
-    const micMat = new THREE.MeshStandardMaterial({ color: '#050505', roughness: 0.8, ...decal });
-    add(
-      new THREE.CircleGeometry(0.45, 16).rotateY(Math.PI).translate(fx, fy - (rs.flashR + 2.2) * s, fz),
-      micMat,
-      'microphone',
-    );
+    device.add(...rearCamera(spec, d, { mat: mats.backMat, color: backColor }));
   }
-
   if (d.landscape) {
     device.rotation.z = Math.PI / 2;
   }
   placeOnGround(device);
 
-  // Stylus (tablet).
   if (spec.kind === 'tablet' && bool(p, 'stylus', { fallback: false })) {
-    device.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(device, true);
-    const dark = new THREE.Color(frameColor).getHSL({ h: 0, s: 0, l: 0 }).l < 0.3;
-    const stylus = buildStylus({ dark });
-    // Lying on the ground in front of the device, slightly turned for a natural look.
-    stylus.position.set(0, 0, box.max.z + 16);
-    stylus.rotation.y = -0.1;
-    root.add(stylus);
+    root.add(stylusInFront(device, frameColor));
   }
 
   castShadows(root);

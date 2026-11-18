@@ -93,6 +93,23 @@ export function slicePath(pts: Pt[], s0: number, s1: number): Pt[] {
   return out;
 }
 
+/** Two triangles between each pair of neighboring cross-lines of a ribbon of n points, flipped when `flip`. */
+function ribbonIndices(n: number, flip: boolean): number[] {
+  const idx: number[] = [];
+  for (let i = 0; i < n - 1; i++) {
+    const a = i * 2;
+    const c = a + 1;
+    const b = a + 2;
+    const d = a + 3;
+    if (flip) {
+      idx.push(a, c, b, b, c, d);
+    } else {
+      idx.push(a, b, c, b, d, c);
+    }
+  }
+  return idx;
+}
+
 /**
  * Extrude a 2D path into a zero-thickness ribbon.
  *  plane 'xz': (a, b) -> (x, z), extruded along +Y across `width` [w0, w1] (w = y).
@@ -132,23 +149,11 @@ export function ribbon(
   // For 'xz' the order (i,0) -> (i+1,0) -> (i,1) faces outward (tangent x +Y = outward normal);
   // for 'xy' (tangent x +Z = inward) it must be flipped.
   const flip = (plane === 'xy') !== inward;
-  const idx: number[] = [];
-  for (let i = 0; i < n - 1; i++) {
-    const a = i * 2;
-    const c = a + 1;
-    const b = a + 2;
-    const d = a + 3;
-    if (flip) {
-      idx.push(a, c, b, b, c, d);
-    } else {
-      idx.push(a, b, c, b, d, c);
-    }
-  }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
   geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-  geo.setIndex(idx);
+  geo.setIndex(ribbonIndices(n, flip));
   return geo;
 }
 
