@@ -229,8 +229,12 @@ function maxFacing(root: THREE.Object3D, texture: THREE.Texture, axis: 'y' | 'z'
 }
 
 /** Builds the model and checks the 3D conventions: no NaN, lowest point on the floor, centered. */
-function expectPlaced(model: ModelDefinition, params: ParamValues, withArtwork: boolean, label: string): void {
-  const { ctx } = fakeModelContext(model, params, withArtwork);
+function expectPlaced(
+  model: ModelDefinition,
+  params: ParamValues,
+  { withArtwork, label }: { withArtwork: boolean; label: string },
+): void {
+  const { ctx } = fakeModelContext(model, params, { withArtwork });
   const root = model.build(ctx);
   expect(root, label).toBeInstanceOf(THREE.Object3D);
   expect(hasNaNPosition(root), `${label}: NaN position`).toBe(false);
@@ -259,10 +263,9 @@ function expectPlaced(model: ModelDefinition, params: ParamValues, withArtwork: 
 function expectTexturesUntouched(
   model: ModelDefinition,
   params: ParamValues,
-  withArtwork: boolean,
-  label: string,
+  { withArtwork, label }: { withArtwork: boolean; label: string },
 ): void {
-  const { ctx, textures, images } = fakeModelContext(model, params, withArtwork);
+  const { ctx, textures, images } = fakeModelContext(model, params, { withArtwork });
   const untouched = textureState(artworkTexture(1, 1));
   const disposed: string[] = [];
   for (const slot of model.slots) {
@@ -277,8 +280,8 @@ function expectTexturesUntouched(
 }
 
 /** The ids of the slots whose texture is on any material of the model built at the defaults, sorted. */
-function shownSlots(model: ModelDefinition, withArtwork: boolean): string[] {
-  const { ctx, textures } = fakeModelContext(model, paramValues(model, 'defaults'), withArtwork);
+function shownSlots(model: ModelDefinition, options: { withArtwork: boolean }): string[] {
+  const { ctx, textures } = fakeModelContext(model, paramValues(model, 'defaults'), options);
   const root = model.build(ctx);
   const shown = new Set<string>();
   root.traverse((o) => {
@@ -326,7 +329,10 @@ describe('the registry', () => {
   it('shows the slots in the snapshot at the defaults, with and without artwork', () => {
     const all: Record<string, { withArtwork: string[]; withoutArtwork: string[] }> = {};
     for (const model of MODELS) {
-      all[model.id] = { withArtwork: shownSlots(model, true), withoutArtwork: shownSlots(model, false) };
+      all[model.id] = {
+        withArtwork: shownSlots(model, { withArtwork: true }),
+        withoutArtwork: shownSlots(model, { withArtwork: false }),
+      };
     }
     expect(all).toMatchSnapshot();
   });
@@ -404,7 +410,7 @@ describe.each(MODELS.map((m) => [m.id, m] as const))('%s', (_id, model) => {
   if (model.slots.length > 0) {
     const front = FRONT_EXCEPTIONS[model.id]?.axis ?? 'z';
     it(`shows the primary artwork facing +${front.toUpperCase()} at the defaults`, () => {
-      const { ctx } = fakeModelContext(model, paramValues(model, 'defaults'), true);
+      const { ctx } = fakeModelContext(model, paramValues(model, 'defaults'), { withArtwork: true });
       const root = model.build(ctx);
       expect(maxFacing(root, ctx.getTexture(model.slots[0].id), front)).toBeGreaterThan(FACING);
       disposeObject(root);
@@ -420,11 +426,11 @@ describe.each(MODELS.map((m) => [m.id, m] as const))('%s', (_id, model) => {
     ['all at max', false],
   ])('built with %s (artwork: %s)', (set, withArtwork) => {
     it('stands on the floor, centered, without NaN', () => {
-      expectPlaced(model, paramValues(model, set), withArtwork, set);
+      expectPlaced(model, paramValues(model, set), { withArtwork, label: set });
     });
 
     it('leaves the shared textures and their images unchanged and undisposed', () => {
-      expectTexturesUntouched(model, paramValues(model, set), withArtwork, set);
+      expectTexturesUntouched(model, paramValues(model, set), { withArtwork, label: set });
     });
   });
 
@@ -434,7 +440,7 @@ describe.each(MODELS.map((m) => [m.id, m] as const))('%s', (_id, model) => {
       'leaves the shared textures unchanged with each select option (artwork: %s)',
       (withArtwork) => {
         for (const [label, params] of choices) {
-          expectTexturesUntouched(model, params, withArtwork, label);
+          expectTexturesUntouched(model, params, { withArtwork, label });
         }
       },
     );
@@ -442,7 +448,7 @@ describe.each(MODELS.map((m) => [m.id, m] as const))('%s', (_id, model) => {
 
   it('stands on the floor with each number parameter at its min and at its max', () => {
     for (const [label, params] of singleLimits(model)) {
-      expectPlaced(model, params, true, label);
+      expectPlaced(model, params, { withArtwork: true, label });
     }
   });
 
@@ -450,7 +456,7 @@ describe.each(MODELS.map((m) => [m.id, m] as const))('%s', (_id, model) => {
     const random = seededRandom(0x5e_ed);
     for (let i = 0; i < 20; i++) {
       const params = randomParams(model, random);
-      expectPlaced(model, params, i % 2 === 0, `sample ${i} ${JSON.stringify(params)}`);
+      expectPlaced(model, params, { withArtwork: i % 2 === 0, label: `sample ${i} ${JSON.stringify(params)}` });
     }
   });
 });

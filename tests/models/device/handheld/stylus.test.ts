@@ -18,10 +18,10 @@ describe('buildStylus', () => {
   });
 
   it('takes a dark body for a dark tablet', () => {
-    const color = (dark: boolean) =>
-      ((buildStylus({ dark }).getObjectByName('stylus-body') as THREE.Mesh).material as THREE.MeshPhysicalMaterial)
+    const color = (options: { dark: boolean }) =>
+      ((buildStylus(options).getObjectByName('stylus-body') as THREE.Mesh).material as THREE.MeshPhysicalMaterial)
         .color;
-    expect(color(true).getHexString()).toBe(new THREE.Color('#26272a').getHexString());
-    expect(color(false).getHexString()).toBe(new THREE.Color('#f1f1ee').getHexString());
+    expect(color({ dark: true }).getHexString()).toBe(new THREE.Color('#26272a').getHexString());
+    expect(color({ dark: false }).getHexString()).toBe(new THREE.Color('#f1f1ee').getHexString());
   });
 });

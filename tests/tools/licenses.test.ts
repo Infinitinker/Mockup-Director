@@ -54,7 +54,12 @@ describe('npmPackages', () => {
 });
 
 describe('checkLicenses', () => {
-  const pkg = (name: string, version: string, license: string | null, shipped: boolean): NpmPackage => ({
+  const pkg = (
+    name: string,
+    version: string,
+    license: string | null,
+    { shipped }: { shipped: boolean },
+  ): NpmPackage => ({
     path: `node_modules/${name}`,
     name,
     version,
@@ -69,7 +74,7 @@ describe('checkLicenses', () => {
 
   it('accepts a build-only package that an exception names by name and version', () => {
     const result = checkLicenses(
-      [pkg('css-value', '0.0.1', null, false), pkg('three', '1.0.0', 'MIT', true)],
+      [pkg('css-value', '0.0.1', null, { shipped: false }), pkg('three', '1.0.0', 'MIT', { shipped: true })],
       exceptions,
     );
     expect(names(result.excepted)).toEqual(['css-value@0.0.1']);
@@ -78,19 +83,19 @@ describe('checkLicenses', () => {
   });
 
   it('checks another version of an excepted package as usual', () => {
-    const result = checkLicenses([pkg('css-value', '0.0.2', null, false)], exceptions);
+    const result = checkLicenses([pkg('css-value', '0.0.2', null, { shipped: false })], exceptions);
     expect(names(result.bad)).toEqual(['css-value@0.0.2']);
     expect(result.excepted).toEqual([]);
   });
 
   it('never excepts a shipped package', () => {
-    const result = checkLicenses([pkg('css-value', '0.0.1', null, true)], exceptions);
+    const result = checkLicenses([pkg('css-value', '0.0.1', null, { shipped: true })], exceptions);
     expect(names(result.bad)).toEqual(['css-value@0.0.1']);
     expect(result.excepted).toEqual([]);
   });
 
   it('fails on an exception that matches no installed package', () => {
-    const result = checkLicenses([pkg('three', '1.0.0', 'MIT', true)], exceptions);
+    const result = checkLicenses([pkg('three', '1.0.0', 'MIT', { shipped: true })], exceptions);
     expect(result.stale).toEqual(['css-value@0.0.1']);
     expect(result.bad).toEqual([]);
   });

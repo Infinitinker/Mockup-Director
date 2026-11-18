@@ -9,7 +9,8 @@ import { plasticCardModel } from '../../../../src/models/print/flat/plasticCard.
 import { resolveTemplate, slotFor } from '../../../../src/models/slots.ts';
 import { fakeModelContext } from '../../fakeContext.ts';
 
-const build = (params: ParamValues) => plasticCardModel.build(fakeModelContext(plasticCardModel, params, true).ctx);
+const build = (params: ParamValues) =>
+  plasticCardModel.build(fakeModelContext(plasticCardModel, params, { withArtwork: true }).ctx);
 
 describe('plasticCardModel', () => {
   it('takes ID-1 artwork with 3 mm bleed on both sides', () => {

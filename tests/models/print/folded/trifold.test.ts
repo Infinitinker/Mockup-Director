@@ -44,7 +44,9 @@ describe('trifoldModel', () => {
   it('stands on the floor at every open angle, in both folds', () => {
     for (const foldType of ['roll', 'z']) {
       for (const openAngle of [0, 30, 77, 85, 89, 120, 180]) {
-        const root = trifoldModel.build(fakeModelContext(trifoldModel, { foldType, openAngle }, true).ctx);
+        const root = trifoldModel.build(
+          fakeModelContext(trifoldModel, { foldType, openAngle }, { withArtwork: true }).ctx,
+        );
         root.updateMatrixWorld(true);
         expect(new THREE.Box3().setFromObject(root).min.y).toBeCloseTo(0, 6);
       }

@@ -36,7 +36,7 @@ describe('paperOf', () => {
 describe('buildFolded', () => {
   const uv = horizontalUV(200, 100);
 
-  function build(withArtwork: boolean): THREE.Object3D {
+  function build({ withArtwork }: { withArtwork: boolean }): THREE.Object3D {
     const texture = new THREE.Texture();
     const ctx: ModelContext = { params: {}, hasArtwork: () => withArtwork, getTexture: () => texture };
     return buildFolded(
@@ -62,7 +62,7 @@ describe('buildFolded', () => {
     (root.getObjectByName(name) as THREE.Mesh).material as THREE.MeshPhysicalMaterial;
 
   it('puts the named item on the floor, casting shadows', () => {
-    const root = build(true);
+    const root = build({ withArtwork: true });
     expect(root.name).toBe('Card');
     root.updateMatrixWorld(true);
     expect(new THREE.Box3().setFromObject(root).min.y).toBeCloseTo(0, 6);
@@ -70,21 +70,22 @@ describe('buildFolded', () => {
   });
 
   it('prints the outside artwork on every panel', () => {
-    const root = build(true);
+    const root = build({ withArtwork: true });
     expect(material(root, 'panel1-outside')).toBe(material(root, 'panel2-outside'));
     expect(material(root, 'panel1-outside').map).not.toBeNull();
     expect(material(root, 'panel1-inside').map).not.toBeNull();
   });
 
   it('shows the placeholder only on the front cover and plain paper elsewhere', () => {
-    const root = build(false);
+    const root = build({ withArtwork: false });
     expect(material(root, 'panel2-outside').map).not.toBeNull();
     expect(material(root, 'panel1-outside').map).toBeNull();
     expect(material(root, 'panel1-inside').map).toBeNull();
   });
 
   it('gives the paper edge its own darker, rough material', () => {
-    const edge = (build(true).getObjectByName('panel1-edge') as THREE.Mesh).material as THREE.MeshStandardMaterial;
+    const edge = (build({ withArtwork: true }).getObjectByName('panel1-edge') as THREE.Mesh)
+      .material as THREE.MeshStandardMaterial;
     expect(edge.roughness).toBe(0.92);
     expect(edge.color.r).toBeCloseTo(new THREE.Color('#f6f5f1').r * 0.9, 6);
   });

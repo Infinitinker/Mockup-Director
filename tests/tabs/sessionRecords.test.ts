@@ -27,7 +27,10 @@ import { projectState } from '../fixtures.ts';
 const file = toProjectFile(projectState('box'));
 const record = { savedAt: 1, file };
 const newerRecord = { savedAt: 1, file: { ...file, version: file.version + 1 } };
-const entry = (id: string, name = '', dirty = false, path: string | null = null) => ({ id, name, path, dirty });
+const entry = (
+  id: string,
+  { name = '', dirty = false, path = null }: { name?: string; dirty?: boolean; path?: string | null } = {},
+) => ({ id, name, path, dirty });
 
 function errorOf(fn: () => unknown): UserError {
   try {
@@ -50,7 +53,11 @@ afterEach(() => {
 
 describe('readIndex', () => {
   it('reads a valid index unchanged', () => {
-    const raw = { version: SESSION_VERSION, activeId: 'b', tabs: [entry('a', 'Box', true), entry('b')] };
+    const raw = {
+      version: SESSION_VERSION,
+      activeId: 'b',
+      tabs: [entry('a', { name: 'Box', dirty: true }), entry('b')],
+    };
     expect(readIndex(raw)).toEqual({ index: raw, malformed: 0 });
   });
 
@@ -86,7 +93,7 @@ describe('readIndex', () => {
       ],
     };
     expect(readIndex(raw)).toEqual({
-      index: { version: SESSION_VERSION, activeId: '', tabs: [entry('a', '', true), entry('b', '', false)] },
+      index: { version: SESSION_VERSION, activeId: '', tabs: [entry('a', { dirty: true }), entry('b')] },
       malformed: 5,
     });
   });
@@ -107,10 +114,10 @@ describe('readIndex', () => {
         version: SESSION_VERSION,
         activeId: 'a',
         tabs: [
-          entry('a', 'Box', false, '/projects/Box.mdproj'),
-          entry('b', 'Book'),
-          entry('c', 'Card'),
-          entry('d', 'Disc'),
+          entry('a', { name: 'Box', path: '/projects/Box.mdproj' }),
+          entry('b', { name: 'Book' }),
+          entry('c', { name: 'Card' }),
+          entry('d', { name: 'Disc' }),
         ],
       },
       malformed: 0,
@@ -165,7 +172,7 @@ describe('tabIdOf', () => {
 const index = (activeId: string, ...tabIds: string[]) => ({
   version: SESSION_VERSION,
   activeId,
-  tabs: tabIds.map((id) => entry(id, id.toUpperCase())),
+  tabs: tabIds.map((id) => entry(id, { name: id.toUpperCase() })),
 });
 /** A record holding the project, stored at `savedAt`. */
 const storedAt = (savedAt: number) => ({ savedAt, file });
@@ -211,11 +218,11 @@ describe('readSession reading the index', () => {
     ]);
     expect(ids(loaded)).toEqual(['a']);
     expect(loaded.kept).toEqual([
-      { ...entry('b', 'B'), reason: 'damaged', savedAt: 5, record: damaged },
-      { ...entry('c', 'C'), reason: 'damaged', savedAt: null, record: 'not a record' },
-      { ...entry('d', 'D'), reason: 'damaged', savedAt: null, record: undefined },
-      { ...entry('e', 'E'), reason: 'newer', savedAt: 1, record: newerRecord },
-      { ...entry('f', 'F'), reason: 'damaged', savedAt: null, record: outOfRange },
+      { ...entry('b', { name: 'B' }), reason: 'damaged', savedAt: 5, record: damaged },
+      { ...entry('c', { name: 'C' }), reason: 'damaged', savedAt: null, record: 'not a record' },
+      { ...entry('d', { name: 'D' }), reason: 'damaged', savedAt: null, record: undefined },
+      { ...entry('e', { name: 'E' }), reason: 'newer', savedAt: 1, record: newerRecord },
+      { ...entry('f', { name: 'F' }), reason: 'damaged', savedAt: null, record: outOfRange },
     ]);
     expect(loaded.missing).toBe(0);
     expect(loaded.repair).toBe(false);
@@ -317,9 +324,9 @@ describe('readSession with marked tabs, or no tab to show', () => {
     expect(loaded.session.activeId).toBe('a');
     const project = { file, report: { settings: 0, artwork: 0 } };
     expect(loaded.kept).toEqual([
-      { ...entry('b', 'B'), reason: 'interrupted', savedAt: 7, record: storedAt(7), project },
-      { ...entry('n', 'N'), reason: 'newer', savedAt: 1, record: newerRecord },
-      { ...entry('late', '', true), reason: 'interrupted', savedAt: 30, record: storedAt(30), project },
+      { ...entry('b', { name: 'B' }), reason: 'interrupted', savedAt: 7, record: storedAt(7), project },
+      { ...entry('n', { name: 'N' }), reason: 'newer', savedAt: 1, record: newerRecord },
+      { ...entry('late', { dirty: true }), reason: 'interrupted', savedAt: 30, record: storedAt(30), project },
     ]);
     expect(loaded).toMatchObject({ recovered: 1, missing: 0 });
   });
@@ -339,17 +346,17 @@ describe('readSession with marked tabs, or no tab to show', () => {
 
 describe('buildIndex', () => {
   it('lists the open tabs in tab order, then the kept copies that are not open', () => {
-    const open = [{ ...entry('a', 'Box', true), revision: 3 }, entry('b')];
-    expect(buildIndex(open, 'a', [entry('k'), entry('b', 'Old')])).toEqual({
+    const open = [{ ...entry('a', { name: 'Box', dirty: true }), revision: 3 }, entry('b')];
+    expect(buildIndex(open, 'a', [entry('k'), entry('b', { name: 'Old' })])).toEqual({
       version: SESSION_VERSION,
       activeId: 'a',
-      tabs: [entry('a', 'Box', true), entry('b'), entry('k')],
+      tabs: [entry('a', { name: 'Box', dirty: true }), entry('b'), entry('k')],
     });
   });
 
   it('writes an index that reads back unchanged', () => {
-    const written = buildIndex([entry('a', 'Box', false, '/projects/Box.mdproj')], 'a', [
-      entry('k', 'Kept', true, 'C:\\Projects\\Kept.mdproj'),
+    const written = buildIndex([entry('a', { name: 'Box', path: '/projects/Box.mdproj' })], 'a', [
+      entry('k', { name: 'Kept', dirty: true, path: 'C:\\Projects\\Kept.mdproj' }),
     ]);
     expect(readIndex(JSON.parse(JSON.stringify(written)))).toEqual({ index: written, malformed: 0 });
   });

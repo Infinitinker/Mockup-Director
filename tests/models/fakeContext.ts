@@ -70,7 +70,11 @@ export interface FakeModelContext {
  * without it, `hasArtwork` is false and `getTexture` gives a stand-in for the placeholder. Either way
  * every slot id, also one the model does not list, gets a texture shaped like the slot's aspect.
  */
-export function fakeModelContext(model: ModelDefinition, params: ParamValues, withArtwork: boolean): FakeModelContext {
+export function fakeModelContext(
+  model: ModelDefinition,
+  params: ParamValues,
+  { withArtwork }: { withArtwork: boolean },
+): FakeModelContext {
   const textures = new Map<string, THREE.Texture>();
   const images = new Map<string, unknown>();
   const getTexture = (slotId: string): THREE.Texture => {

@@ -24,7 +24,7 @@ const noReader: ProjectReader = () => Promise.reject(new Error('No project is re
 const allViews = () => [true, ...VIEW_PRESETS.map(() => true)];
 
 /** A project whose camera is turned, zoomed and panned, so a preset view visibly changes it. */
-function turnedDocument(): ProjectState {
+function turnedProject(): ProjectState {
   const s = projectState('box');
   s.scene.camera = { ...s.scene.camera, yaw: 77, pitch: 7, roll: 5, fov: 31, zoom: 2, panX: 0.5, panY: -0.5 };
   return s;
@@ -111,7 +111,7 @@ describe('buildBatchItems', () => {
   });
 
   it('renders the current view with the project’s camera and each preset like the view command', async () => {
-    const s = turnedDocument();
+    const s = turnedProject();
     const before = structuredClone(s.scene);
     const items = buildBatchItems(s, { mode: 'views', views: allViews() }, noReader);
     for (const [i, item] of items.entries()) {
@@ -130,7 +130,7 @@ describe('buildBatchItems', () => {
   });
 
   it('copies the settings and the scene when it is called', async () => {
-    const s = turnedDocument();
+    const s = turnedProject();
     const [current] = buildBatchItems(s, { mode: 'views', views: [true] }, noReader);
     const expected = structuredClone(s.scene);
     s.scene.camera.yaw = 0;
