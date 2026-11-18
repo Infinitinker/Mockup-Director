@@ -8,8 +8,10 @@ import { defaultParams } from '../../src/core/defaults.ts';
 import type {
   BooleanParamDef,
   ColorParamDef,
+  ModelDefinition,
   NumberParamDef,
   ParamDef,
+  ParamValue,
   ParamValues,
   SelectParamDef,
 } from '../../src/core/types/model.ts';
@@ -167,11 +169,7 @@ describe('sanitizeParam', () => {
   });
 
   it('either rejects a value or gives a valid one, for every parameter type', () => {
-    const random = seededRandom(1);
-    const values = [...JUNK, 'matte', 'glossy', 'Glossy', '#A1B2C3', '#a1b2c3', '#ABCDEF'];
-    for (let i = 0; i < 200; i++) {
-      values.push((random() - 0.5) * 10 ** Math.floor(random() * 6));
-    }
+    const values = sanitizeSamples();
     for (const def of [NUMBER, BOOLEAN, SELECT, COLOR]) {
       let accepted = 0;
       for (const v of values) {
@@ -180,19 +178,34 @@ describe('sanitizeParam', () => {
           continue;
         }
         accepted++;
-        expect(sanitizeParam(def, result)).toBe(result);
-        if (def.type === 'color') {
-          expect(result).toBe(String(v).toLowerCase());
-        }
-        if (def.type === 'number' && typeof result === 'number') {
-          expect(result).toBeGreaterThanOrEqual(def.min);
-          expect(result).toBeLessThanOrEqual(def.max);
-        }
+        expectValidResult(def, v, result);
       }
       expect(accepted, def.id).toBeGreaterThan(0);
     }
   });
 });
+
+/** The junk values, option values, colors and 200 random numbers of many sizes. */
+function sanitizeSamples(): unknown[] {
+  const random = seededRandom(1);
+  const values = [...JUNK, 'matte', 'glossy', 'Glossy', '#A1B2C3', '#a1b2c3', '#ABCDEF'];
+  for (let i = 0; i < 200; i++) {
+    values.push((random() - 0.5) * 10 ** Math.floor(random() * 6));
+  }
+  return values;
+}
+
+/** Expects `result`, what sanitizeParam gave for `value`, to be valid for `def` and to come back unchanged. */
+function expectValidResult(def: ParamDef, value: unknown, result: ParamValue): void {
+  expect(sanitizeParam(def, result)).toBe(result);
+  if (def.type === 'color') {
+    expect(result).toBe(String(value).toLowerCase());
+  }
+  if (def.type === 'number' && typeof result === 'number') {
+    expect(result).toBeGreaterThanOrEqual(def.min);
+    expect(result).toBeLessThanOrEqual(def.max);
+  }
+}
 
 describe('completeParams', () => {
   it('gives the defaults when nothing is stored, and every default is valid', () => {
@@ -208,11 +221,7 @@ describe('completeParams', () => {
     const random = seededRandom(2);
     for (const model of MODELS) {
       for (let run = 0; run < 20; run++) {
-        const stored: Record<string, unknown> = { 'no-such-param': 1 };
-        for (const def of model.params) {
-          stored[def.id] =
-            random() < 0.3 ? JUNK[Math.floor(random() * JUNK.length)] : validValue(def, random() * 1.4 - 0.2);
-        }
+        const stored = storedParams(model, random);
         const params = completeParams(model, stored as ParamValues);
         expect(Object.keys(params).sort(byText)).toEqual(model.params.map((def) => def.id).sort(byText));
         for (const def of model.params) {
@@ -223,6 +232,15 @@ describe('completeParams', () => {
     }
   });
 });
+
+/** Stored values for `model`'s parameters, about a third of them junk, and one unknown id. */
+function storedParams(model: ModelDefinition, random: () => number): Record<string, unknown> {
+  const stored: Record<string, unknown> = { 'no-such-param': 1 };
+  for (const def of model.params) {
+    stored[def.id] = random() < 0.3 ? JUNK[Math.floor(random() * JUNK.length)] : validValue(def, random() * 1.4 - 0.2);
+  }
+  return stored;
+}
 
 /** A value of the parameter's type; numbers may lie a little outside the range. */
 function validValue(def: ParamDef, t: number): unknown {

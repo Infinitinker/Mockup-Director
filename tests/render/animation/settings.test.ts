@@ -103,7 +103,7 @@ describe('format limits', () => {
   });
 });
 
-describe('normalizeAnimationSettings', () => {
+describe('normalizeAnimationSettings with values of any kind', () => {
   it('keeps the defaults as they are', () => {
     expect(normalizeAnimationSettings(DEFAULT_ANIMATION)).toEqual(DEFAULT_ANIMATION);
   });
@@ -159,7 +159,9 @@ describe('normalizeAnimationSettings', () => {
     const settings = normalizeAnimationSettings({ ...DEFAULT_ANIMATION, extra: 1 });
     expect(Object.keys(settings).sort(byText)).toEqual(Object.keys(DEFAULT_ANIMATION).sort(byText));
   });
+});
 
+describe('normalizeAnimationSettings within the limits', () => {
   it('shrinks a too large size to the format limit, keeping the aspect ratio', () => {
     expect(normalizeAnimationSettings({ format: 'gif', width: 2400, height: 1200 })).toMatchObject({
       width: 1200,

@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { GifAnimationEncoder, type GifEncoderOptions } from '../../../src/render/animation/gif.ts';
 import { randomInt, seededRandom } from '../../random.ts';
-import { type GifFile, readGif } from './gifReader.ts';
+import { type GifFile, type GifImage, readGif } from './gifReader.ts';
 
 type Rgba = readonly [number, number, number, number];
 type Rgb = readonly [number, number, number];
@@ -53,6 +53,32 @@ function expected(rgba: Uint8ClampedArray, matte: Rgb, threshold = 128): Uint8Cl
   return out;
 }
 
+/** Draws `image`'s opaque pixels onto `canvas`, the GIF's width wide, with colors from `table`. */
+function drawImage(canvas: Uint8ClampedArray, gifWidth: number, image: GifImage, table: Uint8Array): void {
+  const { control } = image;
+  for (let y = 0; y < image.height; y++) {
+    for (let x = 0; x < image.width; x++) {
+      const index = image.indices[y * image.width + x];
+      if (control?.hasTransparency && index === control.transparentIndex) {
+        continue;
+      }
+      if (index * 3 >= table.length) {
+        throw new Error(`index ${index} is past the color table`);
+      }
+      const p = ((image.top + y) * gifWidth + image.left + x) * 4;
+      canvas.set([table[index * 3], table[index * 3 + 1], table[index * 3 + 2], 255], p);
+    }
+  }
+}
+
+/** Clears `image`'s area of `canvas` to transparent, as disposal 2 does. */
+function clearImage(canvas: Uint8ClampedArray, gifWidth: number, image: GifImage): void {
+  for (let y = 0; y < image.height; y++) {
+    const p = ((image.top + y) * gifWidth + image.left) * 4;
+    canvas.fill(0, p, p + image.width * 4);
+  }
+}
+
 /** Composes the frames as a viewer shows them (disposal 1 keeps, 2 clears to transparent). */
 function compose(gif: GifFile): Uint8ClampedArray[] {
   const canvas = new Uint8ClampedArray(gif.width * gif.height * 4);
@@ -62,26 +88,10 @@ function compose(gif: GifFile): Uint8ClampedArray[] {
     if (!table) {
       throw new Error('image without a color table');
     }
-    const { control } = image;
-    for (let y = 0; y < image.height; y++) {
-      for (let x = 0; x < image.width; x++) {
-        const index = image.indices[y * image.width + x];
-        if (control?.hasTransparency && index === control.transparentIndex) {
-          continue;
-        }
-        if (index * 3 >= table.length) {
-          throw new Error(`index ${index} is past the color table`);
-        }
-        const p = ((image.top + y) * gif.width + image.left + x) * 4;
-        canvas.set([table[index * 3], table[index * 3 + 1], table[index * 3 + 2], 255], p);
-      }
-    }
+    drawImage(canvas, gif.width, image, table);
     shown.push(canvas.slice());
-    if (control?.disposal === 2) {
-      for (let y = 0; y < image.height; y++) {
-        const p = ((image.top + y) * gif.width + image.left) * 4;
-        canvas.fill(0, p, p + image.width * 4);
-      }
+    if (image.control?.disposal === 2) {
+      clearImage(canvas, gif.width, image);
     }
   }
   return shown;

@@ -56,6 +56,125 @@ export function concatBytes(parts: readonly Uint8Array[]): Uint8Array {
   return out;
 }
 
+/** Reads least-significant-bit-first codes from LZW data and checks what follows the last one. */
+class CodeReader {
+  private readonly data: Uint8Array;
+  private bitPos = 0;
+  /** The largest code size read, in bits. */
+  largestCodeSize = 0;
+
+  constructor(data: Uint8Array) {
+    this.data = data;
+  }
+
+  /** Reads a code of `bits` bits. */
+  read(bits: number): number {
+    if (this.bitPos + bits > this.data.length * 8) {
+      throw new Error('LZW data ends before the end code');
+    }
+    this.largestCodeSize = Math.max(this.largestCodeSize, bits);
+    let value = 0;
+    for (let k = 0; k < bits; k++, this.bitPos++) {
+      value |= ((this.data[this.bitPos >> 3] >> (this.bitPos & 7)) & 1) << k;
+    }
+    return value;
+  }
+
+  /** Throws unless only zero padding bits follow the codes read. */
+  checkEnd(): void {
+    const usedBytes = Math.ceil(this.bitPos / 8);
+    if (usedBytes !== this.data.length) {
+      throw new Error(`${this.data.length - usedBytes} bytes follow the end code`);
+    }
+    if (this.bitPos & 7 && this.data[usedBytes - 1] >> (this.bitPos & 7)) {
+      throw new Error('padding bits after the end code are set');
+    }
+  }
+}
+
+/** The LZW string table: each code is a prefix code followed by one byte. */
+class StringTable {
+  private readonly prefix = new Int16Array(MAX_CODES).fill(-1);
+  private readonly suffix = new Uint8Array(MAX_CODES);
+  private readonly minCodeSize: number;
+  /** The current code size, in bits. */
+  size = 0;
+  /** The next free code. */
+  next = 0;
+
+  constructor(minCodeSize: number) {
+    this.minCodeSize = minCodeSize;
+    for (let i = 0; i < 1 << minCodeSize; i++) {
+      this.suffix[i] = i;
+    }
+    this.reset();
+  }
+
+  /** Empties the table, as a clear code does. */
+  reset(): void {
+    this.size = this.minCodeSize + 1;
+    this.next = (1 << this.minCodeSize) + 2;
+  }
+
+  /** The first byte of the string of `code`. */
+  first(code: number): number {
+    let c = code;
+    while (this.prefix[c] >= 0) {
+      c = this.prefix[c];
+    }
+    return this.suffix[c];
+  }
+
+  /** Appends the string of `code` to `out`. */
+  write(code: number, out: number[]): void {
+    const string: number[] = [];
+    for (let c = code; c >= 0; c = this.prefix[c]) {
+      string.push(this.suffix[c]);
+    }
+    for (let i = string.length - 1; i >= 0; i--) {
+      out.push(string[i]);
+    }
+  }
+
+  /** Adds the string of `previous` followed by `byte`, widening the codes when the table needs it. */
+  add(previous: number, byte: number): void {
+    if (this.next >= MAX_CODES) {
+      return;
+    }
+    this.prefix[this.next] = previous;
+    this.suffix[this.next] = byte;
+    this.next++;
+    if (this.next === 1 << this.size && this.size < 12) {
+      this.size++;
+    }
+  }
+}
+
+/** Writes the first code after a clear code, which must be a pixel. */
+function decodeFirst(code: number, clear: number, table: StringTable, out: number[]): void {
+  if (code > clear) {
+    throw new Error(`first code ${code} after a clear code is not a pixel`);
+  }
+  table.write(code, out);
+}
+
+/** Writes `code`, which follows `previous`, and adds the table entry the two make. */
+function decodeAfter(code: number, previous: number, table: StringTable, out: number[]): void {
+  if (code > table.next || (code === table.next && table.next >= MAX_CODES)) {
+    throw new Error(`code ${code} is past the table (${table.next})`);
+  }
+  if (code === table.next) {
+    const firstByte = table.first(previous);
+    table.write(previous, out);
+    out.push(firstByte);
+    table.add(previous, firstByte);
+  } else {
+    const firstByte = table.first(code);
+    table.write(code, out);
+    table.add(previous, firstByte);
+  }
+}
+
 /** Decodes LZW `data` (the joined sub-blocks) written with `minCodeSize`. */
 export function decodeLzw(minCodeSize: number, data: Uint8Array): LzwDecoded {
   if (minCodeSize < 2 || minCodeSize > 8) {
@@ -63,63 +182,23 @@ export function decodeLzw(minCodeSize: number, data: Uint8Array): LzwDecoded {
   }
   const clear = 1 << minCodeSize;
   const end = clear + 1;
-  const prefix = new Int16Array(MAX_CODES).fill(-1);
-  const suffix = new Uint8Array(MAX_CODES);
-  for (let i = 0; i < clear; i++) {
-    suffix[i] = i;
-  }
-
-  let bitPos = 0;
-  let largestCodeSize = 0;
-  const read = (bits: number): number => {
-    if (bitPos + bits > data.length * 8) {
-      throw new Error('LZW data ends before the end code');
-    }
-    largestCodeSize = Math.max(largestCodeSize, bits);
-    let value = 0;
-    for (let k = 0; k < bits; k++, bitPos++) {
-      value |= ((data[bitPos >> 3] >> (bitPos & 7)) & 1) << k;
-    }
-    return value;
-  };
-  const first = (code: number): number => {
-    let c = code;
-    while (prefix[c] >= 0) {
-      c = prefix[c];
-    }
-    return suffix[c];
-  };
+  const reader = new CodeReader(data);
+  const table = new StringTable(minCodeSize);
   const out: number[] = [];
-  const emit = (code: number, extra: number | null) => {
-    const string: number[] = [];
-    for (let c = code; c >= 0; c = prefix[c]) {
-      string.push(suffix[c]);
-    }
-    for (let i = string.length - 1; i >= 0; i--) {
-      out.push(string[i]);
-    }
-    if (extra !== null) {
-      out.push(extra);
-    }
-  };
-
-  let size = minCodeSize + 1;
-  let next = end + 1;
   let previous = -1;
   let clearCodes = 0;
   let codes = 0;
-  if (read(size) !== clear) {
+  if (reader.read(table.size) !== clear) {
     throw new Error('LZW data does not start with a clear code');
   }
   clearCodes++;
   codes++;
   for (;;) {
-    const code = read(size);
+    const code = reader.read(table.size);
     codes++;
     if (code === clear) {
       clearCodes++;
-      size = minCodeSize + 1;
-      next = end + 1;
+      table.reset();
       previous = -1;
       continue;
     }
@@ -127,38 +206,12 @@ export function decodeLzw(minCodeSize: number, data: Uint8Array): LzwDecoded {
       break;
     }
     if (previous < 0) {
-      if (code > clear) {
-        throw new Error(`first code ${code} after a clear code is not a pixel`);
-      }
-      emit(code, null);
-      previous = code;
-      continue;
-    }
-    if (code > next || (code === next && next >= MAX_CODES)) {
-      throw new Error(`code ${code} is past the table (${next})`);
-    }
-    const firstByte = code === next ? first(previous) : first(code);
-    if (code === next) {
-      emit(previous, firstByte);
+      decodeFirst(code, clear, table, out);
     } else {
-      emit(code, null);
-    }
-    if (next < MAX_CODES) {
-      prefix[next] = previous;
-      suffix[next] = firstByte;
-      next++;
-      if (next === 1 << size && size < 12) {
-        size++;
-      }
+      decodeAfter(code, previous, table, out);
     }
     previous = code;
   }
-  const usedBytes = Math.ceil(bitPos / 8);
-  if (usedBytes !== data.length) {
-    throw new Error(`${data.length - usedBytes} bytes follow the end code`);
-  }
-  if (bitPos & 7 && data[usedBytes - 1] >> (bitPos & 7)) {
-    throw new Error('padding bits after the end code are set');
-  }
-  return { indices: Uint8Array.from(out), clearCodes, largestCodeSize, codes };
+  reader.checkEnd();
+  return { indices: Uint8Array.from(out), clearCodes, largestCodeSize: reader.largestCodeSize, codes };
 }

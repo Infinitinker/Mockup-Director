@@ -24,7 +24,7 @@ function edit(store: Store, value: number): void {
 
 const ids = (tabs: Tabs) => tabs.list().map((t) => t.id);
 
-describe('Tabs', () => {
+describe('Tabs when adding', () => {
   it('starts with one clean, active, untitled tab', () => {
     const { tabs } = setup();
     const listed = tabs.list();
@@ -54,7 +54,9 @@ describe('Tabs', () => {
     expect(tabs.activeId).toBe(first);
     expect(tabs.tab(second)).toMatchObject({ name: 'Box', untitledNumber: 0, dirty: false, active: false });
   });
+});
 
+describe('Tabs when editing and saving', () => {
   it('is dirty after an edit, clean after saving and clean again after undoing to the saved point', () => {
     const { store, tabs } = setup();
     edit(store, 1);
@@ -133,7 +135,9 @@ describe('Tabs', () => {
     expect(() => tabs.markSaved(first, store.revision, 'Box', null)).not.toThrow();
     expect(tabs.list().map((t) => t.name)).toEqual(['']);
   });
+});
 
+describe('Tabs when switching and closing', () => {
   it('lets listeners read the tabs while switching (the store notifies in the middle of a swap)', () => {
     const { store, tabs } = setup();
     edit(store, 10);
@@ -214,7 +218,9 @@ describe('Tabs', () => {
     expect(store.state.params).toEqual({});
     expect(store.canUndo).toBe(false);
   });
+});
 
+describe('Tabs when reading their state', () => {
   it('snapshot() returns every tab with its state and revision, in tab order', () => {
     const { store, tabs } = setup();
     const first = tabs.activeId;

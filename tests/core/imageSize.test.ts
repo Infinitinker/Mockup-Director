@@ -124,7 +124,7 @@ const bmp = (w: number, h: number) => bytes('BM', u32le(1000), u32le(0), u32le(5
 /** A BMP with the old 12-byte core header, up to its height. */
 const bmpCore = (w: number, h: number) => bytes('BM', u32le(1000), u32le(0), u32le(26), u32le(12), u16le(w), u16le(h));
 
-describe('imageSize', () => {
+describe('imageSize of a PNG or JPEG', () => {
   it('reads the size of a PNG from its IHDR chunk', () => {
     expect(imageSize(png(20_000, 15_000))).toEqual({ width: 20_000, height: 15_000 });
     expect(imageSize(png(0x7f_ff_ff_ff, 1))).toEqual({ width: 0x7f_ff_ff_ff, height: 1 });
@@ -155,7 +155,9 @@ describe('imageSize', () => {
       imageSize(bytes(0xff, 0xd8, 0xff, 0xe0, u16be(1), 0xff, 0xc0, u16be(17), 8, u16be(10), u16be(10))),
     ).toBeNull();
   });
+});
 
+describe('imageSize of a GIF', () => {
   it('reads the logical screen of a GIF whose first frame lies in it', () => {
     expect(imageSize(gif(320, 240))).toEqual({ width: 320, height: 240 });
     expect(imageSize(gif(320, 240, { frame: { left: 10, top: 20, width: 100, height: 50 } }))).toEqual({
@@ -220,7 +222,9 @@ describe('imageSize', () => {
     // The color table the flags announce is not all there.
     expect(imageSize(bytes('GIF89a', u16le(10), u16le(10), 0x87, 0, 0, new Array(100).fill(0)))).toBeNull();
   });
+});
 
+describe('imageSize of a WebP or BMP', () => {
   it('reads the size of lossy, lossless and extended WebP', () => {
     expect(imageSize(vp8(16_383, 1000))).toEqual({ width: 16_383, height: 1000 });
     expect(imageSize(vp8l(16_384, 16_384))).toEqual({ width: 16_384, height: 16_384 });
@@ -249,7 +253,9 @@ describe('imageSize', () => {
     odd[14] = 20;
     expect(imageSize(odd)).toBeNull();
   });
+});
 
+describe('imageSize of any bytes', () => {
   it('finds no size when a side is zero or negative', () => {
     expect(imageSize(png(0, 100))).toBeNull();
     expect(imageSize(gif(100, 0))).toBeNull();

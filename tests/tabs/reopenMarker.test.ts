@@ -47,7 +47,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('ReopenMarker', () => {
+describe('ReopenMarker marking and taking out', () => {
   it('holds nothing when nothing is stored', () => {
     const marker = new ReopenMarker(fakeStorage());
     expect([...marker.marked]).toEqual([]);
@@ -130,7 +130,9 @@ describe('ReopenMarker', () => {
     marker.forget('b');
     expect(storage.items.has(REOPENING_KEY)).toBe(false);
   });
+});
 
+describe('ReopenMarker when the window closes or a marked copy is forgotten meanwhile', () => {
   it('takes the tabs being reopened out when the window closes first, and keeps the marked ones', () => {
     const storage = fakeStorage('["a","h"]');
     const marker = new ReopenMarker(storage);
@@ -173,7 +175,9 @@ describe('ReopenMarker', () => {
     marker.finish(['c']);
     expect(storedIds(storage)).toEqual(['b']);
   });
+});
 
+describe('ReopenMarker with a damaged value or a full storage', () => {
   it('ignores a damaged value and logs it', () => {
     for (const stored of ['not json', '{"a":1}', '"a"', 'null', '7']) {
       warn.mockClear();

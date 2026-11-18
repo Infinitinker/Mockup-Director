@@ -169,43 +169,60 @@ function preciseBounds(root: THREE.Object3D): THREE.Box3 {
   return new THREE.Box3().setFromObject(root, true);
 }
 
-/** The largest component along `axis` of the world normal of any triangle that shows `texture`. */
-function maxFacing(root: THREE.Object3D, texture: THREE.Texture, axis: 'y' | 'z'): number {
-  let best = Number.NEGATIVE_INFINITY;
+/** A run of a mesh's vertex indices (from its index, if it has one) that makes whole triangles. */
+interface TriangleRange {
+  start: number;
+  end: number;
+}
+
+/** The ranges of `mesh`'s triangles drawn with a material that shows `texture`. */
+function textureRanges(mesh: THREE.Mesh, texture: THREE.Texture): TriangleRange[] {
+  const { geometry } = mesh;
+  const index = geometry.getIndex();
+  const count = index ? index.count : geometry.getAttribute('position').count;
+  const grouped = Array.isArray(mesh.material) && geometry.groups.length > 0;
+  const groups = grouped ? geometry.groups : [{ start: 0, count, materialIndex: 0 }];
+  const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+  return groups
+    .filter((group) => (materials[group.materialIndex ?? 0] as THREE.MeshStandardMaterial | undefined)?.map === texture)
+    .map((group) => ({ start: group.start, end: Math.min(count, group.start + group.count) }));
+}
+
+/** The largest component along `axis` of the world normal of the triangles in `range`, leaving out degenerate ones. */
+function maxNormal(mesh: THREE.Mesh, range: TriangleRange, axis: 'y' | 'z'): number {
+  const position = mesh.geometry.getAttribute('position');
+  const index = mesh.geometry.getIndex();
+  const vertex = (k: number) => (index ? index.getX(k) : k);
   const a = new THREE.Vector3();
   const b = new THREE.Vector3();
   const c = new THREE.Vector3();
   const triangle = new THREE.Triangle();
   const normal = new THREE.Vector3();
+  let best = Number.NEGATIVE_INFINITY;
+  for (let i = range.start; i + 2 < range.end; i += 3) {
+    a.fromBufferAttribute(position, vertex(i)).applyMatrix4(mesh.matrixWorld);
+    b.fromBufferAttribute(position, vertex(i + 1)).applyMatrix4(mesh.matrixWorld);
+    c.fromBufferAttribute(position, vertex(i + 2)).applyMatrix4(mesh.matrixWorld);
+    if (triangle.set(a, b, c).getArea() < 1e-9) {
+      continue;
+    }
+    triangle.getNormal(normal);
+    best = Math.max(best, normal[axis]);
+  }
+  return best;
+}
+
+/** The largest component along `axis` of the world normal of any triangle that shows `texture`. */
+function maxFacing(root: THREE.Object3D, texture: THREE.Texture, axis: 'y' | 'z'): number {
+  let best = Number.NEGATIVE_INFINITY;
   root.updateMatrixWorld(true);
   root.traverse((o) => {
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh) {
       return;
     }
-    const { geometry } = mesh;
-    const position = geometry.getAttribute('position');
-    const index = geometry.getIndex();
-    const count = index ? index.count : position.count;
-    const vertex = (k: number) => (index ? index.getX(k) : k);
-    const grouped = Array.isArray(mesh.material) && geometry.groups.length > 0;
-    const groups = grouped ? geometry.groups : [{ start: 0, count, materialIndex: 0 }];
-    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-    for (const group of groups) {
-      if ((materials[group.materialIndex ?? 0] as THREE.MeshStandardMaterial | undefined)?.map !== texture) {
-        continue;
-      }
-      const end = Math.min(count, group.start + group.count);
-      for (let i = group.start; i + 2 < end; i += 3) {
-        a.fromBufferAttribute(position, vertex(i)).applyMatrix4(mesh.matrixWorld);
-        b.fromBufferAttribute(position, vertex(i + 1)).applyMatrix4(mesh.matrixWorld);
-        c.fromBufferAttribute(position, vertex(i + 2)).applyMatrix4(mesh.matrixWorld);
-        if (triangle.set(a, b, c).getArea() < 1e-9) {
-          continue;
-        }
-        triangle.getNormal(normal);
-        best = Math.max(best, normal[axis]);
-      }
+    for (const range of textureRanges(mesh, texture)) {
+      best = Math.max(best, maxNormal(mesh, range, axis));
     }
   });
   return best;

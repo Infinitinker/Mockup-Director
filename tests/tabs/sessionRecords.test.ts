@@ -161,24 +161,26 @@ describe('tabIdOf', () => {
   });
 });
 
-describe('readSession', () => {
-  const index = (activeId: string, ...tabIds: string[]) => ({
-    version: SESSION_VERSION,
-    activeId,
-    tabs: tabIds.map((id) => entry(id, id.toUpperCase())),
-  });
-  const storedAt = (savedAt: number) => ({ savedAt, file });
-  /** Reads a session that must not be null. */
-  function read(rawIndex: unknown, records: [string, unknown][]): LoadedSession {
-    const loaded = readSession(rawIndex, new Map(records));
-    if (!loaded) {
-      throw new Error('nothing was read');
-    }
-    return loaded;
+/** An index of tabs named after their ids, with `activeId` active. */
+const index = (activeId: string, ...tabIds: string[]) => ({
+  version: SESSION_VERSION,
+  activeId,
+  tabs: tabIds.map((id) => entry(id, id.toUpperCase())),
+});
+/** A record holding the project, stored at `savedAt`. */
+const storedAt = (savedAt: number) => ({ savedAt, file });
+/** Reads a session that must not be null. */
+function read(rawIndex: unknown, records: [string, unknown][]): LoadedSession {
+  const loaded = readSession(rawIndex, new Map(records));
+  if (!loaded) {
+    throw new Error('nothing was read');
   }
-  const ids = (loaded: LoadedSession) => loaded.session.tabs.map((t) => t.id);
-  const keptIds = (loaded: LoadedSession) => loaded.kept.map((t) => [t.id, t.reason]);
+  return loaded;
+}
+const ids = (loaded: LoadedSession) => loaded.session.tabs.map((t) => t.id);
+const keptIds = (loaded: LoadedSession) => loaded.kept.map((t) => [t.id, t.reason]);
 
+describe('readSession reading the index', () => {
   it('reads nothing when nothing is stored', () => {
     expect(readSession(undefined, new Map())).toBeNull();
   });
@@ -232,7 +234,9 @@ describe('readSession', () => {
     const raw = { ...index('a', 'a'), tabs: [entry('a'), null] };
     expect(read(raw, [['a', record]]).repair).toBe(true);
   });
+});
 
+describe('readSession recovering records without an index entry', () => {
   it('reopens the records no entry points to after the indexed tabs, oldest first, as unsaved projects', () => {
     const loaded = read(index('a', 'a'), [
       ['late', storedAt(30)],
@@ -284,6 +288,12 @@ describe('readSession', () => {
     expect(errorOf(() => readSession({ version: SESSION_VERSION + 1 }, records)).message).toBe(SESSION_NEWER);
   });
 
+  it('says that a damaged list was recovered from the stored copies, and what to do', () => {
+    expect(SESSION_DAMAGED).toMatch(/damaged.*stored copies\. Check them and save them to files\.$/u);
+  });
+});
+
+describe('readSession with marked tabs, or no tab to show', () => {
   it('keeps the marked tabs as kept copies, with their records as stored and their projects to open, and reopens the others', () => {
     const marked = new Set(['b', 'late', 'n', 'gone']);
     const loaded = readSession(
@@ -324,10 +334,6 @@ describe('readSession', () => {
     const empty = read(index('a', 'a'), [['a', newerRecord]]);
     expect(empty.session).toEqual({ activeId: '', tabs: [] });
     expect(keptIds(empty)).toEqual([['a', 'newer']]);
-  });
-
-  it('says that a damaged list was recovered from the stored copies, and what to do', () => {
-    expect(SESSION_DAMAGED).toMatch(/damaged.*stored copies\. Check them and save them to files\.$/u);
   });
 });
 

@@ -61,7 +61,7 @@ const entriesOf = async (zip: { finish: () => Blob }) =>
     new TextDecoder().decode(e.data),
   ]);
 
-describe('runBatch', () => {
+describe('runBatch packing the images', () => {
   it('packs every item in order, numbered, with the extension of its format', async () => {
     const { result, host } = await run([item('A', 'a'), item('B', 'b', 'bee', 'jpeg'), item('C', 'c', 'sea', 'webp')]);
     expect(await entriesOf(result.zip)).toEqual([
@@ -109,7 +109,9 @@ describe('runBatch', () => {
     expect(result.done).toBe(2);
     expect(result.warnings).toEqual([{ label: 'W', message: 'Parts were left out.' }]);
   });
+});
 
+describe('runBatch when an item fails or the batch stops', () => {
   it('reports a failing item with the message describeError gives, and goes on', async () => {
     const failure = new UserError('The artwork could not be read.');
     const failing: BatchItem = { label: 'F', slug: 'f', render: () => Promise.reject(failure) };
@@ -172,7 +174,9 @@ describe('runBatch', () => {
     await expect(runBatch([item('A', 'a')], host, fakeStage(events).stage, cb)).rejects.toBe(failure);
     expect(host.end).toHaveBeenCalledOnce();
   });
+});
 
+describe('runBatch letting go of the models and the host', () => {
   it('shows the next model before disposing the last one, and disposes the last one after the end', async () => {
     const events: string[] = [];
     const shows = (name: string): BatchItem => ({

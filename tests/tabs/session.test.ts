@@ -54,7 +54,7 @@ const other = { id: 'o', name: '', path: null, dirty: true };
 const ids = (w: Write) => w.index.tabs.map((t) => t.id);
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-describe('SessionSaver', () => {
+describe('SessionSaver writing and deleting records', () => {
   it('lists the kept copies in every index, after the open tabs, and never deletes their records by itself', async () => {
     const store = new FakeStore();
     const saver = new SessionSaver(store);
@@ -141,7 +141,9 @@ describe('SessionSaver', () => {
       [['a'], ['old']],
     ]);
   });
+});
 
+describe('SessionSaver forgetting kept copies', () => {
   it('forgets a kept copy: leaves it out of the index and deletes exactly its record, once', async () => {
     const store = new FakeStore();
     const saver = new SessionSaver(store);
@@ -189,6 +191,16 @@ describe('SessionSaver', () => {
     ]);
   });
 
+  it('forgets only kept copies', async () => {
+    const store = new FakeStore();
+    const saver = new SessionSaver(store);
+    saver.adopt(['a'], [kept]);
+    await saver.forget('a', [tab('a')], 'a');
+    expect(store.writes).toEqual([]);
+  });
+});
+
+describe('SessionSaver reopening kept copies', () => {
   it('reopens a kept copy as an open tab: no write by itself, its record written by the next save', async () => {
     const store = new FakeStore();
     const saver = new SessionSaver(store);
@@ -247,13 +259,5 @@ describe('SessionSaver', () => {
       [['a', 'k'], []],
       [['k'], ['a']],
     ]);
-  });
-
-  it('forgets only kept copies', async () => {
-    const store = new FakeStore();
-    const saver = new SessionSaver(store);
-    saver.adopt(['a'], [kept]);
-    await saver.forget('a', [tab('a')], 'a');
-    expect(store.writes).toEqual([]);
   });
 });

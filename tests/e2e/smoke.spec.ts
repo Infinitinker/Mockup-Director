@@ -92,44 +92,24 @@ function tabIds(): Promise<string[]> {
 }
 
 /** Fails unless the tab the app started with is still the only one and no recovery dialog is open. */
-async function expectCleanProfile(firstTab: string): Promise<void> {
+async function expectCleanProfile(startTab: string): Promise<void> {
   const tabs = await tabIds();
   if (await $(RECOVERY).isExisting()) {
     throw new Error('The e2e profile was not clean: the recovery dialog opened.');
   }
-  if (tabs.length !== 1 || tabs[0] !== firstTab) {
+  if (tabs.length !== 1 || tabs[0] !== startTab) {
     throw new Error(`The e2e profile was not clean: the session reopening opened tabs (now ${tabs.length}).`);
   }
 }
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-describe('Mockup Director', () => {
-  let modelId = '';
-  let firstTab = '';
+/** Set by the tests and read by the later ones, which run in order in the one app session. */
+let modelId = '';
+let firstTab = '';
 
-  afterEach(function () {
-    const test = this.currentTest;
-    if (!test) {
-      return;
-    }
-    if (test.state === 'passed') {
-      report.passed.push(test.title);
-    } else {
-      report.failed.push({ test: test.title, error: test.err?.message ?? String(test.state) });
-    }
-  });
-
-  after(async () => {
-    try {
-      await browser.saveScreenshot(join(OUTPUT, 'app.png'));
-      report.screenshot = 'app.png';
-    } catch (e) {
-      report.screenshot = `failed: ${e instanceof Error ? e.message : String(e)}`;
-    }
-    writeFileSync(join(OUTPUT, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
-  });
-
+/** The start: one clean tab, then the 3D preview or its message for missing WebGL. */
+function startTests(): void {
   it('starts', async () => {
     await browser.waitUntil(async () => (await $(TOOLBAR).isExisting()) || (await $(START_FAILED).isExisting()), {
       timeoutMsg: 'neither the toolbar nor the start failure screen appeared',
@@ -181,7 +161,10 @@ describe('Mockup Director', () => {
     }
     expect(await errorToasts()).toEqual([]);
   });
+}
 
+/** Working on a project: switching the model, then saving through the save dialog and again without it. */
+function projectTests(): void {
   it('switches to another model', async () => {
     const start = performance.now();
     await expectCleanProfile(firstTab);
@@ -261,4 +244,31 @@ describe('Mockup Director', () => {
       rmSync(folder, { recursive: true, force: true });
     }
   });
+}
+
+describe('Mockup Director', () => {
+  afterEach(function () {
+    const test = this.currentTest;
+    if (!test) {
+      return;
+    }
+    if (test.state === 'passed') {
+      report.passed.push(test.title);
+    } else {
+      report.failed.push({ test: test.title, error: test.err?.message ?? String(test.state) });
+    }
+  });
+
+  after(async () => {
+    try {
+      await browser.saveScreenshot(join(OUTPUT, 'app.png'));
+      report.screenshot = 'app.png';
+    } catch (e) {
+      report.screenshot = `failed: ${e instanceof Error ? e.message : String(e)}`;
+    }
+    writeFileSync(join(OUTPUT, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
+  });
+
+  describe('starting', startTests);
+  describe('a project', projectTests);
 });
