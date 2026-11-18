@@ -218,6 +218,57 @@ function oldestFirst(ids: readonly string[], records: ReadonlyMap<string, unknow
   return [...ids].sort((a, b) => at(a) - at(b) || 0);
 }
 
+/** The tabs to reopen and the copies to keep, as the records are sorted into them. */
+interface SortedRecords {
+  tabs: SessionTab[];
+  kept: KeptCopy[];
+}
+
+/** Sorts a tab's record into the tabs to reopen or, when it cannot be opened or is `marked`, the kept copies. */
+function sortRecord(out: SortedRecords, entry: IndexTab, raw: unknown, marked: ReadonlySet<string>): void {
+  const tabRecord = readTabRecord(raw);
+  const copy = { ...entry, savedAt: savedAtOf(raw), record: raw };
+  if (!('project' in tabRecord)) {
+    out.kept.push({ ...copy, reason: tabRecord.skipped });
+  } else if (marked.has(entry.id)) {
+    out.kept.push({ ...copy, reason: 'interrupted', project: tabRecord.project });
+  } else {
+    out.tabs.push({ ...entry, ...tabRecord.project });
+  }
+}
+
+/** Sorts the records the index lists, in its order; returns how many listed records are missing. */
+function sortIndexed(
+  out: SortedRecords,
+  indexTabs: readonly IndexTab[],
+  records: ReadonlyMap<string, unknown>,
+  marked: ReadonlySet<string>,
+): number {
+  let missing = 0;
+  for (const entry of indexTabs) {
+    if (records.has(entry.id)) {
+      sortRecord(out, entry, records.get(entry.id), marked);
+    } else {
+      missing += 1;
+    }
+  }
+  return missing;
+}
+
+/** The ids of the records the index does not list, oldest first. */
+function orphanIds(indexTabs: readonly IndexTab[], records: ReadonlyMap<string, unknown>): string[] {
+  const listed = new Set(indexTabs.map((t) => t.id));
+  return oldestFirst(
+    [...records.keys()].filter((id) => !listed.has(id)),
+    records,
+  );
+}
+
+/** The stored active tab when it was reopened, else the first tab; '' when there are none. */
+function activeTabId(tabs: readonly SessionTab[], storedActive: string): string {
+  return tabs.some((t) => t.id === storedActive) ? storedActive : (tabs[0]?.id ?? '');
+}
+
 /**
  * What to reopen and what to keep, given the stored index (undefined when none is stored), every tab
  * record by tab id, and the ids of the tabs whose reopening did not finish at the last start (`marked`),
@@ -232,50 +283,23 @@ export function readSession(
     return null;
   }
   const read = rawIndex === undefined ? null : readIndex(rawIndex);
-  const indexed = read && read !== 'damaged' ? read.index : null;
-  const tabs: SessionTab[] = [];
-  const kept: KeptCopy[] = [];
-  const add = (entry: IndexTab, raw: unknown): void => {
-    const tabRecord = readTabRecord(raw);
-    const copy = { ...entry, savedAt: savedAtOf(raw), record: raw };
-    if (!('project' in tabRecord)) {
-      kept.push({ ...copy, reason: tabRecord.skipped });
-    } else if (marked.has(entry.id)) {
-      kept.push({ ...copy, reason: 'interrupted', project: tabRecord.project });
-    } else {
-      tabs.push({ ...entry, ...tabRecord.project });
-    }
-  };
-
-  let missing = 0;
-  const listed = new Set<string>();
-  for (const entry of indexed?.tabs ?? []) {
-    listed.add(entry.id);
-    if (records.has(entry.id)) {
-      add(entry, records.get(entry.id));
-    } else {
-      missing += 1;
-    }
-  }
-  const reopenedFromIndex = tabs.length;
-  const orphans = oldestFirst(
-    [...records.keys()].filter((id) => !listed.has(id)),
-    records,
-  );
+  const valid = read === 'damaged' ? null : read;
+  const indexTabs = valid?.index.tabs ?? [];
+  const out: SortedRecords = { tabs: [], kept: [] };
+  const missing = sortIndexed(out, indexTabs, records, marked);
+  const reopenedFromIndex = out.tabs.length;
+  const orphans = orphanIds(indexTabs, records);
   for (const id of orphans) {
-    add({ id, name: '', path: null, dirty: true }, records.get(id));
+    sortRecord(out, { id, name: '', path: null, dirty: true }, records.get(id), marked);
   }
-
-  const storedActive = indexed?.activeId ?? '';
-  const activeId = tabs.some((t) => t.id === storedActive) ? storedActive : (tabs[0]?.id ?? '');
-  const malformed = read && read !== 'damaged' ? read.malformed : 0;
+  const malformed = valid?.malformed ?? 0;
   return {
-    session: { activeId, tabs },
-    kept,
-    recovered: tabs.length - reopenedFromIndex,
+    session: { activeId: activeTabId(out.tabs, valid?.index.activeId ?? ''), tabs: out.tabs },
+    kept: out.kept,
+    recovered: out.tabs.length - reopenedFromIndex,
     missing,
     indexDamaged: read === 'damaged',
-    repair: !indexed || malformed > 0 || missing > 0 || orphans.length > 0,
+    repair: !valid || malformed > 0 || missing > 0 || orphans.length > 0,
   };
 }
 
