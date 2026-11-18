@@ -119,7 +119,7 @@ cargo fmt --check --manifest-path src-tauri/Cargo.toml
 ```
 
 ```bash
-cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
+cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --locked -- -D warnings
 ```
 
 Clippy checks with its pedantic lints too, which `[lints.clippy]` in `src-tauri/Cargo.toml` turns on; the lints turned off are named there with their reasons. `src-tauri/clippy.toml` lists the product names its doc check accepts.
