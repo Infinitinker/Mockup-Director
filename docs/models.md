@@ -139,7 +139,7 @@ Helpers in `src/models/geometry.ts`:
 | `castShadows(root)` | Sets `castShadow` on every mesh in the tree. |
 | `roundedRectShape(w, h, r)` | A rounded rectangle centered on the origin, for extrusions. |
 | `remapUVs(geo, u0, v0, u1, v1)` | Maps a geometry's 0–1 UVs into a rectangle of the image. |
-| `planarUVs(geo, uAxis, vAxis, uRange, vRange, rect)` | Projects UVs from two axes of the vertex positions. |
+| `planarUVs(geo, { u, v }, { u, v }, rect)` | Projects UVs from two axes of the vertex positions: the axes first, then the range of each. |
 
 Helpers in `src/models/materials.ts`:
 

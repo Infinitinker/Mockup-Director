@@ -138,7 +138,8 @@ src/
                 (files.ts: the Tauri save dialog in the desktop app, the browser otherwise), project files to open with their paths, those the system asks
                 the app to open and those picked in the open dialog (opened.ts), the messages for
                 the shell's file errors (commandErrors.ts), localStorage through calls that never
-                throw (storage.ts), the system (system.ts: isMac), the window: its title and a last
+                throw (storage.ts), the system (system.ts: the System type, system and isMac),
+                comparing paths as the system does (paths.ts: samePath), the window: its title and a last
                 save before it closes (window.ts), and the log (log.ts; uncaught.ts logs the errors
                 no code catches)
   ui/           the interface (vanilla TypeScript; its CSS is in styles/), in four parts, each importing
@@ -169,7 +170,8 @@ src/
                 model (model.ts), projects (projects.ts), artwork (artwork.ts), rendering
                 (rendering.ts) and the views (view.ts); the 3D preview, which keeps the stage
                 showing the active tab's project (preview.ts), keeping the session: autosave and reopening
-                (sessionKeeper.ts), and the parts of the window: the toolbar, the tab strip
+                (sessionKeeper.ts), which tab holds a file, and freeing a path another tab holds
+                (tabFiles.ts), and the parts of the window: the toolbar, the tab strip
                 (tabbar.ts), the gallery with its category labels (gallery.ts), the viewport, the
                 inspector and the keyboard shortcuts
                 (shortcuts.ts)
@@ -381,7 +383,7 @@ Nothing stored is given up unless the user chooses to, except an index entry who
 - Every record holding a project this app can open is reopened as a tab: first those of the index, in its order, with their names, paths and dirty flags; then the records no usable index entry points to (left behind by a crash, or by a malformed entry), oldest `savedAt` first (records without one last), as unsaved projects without a name. When such records were reopened, a warning counts them: "Projects reopened from their stored copies: N. Check them and save them to files."
 - A damaged index (not an object, or without a numeric `version` and a `tabs` array) loses nothing either: every record is reopened the same way, oldest first, and when any was reopened one warning comes instead of the count above: "The list of the projects that were open was damaged, so they were reopened from their stored copies. Check them and save them to files."
 - A record this app cannot open is a kept copy: one from a newer version or with a model this build does not have (`parseProjectFile` throws a `NewerProjectError` for both), and one that is damaged (not an object, or its `file` is not a project or is damaged). It is not shown as a tab, but every index the app writes lists it after the open tabs, also the last one written when the app closes, and its record is deleted only when the user saved it to a file or deleted it in the recovery dialog. A later version can still bring back the ones from a newer version.
-- A record this app can open but whose tab is marked by the reopen marker (below) is a kept copy too, kept the same way: the app closed while reopening it at the last start. It carries its project as read (`InterruptedTab`), so the recovery dialog can open it.
+- A record this app can open but whose tab is marked by the reopen marker (below) is a kept copy too, kept the same way: the app closed while reopening it at the last start. It carries its project as read (`InterruptedKeptCopy`), so the recovery dialog can open it.
 - An index entry without a usable id, or with a repeated one, is dropped, and so is one whose record is missing: there is nothing left to bring back. Missing records are counted in one warning: "Projects that could not be reopened: N. Open them again from their files."
 - When the index differs from the one the next save writes (it is damaged or missing, or it has dropped entries, or records it does not list), a save runs right after the reopening and writes it new.
 
