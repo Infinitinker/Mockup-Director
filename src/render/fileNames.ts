@@ -10,6 +10,7 @@ import { extensionFor } from './formats.ts';
 
 /** ASCII file-name slug. Polish letters are mapped by hand first (ł has no Unicode decomposition), other accents are stripped. */
 export function slugify(s: string): string {
+  // biome-ignore lint/style/useNamingConvention: the keys are the letters the map transliterates
   const map: Record<string, string> = { ą: 'a', ć: 'c', ę: 'e', ł: 'l', ń: 'n', ó: 'o', ś: 's', ź: 'z', ż: 'z' };
   return s
     .toLowerCase()

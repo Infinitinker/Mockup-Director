@@ -123,9 +123,11 @@ describe('saveBlob in the desktop app', () => {
         return 3;
       }
       if (command === 'save_write') {
+        // biome-ignore lint/style/useThrowOnlyError: Tauri's `invoke` rejects with the command's error object, not an `Error`
         throw { kind: 'disk-full', path: PATH };
       }
       if (command === 'save_abort') {
+        // biome-ignore lint/style/useThrowOnlyError: Tauri's `invoke` rejects with the command's error object, not an `Error`
         throw { kind: 'invalid-request', path: '' };
       }
       return null;
@@ -159,6 +161,7 @@ describe('saveBlob in the desktop app', () => {
         return 3;
       }
       if (command === 'save_commit') {
+        // biome-ignore lint/style/useThrowOnlyError: Tauri's `invoke` rejects with the command's error object, not an `Error`
         throw { kind: 'permission-denied', path: PATH };
       }
       return null;
@@ -179,6 +182,7 @@ describe('saveBlob in the desktop app', () => {
   it('reports a save that cannot be opened without sending anything', async () => {
     shell.invoke.mockImplementation(async (command) => {
       if (command === 'save_open') {
+        // biome-ignore lint/style/useThrowOnlyError: Tauri's `invoke` rejects with the command's error object, not an `Error`
         throw { kind: 'not-found', path: PATH };
       }
     });
@@ -201,6 +205,7 @@ describe('saveBlob in the desktop app, for a name without its extension', () => 
       }
       const { path, replace } = args as { path: string; replace: boolean };
       if (path === CORRECTED && !replace) {
+        // biome-ignore lint/style/useThrowOnlyError: Tauri's `invoke` rejects with the command's error object, not an `Error`
         throw { kind: 'already-exists', path };
       }
       return 3;

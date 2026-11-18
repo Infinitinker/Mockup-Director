@@ -54,17 +54,17 @@ npm run app:dev
 
 This is `tauri dev` with `src-tauri/tauri.dev.conf.json` merged in, which gives the app run from source its own identifier, `io.github.infinitinker.mockupdirector.dev`, and its own data folder, `Mockup Director Dev`. Each instance runs once at a time, and the lock that ensures this is named after the identifier, so without it an installed Mockup Director that is already running would take over: the build from source would hand its files to the installed app and quit. The separate data folder keeps its log apart from that of an installed app, and on Windows and Linux its open tabs and looks too (on macOS the web engine keeps the data of a binary run outside an app bundle under the process name, apart from the installed app's). Plain `npm run tauri dev` uses the installed app's identifier and data folder.
 
-Diagnostics go through `log` in `src/platform/log.ts` (`log::info`, `warn` and `error` in `src-tauri/src/log.rs`), never `console.*` or `eprintln!`; Biome's `noConsole` rule enforces it in `src/`. In the browser they show in the console. The desktop app run from source writes them to the log file in the logs folder of `Mockup Director Dev`, and also to the terminal (every entry, the page's too) and the devtools console (the page's). Where the logs folder is: [Log](architecture.md#log).
+Diagnostics go through `log` in `src/platform/log.ts` (`log::info`, `warn` and `error` in `src-tauri/src/log.rs`), never `console.*` or `eprintln!`; Biome's `noConsole` rule enforces it everywhere but in `tools/`, whose scripts print to the console. In the browser they show in the console. The desktop app run from source writes them to the log file in the logs folder of `Mockup Director Dev`, and also to the terminal (every entry, the page's too) and the devtools console (the page's). Where the logs folder is: [Log](architecture.md#log).
 
 ## Checks
 
-Formatting and lint of the TypeScript code, the tool scripts, the CSS and every JSON file, with [Biome](https://biomejs.dev/) (configured in `biome.json`):
+Formatting and lint of the TypeScript code, the tool scripts, the CSS and every JSON file, with [Biome](https://biomejs.dev/), with every rule on at error except those `biome.jsonc` turns off or narrows, each with its reason:
 
 ```bash
 npm run lint
 ```
 
-Warnings fail it too, as in CI. `npm run format` rewrites the files the way Biome formats them and applies its safe fixes. When a lint rule is wrong for one line, keep the code and say why in a comment above it: `// biome-ignore lint/<group>/<rule>: <reason>` (`/* … */` in CSS).
+Any finding fails it, as in CI. `npm run format` rewrites the files the way Biome formats them and applies its safe fixes. When a lint rule is wrong for one line, keep the code and say why in a comment above it: `// biome-ignore lint/<group>/<rule>: <reason>` (`/* … */` in CSS).
 
 Type-check of the web part, the tools and the end-to-end tests, and production build of the web part:
 
@@ -72,7 +72,7 @@ Type-check of the web part, the tools and the end-to-end tests, and production b
 npm run build
 ```
 
-The type-check is stricter than `strict` alone (`tsconfig.json`): it also rejects unused variables and parameters, a function that returns a value on some paths only, a method that overrides another without `override`, and `undefined` given to an optional property whose type does not include it (`exactOptionalPropertyTypes`). Its `lib` lists only the parts of ES2022 that Safari 15.0 supports, so it fails on newer APIs such as `Array.prototype.at` or `Object.hasOwn`; APIs that only some engines have, such as WebCodecs, are detected at run time. Biome reports a non-null assertion (`value!`) as a warning, and `npm run lint` fails on warnings: check the value instead, and where it can never be missing, throw an `Error` that says what was missing.
+The type-check is stricter than `strict` alone (`tsconfig.json`): it also rejects unused variables and parameters, a function that returns a value on some paths only, a method that overrides another without `override`, and `undefined` given to an optional property whose type does not include it (`exactOptionalPropertyTypes`). Its `lib` lists only the parts of ES2022 that Safari 15.0 supports, so it fails on newer APIs such as `Array.prototype.at` or `Object.hasOwn`; APIs that only some engines have, such as WebCodecs, are detected at run time. Biome reports a non-null assertion (`value!`) as an error: check the value instead, and where it can never be missing, throw an `Error` that says what was missing.
 
 The same command then type-checks the command-line tools in `tools/` and `vite.config.ts`, which run in Node, with `tools/tsconfig.json`: `strict`, ES2024 and the Node 22 APIs (`@types/node`). The tools are JavaScript with JSDoc types: `@param` and `@returns` on the functions, `@typedef` for the shapes they pass around, and a cast where the checker cannot know a type, such as parsed JSON (`/** @type {Manifest} */ (readJson(file))`). To run only this check: `node node_modules/typescript/bin/tsc -p tools`.
 

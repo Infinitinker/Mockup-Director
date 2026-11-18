@@ -95,6 +95,7 @@ export class MeshBuilder {
   private readonly uv: number[] = [];
   private readonly idx: number[] = [];
 
+  // biome-ignore lint/complexity/useMaxParams: called once per vertex while a model is built; an object per call would allocate in that loop
   vert(x: number, y: number, z: number, nx: number, ny: number, nz: number, u: number, v: number): number {
     this.pos.push(x, y, z);
     this.nor.push(nx, ny, nz);

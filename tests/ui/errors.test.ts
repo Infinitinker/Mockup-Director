@@ -41,6 +41,7 @@ describe('errorMessage', () => {
   });
 
   it('leaves out an empty detail', () => {
+    // biome-ignore lint/suspicious/useErrorMessage: tests the fallback for an empty message
     expect(errorMessage(new Error(''))).toBe(unexpected('Error'));
     expect(errorMessage('  ')).toBe(
       'Something unexpected went wrong. If it keeps happening, report it at github.com/Infinitinker/Mockup-Director/issues.',

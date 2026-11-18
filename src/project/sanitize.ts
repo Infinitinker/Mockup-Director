@@ -162,6 +162,7 @@ export function readRenderSettings(raw: unknown): { settings: RenderSettings; dr
   if (isPlain(anim)) {
     e.animation = normalizeAnimationSettings(anim, animationFormatSupport());
   } else {
+    // biome-ignore lint/performance/noDelete: with `exactOptionalPropertyTypes` the key can't be set to `undefined`, so it is deleted
     delete e.animation;
   }
   // Unknown keys and wrong types of the animation settings are counted too; values that

@@ -244,7 +244,7 @@ index.html                  the page Vite builds the app from
 package.json                the npm package, its scripts and dependencies, and the app's version
 vite.config.ts              the build: port 1420 for development, Safari 15 as the target, and the
                             e2e mode for the test build (written to dist-e2e/)
-tsconfig.json, biome.json   TypeScript settings, and the linter and formatter (Biome)
+tsconfig.json, biome.jsonc  TypeScript settings, and the linter and formatter (Biome)
 tools/tsconfig.json         TypeScript settings for what runs in Node: the tools and vite.config.ts
 LICENSE                     the GPL-3.0-or-later; every package of the app contains it as LICENSE.txt
 THIRD-PARTY-NOTICES.md      the licenses of the app's dependencies, written by tools/notices.mjs;

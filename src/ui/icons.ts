@@ -1,6 +1,7 @@
 /**
  * Original line icons (16x16, stroke = currentColor). Kept inline so the app works offline.
  */
+// biome-ignore lint/correctness/noUnresolvedImports: Vite's `?raw` import
 import appLogo from './app-logo.svg?raw';
 
 const svg = (body: string, extra = '') =>

@@ -3,6 +3,7 @@
  * reads from package-lock.json, by name and whether the app ships them, and the build-only exceptions.
  */
 import { describe, expect, it } from 'vitest';
+// biome-ignore lint/correctness/noUnresolvedImports: a JSDoc type from `tools/licenses.mjs`
 import { type NpmPackage, checkLicenses, isAllowed, npmPackages } from '../../tools/licenses.mjs';
 
 describe('isAllowed', () => {

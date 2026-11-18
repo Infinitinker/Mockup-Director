@@ -31,7 +31,7 @@ jobs:
         uses: ./.github/actions/node
       - name: Install
         run: npm ci
-      # Fails on a file Biome would format differently and on any lint warning (npm run lint).
+      # Fails on a file Biome would format differently and on any finding: every rule is at error (biome.jsonc).
       - name: Lint
         run: npx biome ci --error-on-warnings --reporter=github
       - uses: dtolnay/rust-toolchain@stable
