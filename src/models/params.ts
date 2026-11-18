@@ -111,11 +111,11 @@ export function snapToStep(v: number, step: number, min: number, max: number): n
     return Math.min(max, Math.max(min, v));
   }
   const dec = (n: number) => {
-    const str = String(n);
-    if (str.includes('e-')) {
+    const text = String(n);
+    if (text.includes('e-')) {
       return 6;
     }
-    return (str.split('.')[1] ?? '').length;
+    return (text.split('.')[1] ?? '').length;
   };
   const decimals = Math.min(6, Math.max(dec(step), dec(min)));
   const snapped = Number((Math.round((v - min) / step) * step + min).toFixed(decimals));

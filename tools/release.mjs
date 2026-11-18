@@ -25,6 +25,8 @@ import { fileURLToPath } from 'node:url';
 import process from 'node:process';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
+/** A release's version: 1.2.3, or 1.2.3-alpha.1, -beta.1 or -rc.1, without leading zeros. */
+const VERSION = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:alpha|beta|rc)\.(?:0|[1-9]\d*))?$/u;
 
 /**
  * The files of a release by the job that makes them (the three builds, the notices and the sources), in the order the
@@ -90,7 +92,7 @@ export function checkVersion({ version, tag }) {
     return { errors: ['package.json has no version.'] };
   }
   const errors = [];
-  if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-(alpha|beta|rc)\.(0|[1-9]\d*))?$/u.test(version)) {
+  if (!VERSION.test(version)) {
     errors.push(`The version ${version} is not of the form 1.2.3 or 1.2.3-beta.1.`);
   }
   if (tag !== undefined && tag !== `v${version}`) {
@@ -134,9 +136,9 @@ export function renderNotes(template, { version, tag, repository, checksums }) {
     tag,
     repository,
     download: `https://github.com/${repository}/releases/download/${tag}`,
-    checksums: checksums.map(({ name, sha256 }) => `${sha256}  ${name}`).join('\n'),
+    checksums: checksums.map(({ name, sha256: digest }) => `${digest}  ${name}`).join('\n'),
   };
-  return template.replace(/\{(\w+)\}/gu, (_whole, key) => {
+  return template.replace(/\{(?<key>\w+)\}/gu, (_whole, key) => {
     if (!Object.hasOwn(values, key)) {
       throw new Error(`tools/release-notes.md uses {${key}}, which is not a known value.`);
     }

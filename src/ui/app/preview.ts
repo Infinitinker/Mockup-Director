@@ -25,8 +25,12 @@ const CAMERA_CHANGE_TOLERANCE = 1e-4;
 /** Used when WebGL is unavailable – keeps the rest of the interface usable. */
 function createNullStage(): StageAPI {
   return {
-    setModel() {},
-    applySettings() {},
+    setModel() {
+      // Without WebGL there is no scene to show the model in.
+    },
+    applySettings() {
+      // Without WebGL there is no scene to apply them to.
+    },
     onCameraChange() {
       return () => undefined;
     },
@@ -35,8 +39,12 @@ function createNullStage(): StageAPI {
         'Rendering needs the 3D preview, but WebGL does not work on this computer. Update the graphics drivers, then restart Mockup Director.',
       );
     },
-    resize() {},
-    dispose() {},
+    resize() {
+      // Without WebGL there is no canvas to resize.
+    },
+    dispose() {
+      // Without WebGL nothing was created that needs freeing.
+    },
   };
 }
 
@@ -80,7 +88,7 @@ export function createPreview(store: Store, host: HTMLElement, showError: (messa
     const params = completeParams(model, s.params[model.id]);
     const ctx: ModelContext = {
       params,
-      hasArtwork: (id) => !!imgs[id],
+      hasArtwork: (id) => Boolean(imgs[id]),
       getTexture: (id) => slotTexture(model, params, imgs, id),
     };
     try {

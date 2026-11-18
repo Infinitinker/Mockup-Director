@@ -31,9 +31,9 @@ function openDb(onLost: () => void): Promise<IDBDatabase> {
     }
     const req = indexedDB.open(DB_NAME, 1);
     req.onupgradeneeded = () => {
-      const db = req.result;
-      if (!db.objectStoreNames.contains(DB_STORE)) {
-        db.createObjectStore(DB_STORE);
+      const database = req.result;
+      if (!database.objectStoreNames.contains(DB_STORE)) {
+        database.createObjectStore(DB_STORE);
       }
     };
     req.onsuccess = () => {

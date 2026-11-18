@@ -85,6 +85,8 @@ function allowedCounter(): { allowed: (ok: boolean) => boolean; count: () => num
 }
 
 const HEX = /^#[0-9a-f]{6}$/iu;
+/** The head of an image's data URL. */
+const IMAGE_DATA_URL = /^data:image\//iu;
 
 /** A clean scene, and how many of the stored values were left out or replaced by their defaults. */
 export function readScene(raw: unknown): { scene: SceneSettings; dropped: number } {
@@ -220,7 +222,7 @@ export function readArtwork(raw: unknown): { artwork: ProjectFile['artwork']; dr
     }
     for (const [sid, art] of Object.entries(slots)) {
       const known = model.slots.some((s) => s.id === sid);
-      if (!known || !isPlain(art) || typeof art.dataUrl !== 'string' || !/^data:image\//iu.test(art.dataUrl)) {
+      if (!known || !isPlain(art) || typeof art.dataUrl !== 'string' || !IMAGE_DATA_URL.test(art.dataUrl)) {
         dropped += 1;
         continue;
       }

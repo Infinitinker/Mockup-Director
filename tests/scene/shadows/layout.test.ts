@@ -116,11 +116,11 @@ describe('computeShadowLayout', () => {
   });
 
   it('keeps the key for equal input and changes it when the bounds or the light change', () => {
-    const base = layoutFor(1, 1, 0.5).key_;
-    expect(layoutFor(1, 1, 0.5).key_).toBe(base);
+    const base = layoutFor(1, 1, 0.5).textureKey;
+    expect(layoutFor(1, 1, 0.5).textureKey).toBe(base);
     const taller = new THREE.Box3(new THREE.Vector3(-50, 0, -30), new THREE.Vector3(50, 120, 30));
-    expect(layoutFor(1, 1, 0.5, { bounds: taller }).key_).not.toBe(base);
-    expect(layoutFor(-1, 1, 0.5).key_).not.toBe(base);
-    expect(layoutFor(1, 1, 0.5, { keyIntensity: 0.6 }).key_).not.toBe(base);
+    expect(layoutFor(1, 1, 0.5, { bounds: taller }).textureKey).not.toBe(base);
+    expect(layoutFor(-1, 1, 0.5).textureKey).not.toBe(base);
+    expect(layoutFor(1, 1, 0.5, { keyIntensity: 0.6 }).textureKey).not.toBe(base);
   });
 });

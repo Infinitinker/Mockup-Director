@@ -14,7 +14,10 @@ export function shadowSection(ctx: AppContext, add: AddControl): HTMLElement {
     headerSwitch(
       'Shadow',
       () => sceneOf(ctx).shadow.enabled,
-      (v) => updateScene(ctx, (s) => (s.shadow = { ...s.shadow, enabled: v })),
+      (v) =>
+        updateScene(ctx, (s) => {
+          s.shadow = { ...s.shadow, enabled: v };
+        }),
     ),
   );
   const shadowOff = () => !sceneOf(ctx).shadow.enabled;
@@ -33,7 +36,10 @@ export function shadowSection(ctx: AppContext, add: AddControl): HTMLElement {
           decimals: 0,
           disabled: shadowOff,
           get: () => sceneOf(ctx).shadow.opacity,
-          set: (v) => updateScene(ctx, (s) => (s.shadow = { ...s.shadow, opacity: v })),
+          set: (v) =>
+            updateScene(ctx, (s) => {
+              s.shadow = { ...s.shadow, opacity: v };
+            }),
         }),
       ).el,
       add(
@@ -47,7 +53,10 @@ export function shadowSection(ctx: AppContext, add: AddControl): HTMLElement {
           decimals: 0,
           disabled: shadowOff,
           get: () => sceneOf(ctx).shadow.softness,
-          set: (v) => updateScene(ctx, (s) => (s.shadow = { ...s.shadow, softness: v })),
+          set: (v) =>
+            updateScene(ctx, (s) => {
+              s.shadow = { ...s.shadow, softness: v };
+            }),
         }),
       ).el,
     ],

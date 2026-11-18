@@ -35,14 +35,27 @@ function pngHeader(w: number, h: number): Uint8Array<ArrayBuffer> {
 /** The first bytes of an AVIF file, a format whose size imageSize does not read. */
 const AVIF = new Uint8Array([0, 0, 0, 0x1c, 0x66, 0x74, 0x79, 0x70, 0x61, 0x76, 0x69, 0x66, 0, 0, 0, 0]);
 
-/** A FileReader whose data URLs are made at once. */
-class ReadingFileReader {
-  result: string | null = null;
-  onload: (() => void) | null = null;
-  readAsDataURL(): void {
-    this.result = 'data:image/avif;base64,';
-    queueMicrotask(() => this.onload?.());
-  }
+/**
+ * A FileReader class to stub the global with: `readAsDataURL` calls `read`, then at once fails with `error` when
+ * one is given, or makes an AVIF data URL.
+ */
+function fakeFileReader(options: { read?: () => void; error?: DOMException } = {}) {
+  return class {
+    result: string | null = null;
+    error: DOMException | null = null;
+    onload: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    readAsDataURL(): void {
+      options.read?.();
+      if (options.error) {
+        this.error = options.error;
+        queueMicrotask(() => this.onerror?.());
+      } else {
+        this.result = 'data:image/avif;base64,';
+        queueMicrotask(() => this.onload?.());
+      }
+    }
+  };
 }
 
 const dataUrlOf = (b: Uint8Array) => `data:image/png;base64,${Buffer.from(b).toString('base64')}`;
@@ -105,12 +118,7 @@ describe('loadArtworkFile', () => {
 
   it('refuses an image whose header is over the pixel limit before making its data URL', async () => {
     const readAsDataURL = vi.fn();
-    vi.stubGlobal(
-      'FileReader',
-      class {
-        readAsDataURL = readAsDataURL;
-      },
-    );
+    vi.stubGlobal('FileReader', fakeFileReader({ read: readAsDataURL }));
     const error = await rejectionOf(loadArtworkFile(new File([pngHeader(20_000, 20_000)], 'x.png')));
     expect(error).toBeInstanceOf(UserError);
     expect((error as UserError).message).toMatch(/^The artwork file “x\.png” is 20,000 × 20,000 pixels/u);
@@ -135,16 +143,7 @@ describe('loadArtworkFile', () => {
 
   it('turns a failure to make the data URL into a UserError that says what to do', async () => {
     const failure = new DOMException('Out of memory', 'NotReadableError');
-    vi.stubGlobal(
-      'FileReader',
-      class {
-        error = failure;
-        onerror: (() => void) | null = null;
-        readAsDataURL() {
-          queueMicrotask(() => this.onerror?.());
-        }
-      },
-    );
+    vi.stubGlobal('FileReader', fakeFileReader({ error: failure }));
     const error = await rejectionOf(loadArtworkFile(new File([pngHeader(100, 100)], 'a.png')));
     expect(error).toBeInstanceOf(UserError);
     expect((error as UserError).message).toBe(
@@ -157,7 +156,7 @@ describe('loadArtworkFile', () => {
 describe('loadArtworkFile with an image whose header does not say its size', () => {
   it('refuses a decoded bitmap over the pixel limit before drawing it, and closes it', async () => {
     const close = vi.fn();
-    vi.stubGlobal('FileReader', ReadingFileReader);
+    vi.stubGlobal('FileReader', fakeFileReader());
     vi.stubGlobal('createImageBitmap', async () => ({ width: 20_000, height: 20_000, close }));
     const error = await rejectionOf(loadArtworkFile(new File([AVIF], 'x.avif')));
     expect(error).toBeInstanceOf(UserError);
@@ -166,7 +165,7 @@ describe('loadArtworkFile with an image whose header does not say its size', () 
   });
 
   it('refuses a decoded image element over the pixel limit before drawing it', async () => {
-    vi.stubGlobal('FileReader', ReadingFileReader);
+    vi.stubGlobal('FileReader', fakeFileReader());
     vi.stubGlobal(
       'Image',
       class {

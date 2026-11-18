@@ -72,13 +72,10 @@ export function createRenderPanel(ctx: AppContext): { el: HTMLElement } {
     if (renderType === 'animation') {
       shownFormat = animationOf(ctx).format;
       const animation = animationSections(ctx, animTarget, lock, add);
-      parts = animation.parts;
-      animBtn = animation.animBtn;
+      ({ parts, animBtn } = animation);
     } else {
       const image = imageSections(ctx, imageTarget, lock, add);
-      parts = image.parts;
-      imageBtn = image.imageBtn;
-      batchBtn = image.batchBtn;
+      ({ parts, imageBtn, batchBtn } = image);
     }
     el.append(typeCtl.el, ...parts, progress.el);
     updateBusy(ctx.renderBusy.value);
@@ -108,10 +105,11 @@ export function createRenderPanel(ctx: AppContext): { el: HTMLElement } {
     }
   };
 
-  const syncAll = () =>
-    controls.forEach((c) => {
+  const syncAll = () => {
+    for (const c of controls) {
       c.sync();
-    });
+    }
+  };
   ctx.store.subscribe((e) => {
     if (hasAny(e, 'render', 'scene')) {
       if (renderType === 'animation' && animationOf(ctx).format !== shownFormat) {

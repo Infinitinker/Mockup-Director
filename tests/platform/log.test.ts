@@ -83,9 +83,12 @@ describe('formatEntry', () => {
 
 describe('log', () => {
   it('writes to the console outside the desktop app', () => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {});
+    const quiet = () => {
+      // The test reads the calls instead of printing them.
+    };
+    const error = vi.spyOn(console, 'error').mockImplementation(quiet);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(quiet);
+    const info = vi.spyOn(console, 'info').mockImplementation(quiet);
     log.error('The image could not be rendered', 'disk full');
     log.warn('Slow save');
     log.info('Started');

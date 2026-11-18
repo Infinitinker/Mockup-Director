@@ -20,7 +20,7 @@ type Sink = (level: LogLevel, text: string) => void;
 
 function toConsole(level: LogLevel, text: string): void {
   // biome-ignore lint/suspicious/noConsole: the console is where the log goes outside the desktop app.
-  (level === 'error' ? console.error : level === 'warn' ? console.warn : console.info)(text);
+  console[level](text);
 }
 
 function toShell(level: LogLevel, text: string): void {
@@ -62,10 +62,13 @@ function describeOne(error: unknown): string {
   return frames ? `${head}\n${frames}` : head;
 }
 
+/** A frame of a V8 stack: `    at …`. */
+const V8_FRAME = /^\s+at /u;
+
 /** The frames of an error's stack, without the name and message V8 puts before them. */
 function framesOf(error: Error): string {
   const lines = (error.stack ?? '').split('\n');
-  const v8 = lines.findIndex((line) => /^\s+at /u.test(line));
+  const v8 = lines.findIndex((line) => V8_FRAME.test(line));
   if (v8 >= 0) {
     return lines.slice(v8).join('\n');
   }
@@ -116,6 +119,6 @@ export const log = {
 
 /** Logs the errors no code catches: uncaught exceptions and rejected promises nobody handles. */
 export function logUncaughtErrors(): void {
-  window.addEventListener('error', (e) => log.error('Uncaught error', e.error ?? e.message));
-  window.addEventListener('unhandledrejection', (e) => log.error('Unhandled rejection', e.reason));
+  globalThis.addEventListener('error', (e) => log.error('Uncaught error', e.error ?? e.message));
+  globalThis.addEventListener('unhandledrejection', (e) => log.error('Unhandled rejection', e.reason));
 }

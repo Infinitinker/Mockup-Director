@@ -47,16 +47,13 @@ export function createTabBar(tabs: Tabs, opts: TabBarOptions): { el: HTMLElement
 
   const onTabKey = (e: KeyboardEvent, tab: TabInfo, ids: string[]) => {
     const i = ids.indexOf(tab.id);
-    const target =
-      e.key === 'ArrowRight'
-        ? ids[(i + 1) % ids.length]
-        : e.key === 'ArrowLeft'
-          ? ids[(i - 1 + ids.length) % ids.length]
-          : e.key === 'Home'
-            ? ids[0]
-            : e.key === 'End'
-              ? ids[ids.length - 1]
-              : null;
+    const targets: Record<string, string | undefined> = {
+      ArrowRight: ids[(i + 1) % ids.length],
+      ArrowLeft: ids[(i - 1 + ids.length) % ids.length],
+      Home: ids[0],
+      End: ids[ids.length - 1],
+    };
+    const target = targets[e.key];
     if (target) {
       e.preventDefault();
       focusTab(target);
@@ -194,7 +191,9 @@ export function createTabBar(tabs: Tabs, opts: TabBarOptions): { el: HTMLElement
     },
     { passive: false },
   );
-  window.addEventListener('mouseup', () => (middlePressed = null));
+  globalThis.addEventListener('mouseup', () => {
+    middlePressed = null;
+  });
   // The strip can be narrower than the active tab's position once the window shrinks.
   window.addEventListener('resize', revealActive);
 

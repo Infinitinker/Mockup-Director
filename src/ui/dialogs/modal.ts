@@ -33,7 +33,12 @@ function openDialog<T>(
     const titleId = `dlg-${Math.random().toString(36).slice(2)}`;
     const defaultButton = buttons.find((b) => b.isDefault);
     const buttonEls = buttons.map((b) => {
-      const kind = b.danger ? ' btn-danger' : b.primary ? ' btn-primary' : '';
+      let kind = '';
+      if (b.danger) {
+        kind = ' btn-danger';
+      } else if (b.primary) {
+        kind = ' btn-primary';
+      }
       const el = h('button', {
         class: `btn${kind}`,
         text: b.label,

@@ -117,8 +117,12 @@ export function fitCamera(
     }
   }
   if (n === 0) {
-    minX = minY = minZ = -50;
-    maxX = maxY = maxZ = 50;
+    minX = -50;
+    minY = -50;
+    minZ = -50;
+    maxX = 50;
+    maxY = 50;
+    maxZ = 50;
   }
   const extent = Math.max(maxX - minX, maxY - minY, maxZ - minZ, 1e-3);
   const s = Math.max(1, slack);
@@ -155,7 +159,10 @@ export function fitCamera(
     by = Math.max(by, qz[i] - qy[i] / ty);
   }
   if (n === 0) {
-    ax = bx = ay = by = 100;
+    ax = 100;
+    bx = 100;
+    ay = 100;
+    by = 100;
   }
   // The camera must also stay clearly in front of every point.
   let d = Math.max((ax + bx) / 2, (ay + by) / 2, maxZ + extent * 0.05);
@@ -240,12 +247,15 @@ export class UnionFit {
   private ly = Number.NEGATIVE_INFINITY;
   private hy = Number.POSITIVE_INFINITY;
 
+  private readonly pivot: THREE.Vector3;
+
   constructor(
-    private readonly pivot: THREE.Vector3,
+    pivot: THREE.Vector3,
     cam: Pick<CameraSettings, 'yaw' | 'pitch' | 'roll' | 'fov' | 'projection'>,
     aspect: number,
     slack: number,
   ) {
+    this.pivot = pivot;
     this.basis = cameraBasis(cam);
     this.ortho = cam.projection === 'orthographic';
     this.slack = Math.max(1, slack);
@@ -327,12 +337,15 @@ export class UnionFit {
   /** The camera framing for the BASE camera (rotate it by the frame's camera yaw offset to use it). */
   result(): FitResult {
     const { right, up, back, quaternion } = this.basis;
-    const pivot = this.pivot;
+    const { pivot, n } = this;
     let { minX, maxX, minY, maxY, minZ, maxZ } = this;
-    const n = this.n;
     if (n === 0) {
-      minX = minY = minZ = -50;
-      maxX = maxY = maxZ = 50;
+      minX = -50;
+      minY = -50;
+      minZ = -50;
+      maxX = 50;
+      maxY = 50;
+      maxZ = 50;
     }
     const extent = Math.max(maxX - minX, maxY - minY, maxZ - minZ, 1e-3);
 

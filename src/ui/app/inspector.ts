@@ -49,7 +49,7 @@ export function createInspector(ctx: AppContext): { el: HTMLElement; show: (tab:
   const artworkBadge = () => {
     const s = ctx.store.state;
     const model = getModel(s.modelId);
-    const n = model.slots.filter((sl) => !!s.artwork[model.id]?.[sl.id]).length;
+    const n = model.slots.filter((sl) => Boolean(s.artwork[model.id]?.[sl.id])).length;
     return model.slots.length > 0 ? `${n}/${model.slots.length}` : '';
   };
 

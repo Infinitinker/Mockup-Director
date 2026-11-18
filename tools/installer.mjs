@@ -22,6 +22,10 @@ const BUILD = join(ROOT, 'src-tauri', 'target', 'release');
 const OUTPUT = join(BUILD, 'installer');
 
 /** What the build must have left in src-tauri/target/release (tools/installer.iss installs it). */
+/** The data folder setting `$LOCALDATA/<name>`, and its name. */
+const LOCAL_DATA_FOLDER = /^\$LOCALDATA\/(?!\.\.?$)(?<name>[^/\\]+)$/u;
+/** The three numbers that start a version such as 1.2.3 or 1.2.3-beta.1. */
+const VERSION_NUMBERS = /^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)(?:-|$)/u;
 const BUILT = ['mockup-director.exe', 'WebView2Loader.dll', 'LICENSE.txt', 'THIRD-PARTY-NOTICES.txt'];
 
 /** Where Inno Setup 7's installer puts ISCC.exe, by environment variable: for all users or for one. */
@@ -40,7 +44,7 @@ const ISCC_FOLDERS = [
  */
 export function dataFolder(config) {
   const root = config.app?.appDirectoriesOverride;
-  const name = typeof root === 'string' ? /^\$LOCALDATA\/(?!\.\.?$)([^/\\]+)$/u.exec(root)?.[1] : undefined;
+  const name = typeof root === 'string' ? LOCAL_DATA_FOLDER.exec(root)?.groups?.name : undefined;
   if (!name) {
     throw new Error('tauri.conf.json sets no app.appDirectoriesOverride of the form $LOCALDATA/<name>.');
   }
@@ -52,11 +56,11 @@ export function dataFolder(config) {
  * @param {string} version
  */
 export function numericVersion(version) {
-  const match = /^(\d+)\.(\d+)\.(\d+)(?:-|$)/u.exec(version);
-  if (!match) {
+  const numbers = VERSION_NUMBERS.exec(version)?.groups;
+  if (!numbers) {
     throw new Error(`The version ${version} is not of the form 1.2.3 or 1.2.3-beta.1.`);
   }
-  return `${match[1]}.${match[2]}.${match[3]}.0`;
+  return `${numbers.major}.${numbers.minor}.${numbers.patch}.0`;
 }
 
 /**

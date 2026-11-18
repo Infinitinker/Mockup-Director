@@ -185,7 +185,12 @@ describe('runBatch', () => {
         return { blob: new Blob([bytes(name)]), format: 'png' };
       },
     });
-    const cb = { ...callbacks([]), nextFrame: async () => {} };
+    const cb = {
+      ...callbacks([]),
+      nextFrame: async () => {
+        // The fake stage draws nothing, so there is no frame to wait for.
+      },
+    };
     await runBatch([shows('o1'), shows('o2')], fakeHost(events), fakeStage(events).stage, cb);
     expect(events).toEqual(['setModel o1', 'setModel o2', 'dispose o1', 'end', 'dispose o2']);
   });

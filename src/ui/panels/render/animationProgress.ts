@@ -35,7 +35,7 @@ export function createAnimationProgress(ctx: AppContext): {
     attrs: { type: 'button' },
     on: { click: () => ctx.commands.cancelAnimation() },
   });
-  const el = progress.el;
+  const { el } = progress;
   el.append(cancelBtn);
   el.hidden = true;
   return {

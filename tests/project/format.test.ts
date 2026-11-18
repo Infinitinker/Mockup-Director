@@ -221,14 +221,14 @@ describe('parseProjectFile', () => {
   });
 
   it('refuses a project from a newer version and says to update', () => {
-    const message = errorOf(() => parseProjectFile(project({ version: PROJECT_VERSION + 1 }))).message;
+    const { message } = errorOf(() => parseProjectFile(project({ version: PROJECT_VERSION + 1 })));
     expect(message).toMatch(/newer Mockup Director/u);
     expect(message).toMatch(/Update Mockup Director/u);
   });
 
   it('refuses a version that is not a whole number from 1 as damaged', () => {
     for (const version of [0, -1, 1.5, '1', null, undefined]) {
-      const message = errorOf(() => parseProjectFile(project({ version }))).message;
+      const { message } = errorOf(() => parseProjectFile(project({ version })));
       expect(message).toMatch(/it is damaged/u);
       expect(message).not.toBe(NOT_A_PROJECT);
     }
@@ -241,7 +241,7 @@ describe('parseProjectFile', () => {
   });
 
   it('refuses an unknown active model and says to update', () => {
-    const message = errorOf(() => parseProjectFile(project({ modelId: 'no-such-model' }))).message;
+    const { message } = errorOf(() => parseProjectFile(project({ modelId: 'no-such-model' })));
     expect(message).toMatch(/model that this Mockup Director does not have/u);
     expect(message).toMatch(/Update Mockup Director/u);
   });
@@ -280,7 +280,7 @@ describe('parseProjectFile', () => {
     );
 
     expect(Object.keys(file.params)).toEqual(['box']);
-    const width = file.params.box.width;
+    const { width } = file.params.box;
     expect(width).toBeLessThan(1e9);
     expect(file.params.box).toEqual({ width });
     expect(file.artwork).toEqual({ box: { front: { name: 'front.png', dataUrl: PNG } } });

@@ -267,11 +267,8 @@ export class Store {
     if (JSON.stringify(snap.scene.camera) !== JSON.stringify(cur.scene.camera)) {
       kinds.add('camera');
     }
-    const { camera: _a, ...restA } = snap.scene;
-    const { camera: _b, ...restB } = cur.scene;
-    void _a;
-    void _b;
-    if (JSON.stringify(restA) !== JSON.stringify(restB)) {
+    // The scene without its camera, which the check above compares.
+    if (JSON.stringify({ ...snap.scene, camera: null }) !== JSON.stringify({ ...cur.scene, camera: null })) {
       kinds.add('scene');
     }
     if (JSON.stringify(snap.render) !== JSON.stringify(cur.render)) {
@@ -305,16 +302,16 @@ export class Store {
   private gc(): void {
     const live = new Set<Artwork>();
     collectArtwork(this.s.artwork, live);
-    this.undoStack.forEach((s) => {
+    for (const s of this.undoStack) {
       collectArtwork(s.artwork, live);
-    });
-    this.redoStack.forEach((s) => {
+    }
+    for (const s of this.redoStack) {
       collectArtwork(s.artwork, live);
-    });
+    }
     const dead = [...this.tracked].filter((a) => !live.has(a));
-    dead.forEach((a) => {
+    for (const a of dead) {
       this.tracked.delete(a);
-    });
+    }
     disposeArtworks(dead);
   }
 

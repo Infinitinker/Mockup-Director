@@ -67,7 +67,7 @@ export function createArtworkCommands({
         // Empty slots first (in slot order), then overwrite filled ones from the primary slot on.
         const imgs = store.state.artwork[model.id] ?? {};
         const empty = model.slots.filter((s) => !imgs[s.id]).map((s) => s.id);
-        const filled = model.slots.filter((s) => !!imgs[s.id]).map((s) => s.id);
+        const filled = model.slots.filter((s) => Boolean(imgs[s.id])).map((s) => s.id);
         targets = [...empty, ...filled].slice(0, files.length);
       }
       if (files.length > targets.length) {

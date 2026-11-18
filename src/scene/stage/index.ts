@@ -162,7 +162,7 @@ export function createStage(container: HTMLElement): StageAPI {
 
     // Camera fit.
     // Preview framing ignores the key-light shadow (it moves with the light); renders include it.
-    const shadowFit = shadowLayout ? (interactive ? shadowLayout.contactVisible : shadowLayout.visible) : null;
+    const shadowFit = shadowLayout && (interactive ? shadowLayout.contactVisible : shadowLayout.visible);
     const pts = fitPoints.build(
       info.samples,
       reflOn ? reflection.visibleDepth(s.reflection) : null,
@@ -224,7 +224,7 @@ export function createStage(container: HTMLElement): StageAPI {
 
     // Ground shadow.
     let shadowLayout: ShadowLayout | null = null;
-    const shadowOn = !!model && s.shadow.enabled && s.shadow.opacity > 0 && aboveFloor;
+    const shadowOn = Boolean(model) && s.shadow.enabled && s.shadow.opacity > 0 && aboveFloor;
     if (shadowOn) {
       shadowLayout = computeShadowLayout({ bounds: info.bounds, lightDir, softness: s.shadow.softness, keyIntensity });
       shadow.update(model, shadowLayout, shadowRes);
@@ -393,7 +393,7 @@ export function createStage(container: HTMLElement): StageAPI {
       // change (undo/redo, a view from the view bar) and must be applied.
       const recentlyActive = orbit.isActive() || performance.now() - lastEmitTime < 500;
       if (recentlyActive && lastEmitted && cameraEquals(lastEmitted, camera, ECHO_TOLERANCE)) {
-        camera = settings.camera;
+        ({ camera } = settings);
       }
       next.camera = { ...camera };
       settings = next;

@@ -74,7 +74,7 @@ describe('cameraBasis', () => {
   });
 
   it('turns the camera counter-clockwise for positive roll', () => {
-    const right = cameraBasis({ yaw: 0, pitch: 0, roll: 90 }).right;
+    const { right } = cameraBasis({ yaw: 0, pitch: 0, roll: 90 });
     expect(right.distanceTo(new THREE.Vector3(0, 1, 0))).toBeLessThan(1e-12);
   });
 

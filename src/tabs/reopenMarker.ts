@@ -51,7 +51,10 @@ export class ReopenMarker {
   /** The ids of the tabs being reopened, from `begin` until `finish` or `cancel`; none are kept. */
   private readonly reopening = new Set<string>();
 
-  constructor(private readonly storage: KeyValueStorage) {
+  private readonly storage: KeyValueStorage;
+
+  constructor(storage: KeyValueStorage) {
+    this.storage = storage;
     this.marked = readIds(storage.get(REOPENING_KEY));
     this.staying = new Set(this.marked);
   }

@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { buildSheet, type FaceSpec, horizontalUV, LAYER_GAP } from '../../../../src/models/print/folded/hingedSheet.ts';
+import { byText } from '../../../byText.ts';
 
 const mat = new THREE.MeshBasicMaterial();
 const uv = horizontalUV(200, 100);
@@ -40,10 +41,10 @@ function outsideOf(root: THREE.Object3D, panel: number): THREE.Box3 {
 }
 
 /** The number of vertices of one panel's mesh ('outside', 'inside' or 'edge'). */
-function vertexCount(root: THREE.Object3D, panel: number, face: string): number {
-  const mesh = root.getObjectByName(`panel${panel}-${face}`);
+function vertexCount(root: THREE.Object3D, panel: number, side: string): number {
+  const mesh = root.getObjectByName(`panel${panel}-${side}`);
   if (!(mesh instanceof THREE.Mesh)) {
-    throw new Error(`No ${face} mesh for panel ${panel}.`);
+    throw new Error(`No ${side} mesh for panel ${panel}.`);
   }
   return (mesh.geometry as THREE.BufferGeometry).getAttribute('position').count;
 }
@@ -56,7 +57,7 @@ describe('buildSheet', () => {
         names.push(o.name);
       }
     });
-    expect(names.sort()).toEqual([
+    expect(names.sort(byText)).toEqual([
       'panel1-edge',
       'panel1-inside',
       'panel1-outside',
@@ -79,11 +80,11 @@ describe('buildSheet', () => {
 
   it('adds a crease to the panel before the fold only when it is not open at 180°', () => {
     // The crease belongs to panel 1; panel 2 has the same plain faces and one free edge, like panel 1.
-    for (const face of ['outside', 'inside', 'edge']) {
+    for (const side of ['outside', 'inside', 'edge']) {
       const flat = sheet(180).root;
-      expect(vertexCount(flat, 1, face)).toBe(vertexCount(flat, 2, face));
+      expect(vertexCount(flat, 1, side)).toBe(vertexCount(flat, 2, side));
       const folded = sheet(90).root;
-      expect(vertexCount(folded, 1, face)).toBeGreaterThan(vertexCount(folded, 2, face));
+      expect(vertexCount(folded, 1, side)).toBeGreaterThan(vertexCount(folded, 2, side));
     }
   });
 

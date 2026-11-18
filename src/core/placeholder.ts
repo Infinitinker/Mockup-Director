@@ -81,7 +81,7 @@ function isCircularTemplate(slot: SlotDef): boolean {
     return false;
   }
   try {
-    return !!(typeof t === 'function' ? t({}) : t).circle;
+    return Boolean((typeof t === 'function' ? t({}) : t).circle);
   } catch (e) {
     log.warn(`The print template of the slot ${slot.id} could not be made for its placeholder`, e);
     return false;

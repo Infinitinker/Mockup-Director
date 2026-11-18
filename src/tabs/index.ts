@@ -71,14 +71,16 @@ export class Tabs {
   /** True during store.swap(): its change notification comes while the tabs are half switched. */
   private switching = false;
 
+  private readonly store: Store;
+  private readonly fresh: () => ProjectState;
+
   /**
    * @param store the store, holding the first tab's project
    * @param fresh makes the state of an empty project (for a new tab, or when the last tab closes)
    */
-  constructor(
-    private readonly store: Store,
-    private readonly fresh: () => ProjectState,
-  ) {
+  constructor(store: Store, fresh: () => ProjectState) {
+    this.store = store;
+    this.fresh = fresh;
     this.active = {
       id: newId(),
       name: '',
@@ -133,7 +135,7 @@ export class Tabs {
     if (!entry) {
       return undefined;
     }
-    return entry === this.active ? this.store.state : this.parkedProject(entry).state;
+    return entry === this.active ? this.store.state : parkedProject(entry).state;
   }
 
   /** True when the active tab is an untouched new project, which an opened file may replace. */
@@ -241,23 +243,15 @@ export class Tabs {
   snapshot(): TabSnapshot[] {
     return this.entries.map((e) => {
       const isActive = e === this.active;
-      const state: ProjectState = isActive ? { ...this.store.state } : this.parkedProject(e).state;
-      const revision = isActive ? this.store.revision : this.parkedProject(e).revision;
+      const state: ProjectState = isActive ? { ...this.store.state } : parkedProject(e).state;
+      const revision = isActive ? this.store.revision : parkedProject(e).revision;
       return { id: e.id, name: e.name, path: e.path, dirty: this.isDirty(e), revision, state };
     });
   }
 
   private isDirty(e: Entry): boolean {
-    const revision = e === this.active ? this.store.revision : this.parkedProject(e).revision;
+    const revision = e === this.active ? this.store.revision : parkedProject(e).revision;
     return revision !== e.savedRevision;
-  }
-
-  /** The project of a tab that is not active (the active tab's project is in the store). */
-  private parkedProject(e: Entry): OpenProject {
-    if (!e.project) {
-      throw new Error(`The inactive tab ${e.id} has no project.`);
-    }
-    return e.project;
   }
 
   private freeUntitledNumber(): number {
@@ -278,6 +272,14 @@ export class Tabs {
       }
     }
   }
+}
+
+/** The project of a tab that is not active (the active tab's project is in the store). */
+function parkedProject(e: Entry): OpenProject {
+  if (!e.project) {
+    throw new Error(`The inactive tab ${e.id} has no project.`);
+  }
+  return e.project;
 }
 
 /** A fresh project for a model: defaults + the model's suggested camera. */

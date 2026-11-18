@@ -8,6 +8,11 @@ import { log } from '../platform/log.ts';
 
 type ToastKind = 'info' | 'success' | 'error' | 'warning';
 
+/** The log level of each kind, when the interface is not mounted yet. */
+const LOG_LEVEL = { info: 'info', success: 'info', warning: 'warn', error: 'error' } as const;
+/** How long each kind stays on screen, ms. */
+const DURATION_MS: Record<ToastKind, number> = { info: 3200, success: 3200, warning: 5500, error: 7000 };
+
 let container: HTMLElement | null = null;
 const recent = new Map<string, number>();
 
@@ -30,10 +35,10 @@ function toast(kind: ToastKind, title: string, detail?: string): void {
 
   if (!container) {
     // The interface is not mounted yet – at least log it.
-    log[kind === 'error' ? 'error' : kind === 'warning' ? 'warn' : 'info'](`${title}${detail ? `: ${detail}` : ''}`);
+    log[LOG_LEVEL[kind]](`${title}${detail ? `: ${detail}` : ''}`);
     return;
   }
-  const icon = kind === 'success' ? ICONS.check : kind === 'error' || kind === 'warning' ? ICONS.warn : ICONS.info;
+  const icon = { info: ICONS.info, success: ICONS.check, warning: ICONS.warn, error: ICONS.warn }[kind];
   const el = h(
     'div',
     { class: `toast toast-${kind}`, attrs: { role: kind === 'error' ? 'alert' : 'status' } },
@@ -67,7 +72,7 @@ function toast(kind: ToastKind, title: string, detail?: string): void {
     el.classList.add('hide');
     setTimeout(() => el.remove(), 250);
   };
-  setTimeout(dismiss, kind === 'error' ? 7000 : kind === 'warning' ? 5500 : 3200);
+  setTimeout(dismiss, DURATION_MS[kind]);
   // Keep at most 4 toasts on screen.
   while (container.children.length > 4) {
     container.firstElementChild?.remove();

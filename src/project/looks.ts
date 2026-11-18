@@ -27,8 +27,7 @@ interface BuiltinLook {
 }
 
 const base = (): Omit<SceneSettings, 'camera'> => {
-  const { camera: _c, ...rest } = cloneScene(DEFAULT_SCENE);
-  void _c;
+  const { camera, ...rest } = cloneScene(DEFAULT_SCENE);
   return rest;
 };
 
@@ -83,8 +82,8 @@ export const BUILTIN_LOOKS: BuiltinLook[] = [
 
 /** A value that is not a looks file, or one this version cannot read. Its message is for the user. */
 export class LooksError extends UserError {
-  constructor(message: string) {
-    super(message);
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
     this.name = 'LooksError';
   }
 }
@@ -134,7 +133,7 @@ export function parseLooksFile(json: unknown): Look[] {
   if (!Array.isArray(json.looks)) {
     throw new LooksError(NOT_A_LOOKS_FILE);
   }
-  return json.looks.map(sanitizeLook).filter((l): l is Look => !!l);
+  return json.looks.map(sanitizeLook).filter((l): l is Look => Boolean(l));
 }
 
 /** The looks file holding `looks`. */
@@ -266,12 +265,12 @@ export function applyLook(current: SceneSettings, look: Look['scene']): SceneSet
 /** Make a name unique within the list ("Name", "Name 2", ...). */
 export function uniqueName(name: string, list: Look[], skipIndex = -1): string {
   const taken = new Set(list.filter((_, i) => i !== skipIndex).map((l) => l.name.toLowerCase()));
-  const base = name.slice(0, MAX_LOOK_NAME).trimEnd();
-  if (!taken.has(base.toLowerCase())) {
-    return base;
+  const stem = name.slice(0, MAX_LOOK_NAME).trimEnd();
+  if (!taken.has(stem.toLowerCase())) {
+    return stem;
   }
   // The number replaces the end of a long name, so the result stays within MAX_LOOK_NAME.
-  const withSuffix = (suffix: string) => `${base.slice(0, MAX_LOOK_NAME - suffix.length - 1).trimEnd()} ${suffix}`;
+  const withSuffix = (suffix: string) => `${stem.slice(0, MAX_LOOK_NAME - suffix.length - 1).trimEnd()} ${suffix}`;
   for (let i = 2; i < 1000; i++) {
     const n = withSuffix(String(i));
     if (!taken.has(n.toLowerCase())) {

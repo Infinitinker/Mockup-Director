@@ -14,7 +14,7 @@ export function drawCircleTemplate(
   circle: NonNullable<PrintTemplate['circle']>,
   slot: SlotDef,
 ): void {
-  const g = d.g;
+  const { g } = d;
   const W = tpl.widthMm;
   const H = tpl.heightMm;
   const cx = W / 2;
@@ -42,12 +42,12 @@ export function drawCircleTemplate(
 
   // Hub area (clamping / stacking ring) – the inner print limit. Taken from the template when the
   // model states it (printInnerMm), otherwise the common convention (0.15 × outer, Ø 36 on a CD).
-  const hubR =
-    circle.printInnerMm !== undefined && circle.printInnerMm > 0
-      ? Math.min(R - 1, Math.max(r, circle.printInnerMm / 2))
-      : circle.outerMm >= 60
-        ? Math.min(R - 5, Math.max(r + SAFE_MARGIN_MM, circle.outerMm * 0.15))
-        : r + SAFE_MARGIN_MM;
+  let hubR = r + SAFE_MARGIN_MM;
+  if (circle.printInnerMm !== undefined && circle.printInnerMm > 0) {
+    hubR = Math.min(R - 1, Math.max(r, circle.printInnerMm / 2));
+  } else if (circle.outerMm >= 60) {
+    hubR = Math.min(R - 5, Math.max(r + SAFE_MARGIN_MM, circle.outerMm * 0.15));
+  }
   if (hubR > r) {
     g.fillStyle = COLORS.regionTints[0];
     g.beginPath();

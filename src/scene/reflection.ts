@@ -154,7 +154,8 @@ export class Reflection {
     this.uniforms.uReflTop.value = -gap;
     this.uniforms.uReflFade.value = Math.max(settings.falloff, 1e-3) * this.modelHeight;
     this.uniforms.uReflOpacity.value = THREE.MathUtils.clamp(settings.opacity, 0, 1);
-    this.group.visible = visible && settings.enabled && settings.opacity > 0 && settings.falloff > 0 && !!this.content;
+    this.group.visible =
+      visible && settings.enabled && settings.opacity > 0 && settings.falloff > 0 && Boolean(this.content);
   }
 
   /** Height below the floor (mm, from y = -gap) where the reflection is still visible. */

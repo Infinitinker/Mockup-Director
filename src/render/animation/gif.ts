@@ -232,7 +232,7 @@ export class GifAnimationEncoder {
   /** RGBA -> matte-composited RGB + visibility mask. */
   private prepare(rgba: Uint8ClampedArray): void {
     const n = this.w * this.h;
-    const rgb = this.rgb;
+    const { rgb } = this;
     const vis = this.visible;
     const thr = this.o.alphaThreshold;
     const [mr, mg, mb] = this.o.matte;
@@ -301,8 +301,8 @@ export class GifAnimationEncoder {
   private rememberShown(): void {
     const buffers = this.diffBuffers();
     const keep = this.frames > 0 ? buffers.keep : null;
-    const shown = buffers.shown;
-    const rgb = this.rgb;
+    const { shown } = buffers;
+    const { rgb } = this;
     const n = this.w * this.h;
     for (let p = 0; p < n; p++) {
       if (keep?.[p]) {

@@ -16,6 +16,8 @@ import { log } from '../../platform/log.ts';
 /** Small cached thumbnails (data URLs of a downscaled copy) so refreshes don't decode huge images. */
 const thumbCache = new WeakMap<Artwork, string>();
 const THUMB = 240;
+/** The extensions of the image files the artwork takes, for files that come without a type. */
+const IMAGE_EXTENSION = /\.(?:png|jpe?g|webp|gif|bmp|tiff?|avif|heic|svg)$/iu;
 
 function thumbnailFor(a: Artwork): string {
   const hit = thumbCache.get(a);
@@ -121,7 +123,7 @@ export function createArtworkPanel(ctx: AppContext): { el: HTMLElement } {
         : null,
     );
 
-    const el = h(
+    const cardEl = h(
       'div',
       { class: `slot-card${asset ? ' filled' : ''}`, attrs: { 'data-slot': slot.id } },
       thumb,
@@ -145,14 +147,16 @@ export function createArtworkPanel(ctx: AppContext): { el: HTMLElement } {
       const expected = expectedAspects(slot, params);
       const bad = aspectMismatch(asset.width, asset.height, expected);
       badge.hidden = !bad;
-      el.classList.toggle('warn', bad);
+      cardEl.classList.toggle('warn', bad);
       if (bad) {
         const exp = expected.map((x) => formatNumber(x, 3)).join(' / ');
-        const shown = slot.fitsArtwork
-          ? model.params.some((p) => p.id === 'fit')
+        let shown =
+          'its center is shown, cropped to fit. For an exact fit, design it on the print template (Template…)';
+        if (slot.fitsArtwork) {
+          shown = model.params.some((p) => p.id === 'fit')
             ? 'Artwork fit in the Model tab says whether it is cropped or stretched'
-            : 'its center is shown, cropped to fit the screen'
-          : 'its center is shown, cropped to fit. For an exact fit, design it on the print template (Template…)';
+            : 'its center is shown, cropped to fit the screen';
+        }
         badge.title = `The artwork's aspect ratio (${formatNumber(asset.width / asset.height, 3)}) differs from the expected one (${exp}) by more than 3%: ${shown}.`;
       }
     };
@@ -161,40 +165,40 @@ export function createArtworkPanel(ctx: AppContext): { el: HTMLElement } {
 
     // Drag & drop directly onto the card.
     let depth = 0;
-    el.addEventListener('dragenter', (e) => {
+    cardEl.addEventListener('dragenter', (e) => {
       if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes('Files')) {
         return;
       }
       e.preventDefault();
       depth += 1;
-      el.classList.add('drop-target');
+      cardEl.classList.add('drop-target');
     });
-    el.addEventListener('dragover', (e) => {
+    cardEl.addEventListener('dragover', (e) => {
       e.preventDefault();
       if (e.dataTransfer) {
         e.dataTransfer.dropEffect = 'copy';
       }
     });
-    el.addEventListener('dragleave', () => {
+    cardEl.addEventListener('dragleave', () => {
       depth = Math.max(0, depth - 1);
       if (!depth) {
-        el.classList.remove('drop-target');
+        cardEl.classList.remove('drop-target');
       }
     });
-    el.addEventListener('drop', (e) => {
+    cardEl.addEventListener('drop', (e) => {
       e.preventDefault();
       e.stopPropagation();
       depth = 0;
-      el.classList.remove('drop-target');
+      cardEl.classList.remove('drop-target');
       const file = Array.from(e.dataTransfer?.files ?? []).find(
-        (f) => f.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp|tiff?|avif|heic|svg)$/iu.test(f.name),
+        (f) => f.type.startsWith('image/') || IMAGE_EXTENSION.test(f.name),
       );
       // An empty list makes assignArtwork show an "unsupported file" hint.
       void ctx.commands.assignArtwork(file ? [file] : [], [slot.id]);
     });
     // Double-click on the thumbnail opens the file picker – a common shortcut in design tools.
     thumb.addEventListener('dblclick', () => void ctx.commands.pickArtworkFor(slot.id));
-    return el;
+    return cardEl;
   };
 
   const refresh = () => {
@@ -207,7 +211,7 @@ export function createArtworkPanel(ctx: AppContext): { el: HTMLElement } {
       return;
     }
     // Mention print templates only when this model actually offers one (screens/devices do not).
-    const hasTemplates = model.slots.some((sl) => !!sl.template);
+    const hasTemplates = model.slots.some((sl) => Boolean(sl.template));
     el.appendChild(
       h('p', {
         class: 'panel-intro',
@@ -225,9 +229,9 @@ export function createArtworkPanel(ctx: AppContext): { el: HTMLElement } {
     if (hasAny(e, 'model', 'artwork')) {
       refresh();
     } else if (e.kinds.has('params')) {
-      warnUpdaters.forEach((u) => {
+      for (const u of warnUpdaters) {
         u();
-      });
+      }
     }
   });
   ctx.loadingSlots.subscribe(() => refresh());

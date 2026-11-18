@@ -162,7 +162,7 @@ function clapperBox(simple) {
   const g = simple
     ? { a: [214, 360], W: 352, H: 384, rise: 0.34, k: 232, lift: 92, band: 0.22, open: 34, stripes: 3.5 }
     : { a: [236, 372], W: 334, H: 384, rise: 0.34, k: 206, lift: 82, band: 0.17, open: 32, stripes: 5.5 };
-  const a = g.a;
+  const { a } = g;
   /** @type {Point} */
   const b = [a[0] + g.W, a[1] + g.W * g.rise];
   /** @type {Point} */
@@ -425,14 +425,14 @@ const pi = process.argv.indexOf('--preview');
 if (pi !== -1 && process.argv[pi + 1]) {
   const sizes = [16, 32, 64, 128, 256];
   /**
-   * A PNG placed on the sheet at x, y with size s.
+   * A PNG placed on the sheet at left, top with size s.
    * @param {Buffer} png
-   * @param {number} x
-   * @param {number} y
+   * @param {number} left
+   * @param {number} top
    * @param {number} s
    */
-  const cell = (png, x, y, s) =>
-    `<image x="${x}" y="${y}" width="${s}" height="${s}" href="data:image/png;base64,${png.toString('base64')}"/>`;
+  const cell = (png, left, top, s) =>
+    `<image x="${left}" y="${top}" width="${s}" height="${s}" href="data:image/png;base64,${png.toString('base64')}"/>`;
   let row = '';
   let x = 20;
   for (const s of sizes) {

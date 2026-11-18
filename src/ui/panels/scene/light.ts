@@ -59,7 +59,9 @@ export function lightSection(ctx: AppContext, add: AddControl): HTMLElement {
     ).el,
   );
   const light = <K extends keyof LightSettings>(k: K, v: LightSettings[K]) =>
-    updateScene(ctx, (s) => (s.light = { ...s.light, [k]: v }));
+    updateScene(ctx, (s) => {
+      s.light = { ...s.light, [k]: v };
+    });
   lightChildren.push(
     add(
       numberControl({

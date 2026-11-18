@@ -20,6 +20,21 @@ import { fileURLToPath } from 'node:url';
 import { npmPackages } from './licenses.mjs';
 import process from 'node:process';
 
+/** The `@` before a scoped package's name. */
+const SCOPE_AT = /^@/u;
+/** A line break, LF or CRLF. */
+const LINE_BREAK = /\r?\n/u;
+/** A TOML comment to the end of its line. */
+const TOML_COMMENT = /#.*$/u;
+/** A TOML table's header, such as `[licenses]`. */
+const TOML_TABLE = /^\[[^\]]*\]$/u;
+/** A plain TOML string in double quotes, and its text. */
+const TOML_STRING = /^"(?<text>[^"\\]*)"$/u;
+/** The name of a license file: LICENSE, LICENCE or COPYING, maybe with a suffix such as -MIT. */
+const LICENSE_FILE = /^(?:licen[cs]e|copying)(?:[-._][\w.-]*)?$/iu;
+/** An SPDX document, which is not a license text. */
+const SPDX_FILE = /\.spdx$/iu;
+
 export const NOTICES = 'THIRD-PARTY-NOTICES.md';
 export const KEPT = 'tools/licenses';
 /** cargo-deny's configuration, the one list of the allowed Rust licenses and the shipped targets. */
@@ -75,7 +90,7 @@ export const APPIMAGE =
  * @returns {string}
  */
 export function keptFile(name) {
-  return `${name.replace(/^@/u, '').replace('/', '-')}.txt`;
+  return `${name.replace(SCOPE_AT, '').replace('/', '-')}.txt`;
 }
 
 /**
@@ -117,7 +132,7 @@ export function npmEntries(packages, kept) {
   /** @type {string[]} */
   const errors = [];
   for (const p of packages) {
-    let texts = p.texts;
+    let { texts } = p;
     if (texts.length === 0) {
       const file = keptFile(p.name);
       if (kept.has(file)) {
@@ -179,11 +194,11 @@ export function renderNotices({ bundled, npm, rust }) {
 export function tomlStrings(text, section, key) {
   const name = `\`${key}\` in [${section}]`;
   const where = `${name} of ${DENY}`;
-  const lines = text.split(/\r?\n/u).map((line) => line.replace(/#.*$/u, '').trim());
+  const lines = text.split(LINE_BREAK).map((line) => line.replace(TOML_COMMENT, '').trim());
   let inSection = false;
   for (let i = 0; i < lines.length; i++) {
     const line = /** @type {string} */ (lines[i]);
-    if (/^\[[^\]]*\]$/u.test(line)) {
+    if (TOML_TABLE.test(line)) {
       inSection = line === `[${section}]`;
       continue;
     }
@@ -204,11 +219,11 @@ export function tomlStrings(text, section, key) {
       .map((item) => item.trim())
       .filter(Boolean);
     const values = items.map((item) => {
-      const value = item.match(/^"([^"\\]*)"$/u);
-      if (!value) {
+      const value = TOML_STRING.exec(item)?.groups?.text;
+      if (value === undefined) {
         throw new Error(`${where} holds ${item}, not a plain string in double quotes.`);
       }
-      return /** @type {string} */ (value[1]);
+      return value;
     });
     if (values.length === 0) {
       throw new Error(`${where} is empty.`);
@@ -250,7 +265,7 @@ function licenseFiles(path) {
     return [];
   }
   return readdirSync(path)
-    .filter((f) => /^(licen[cs]e|copying)([-._][\w.-]*)?$/iu.test(f) && !/\.spdx$/iu.test(f))
+    .filter((f) => LICENSE_FILE.test(f) && !SPDX_FILE.test(f))
     .sort()
     .map((file) => ({ file, text: readFileSync(join(path, file), 'utf8') }));
 }

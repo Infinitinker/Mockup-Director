@@ -60,11 +60,11 @@ export function keyboardGeometry(
     zRow += hu * u;
   });
   const merged = mergeGeometries(parts, false) ?? new THREE.BufferGeometry();
-  parts.forEach((g) => {
+  for (const g of parts) {
     g.dispose();
-  });
-  cache.forEach((g) => {
+  }
+  for (const g of cache.values()) {
     g.dispose();
-  });
+  }
   return merged;
 }

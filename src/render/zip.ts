@@ -119,7 +119,7 @@ export class ZipWriter {
     }
 
     const blob = data instanceof Blob ? data : new Blob([data]);
-    const size = blob.size;
+    const { size } = blob;
     const after =
       this.dataBytes +
       LOCAL_HEADER +
@@ -147,58 +147,16 @@ export class ZipWriter {
   finish(): Blob {
     const parts: BlobPart[] = [];
     for (const e of this.entries) {
-      parts.push(this.localHeader(e), e.data);
+      parts.push(localHeader(e), e.data);
     }
     const central = new Uint8Array(this.centralBytes);
     let o = 0;
     for (const e of this.entries) {
-      central.set(this.centralHeader(e), o);
+      central.set(centralHeader(e), o);
       o += CENTRAL_HEADER + e.name.length;
     }
     parts.push(central, this.endRecord());
     return new Blob(parts, { type: 'application/zip' });
-  }
-
-  private localHeader(e: ZipEntry): Uint8Array<ArrayBuffer> {
-    const b = new Uint8Array(LOCAL_HEADER + e.name.length);
-    const v = new DataView(b.buffer);
-    v.setUint32(0, SIG_LOCAL, LITTLE_ENDIAN);
-    v.setUint16(4, VERSION, LITTLE_ENDIAN); // version needed to extract
-    v.setUint16(6, FLAG_UTF8, LITTLE_ENDIAN);
-    v.setUint16(8, 0, LITTLE_ENDIAN); // method: stored
-    v.setUint16(10, e.time, LITTLE_ENDIAN);
-    v.setUint16(12, e.date, LITTLE_ENDIAN);
-    v.setUint32(14, e.crc, LITTLE_ENDIAN);
-    v.setUint32(18, e.size, LITTLE_ENDIAN); // compressed size
-    v.setUint32(22, e.size, LITTLE_ENDIAN); // uncompressed size
-    v.setUint16(26, e.name.length, LITTLE_ENDIAN);
-    v.setUint16(28, 0, LITTLE_ENDIAN); // extra field length
-    b.set(e.name, LOCAL_HEADER);
-    return b;
-  }
-
-  private centralHeader(e: ZipEntry): Uint8Array<ArrayBuffer> {
-    const b = new Uint8Array(CENTRAL_HEADER + e.name.length);
-    const v = new DataView(b.buffer);
-    v.setUint32(0, SIG_CENTRAL, LITTLE_ENDIAN);
-    v.setUint16(4, VERSION, LITTLE_ENDIAN); // version made by (0 = MS-DOS attributes)
-    v.setUint16(6, VERSION, LITTLE_ENDIAN); // version needed to extract
-    v.setUint16(8, FLAG_UTF8, LITTLE_ENDIAN);
-    v.setUint16(10, 0, LITTLE_ENDIAN); // method: stored
-    v.setUint16(12, e.time, LITTLE_ENDIAN);
-    v.setUint16(14, e.date, LITTLE_ENDIAN);
-    v.setUint32(16, e.crc, LITTLE_ENDIAN);
-    v.setUint32(20, e.size, LITTLE_ENDIAN);
-    v.setUint32(24, e.size, LITTLE_ENDIAN);
-    v.setUint16(28, e.name.length, LITTLE_ENDIAN);
-    v.setUint16(30, 0, LITTLE_ENDIAN); // extra field length
-    v.setUint16(32, 0, LITTLE_ENDIAN); // comment length
-    v.setUint16(34, 0, LITTLE_ENDIAN); // disk number start
-    v.setUint16(36, 0, LITTLE_ENDIAN); // internal attributes
-    v.setUint32(38, 0, LITTLE_ENDIAN); // external attributes
-    v.setUint32(42, e.offset, LITTLE_ENDIAN);
-    b.set(e.name, CENTRAL_HEADER);
-    return b;
   }
 
   private endRecord(): Uint8Array<ArrayBuffer> {
@@ -214,4 +172,48 @@ export class ZipWriter {
     v.setUint16(20, 0, LITTLE_ENDIAN); // comment length
     return b;
   }
+}
+
+/** The local header that comes before an entry's data. */
+function localHeader(e: ZipEntry): Uint8Array<ArrayBuffer> {
+  const b = new Uint8Array(LOCAL_HEADER + e.name.length);
+  const v = new DataView(b.buffer);
+  v.setUint32(0, SIG_LOCAL, LITTLE_ENDIAN);
+  v.setUint16(4, VERSION, LITTLE_ENDIAN); // version needed to extract
+  v.setUint16(6, FLAG_UTF8, LITTLE_ENDIAN);
+  v.setUint16(8, 0, LITTLE_ENDIAN); // method: stored
+  v.setUint16(10, e.time, LITTLE_ENDIAN);
+  v.setUint16(12, e.date, LITTLE_ENDIAN);
+  v.setUint32(14, e.crc, LITTLE_ENDIAN);
+  v.setUint32(18, e.size, LITTLE_ENDIAN); // compressed size
+  v.setUint32(22, e.size, LITTLE_ENDIAN); // uncompressed size
+  v.setUint16(26, e.name.length, LITTLE_ENDIAN);
+  v.setUint16(28, 0, LITTLE_ENDIAN); // extra field length
+  b.set(e.name, LOCAL_HEADER);
+  return b;
+}
+
+/** An entry's record in the central directory. */
+function centralHeader(e: ZipEntry): Uint8Array<ArrayBuffer> {
+  const b = new Uint8Array(CENTRAL_HEADER + e.name.length);
+  const v = new DataView(b.buffer);
+  v.setUint32(0, SIG_CENTRAL, LITTLE_ENDIAN);
+  v.setUint16(4, VERSION, LITTLE_ENDIAN); // version made by (0 = MS-DOS attributes)
+  v.setUint16(6, VERSION, LITTLE_ENDIAN); // version needed to extract
+  v.setUint16(8, FLAG_UTF8, LITTLE_ENDIAN);
+  v.setUint16(10, 0, LITTLE_ENDIAN); // method: stored
+  v.setUint16(12, e.time, LITTLE_ENDIAN);
+  v.setUint16(14, e.date, LITTLE_ENDIAN);
+  v.setUint32(16, e.crc, LITTLE_ENDIAN);
+  v.setUint32(20, e.size, LITTLE_ENDIAN);
+  v.setUint32(24, e.size, LITTLE_ENDIAN);
+  v.setUint16(28, e.name.length, LITTLE_ENDIAN);
+  v.setUint16(30, 0, LITTLE_ENDIAN); // extra field length
+  v.setUint16(32, 0, LITTLE_ENDIAN); // comment length
+  v.setUint16(34, 0, LITTLE_ENDIAN); // disk number start
+  v.setUint16(36, 0, LITTLE_ENDIAN); // internal attributes
+  v.setUint32(38, 0, LITTLE_ENDIAN); // external attributes
+  v.setUint32(42, e.offset, LITTLE_ENDIAN);
+  b.set(e.name, CENTRAL_HEADER);
+  return b;
 }

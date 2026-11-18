@@ -193,7 +193,7 @@ export class GroundShadow {
    * `model` is rendered directly (its world matrices must be up to date).
    */
   update(model: THREE.Object3D | null, layout: ShadowLayout, maxRes: number): void {
-    const key = `${layout.key_}|${maxRes}|${model ? model.uuid : '-'}`;
+    const key = `${layout.textureKey}|${maxRes}|${model ? model.uuid : '-'}`;
     const p = layout.plane;
     const W = Math.max(p.maxX - p.minX, 1e-3);
     const D = Math.max(p.maxZ - p.minZ, 1e-3);

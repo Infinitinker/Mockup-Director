@@ -113,7 +113,7 @@ export function createRenderCommands({
         await nextFrame();
         await nextFrame();
         const s = store.state;
-        const modelId = s.modelId;
+        const { modelId } = s;
         const settings = { ...(s.render.animation ?? DEFAULT_ANIMATION) };
         preview.lockModel();
         let result: AnimationResult;

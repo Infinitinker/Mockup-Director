@@ -6,6 +6,18 @@
 const FONT = '-apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Arial, sans-serif';
 
 /** How a text is drawn: its size in mm, color, alignment, weight, and an optional light backdrop behind it. */
+/** How far left of its x a text starts, as a fraction of its width, for each alignment. */
+const ALIGN_SHIFT: Record<CanvasTextAlign, number> = { left: 0, start: 0, center: 0.5, right: 1, end: 1 };
+/** How far above its y a text's box starts, as a fraction of its height, for each baseline. */
+const BASELINE_SHIFT: Record<CanvasTextBaseline, number> = {
+  top: 0,
+  hanging: 0,
+  middle: 0.5,
+  alphabetic: 1,
+  ideographic: 0,
+  bottom: 1,
+};
+
 export interface TextStyle {
   size: number;
   color: string;
@@ -73,7 +85,7 @@ export class Draw {
     { x: xPx, y: yPx }: { x: number; y: number },
     { size: sizeMm, color, align, baseline, weight, backdrop = false }: TextStyle,
   ): void {
-    const g = this.g;
+    const { g } = this;
     g.font = this.font(sizeMm, weight);
     g.textAlign = align;
     g.textBaseline = baseline;
@@ -81,9 +93,8 @@ export class Draw {
       const w = g.measureText(s).width;
       const h = sizeMm * this.k;
       const pad = h * 0.2;
-      const left = align === 'center' ? xPx - w / 2 : align === 'right' || align === 'end' ? xPx - w : xPx;
-      const top =
-        baseline === 'middle' ? yPx - h / 2 : baseline === 'bottom' || baseline === 'alphabetic' ? yPx - h : yPx;
+      const left = xPx - w * ALIGN_SHIFT[align];
+      const top = yPx - h * BASELINE_SHIFT[baseline];
       g.fillStyle = 'rgba(255,255,255,0.85)';
       g.fillRect(left - pad, top - pad * 0.5, w + pad * 2, h + pad);
     }

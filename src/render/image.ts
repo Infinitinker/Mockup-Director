@@ -51,7 +51,7 @@ export async function renderImage(
   background: BackgroundSettings,
 ): Promise<Blob> {
   const s = normalizeSettings(settings);
-  const format = s.format;
+  const { format } = s;
   if (format === 'webp' && !supportsWebpEncoding()) {
     throw webpError();
   }
@@ -202,7 +202,7 @@ function measureContent(src: HTMLCanvasElement): PixelRect | null {
   if (!g) {
     return null;
   }
-  const data = g.getImageData(0, 0, src.width, src.height).data;
+  const { data } = g.getImageData(0, 0, src.width, src.height);
   return findAlphaBounds(data, src.width, src.height, ALPHA_THRESHOLD);
 }
 

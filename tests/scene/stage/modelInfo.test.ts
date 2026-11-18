@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { EMPTY_INFO, FitPoints, computeModelInfo } from '../../../src/scene/stage/modelInfo.ts';
+import { byText } from '../../byText.ts';
 
 /** The xyz triples of a flat point array. */
 const triples = (points: ArrayLike<number>): number[][] =>
@@ -13,7 +14,7 @@ const triples = (points: ArrayLike<number>): number[][] =>
 const sortedTriples = (points: ArrayLike<number>): string[] =>
   triples(points)
     .map((p) => p.map((v) => v.toFixed(4)).join(','))
-    .sort();
+    .sort(byText);
 
 describe('computeModelInfo', () => {
   it('measures a box on the floor in world space', () => {

@@ -119,7 +119,7 @@ describe('MeshBuilder', () => {
 });
 
 describe('addRibbon', () => {
-  const nodes = new Profile().start(0, 0, 0, -1).lineTo(-4, 0).lineTo(-4, 6).nodes;
+  const { nodes } = new Profile().start(0, 0, 0, -1).lineTo(-4, 0).lineTo(-4, 6);
 
   it('adds two vertices per node and two triangles per gap, with u per node and v per height', () => {
     const mb = new MeshBuilder();

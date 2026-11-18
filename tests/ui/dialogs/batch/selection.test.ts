@@ -21,11 +21,9 @@ const file = (name: string, size = 0, lastModified = 1, type = '') =>
 /** A localStorage that keeps the items in a map. */
 function fakeLocalStorage(): Map<string, string> {
   const items = new Map<string, string>();
-  vi.stubGlobal('window', {
-    localStorage: {
-      getItem: (key: string) => items.get(key) ?? null,
-      setItem: (key: string, value: string) => items.set(key, value),
-    },
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => items.set(key, value),
   });
   return items;
 }
@@ -54,7 +52,7 @@ describe('the stored mode', () => {
     expect(storedMode()).toBe('artwork');
     items.set('mockup-director.ui.batchMode', 'everything');
     expect(storedMode()).toBe('artwork');
-    vi.stubGlobal('window', {});
+    vi.stubGlobal('localStorage', undefined);
     expect(storedMode()).toBe('artwork');
   });
 });

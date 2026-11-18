@@ -28,6 +28,7 @@ import {
   switchAnimationFormat,
 } from '../../../src/render/animation/settings.ts';
 import { randomInt, seededRandom } from '../../random.ts';
+import { byText } from '../../byText.ts';
 
 const FORMATS: AnimationFormat[] = ['gif', 'webp', 'mp4'];
 
@@ -156,7 +157,7 @@ describe('normalizeAnimationSettings', () => {
 
   it('drops unknown keys', () => {
     const settings = normalizeAnimationSettings({ ...DEFAULT_ANIMATION, extra: 1 });
-    expect(Object.keys(settings).sort()).toEqual(Object.keys(DEFAULT_ANIMATION).sort());
+    expect(Object.keys(settings).sort(byText)).toEqual(Object.keys(DEFAULT_ANIMATION).sort(byText));
   });
 
   it('shrinks a too large size to the format limit, keeping the aspect ratio', () => {

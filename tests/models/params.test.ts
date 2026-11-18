@@ -26,6 +26,7 @@ import {
   str,
 } from '../../src/models/params.ts';
 import { seededRandom } from '../random.ts';
+import { byText } from '../byText.ts';
 
 const NUMBER: NumberParamDef = {
   id: 'width',
@@ -213,7 +214,7 @@ describe('completeParams', () => {
             random() < 0.3 ? JUNK[Math.floor(random() * JUNK.length)] : validValue(def, random() * 1.4 - 0.2);
         }
         const params = completeParams(model, stored as ParamValues);
-        expect(Object.keys(params).sort()).toEqual(model.params.map((def) => def.id).sort());
+        expect(Object.keys(params).sort(byText)).toEqual(model.params.map((def) => def.id).sort(byText));
         for (const def of model.params) {
           const expected = sanitizeParam(def, stored[def.id]) ?? def.default;
           expect(params[def.id]).toEqual(expected);

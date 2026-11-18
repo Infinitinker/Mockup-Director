@@ -67,13 +67,18 @@ export function imageSections(
         },
       ],
       get: () => ex().sizing,
-      set: (v) => upd((e) => (e.sizing = v)),
+      set: (v) =>
+        upd((e) => {
+          e.sizing = v;
+        }),
     }),
   );
   const sizingNote = h('p', { class: 'ctl-note' });
   add({
     el: sizingNote,
-    sync: () => (sizingNote.textContent = SIZING_HINT[ex().sizing]),
+    sync: () => {
+      sizingNote.textContent = SIZING_HINT[ex().sizing];
+    },
   });
 
   const sizeSection = section('render.size', 'Size', [
@@ -102,7 +107,10 @@ export function imageSections(
         },
       ],
       get: () => ex().format,
-      set: (v) => upd((e) => (e.format = v)),
+      set: (v) =>
+        upd((e) => {
+          e.format = v;
+        }),
     }),
   );
   const quality = add(
@@ -116,10 +124,18 @@ export function imageSections(
       decimals: 0,
       inputMin: 0.1,
       get: () => ex().quality,
-      set: (v) => upd((e) => (e.quality = v)),
+      set: (v) =>
+        upd((e) => {
+          e.quality = v;
+        }),
     }),
   );
-  add({ el: quality.el, sync: () => (quality.el.hidden = ex().format === 'png') });
+  add({
+    el: quality.el,
+    sync: () => {
+      quality.el.hidden = ex().format === 'png';
+    },
+  });
   const background = add(
     segmentedControl<RenderSettings['background']>({
       label: 'Background',
@@ -128,7 +144,10 @@ export function imageSections(
         { value: 'scene', label: 'As preview' },
       ],
       get: () => ex().background,
-      set: (v) => upd((e) => (e.background = v)),
+      set: (v) =>
+        upd((e) => {
+          e.background = v;
+        }),
     }),
   );
   const jpegNote = h('p', {
@@ -137,7 +156,9 @@ export function imageSections(
   });
   add({
     el: jpegNote,
-    sync: () => (jpegNote.hidden = !(ex().format === 'jpeg' && ex().background === 'transparent')),
+    sync: () => {
+      jpegNote.hidden = !(ex().format === 'jpeg' && ex().background === 'transparent');
+    },
   });
   const formatSection = section('render.format', 'Format & background', [
     format.el,

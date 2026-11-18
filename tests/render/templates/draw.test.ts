@@ -69,11 +69,7 @@ describe('Draw', () => {
     // 'abcd' is 40 px wide; 2 mm at 10 px/mm is 20 px high, padded by 4 px at the sides and 2 px above and below.
     const backdrop = (align: CanvasTextAlign, baseline: CanvasTextBaseline) => {
       const { d, drawn } = pen(10);
-      d.textAt(
-        'abcd',
-        { x: 100, y: 50 },
-        { size: 2, color: '#1f2533', align: align, baseline: baseline, weight: 500, backdrop: true },
-      );
+      d.textAt('abcd', { x: 100, y: 50 }, { size: 2, color: '#1f2533', align, baseline, weight: 500, backdrop: true });
       expect(drawn[3]).toBe('fillStyle=rgba(255,255,255,0.85)');
       expect(drawn.slice(5)).toEqual(['fillStyle=#1f2533', 'fillText(abcd,100,50)']);
       return drawn[4];

@@ -10,6 +10,19 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
 
+/** The word AND in a license expression. */
+const AND = /\bAND\b/u;
+/** AND between the parts of a license expression. */
+const AND_SEPARATOR = /\s+AND\s+/u;
+/** OR between the choices of a license expression. */
+const OR_SEPARATOR = /\s+OR\s+/u;
+/** The `git+` before a repository's address. */
+const GIT_PREFIX = /^git\+/u;
+/** The `.git` after a repository's address. */
+const GIT_SUFFIX = /\.git$/u;
+/** A package's folder up to its name. */
+const NODE_MODULES_PATH = /^.*node_modules\//u;
+
 /**
  * An entry of package-lock.json's `packages`, keyed by its folder: the fields this check reads, and
  * the root entry's `name` (unread: the name comes from the folder), so a lock with it type-checks.
@@ -101,10 +114,10 @@ export function satisfies(expr, accepts) {
     return false;
   }
   const clean = expr.replace(/[()]/gu, ' ').trim();
-  if (/\bAND\b/u.test(clean)) {
-    return clean.split(/\s+AND\s+/u).every((p) => satisfies(p, accepts));
+  if (AND.test(clean)) {
+    return clean.split(AND_SEPARATOR).every((p) => satisfies(p, accepts));
   }
-  return clean.split(/\s+OR\s+/u).some((id) => accepts(id.trim()));
+  return clean.split(OR_SEPARATOR).some((id) => accepts(id.trim()));
 }
 
 /**
@@ -165,7 +178,7 @@ function licenseOf(entry, manifest) {
 function repositoryOf(manifest) {
   const repo = manifest?.repository;
   const url = typeof repo === 'string' ? repo : repo?.url;
-  return url ? url.replace(/^git\+/u, '').replace(/\.git$/u, '') : null;
+  return url ? url.replace(GIT_PREFIX, '').replace(GIT_SUFFIX, '') : null;
 }
 
 /**
@@ -184,7 +197,7 @@ export function npmPackages(lock = /** @type {PackageLock} */ (readJson('package
     const manifest = manifestOf(path);
     packages.push({
       path,
-      name: path.replace(/^.*node_modules\//u, ''),
+      name: path.replace(NODE_MODULES_PATH, ''),
       version: entry.version,
       license: licenseOf(entry, manifest),
       repository: repositoryOf(manifest),
@@ -194,7 +207,7 @@ export function npmPackages(lock = /** @type {PackageLock} */ (readJson('package
     });
   }
   // Not localeCompare: the order must be the same on every machine.
-  return packages.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  return packages.sort((a, b) => Number(a.name > b.name) - Number(a.name < b.name));
 }
 
 /**

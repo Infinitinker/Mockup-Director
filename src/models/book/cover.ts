@@ -18,7 +18,7 @@ import { clamp } from '../../core/math.ts';
 import { bool, num, str } from '../params.ts';
 import { Profile } from './profile.ts';
 
-const PI = Math.PI;
+const { PI } = Math;
 
 export type BookKind = 'hard' | 'soft';
 

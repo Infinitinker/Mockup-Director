@@ -47,7 +47,7 @@ function pagesOf(p: ParamValues): number {
 
 /** Closed thickness: pages / 2 leaves of the chosen paper. */
 function brochureThickness(p: ParamValues): number {
-  const caliper = (PAPERS[str(p, 'paper', '115')] ?? PAPERS['115']).caliper;
+  const { caliper } = PAPERS[str(p, 'paper', '115')] ?? PAPERS['115'];
   return (pagesOf(p) / 2) * caliper;
 }
 
@@ -305,13 +305,13 @@ export const brochureModel: ModelDefinition = {
       blockB.strip(outer, inner);
     }
     // Fore-edge (+X): split at z = 0 so v = depth / (T/2) stays linear on each half.
-    const nx = new THREE.Vector3(1, 0, 0);
+    const foreEdgeNormal = new THREE.Vector3(1, 0, 0);
     for (const zs of [1, -1]) {
       blockB.quad(
-        { p: new THREE.Vector3(W / 2, 0, (zs * T) / 2), n: nx, uv: [0, 0] },
-        { p: new THREE.Vector3(W / 2, H, (zs * T) / 2), n: nx, uv: [1, 0] },
-        { p: new THREE.Vector3(W / 2, H, 0), n: nx, uv: [1, 1] },
-        { p: new THREE.Vector3(W / 2, 0, 0), n: nx, uv: [0, 1] },
+        { p: new THREE.Vector3(W / 2, 0, (zs * T) / 2), n: foreEdgeNormal, uv: [0, 0] },
+        { p: new THREE.Vector3(W / 2, H, (zs * T) / 2), n: foreEdgeNormal, uv: [1, 0] },
+        { p: new THREE.Vector3(W / 2, H, 0), n: foreEdgeNormal, uv: [1, 1] },
+        { p: new THREE.Vector3(W / 2, 0, 0), n: foreEdgeNormal, uv: [0, 1] },
       );
     }
     addMesh(blockB.build(), pageMat, 'pages');

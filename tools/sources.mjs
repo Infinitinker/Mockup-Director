@@ -23,7 +23,13 @@ import { aboutGenerate } from './notices.mjs';
 import process from 'node:process';
 
 /** The license ids whose libraries the sources file carries. */
-const COPYLEFT_ID = /^(MPL|LGPL|GPL)-/u;
+const COPYLEFT_ID = /^(?:MPL|LGPL|GPL)-/u;
+/** An npm package's sha512 integrity, and its digest. */
+const SHA512_INTEGRITY = /^sha512-(?<digest>.+)$/u;
+/** The `@` before a scoped package's name. */
+const SCOPE_AT = /^@/u;
+/** A version as the command line may give it: letters, digits, dots, plus and hyphens. */
+const VERSION_ARGUMENT = /^[\w.+-]+$/u;
 
 /**
  * A shipped library under the MPL, LGPL or GPL, and its source archive.
@@ -50,7 +56,7 @@ const COPYLEFT_ID = /^(MPL|LGPL|GPL)-/u;
  * @returns {boolean}
  */
 export function isCopyleft(expr) {
-  return !!expr && !satisfies(expr, (id) => !COPYLEFT_ID.test(id));
+  return Boolean(expr) && !satisfies(expr, (id) => !COPYLEFT_ID.test(id));
 }
 
 /**
@@ -67,8 +73,8 @@ export function npmLibraries(packages) {
     if (!p.shipped || !isCopyleft(p.license)) {
       continue;
     }
-    const integrity = /^sha512-(.+)$/u.exec(p.integrity ?? '');
-    if (!p.resolved || !p.version || !integrity) {
+    const digest = SHA512_INTEGRITY.exec(p.integrity ?? '')?.groups?.digest;
+    if (!p.resolved || !p.version || !digest) {
       errors.push(`${p.name}@${p.version}: package-lock.json gives no resolved URL and sha512 integrity for it.`);
       continue;
     }
@@ -80,7 +86,7 @@ export function npmLibraries(packages) {
       file: new URL(p.resolved).pathname.split('/').pop() ?? '',
       algorithm: 'sha512',
       encoding: 'base64',
-      digest: integrity[1],
+      digest,
     });
   }
   if (errors.length > 0) {
@@ -154,7 +160,7 @@ export function crateLibraries(about, lock) {
  * @returns {string}
  */
 function folderOf(library) {
-  return `third-party/${library.name.replace(/^@/u, '').replace('/', '-')}-${library.version}`;
+  return `third-party/${library.name.replace(SCOPE_AT, '').replace('/', '-')}-${library.version}`;
 }
 
 /**
@@ -213,7 +219,7 @@ async function download(library, folder) {
     }
     bytes = Buffer.from(await response.arrayBuffer());
   } catch (e) {
-    throw new Error(`${library.name}@${library.version}: ${library.url} could not be downloaded: ${e}`);
+    throw new Error(`${library.name}@${library.version}: ${library.url} could not be downloaded: ${e}`, { cause: e });
   }
   check(library, bytes);
   const path = join(folder, folderOf(library), library.file);
@@ -240,7 +246,7 @@ function run(command, args, cwd) {
  */
 async function main(args) {
   const [version, folder] = args;
-  if (!version || !folder || !/^[\w.+-]+$/u.test(version)) {
+  if (!version || !folder || !VERSION_ARGUMENT.test(version)) {
     console.error('Usage: node tools/sources.mjs <version> <folder>');
     process.exit(1);
   }

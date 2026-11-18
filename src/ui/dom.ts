@@ -123,7 +123,7 @@ export interface Coalescer {
 export function frameCoalescer(fn: () => void): Coalescer {
   let queued = false;
   let raf = 0;
-  let timer = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const run = () => {
     if (!queued) {
       return;
@@ -140,7 +140,7 @@ export function frameCoalescer(fn: () => void): Coalescer {
       }
       queued = true;
       raf = requestAnimationFrame(run);
-      timer = window.setTimeout(run, 120);
+      timer = globalThis.setTimeout(run, 120);
     },
     flush: run,
   };
@@ -149,15 +149,19 @@ export function frameCoalescer(fn: () => void): Coalescer {
 /** Simple observable value. */
 export class Signal<T> {
   private readonly listeners = new Set<(v: T) => void>();
-  constructor(private v: T) {}
+  private v: T;
+
+  constructor(v: T) {
+    this.v = v;
+  }
   get value(): T {
     return this.v;
   }
   set(v: T): void {
     this.v = v;
-    this.listeners.forEach((l) => {
+    for (const l of this.listeners) {
       l(v);
-    });
+    }
   }
   subscribe(fn: (v: T) => void): () => void {
     this.listeners.add(fn);

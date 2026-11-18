@@ -50,8 +50,8 @@ describe('renderTiles', () => {
     const renderer = {
       domElement,
       setSize: (w: number, h: number, style?: boolean) => calls.push(`size ${w} ${h} ${style}`),
-      render: (_scene: THREE.Object3D, cam: THREE.Camera) => {
-        const view = (cam as THREE.PerspectiveCamera).view;
+      render: (_scene: THREE.Object3D, camera: THREE.Camera) => {
+        const { view } = camera as THREE.PerspectiveCamera;
         calls.push(`render ${view?.offsetX} ${view?.offsetY} ${view?.width} ${view?.height}`);
       },
     } as unknown as THREE.WebGLRenderer;

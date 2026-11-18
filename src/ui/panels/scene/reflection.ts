@@ -14,7 +14,10 @@ export function reflectionSection(ctx: AppContext, add: AddControl): HTMLElement
     headerSwitch(
       'Reflection',
       () => sceneOf(ctx).reflection.enabled,
-      (v) => updateScene(ctx, (s) => (s.reflection = { ...s.reflection, enabled: v })),
+      (v) =>
+        updateScene(ctx, (s) => {
+          s.reflection = { ...s.reflection, enabled: v };
+        }),
     ),
   );
   const reflOff = () => !sceneOf(ctx).reflection.enabled;
@@ -33,7 +36,10 @@ export function reflectionSection(ctx: AppContext, add: AddControl): HTMLElement
           decimals: 0,
           disabled: reflOff,
           get: () => sceneOf(ctx).reflection.opacity,
-          set: (v) => updateScene(ctx, (s) => (s.reflection = { ...s.reflection, opacity: v })),
+          set: (v) =>
+            updateScene(ctx, (s) => {
+              s.reflection = { ...s.reflection, opacity: v };
+            }),
         }),
       ).el,
       add(
@@ -48,7 +54,10 @@ export function reflectionSection(ctx: AppContext, add: AddControl): HTMLElement
           decimals: 0,
           disabled: reflOff,
           get: () => sceneOf(ctx).reflection.falloff,
-          set: (v) => updateScene(ctx, (s) => (s.reflection = { ...s.reflection, falloff: v })),
+          set: (v) =>
+            updateScene(ctx, (s) => {
+              s.reflection = { ...s.reflection, falloff: v };
+            }),
         }),
       ).el,
       add(
@@ -61,7 +70,10 @@ export function reflectionSection(ctx: AppContext, add: AddControl): HTMLElement
           inputMax: 100,
           disabled: reflOff,
           get: () => sceneOf(ctx).reflection.gap,
-          set: (v) => updateScene(ctx, (s) => (s.reflection = { ...s.reflection, gap: v })),
+          set: (v) =>
+            updateScene(ctx, (s) => {
+              s.reflection = { ...s.reflection, gap: v };
+            }),
         }),
       ).el,
     ],

@@ -81,13 +81,25 @@ export class Mp4Writer {
   private frames = 0;
   private closed = false;
 
+  private readonly encoder: VideoEncoder;
+  private readonly output: { finalize: () => Promise<void>; cancel: () => Promise<void> };
+  private readonly target: { buffer: ArrayBuffer | null };
+  private readonly fps: number;
+  private readonly keyEvery: number;
+
   private constructor(
-    private readonly encoder: VideoEncoder,
-    private readonly output: { finalize: () => Promise<void>; cancel: () => Promise<void> },
-    private readonly target: { buffer: ArrayBuffer | null },
-    private readonly fps: number,
-    private readonly keyEvery: number,
-  ) {}
+    encoder: VideoEncoder,
+    output: { finalize: () => Promise<void>; cancel: () => Promise<void> },
+    target: { buffer: ArrayBuffer | null },
+    fps: number,
+    keyEvery: number,
+  ) {
+    this.encoder = encoder;
+    this.output = output;
+    this.target = target;
+    this.fps = fps;
+    this.keyEvery = keyEvery;
+  }
 
   /** null = this engine cannot encode H.264 at this size. */
   static async create(

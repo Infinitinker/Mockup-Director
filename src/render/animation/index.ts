@@ -70,7 +70,7 @@ export async function renderAnimation(
       'Rendering an animation needs the 3D preview, but WebGL does not work on this computer. Update the graphics drivers, then restart Mockup Director.',
     );
   }
-  const signal = opts.signal;
+  const { signal } = opts;
   const checkAbort = () => {
     if (signal?.aborted) {
       throw new AnimationCanceled();
@@ -87,7 +87,7 @@ export async function renderAnimation(
   const rh = Math.max(1, Math.round(ch * factor));
   const angles = motionAngles(s);
   const n = angles.length;
-  const fps = s.fps;
+  const { fps } = s;
   progress('prepare', 0, n);
 
   const opaque = s.format === 'mp4';
@@ -268,10 +268,17 @@ function yieldToUi(): Promise<void> {
   });
 }
 
+/** A `#rrggbb` color and its three channels. */
+const HEX_COLOR = /^#(?<r>[0-9a-f]{2})(?<g>[0-9a-f]{2})(?<b>[0-9a-f]{2})$/iu;
+
 /** Matte for GIF anti-aliased / semi-transparent pixels: the scene's main color, else white. */
 function matteFor(bg: BackgroundSettings): [number, number, number] {
-  const m = bg.mode === 'transparent' ? null : /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/iu.exec(bg.color);
-  return m ? [Number.parseInt(m[1], 16), Number.parseInt(m[2], 16), Number.parseInt(m[3], 16)] : [255, 255, 255];
+  const channels = bg.mode === 'transparent' ? undefined : HEX_COLOR.exec(bg.color)?.groups;
+  if (!channels) {
+    return [255, 255, 255];
+  }
+  const { r, g, b } = channels;
+  return [Number.parseInt(r, 16), Number.parseInt(g, 16), Number.parseInt(b, 16)];
 }
 
 function createCanvas(w: number, h: number): HTMLCanvasElement {

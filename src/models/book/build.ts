@@ -17,13 +17,12 @@ import { pageBlockUVs, pageMaterial } from './pageEdges.ts';
 import { addRibbon, MeshBuilder, type PNode, Profile } from './profile.ts';
 import { BLEED } from './templates.ts';
 
-const PI = Math.PI;
+const { PI } = Math;
 const ESEG = 4; // fore-edge rounding segments
 
 /** Page block cross-section as a Shape in (x, -z) – extruded along +Z then rotated up to +Y. */
 function pageBlockShape(g: BookGeom): THREE.Shape {
-  const P = g.P;
-  const W = g.W;
+  const { P, W } = g;
   const pts: [number, number][] = []; // (x, z)
   if (g.rounded) {
     // Convex spine (left) and the matching concave fore-edge (right) of a rounded-and-backed block.
@@ -102,7 +101,7 @@ export function buildBook(ctx: ModelContext, kind: BookKind): THREE.Object3D {
   const s1 = O[outer.marks.fold1].s;
 
   const b = BLEED;
-  const Hc = g.Hc;
+  const { Hc } = g;
   const hTot = Hc + 2 * b;
   /** v of a height on the cover: y = 0 (bottom trim) -> bleed, y = Hc -> top trim. */
   const V = (y: number) => (b + y) / hTot;

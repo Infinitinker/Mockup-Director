@@ -62,7 +62,7 @@ function compose(gif: GifFile): Uint8ClampedArray[] {
     if (!table) {
       throw new Error('image without a color table');
     }
-    const control = image.control;
+    const { control } = image;
     for (let y = 0; y < image.height; y++) {
       for (let x = 0; x < image.width; x++) {
         const index = image.indices[y * image.width + x];
@@ -201,8 +201,11 @@ describe('GifAnimationEncoder with an opaque global palette', () => {
   });
 
   it('draws a change of 3 again and compares kept pixels with the color last drawn', async () => {
-    const drift = (color: Rgb, slow: Rgb) =>
-      frame(8, 4, (x, y) => opaque(y > 0 ? LIGHT : x === 0 ? color : x === 5 ? slow : LIGHT));
+    // The top row holds the changing pixel at x 0 and the slowly drifting one at x 5; the rest is light.
+    const drift = (color: Rgb, slow: Rgb) => {
+      const top: Record<number, Rgb> = { 0: color, 5: slow };
+      return frame(8, 4, (x, y) => opaque((y === 0 ? top[x] : undefined) ?? LIGHT));
+    };
     const steps = [
       drift(RED, LIGHT),
       drift(BLUE, [242, 240, 240]),
@@ -340,7 +343,7 @@ describe('GifAnimationEncoder with local palettes', () => {
   it('writes each frame with its own colors and no transparency', async () => {
     const W = 9;
     const H = 7;
-    const a = frame(W, H, (x) => opaque(x < 3 ? RED : x < 6 ? GREEN : BLUE));
+    const a = frame(W, H, (x) => opaque([RED, GREEN, BLUE][Math.floor(x / 3)]));
     const b = frame(W, H, (x, y) => opaque((x + y) % 2 ? DARK : LIGHT));
     const gif = readGif(
       (await encode({ width: W, height: H, transparent: false, dither: 'none', palette: 'frame' }, [a, b], [2, 2]))

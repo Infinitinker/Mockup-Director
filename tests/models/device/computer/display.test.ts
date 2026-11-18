@@ -24,7 +24,7 @@ function uvRange(mesh: THREE.Mesh): number[] {
   const uv = mesh.geometry.getAttribute('uv');
   const us = Array.from({ length: uv.count }, (_, i) => uv.getX(i));
   const vs = Array.from({ length: uv.count }, (_, i) => uv.getY(i));
-  return [Math.min(...us), Math.min(...vs), Math.max(...us), Math.max(...vs)].map((x) => +x.toFixed(6));
+  return [Math.min(...us), Math.min(...vs), Math.max(...us), Math.max(...vs)].map((x) => Number(x.toFixed(6)));
 }
 
 describe('screenSize', () => {

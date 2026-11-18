@@ -29,9 +29,9 @@ export function createScenePanel(ctx: AppContext): { el: HTMLElement } {
 
   ctx.store.subscribe((e) => {
     if (hasAny(e, 'scene', 'camera')) {
-      controls.forEach((c) => {
+      for (const c of controls) {
         c.sync();
-      });
+      }
     }
   });
   return { el };

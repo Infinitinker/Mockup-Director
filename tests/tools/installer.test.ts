@@ -3,7 +3,7 @@
  * Inno Setup takes, and where the Inno Setup compiler is found.
  */
 import { describe, expect, it } from 'vitest';
-import tauri from '../../src-tauri/tauri.conf.json';
+import tauri from '../../src-tauri/tauri.conf.json' with { type: 'json' };
 import { dataFolder, findCompiler, numericVersion } from '../../tools/installer.mjs';
 
 describe('dataFolder', () => {

@@ -52,16 +52,15 @@ async function readLooksFile(f: File): Promise<Look[]> {
   let json: unknown;
   try {
     json = JSON.parse(text);
-  } catch {
-    throw new LooksError(NOT_A_LOOKS_FILE);
+  } catch (e) {
+    throw new LooksError(NOT_A_LOOKS_FILE, { cause: e });
   }
   return parseLooksFile(json);
 }
 
 function swatch(look: Look['scene']): HTMLElement {
   const b = look.background;
-  const bg =
-    b.mode === 'gradient' ? `linear-gradient(180deg, ${b.color}, ${b.color2})` : b.mode === 'color' ? b.color : '';
+  const bg = { gradient: `linear-gradient(180deg, ${b.color}, ${b.color2})`, color: b.color, transparent: '' }[b.mode];
   return h('span', {
     class: `look-swatch${b.mode === 'transparent' ? ' checkerboard' : ''}`,
     style: bg ? `background:${bg}` : undefined,
@@ -72,7 +71,7 @@ function swatch(look: Look['scene']): HTMLElement {
 export function createLooksPanel(ctx: AppContext): { el: HTMLElement } {
   const el = h('div', { class: 'panel panel-looks' });
   const user = loadLooks(safeStorage);
-  const looks = user.looks;
+  const { looks } = user;
 
   const saver = createLooksSaver(user, safeStorage);
   // One warning while saving keeps failing, not one per change.
@@ -257,12 +256,9 @@ export function createLooksPanel(ctx: AppContext): { el: HTMLElement } {
       userList.appendChild(row(look.name, look.scene, i));
     });
     const note = storedNote();
+    const emptyState = note ? null : h('p', { class: 'empty-state small', text: 'You have no saved looks yet.' });
     const userSection = section('looks.user', 'My looks', [
-      looks.length > 0
-        ? userList
-        : note
-          ? null
-          : h('p', { class: 'empty-state small', text: 'You have no saved looks yet.' }),
+      looks.length > 0 ? userList : emptyState,
       h(
         'div',
         { class: 'ctl-actions' },
@@ -279,9 +275,9 @@ export function createLooksPanel(ctx: AppContext): { el: HTMLElement } {
 
     // Built-ins.
     const builtinList = h('ul', { class: 'look-list', attrs: { role: 'list' } });
-    BUILTIN_LOOKS.forEach((look) => {
+    for (const look of BUILTIN_LOOKS) {
       builtinList.appendChild(row(look.name, look.scene, null));
-    });
+    }
     const builtinSection = section('looks.builtin', 'Built-in looks', [builtinList]);
 
     // Above every section, so a collapsed section never hides it.

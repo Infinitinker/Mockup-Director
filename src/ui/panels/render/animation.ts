@@ -45,17 +45,21 @@ export function animationSections(
         { value: 'swing', label: 'Swing' },
       ],
       get: () => an().motion,
-      set: (v) => updA((a) => (a.motion = v)),
+      set: (v) =>
+        updA((a) => {
+          a.motion = v;
+        }),
     }),
   );
   const motionNote = h('p', { class: 'ctl-note' });
   add({
     el: motionNote,
-    sync: () =>
-      (motionNote.textContent =
+    sync: () => {
+      motionNote.textContent =
         an().motion === 'loop'
           ? 'The model turns a full 360° at constant speed: the animation loops seamlessly.'
-          : `The model turns back and forth by ±${an().swingAngle}° around the current view.`),
+          : `The model turns back and forth by ±${an().swingAngle}° around the current view.`;
+    },
   });
   const swingAngle = add(
     numberControl({
@@ -67,7 +71,10 @@ export function animationSections(
       inputMin: 1,
       inputMax: 180,
       get: () => an().swingAngle,
-      set: (v) => updA((a) => (a.swingAngle = Math.round(clamp(v, 1, 180)))),
+      set: (v) =>
+        updA((a) => {
+          a.swingAngle = Math.round(clamp(v, 1, 180));
+        }),
     }),
   );
   const easing = add(
@@ -78,7 +85,10 @@ export function animationSections(
         { value: 'linear', label: 'Linear' },
       ],
       get: () => an().easing,
-      set: (v) => updA((a) => (a.easing = v)),
+      set: (v) =>
+        updA((a) => {
+          a.easing = v;
+        }),
     }),
   );
   add({
@@ -97,7 +107,10 @@ export function animationSections(
         { value: 'ccw', label: 'Counterclockwise' },
       ],
       get: () => an().direction,
-      set: (v) => updA((a) => (a.direction = v)),
+      set: (v) =>
+        updA((a) => {
+          a.direction = v;
+        }),
     }),
   );
   const duration = add(
@@ -110,7 +123,9 @@ export function animationSections(
       decimals: 1,
       get: () => an().duration,
       set: (v) =>
-        updA((a) => (a.duration = clamp(Math.round(v * 10) / 10, MIN_ANIMATION_DURATION, MAX_ANIMATION_DURATION))),
+        updA((a) => {
+          a.duration = clamp(Math.round(v * 10) / 10, MIN_ANIMATION_DURATION, MAX_ANIMATION_DURATION);
+        }),
     }),
   );
   const fps = add(
@@ -122,7 +137,10 @@ export function animationSections(
       unit: 'fps',
       inputMin: 1,
       get: () => an().fps,
-      set: (v) => updA((a) => (a.fps = Math.round(clamp(v, 1, maxFpsFor(a.format))))),
+      set: (v) =>
+        updA((a) => {
+          a.fps = Math.round(clamp(v, 1, maxFpsFor(a.format)));
+        }),
     }),
   );
   const useView = add(
@@ -130,7 +148,10 @@ export function animationSections(
       label: 'Zoom & pan from the preview',
       title: USE_VIEW_HINT,
       get: () => an().useViewZoomPan,
-      set: (v) => updA((a) => (a.useViewZoomPan = v)),
+      set: (v) =>
+        updA((a) => {
+          a.useViewZoomPan = v;
+        }),
     }),
   );
   const motionSection = section('render.anim.motion', 'Motion', [
@@ -154,8 +175,9 @@ export function animationSections(
   const maxNote = h('p', { class: 'ctl-note' });
   add({
     el: maxNote,
-    sync: () =>
-      (maxNote.textContent = `${ANIMATION_FORMAT_LABEL[an().format]} allows at most ${maxSizeFor(an().format)} px per side.`),
+    sync: () => {
+      maxNote.textContent = `${ANIMATION_FORMAT_LABEL[an().format]} allows at most ${maxSizeFor(an().format)} px per side.`;
+    },
   });
   const evenNote = h('p', { class: 'ctl-note warn-note' });
   add({
@@ -176,7 +198,10 @@ export function animationSections(
       unit: 'px',
       inputMax: 944,
       get: () => an().margin,
-      set: (v) => updA((a) => (a.margin = Math.round(clamp(v, 0, maxMarginFor(a.width, a.height))))),
+      set: (v) =>
+        updA((a) => {
+          a.margin = Math.round(clamp(v, 0, maxMarginFor(a.width, a.height)));
+        }),
     }),
   );
   const sizeSection = section('render.anim.size', 'Size', [

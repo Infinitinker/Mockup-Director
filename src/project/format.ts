@@ -33,7 +33,7 @@ export function projectNameOf(fileName: string): string {
 export function toProjectFile(s: ProjectState): ProjectFile {
   const artwork: ProjectFile['artwork'] = {};
   for (const [modelId, slots] of Object.entries(s.artwork)) {
-    const entries = Object.entries(slots).filter(([, a]) => !!a);
+    const entries = Object.entries(slots).filter(([, a]) => Boolean(a));
     if (entries.length === 0) {
       continue;
     }

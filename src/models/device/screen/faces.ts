@@ -147,11 +147,11 @@ export function sideWall(
     }
   }
 
-  const L_ = loop.length;
+  const loopLength = loop.length;
   const R = prof.length;
-  const pos = new Float32Array(L_ * R * 3);
-  const nor = new Float32Array(L_ * R * 3);
-  for (let i = 0; i < L_; i++) {
+  const pos = new Float32Array(loopLength * R * 3);
+  const nor = new Float32Array(loopLength * R * 3);
+  for (let i = 0; i < loopLength; i++) {
     const p = loop[i];
     for (let k = 0; k < R; k++) {
       const q = prof[k];
@@ -161,8 +161,8 @@ export function sideWall(
     }
   }
   const idx: number[] = [];
-  for (let i = 0; i < L_; i++) {
-    const j = (i + 1) % L_;
+  for (let i = 0; i < loopLength; i++) {
+    const j = (i + 1) % loopLength;
     for (let k = 0; k < R - 1; k++) {
       const a = i * R + k;
       const b = j * R + k;

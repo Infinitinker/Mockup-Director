@@ -143,12 +143,15 @@ export class AnimatedWebpWriter {
   private readonly frames: Uint8Array[] = [];
   private alpha = false;
   private bytes = 0;
+  private readonly width: number;
+  private readonly height: number;
+  private readonly loopCount: number;
 
-  constructor(
-    private readonly width: number,
-    private readonly height: number,
-    private readonly loopCount = 0,
-  ) {}
+  constructor(width: number, height: number, loopCount = 0) {
+    this.width = width;
+    this.height = height;
+    this.loopCount = loopCount;
+  }
 
   /** Add one frame (a complete still WebP file of exactly width × height). */
   addFrame(webp: Uint8Array, durationMs: number): void {

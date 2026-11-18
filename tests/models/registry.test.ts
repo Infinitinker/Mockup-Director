@@ -17,8 +17,9 @@ import { MODELS, getModel } from '../../src/models/registry.ts';
 import { disposeObject } from '../../src/scene/dispose.ts';
 import { seededRandom } from '../random.ts';
 import { artworkTexture, fakeModelContext, stubCanvasDocument, textureState } from './fakeContext.ts';
+import { byText } from '../byText.ts';
 
-const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/u;
+const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const CAMEL = /^[a-z][a-zA-Z0-9]*$/u;
 const HEX = /^#[0-9a-f]{6}$/iu;
 const CATEGORIES = ['box', 'disc', 'book', 'print', 'device'];
@@ -182,7 +183,7 @@ function maxFacing(root: THREE.Object3D, texture: THREE.Texture, axis: 'y' | 'z'
     if (!mesh.isMesh) {
       return;
     }
-    const geometry = mesh.geometry;
+    const { geometry } = mesh;
     const position = geometry.getAttribute('position');
     const index = geometry.getIndex();
     const count = index ? index.count : position.count;
@@ -264,7 +265,7 @@ function shownSlots(model: ModelDefinition, withArtwork: boolean): string[] {
   const root = model.build(ctx);
   const shown = new Set<string>();
   root.traverse((o) => {
-    const material = (o as THREE.Mesh).material;
+    const { material } = o as THREE.Mesh;
     if (!material) {
       return;
     }
@@ -278,7 +279,7 @@ function shownSlots(model: ModelDefinition, withArtwork: boolean): string[] {
     }
   });
   disposeObject(root);
-  return [...shown].sort();
+  return [...shown].sort(byText);
 }
 
 beforeAll(() => {

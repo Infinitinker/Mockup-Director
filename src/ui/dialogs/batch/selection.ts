@@ -9,7 +9,7 @@ import type { BatchMode, BatchRequest } from '../../../render/batch/items.ts';
 import { safeStorage } from '../../../platform/storage.ts';
 
 const MODE_KEY = 'mockup-director.ui.batchMode';
-const ARTWORK_RE = /\.(png|jpe?g|webp|gif|svg|avif|heic|heif|bmp|tiff?)$/iu;
+const ARTWORK_RE = /\.(?:png|jpe?g|webp|gif|svg|avif|heic|heif|bmp|tiff?)$/iu;
 
 /** Selections survive closing and reopening the dialog while the app runs. */
 export const selection = {

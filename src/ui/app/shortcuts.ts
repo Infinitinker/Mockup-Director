@@ -10,6 +10,11 @@ import { isMac } from '../../platform/system.ts';
 import type { AppContext } from '../context.ts';
 import { VIEW_PRESETS } from '../../scene/views.ts';
 
+/** The code of a digit key 1–9 on the number row or the keypad, and its digit. */
+const DIGIT_CODE = /^(?:Digit|Numpad)(?<digit>[1-9])$/u;
+/** A key that types a digit 1–9. */
+const DIGIT_KEY = /^(?<digit>[1-9])$/u;
+
 export function installShortcuts(ctx: AppContext): () => void {
   const onKey = (e: KeyboardEvent) => {
     if (e.defaultPrevented || e.isComposing) {
@@ -82,9 +87,9 @@ export function installShortcuts(ctx: AppContext): () => void {
 
     if (!e.metaKey && !e.ctrlKey && !e.altKey && !isTextEditing(e.target)) {
       // e.code keeps digits working on keyboard layouts where the number row needs Shift.
-      const m = /^(?:Digit|Numpad)([1-9])$/u.exec(e.code) ?? /^([1-9])$/u.exec(e.key);
-      if (m) {
-        const idx = Number(m[1]) - 1;
+      const digit = (DIGIT_CODE.exec(e.code) ?? DIGIT_KEY.exec(e.key))?.groups?.digit;
+      if (digit) {
+        const idx = Number(digit) - 1;
         if (idx < VIEW_PRESETS.length) {
           e.preventDefault();
           a.setView(idx);
@@ -92,6 +97,6 @@ export function installShortcuts(ctx: AppContext): () => void {
       }
     }
   };
-  window.addEventListener('keydown', onKey);
-  return () => window.removeEventListener('keydown', onKey);
+  globalThis.addEventListener('keydown', onKey);
+  return () => globalThis.removeEventListener('keydown', onKey);
 }

@@ -43,11 +43,13 @@ export class StudioLights {
   private readonly fillLight: THREE.HemisphereLight;
   private readonly lightDir = new THREE.Vector3(0, 1, 0);
 
+  private readonly renderer: THREE.WebGLRenderer;
+  private readonly scene: THREE.Scene;
+
   /** Adds the lights to `scene` and sets its environment. */
-  constructor(
-    private readonly renderer: THREE.WebGLRenderer,
-    private readonly scene: THREE.Scene,
-  ) {
+  constructor(renderer: THREE.WebGLRenderer, scene: THREE.Scene) {
+    this.renderer = renderer;
+    this.scene = scene;
     this.pmrem = new THREE.PMREMGenerator(renderer);
     this.buildEnvironment();
 

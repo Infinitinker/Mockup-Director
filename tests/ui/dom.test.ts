@@ -32,7 +32,6 @@ describe('frameCoalescer', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     frames = [];
-    vi.stubGlobal('window', globalThis);
     vi.stubGlobal('requestAnimationFrame', (fn: () => void) => frames.push(fn));
     vi.stubGlobal('cancelAnimationFrame', () => undefined);
   });

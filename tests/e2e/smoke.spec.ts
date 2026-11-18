@@ -225,7 +225,7 @@ describe('Mockup Director', () => {
       report.saveMs = Math.round(performance.now() - start);
 
       await dialog.update();
-      const calls = dialog.mock.calls;
+      const { calls } = dialog.mock;
       report.dialogMock = { calls: calls.length, args: calls[0] };
       expect(calls.length).toBe(1);
       const args = calls[0]?.[0] as { options?: { filters?: { extensions?: string[] }[] } } | undefined;

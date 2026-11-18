@@ -70,8 +70,8 @@ export function buildKeepCase(ctx: ModelContext, variant: KeepCaseVariant): THRE
   // Template x (mm from the trim-left edge) for a path position. Arc length is mapped 1:1, so the
   // spine region of the artwork covers exactly the spine and the folds sit on the rounded edges.
   const tplX = (s: number) => s - (sSpine0 - pw);
-  const v = (y: number, hTot: number) => (BLEED + (y - y0)) / hTot;
   const hTot = hi + 2 * BLEED;
+  const v = (y: number) => (BLEED + (y - y0)) / hTot;
 
   const clearcoat = 0.35 + 0.65 * gloss;
   const clearcoatRoughness = 0.02 + (1 - gloss) * 0.35;
@@ -102,13 +102,13 @@ export function buildKeepCase(ctx: ModelContext, variant: KeepCaseVariant): THRE
   if (useCover) {
     // One wrap image: Back | Spine | Front.
     const wTot = 2 * pw + T + 2 * BLEED;
-    const geo = ribbon(sheet, 'xz', { width: [y0, y1], uv: (s, y) => [(BLEED + tplX(s)) / wTot, v(y, hTot)] });
+    const geo = ribbon(sheet, 'xz', { width: [y0, y1], uv: (s, y) => [(BLEED + tplX(s)) / wTot, v(y)] });
     addSheet(geo, paper(ctx.getTexture('cover')), 'cover');
   } else {
     const panel = (s0: number, s1: number, width: number) =>
       ribbon(slicePath(sheet, s0, s1), 'xz', {
         width: [y0, y1],
-        uv: (s, y) => [(BLEED + (s - s0)) / (width + 2 * BLEED), v(y, hTot)],
+        uv: (s, y) => [(BLEED + (s - s0)) / (width + 2 * BLEED), v(y)],
       });
     addSheet(panel(sSpine1, sTotal, pw), paper(ctx.getTexture('front')), 'front');
     addSheet(
@@ -188,7 +188,8 @@ export function buildKeepCase(ctx: ModelContext, variant: KeepCaseVariant): THRE
       e1.name = 'band-emboss-front';
       e2.name = 'band-emboss-back';
       // Drawn after the depth-writing band so the far-side emboss is not seen through it.
-      e1.renderOrder = e2.renderOrder = 1;
+      e1.renderOrder = 1;
+      e2.renderOrder = 1;
       root.add(e1, e2);
     }
   }

@@ -108,7 +108,7 @@ describe('Tabs', () => {
     const { store, tabs } = setup();
     edit(store, 1);
     const first = tabs.activeId;
-    const revision = store.revision;
+    const { revision } = store;
     // A project opened from the system while the save dialog is open becomes the active tab.
     const second = tabs.add(projectState());
     tabs.markSaved(first, revision, 'Box', null);
@@ -119,7 +119,7 @@ describe('Tabs', () => {
   it('keeps edits made while the file was written unsaved', () => {
     const { store, tabs } = setup();
     edit(store, 1);
-    const revision = store.revision;
+    const { revision } = store;
     edit(store, 2);
     tabs.markSaved(tabs.activeId, revision, 'Box', null);
     expect(tabs.tab(tabs.activeId)).toMatchObject({ name: 'Box', dirty: true });

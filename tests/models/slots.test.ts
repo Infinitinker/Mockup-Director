@@ -191,7 +191,7 @@ describe('slotTexture', () => {
   });
 
   it('never crops a device screen: its model fits artwork itself', () => {
-    for (const m of MODELS.filter((m) => m.category === 'device')) {
+    for (const m of MODELS.filter((candidate) => candidate.category === 'device')) {
       for (const s of m.slots) {
         expect(s.anyAspect || s.fitsArtwork, `${m.id}/${s.id}`).toBe(true);
       }

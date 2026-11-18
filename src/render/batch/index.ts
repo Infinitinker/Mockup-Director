@@ -116,14 +116,15 @@ export async function runBatch(
     limitHit: false,
   };
   let trash: (() => void)[] = [];
-  const emptyTrash = (list: (() => void)[]) =>
-    list.forEach((fn) => {
+  const emptyTrash = (list: (() => void)[]) => {
+    for (const fn of list) {
       try {
         fn();
       } catch (e) {
         log.warn('Cannot free the memory of a batch item', e);
       }
-    });
+    }
+  };
   const runner: BatchStage = {
     stage,
     showModel(object, dispose) {

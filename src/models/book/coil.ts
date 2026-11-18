@@ -7,7 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { clamp } from '../../core/math.ts';
 import { holeCenter, type NoteGeom } from './notebookLayout.ts';
 
-const PI = Math.PI;
+const { PI } = Math;
 
 /** Wire colors: bare metal or powder-coated. */
 export function coilMaterial(color: string): THREE.MeshPhysicalMaterial {
@@ -82,9 +82,9 @@ export function buildCoil(g: NoteGeom, material: THREE.Material): THREE.Mesh | n
       }
     }
     const wire = mergeGeometries(loops);
-    loops.forEach((l) => {
+    for (const l of loops) {
       l.dispose();
-    });
+    }
     ring.dispose();
     if (!wire) {
       return null;

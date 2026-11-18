@@ -66,15 +66,15 @@ export function renderTiles(
   scene: THREE.Scene,
   cam: THREE.PerspectiveCamera | THREE.OrthographicCamera,
   ctx: Pick<CanvasRenderingContext2D, 'drawImage'>,
-  { width: RW, height: RH, tile, shiftX = 0, shiftY = 0 }: TileFrame,
+  { width, height, tile, shiftX = 0, shiftY = 0 }: TileFrame,
 ): void {
   const canvas = renderer.domElement;
-  for (let y = 0; y < RH; y += tile) {
-    for (let x = 0; x < RW; x += tile) {
-      const tw = Math.min(tile, RW - x);
-      const th = Math.min(tile, RH - y);
+  for (let y = 0; y < height; y += tile) {
+    for (let x = 0; x < width; x += tile) {
+      const tw = Math.min(tile, width - x);
+      const th = Math.min(tile, height - y);
       renderer.setSize(tw, th, false);
-      cam.setViewOffset(RW, RH, x + shiftX, y + shiftY, tw, th);
+      cam.setViewOffset(width, height, x + shiftX, y + shiftY, tw, th);
       cam.updateProjectionMatrix();
       renderer.render(scene, cam);
       ctx.drawImage(canvas, 0, 0, tw, th, x, y, tw, th);

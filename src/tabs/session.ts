@@ -70,13 +70,17 @@ export class SessionSaver {
   private queued: SaveRequest | null = null;
   private queuedDone: Promise<void> | null = null;
 
-  constructor(private readonly store: SessionStore) {}
+  private readonly store: SessionStore;
+
+  constructor(store: SessionStore) {
+    this.store = store;
+  }
 
   /** Takes ownership of the records of reopened tabs, and keeps the kept copies. */
   adopt(ids: readonly string[], kept: readonly IndexTab[]): void {
-    ids.forEach((id) => {
+    for (const id of ids) {
       this.owned.add(id);
-    });
+    }
     this.kept = kept.map(({ id, name, path, dirty }) => ({ id, name, path, dirty }));
   }
 
@@ -185,11 +189,11 @@ export class SessionSaver {
       next.set(p.id, p.revision);
     }
     this.written = next;
-    changed.forEach((p) => {
+    for (const p of changed) {
       this.owned.add(p.id);
-    });
-    closedIds.forEach((id) => {
+    }
+    for (const id of closedIds) {
       this.owned.delete(id);
-    });
+    }
   }
 }

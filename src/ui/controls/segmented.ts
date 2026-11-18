@@ -89,7 +89,7 @@ export function segmentedControl<T extends string>(o: SegmentedOpts<T>): Control
       b.classList.toggle('active', on);
       b.setAttribute('aria-checked', String(on));
       b.tabIndex = on ? 0 : -1;
-      b.disabled = dis || !!o.options[i].disabled;
+      b.disabled = dis || Boolean(o.options[i].disabled);
     });
     el.classList.toggle('is-disabled', dis);
   };

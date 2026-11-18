@@ -16,7 +16,7 @@ import {
 function box(geo: THREE.BufferGeometry): number[] {
   geo.computeBoundingBox();
   const b = geo.boundingBox as THREE.Box3;
-  return [...b.min.toArray(), ...b.max.toArray()].map((v) => +v.toFixed(6));
+  return [...b.min.toArray(), ...b.max.toArray()].map((v) => Number(v.toFixed(6)));
 }
 
 describe('edgeArc', () => {

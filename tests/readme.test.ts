@@ -5,12 +5,12 @@ import { MODELS } from '../src/models/registry.ts';
 
 describe('README.md', () => {
   it('states the number of models in MODELS', () => {
-    const match = /Shows your artwork on (\d+) models/u.exec(readme);
-    if (!match) {
+    const count = /Shows your artwork on (?<count>\d+) models/u.exec(readme)?.groups?.count;
+    if (count === undefined) {
       throw new Error(
         'README.md no longer says "Shows your artwork on N models": update this test to the sentence that states the number of models.',
       );
     }
-    expect(Number(match[1]), 'the number of models in README.md').toBe(MODELS.length);
+    expect(Number(count), 'the number of models in README.md').toBe(MODELS.length);
   });
 });

@@ -62,7 +62,7 @@ describe.each(CASES)('the cover, $name', ({ kind, params, groove }) => {
   const g = bookGeom(params, kind);
   const outer = bookProfile(g, 0);
   const inner = bookProfile(g, -g.tb);
-  const nodes = outer.prof.nodes;
+  const { nodes } = outer.prof;
   const last = nodes.length - 1;
 
   it('has an inner cross-section with as many nodes as the outer one', () => {

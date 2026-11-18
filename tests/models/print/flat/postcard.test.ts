@@ -18,7 +18,7 @@ function backMaterial(params: ParamValues, withArtwork: boolean): THREE.MeshPhys
 
 describe('postcardModel', () => {
   it('draws a generic postcard back, freed with the model, when the back has no artwork', () => {
-    const map = backMaterial({}, false).map;
+    const { map } = backMaterial({}, false);
     expect(map).toBeInstanceOf(THREE.CanvasTexture);
     expect(map?.userData.disposeWithModel).toBe(true);
   });
@@ -32,7 +32,7 @@ describe('postcardModel', () => {
   it('prints the back artwork when there is some', () => {
     const fake = fakeModelContext(postcardModel, {}, true);
     const root = postcardModel.build(fake.ctx);
-    const map = ((root.getObjectByName('back') as THREE.Mesh).material as THREE.MeshPhysicalMaterial).map;
+    const { map } = (root.getObjectByName('back') as THREE.Mesh).material as THREE.MeshPhysicalMaterial;
     expect(map).toBe(fake.textures.get('back'));
     expect(map?.userData.disposeWithModel).toBeUndefined();
   });

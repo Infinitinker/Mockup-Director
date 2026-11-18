@@ -1,7 +1,10 @@
 /** A Blob that claims a size without holding the bytes, for testing the ZIP size limits. */
 export class SizedBlob extends Blob {
-  constructor(private readonly claimed: number) {
+  private readonly claimed: number;
+
+  constructor(claimed: number) {
     super([]);
+    this.claimed = claimed;
   }
 
   override get size(): number {

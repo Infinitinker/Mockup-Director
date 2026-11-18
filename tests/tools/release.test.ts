@@ -3,7 +3,7 @@
  * whole release, and the release notes made from tools/release-notes.md.
  */
 import { describe, expect, it } from 'vitest';
-import packageJson from '../../package.json';
+import packageJson from '../../package.json' with { type: 'json' };
 import template from '../../tools/release-notes.md?raw';
 import { checkFiles, checkVersion, PARTS, releaseFiles, renderNotes } from '../../tools/release.mjs';
 

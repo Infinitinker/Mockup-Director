@@ -59,7 +59,7 @@ describe('keyLightDir', () => {
 
 describe('keyIntensity', () => {
   it('limits the intensity to 0 to 3 and takes 1 for values that are not finite numbers', () => {
-    const light = DEFAULT_SCENE.light;
+    const { light } = DEFAULT_SCENE;
     expect(keyIntensity({ ...light, intensity: 1.5 })).toBe(1.5);
     expect(keyIntensity({ ...light, intensity: 7 })).toBe(3);
     expect(keyIntensity({ ...light, intensity: -1 })).toBe(0);

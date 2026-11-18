@@ -6,6 +6,13 @@ import type { SlotDef, PrintTemplate } from '../../core/types/model.ts';
 import { clampBleed, COLORS, fmtMm, SAFE_MARGIN_MM, TEXTS, type TemplateResolution } from './common.ts';
 import type { Draw } from './draw.ts';
 
+/** The color, width (mm) and dashes (mm) of each line the legend shows a sample of. */
+const LINE_STYLES = {
+  trim: [COLORS.trim, 0.25, [3, 1.5]],
+  safe: [COLORS.safe, 0.2, [1.6, 1.0]],
+  fold: [COLORS.fold, 0.22, [2.2, 0.8, 0.5, 0.8]],
+} as const;
+
 /** Draws the legend in the bottom-left corner, inside the trim where it fits. */
 export function drawLegend(
   d: Draw,
@@ -13,7 +20,7 @@ export function drawLegend(
   slot: SlotDef,
   { dpi, requestedDpi, widthPx, heightPx }: TemplateResolution,
 ): void {
-  const g = d.g;
+  const { g } = d;
   const W = tpl.widthMm;
   const H = tpl.heightMm;
   const b = clampBleed(tpl);
@@ -83,12 +90,7 @@ export function drawLegend(
           g.strokeRect(d.px(sx), d.px(sy - fs * 0.4), d.px(sw), d.px(fs * 0.8));
         }
       } else {
-        const style =
-          it.kind === 'trim'
-            ? ([COLORS.trim, 0.25, [3, 1.5]] as const)
-            : it.kind === 'safe'
-              ? ([COLORS.safe, 0.2, [1.6, 1.0]] as const)
-              : ([COLORS.fold, 0.22, [2.2, 0.8, 0.5, 0.8]] as const);
+        const style = LINE_STYLES[it.kind];
         // Scale dashes down so the pattern is recognizable inside the small swatch.
         d.stroke(
           style[0],

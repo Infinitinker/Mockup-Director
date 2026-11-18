@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ModelCategory, ModelDefinition, ParamDef } from '../../src/core/types/model.ts';
 import { MODELS } from '../../src/models/registry.ts';
+import { byText } from '../byText.ts';
 
 type ParamIds =
   | { kind: 'boolean' | 'color' }
@@ -17,8 +18,6 @@ interface ModelIds {
   slots: string[];
   params: Record<string, ParamIds>;
 }
-
-const byText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 function paramIds(param: ParamDef): ParamIds {
   switch (param.type) {

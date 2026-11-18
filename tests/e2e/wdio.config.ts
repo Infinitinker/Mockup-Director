@@ -56,9 +56,12 @@ export const config: WebdriverIO.Config = {
       clearProfile();
     } catch (e) {
       const reason = e instanceof Error ? e.message : String(e);
-      throw new SevereServiceError(
+      // SevereServiceError takes only a message, so the cause is set after.
+      const error = new SevereServiceError(
         `Cannot clear the data folder of Mockup Director E2E (${reason}): close the e2e app, then try again.`,
       );
+      error.cause = e;
+      throw error;
     }
   },
 };

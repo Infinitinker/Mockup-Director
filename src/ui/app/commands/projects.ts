@@ -119,7 +119,7 @@ export function createProjectCommands({
         return false;
       }
       tabs.activate(tabId);
-      const revision = store.revision;
+      const { revision } = store;
       const blob = new Blob([projectFileText(toProjectFile(store.state))], { type: 'application/json' });
       let saved: SavedFile | null;
       if (tab.path && !ask) {

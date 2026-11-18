@@ -148,14 +148,14 @@ export function startAnimation(host: AnimationHost, o: AnimationFramingOptions):
   const startModel = host.model();
   const startInfo = host.info();
   const aboveFloor = baseCam.pitch >= 0;
-  const useZoomPan = !!o.useViewZoomPan;
+  const useZoomPan = Boolean(o.useViewZoomPan);
 
   // One framing for the union of all frames.
   reflection.update(snap.reflection, { visible: aboveFloor });
   const reflDepth = reflection.group.visible ? reflection.visibleDepth(snap.reflection) : null;
   // Model + reflection samples are fixed in world space (copy: FitPoints reuses its buffer).
   const basePts = host.fitPoints.build(startInfo.samples, reflDepth, Math.max(0, snap.reflection.gap), null).slice();
-  const shadowOn = !!startModel && snap.shadow.enabled && snap.shadow.opacity > 0 && aboveFloor;
+  const shadowOn = Boolean(startModel) && snap.shadow.enabled && snap.shadow.opacity > 0 && aboveFloor;
   const baseFit = animationFit(basePts, angles, snap, startInfo, { aspect, shadow: shadowOn });
 
   // Freeze the viewport.

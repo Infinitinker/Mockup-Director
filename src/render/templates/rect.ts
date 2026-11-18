@@ -12,7 +12,7 @@ export function drawRectTemplate(d: Draw, tpl: PrintTemplate, slot: SlotDef): vo
   const H = tpl.heightMm;
   const b = clampBleed(tpl);
   const trim = { x: b, y: b, w: W - 2 * b, h: H - 2 * b };
-  const g = d.g;
+  const { g } = d;
 
   // Bleed zone: tint everything, then clear the trimmed area back to white.
   if (b > 0) {
@@ -70,12 +70,12 @@ export function drawRectTemplate(d: Draw, tpl: PrintTemplate, slot: SlotDef): vo
   // Region labels (or one label for the whole template).
   // Labels show the TRIMMED (finished) size of each region and are centered on its visible part.
   if (regions.length > 0) {
-    regions.forEach((r) => {
+    for (const r of regions) {
       const v = intersect(r, trim);
       if (v) {
         drawRegionLabel(d, { xMm: v.x, yMm: v.y, wMm: v.w, hMm: v.h, label: r.label });
       }
-    });
+    }
   } else {
     drawRegionLabel(d, { xMm: trim.x, yMm: trim.y, wMm: trim.w, hMm: trim.h, label: slot.label });
   }
@@ -88,7 +88,7 @@ export function drawGuide(
   { width: W, height: H }: { width: number; height: number },
   trim: { x: number; y: number; w: number; h: number },
 ): void {
-  const g = d.g;
+  const { g } = d;
   d.stroke(COLORS.fold, 0.22, [2.2, 0.8, 0.5, 0.8]); // dash-dot = fold convention
   g.beginPath();
   if (orientation === 'v') {
@@ -132,7 +132,7 @@ function drawRegionLabel(d: Draw, r: TemplateRegion): void {
   if (fs < 0.8) {
     return;
   }
-  const g = d.g;
+  const { g } = d;
   g.save();
   g.translate(d.px(r.xMm + r.wMm / 2), d.px(r.yMm + r.hMm / 2));
   if (rotate) {

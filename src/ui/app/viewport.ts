@@ -28,8 +28,11 @@ function applyPreviewBackground(el: HTMLElement, bg: BackgroundSettings): void {
   applyCssBackground(el, bg);
 }
 
+/** The extensions of the image files the artwork takes, for files that come without a type. */
+const IMAGE_EXTENSION = /\.(?:png|jpe?g|webp|gif|bmp|tiff?|avif|heic|svg)$/iu;
+
 function isImageFile(f: File): boolean {
-  return f.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp|tiff?|avif|heic|svg)$/iu.test(f.name);
+  return f.type.startsWith('image/') || IMAGE_EXTENSION.test(f.name);
 }
 function isProjectFile(f: File): boolean {
   return isProjectFileName(f.name);
@@ -135,15 +138,16 @@ export function createViewportShell(): ViewportShell {
     if (!ctx) {
       return;
     }
-    controls.forEach((c) => {
+    for (const c of controls) {
       c.sync();
-    });
+    }
     applyPreviewBackground(host, ctx.store.state.scene.background);
   };
 
   // Dropping artwork and project files on the viewport.
   let dragDepth = 0;
-  const hasFiles = (e: DragEvent) => !!e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+  const hasFiles = (e: DragEvent) =>
+    e.dataTransfer !== null && Array.from(e.dataTransfer.types || []).includes('Files');
   el.addEventListener('dragenter', (e) => {
     if (!hasFiles(e)) {
       return;

@@ -71,7 +71,7 @@ export function planarUVs(
 ): THREE.BufferGeometry {
   const pos = geo.getAttribute('position') as THREE.BufferAttribute;
   const uvs = new Float32Array(pos.count * 2);
-  const get = (i: number, a: 'x' | 'y' | 'z') => (a === 'x' ? pos.getX(i) : a === 'y' ? pos.getY(i) : pos.getZ(i));
+  const get = (i: number, a: 'x' | 'y' | 'z') => pos.getComponent(i, 'xyz'.indexOf(a));
   const [u0, v0, u1, v1] = rect;
   for (let i = 0; i < pos.count; i++) {
     const nu = (get(i, uAxis) - uRange[0]) / (uRange[1] - uRange[0]);

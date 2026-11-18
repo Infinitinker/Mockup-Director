@@ -33,7 +33,10 @@ export function onWindowClose(flush: () => Promise<void>): void {
     // never reject. A second close request while saving waits for the same save.
     let closing: Promise<void> | null = null;
     getCurrentWindow()
-      .onCloseRequested(() => (closing ??= settleWithin(flush, FLUSH_TIMEOUT_MS)))
+      .onCloseRequested(() => {
+        closing ??= settleWithin(flush, FLUSH_TIMEOUT_MS);
+        return closing;
+      })
       .catch((e: unknown) => log.error('Cannot save the session when the window closes', e));
     return;
   }
@@ -56,12 +59,12 @@ function settle(flush: () => Promise<void>): Promise<void> {
 /** Like settle(), but resolves after `ms` at the latest. */
 function settleWithin(flush: () => Promise<void>, ms: number): Promise<void> {
   return new Promise<void>((resolve) => {
-    const timer = window.setTimeout(() => {
+    const timer = globalThis.setTimeout(() => {
       log.warn(`Saving before closing took longer than ${ms} ms; closing without waiting.`);
       resolve();
     }, ms);
     void settle(flush).then(() => {
-      window.clearTimeout(timer);
+      globalThis.clearTimeout(timer);
       resolve();
     });
   });

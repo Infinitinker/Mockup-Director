@@ -54,7 +54,7 @@ function buildModel(
   const complete = completeParams(model, params);
   const ctx: ModelContext = {
     params: complete,
-    hasArtwork: (id) => !!artwork[id],
+    hasArtwork: (id) => Boolean(artwork[id]),
     getTexture: (id) => slotTexture(model, complete, artwork, id),
   };
   return model.build(ctx);
@@ -74,10 +74,15 @@ async function renderItemImage(stage: StageAPI, settings: RenderSettings, scene:
   return { blob, format: s.format };
 }
 
+/** A file name's extension. */
+const EXTENSION = /\.[a-z0-9]{1,5}$/iu;
+/** The hyphens that end a slug. */
+const TRAILING_HYPHENS = /-+$/u;
+
 /** "My Cover (final).png" → "my-cover-final" (max 60 chars, never empty). */
 function slugOf(name: string): string {
-  const stem = name.replace(/\.[a-z0-9]{1,5}$/iu, '');
-  return slugify(stem).slice(0, 60).replace(/-+$/u, '') || 'mockup';
+  const stem = name.replace(EXTENSION, '');
+  return slugify(stem).slice(0, 60).replace(TRAILING_HYPHENS, '') || 'mockup';
 }
 
 /**
@@ -135,7 +140,7 @@ export function buildBatchItems(s: ProjectState, request: BatchRequest, readProj
         if (!request.views[i + 1]) {
           return;
         }
-        const label = v.label;
+        const { label } = v;
         // Same camera change as the preset-view command (keeps fov, zoom and projection).
         const viewScene: SceneSettings = {
           ...scene,
@@ -146,7 +151,7 @@ export function buildBatchItems(s: ProjectState, request: BatchRequest, readProj
       return items;
     }
     case 'projects': {
-      const ownSettings = request.ownSettings;
+      const { ownSettings } = request;
       return request.files.map((file) => ({
         label: file.name,
         slug: slugOf(file.name),

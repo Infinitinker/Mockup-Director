@@ -49,7 +49,7 @@ describe('selectModel', () => {
     expect(store.state.modelId).toBe(TO.id);
     expect(store.state.artwork[TO.id]?.[SLOT]).toBe(art.asset);
     expect(store.state.params[TO.id]).toEqual({ [PARAM?.id ?? '']: PARAM?.default });
-    expect([...events[0].kinds].sort()).toEqual(['artwork', 'camera', 'model', 'params']);
+    expect(events[0].kinds).toEqual(new Set(['artwork', 'camera', 'model', 'params']));
     expect(notify.info).not.toHaveBeenCalled();
   });
 
@@ -68,7 +68,7 @@ describe('selectModel', () => {
     expect(store.state.artwork[TO.id]).toBeUndefined();
     expect(store.state.artwork[FROM.id]?.[SLOT]).toBe(big);
     expect(store.state.params[TO.id]).toEqual({ [PARAM?.id ?? '']: PARAM?.default });
-    expect([...events[0].kinds].sort()).toEqual(['camera', 'model', 'params']);
+    expect(events[0].kinds).toEqual(new Set(['camera', 'model', 'params']));
     expect(notify.info).toHaveBeenCalledWith(
       `The artwork was not carried over to “${TO.name}”`,
       'It would make the project 410 MB, more than the 400 MB a project can hold. Remove artwork from another model, then add it here.',
@@ -89,7 +89,7 @@ describe('selectModel', () => {
     selectModel(TO.id);
     expect(store.state.artwork[TO.id]).toEqual({ [SLOT]: own.asset });
     expect(store.state.params[TO.id]).toEqual({ unknown: 1 });
-    expect([...events[0].kinds].sort()).toEqual(['camera', 'model']);
+    expect(events[0].kinds).toEqual(new Set(['camera', 'model']));
   });
 
   it('applies the model camera over the scene camera', () => {

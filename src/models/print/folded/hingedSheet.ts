@@ -25,17 +25,17 @@ const ARC_SEGS = 8;
 
 const deg = THREE.MathUtils.degToRad;
 
-type UV = [number, number];
+type Uv = [number, number];
 /** Maps a point of the FLAT sheet (X, Y in mm, see header) to texture UVs. */
-export type UVFn = (X: number, Y: number) => UV;
+export type UVFn = (X: number, Y: number) => Uv;
 
 /** One column of a quad strip: segment a-b with its normal and UVs. */
 interface StripCol {
   a: THREE.Vector3;
   b: THREE.Vector3;
   n: THREE.Vector3;
-  uvA: UV;
-  uvB: UV;
+  uvA: Uv;
+  uvB: Uv;
 }
 
 /** Accumulates quad strips into one indexed BufferGeometry (one per panel + material). */
@@ -182,7 +182,7 @@ export function buildSheet(spec: SheetSpec): Sheet {
     }
     // Crease bend: both paper surfaces swept around the axis (radius = distance to the axis).
     // Its UVs repeat the artwork at the fold line (u const), so the crease shows that color.
-    const dzOut = 0 - zc;
+    const dzOut = -zc;
     const dzIn = -t - zc;
     const at = (dz: number, phi: number, y: number) =>
       new THREE.Vector3(hx + dz * Math.sin(phi), y, zc + dz * Math.cos(phi));

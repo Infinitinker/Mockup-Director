@@ -27,7 +27,9 @@ function commands(): string[] {
 beforeEach(() => {
   shell.save.mockResolvedValue(PATH);
   shell.invoke.mockImplementation(async (command) => (command === 'save_open' ? 3 : undefined));
-  vi.spyOn(console, 'warn').mockImplementation(() => {});
+  vi.spyOn(console, 'warn').mockImplementation(() => {
+    // The tests read the warnings instead of printing them.
+  });
 });
 
 afterEach(() => {
@@ -75,7 +77,9 @@ describe('saveBlob in the desktop app', () => {
   it('reads the next chunk only once the previous one is written', async () => {
     const blob = new Blob([new Uint8Array(2 * SAVE_CHUNK_BYTES)]);
     const slice = vi.spyOn(blob, 'slice');
-    let finishFirstWrite = () => {};
+    let finishFirstWrite = () => {
+      // Replaced by the first write's resolve below.
+    };
     const firstWrite = new Promise<void>((resolve) => {
       finishFirstWrite = resolve;
     });
@@ -87,7 +91,7 @@ describe('saveBlob in the desktop app', () => {
       if (command === 'save_write' && writes++ === 0) {
         await firstWrite;
       }
-      return;
+      return null;
     });
 
     const saved = saveBlob(blob, 'batch.zip', FILTERS);
@@ -124,7 +128,7 @@ describe('saveBlob in the desktop app', () => {
       if (command === 'save_abort') {
         throw { kind: 'invalid-request', path: '' };
       }
-      return;
+      return null;
     });
 
     const saved = saveBlob(new Blob(['x']), 'batch.zip', FILTERS);
@@ -157,7 +161,7 @@ describe('saveBlob in the desktop app', () => {
       if (command === 'save_commit') {
         throw { kind: 'permission-denied', path: PATH };
       }
-      return;
+      return null;
     });
 
     await expect(saveBlob(new Blob(['x']), 'batch.zip', FILTERS)).rejects.toThrow('the system does not allow writing');
@@ -177,7 +181,6 @@ describe('saveBlob in the desktop app', () => {
       if (command === 'save_open') {
         throw { kind: 'not-found', path: PATH };
       }
-      return;
     });
 
     await expect(saveBlob(new Blob(['x']), 'batch.zip', FILTERS)).rejects.toThrow('its folder no longer exists');

@@ -11,19 +11,22 @@ interface ColorOpts {
   disabled?: () => boolean;
 }
 
-const HEX6 = /^#?([0-9a-f]{6})$/iu;
-const HEX3 = /^#?([0-9a-f])([0-9a-f])([0-9a-f])$/iu;
+/** A six-digit hex color, with or without its `#`. */
+const HEX6 = /^#?(?<hex>[0-9a-f]{6})$/iu;
+/** A three-digit hex color, with or without its `#`, and its three digits. */
+const HEX3 = /^#?(?<r>[0-9a-f])(?<g>[0-9a-f])(?<b>[0-9a-f])$/iu;
 
 /** A typed color as lowercase `#rrggbb` (the `#` is optional, `#rgb` is widened), or null if it is not one. */
 export function normalizeHex(v: string): string | null {
   const s = v.trim();
-  const m6 = HEX6.exec(s);
-  if (m6) {
-    return `#${m6[1].toLowerCase()}`;
+  const hex = HEX6.exec(s)?.groups?.hex;
+  if (hex) {
+    return `#${hex.toLowerCase()}`;
   }
-  const m3 = HEX3.exec(s);
-  if (m3) {
-    return `#${m3[1]}${m3[1]}${m3[2]}${m3[2]}${m3[3]}${m3[3]}`.toLowerCase();
+  const short = HEX3.exec(s)?.groups;
+  if (short) {
+    const { r, g, b } = short;
+    return `#${r}${r}${g}${g}${b}${b}`.toLowerCase();
   }
   return null;
 }

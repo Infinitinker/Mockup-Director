@@ -154,7 +154,7 @@ describe('assignArtwork while another one runs', () => {
     await commands.assignArtwork([new File([], 'later.png')], ['back']);
     expect(store.state.artwork.box?.back).toBe(later);
     // The drop still decodes for both slots: the pick does not clear its marks.
-    expect([...loadingSlots.value].sort()).toEqual(['box/back', 'box/front']);
+    expect(loadingSlots.value).toEqual(new Set(['box/back', 'box/front']));
 
     const front = fakeImage('front.png').asset;
     const back = fakeImage('back.png').asset;

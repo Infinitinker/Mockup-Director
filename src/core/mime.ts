@@ -3,16 +3,30 @@
  * a data URL holds (`parseDataUrl`).
  */
 
+/** A data URL's head: `data:`, then its type and parameters up to the comma. */
+const DATA_URL_HEAD = /^data:(?<meta>[^,]*?),/iu;
+/** The `;base64` that ends a data URL's parameters when its data is base64. */
+const BASE64_PARAM = /;base64$/iu;
+/** The image brands of a HEIF file (HEIC and its relatives) in its `ftyp` box. */
+const HEIF_BRAND = /^(?:heic|heix|hevc|heim|heis|mif1|msf1)$/u;
+/** An `<svg` tag. */
+const SVG_TAG = /<svg[\s>]/u;
+/** A control character, which marks a binary file. */
+// biome-ignore lint/suspicious/noControlCharactersInRegex: control characters mark a binary file, not SVG text.
+const CONTROL_CHARACTER = /[\x00-\x08]/u;
+/** The extension of an SVG file, compressed or not. */
+const SVG_EXTENSION = /\.svgz?$/iu;
+
 /** Parse a data: URL into bytes (base64 or percent-encoded). */
 export function parseDataUrl(url: string): { mime: string; bytes: Uint8Array<ArrayBuffer> } | null {
-  const m = /^data:([^,]*?),/iu.exec(url);
-  if (!m) {
+  const m = DATA_URL_HEAD.exec(url);
+  if (!m?.groups) {
     return null;
   }
-  const meta = m[1];
+  const { meta } = m.groups;
   const body = url.slice(m[0].length);
-  const isB64 = /;base64$/iu.test(meta);
-  const mime = (meta.replace(/;base64$/iu, '').split(';')[0] || 'application/octet-stream').toLowerCase();
+  const isB64 = BASE64_PARAM.test(meta);
+  const mime = (meta.replace(BASE64_PARAM, '').split(';')[0] || 'application/octet-stream').toLowerCase();
   try {
     if (isB64) {
       const bin = atob(body.replace(/\s+/gu, ''));
@@ -55,7 +69,7 @@ export function sniffMime(b: Uint8Array, declared: string, name = ''): string {
     if (brand === 'avif' || brand === 'avis') {
       return 'image/avif';
     }
-    if (/^(heic|heix|hevc|heim|heis|mif1|msf1)$/u.test(brand)) {
+    if (HEIF_BRAND.test(brand)) {
       return 'image/heic';
     }
   }
@@ -67,14 +81,13 @@ export function sniffMime(b: Uint8Array, declared: string, name = ''): string {
   }
   // SVG: text starting (after optional BOM / whitespace / XML prolog / comments) with <svg
   const head = new TextDecoder('utf-8', { fatal: false }).decode(b.subarray(0, 2048)).toLowerCase();
-  // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters mark a binary file, not SVG text.
-  if (/<svg[\s>]/u.test(head) && !/[\x00-\x08]/u.test(head)) {
+  if (SVG_TAG.test(head) && !CONTROL_CHARACTER.test(head)) {
     return 'image/svg+xml';
   }
   if (declared) {
     return declared.toLowerCase();
   }
-  if (/\.svgz?$/iu.test(name)) {
+  if (SVG_EXTENSION.test(name)) {
     return 'image/svg+xml';
   }
   return 'application/octet-stream';

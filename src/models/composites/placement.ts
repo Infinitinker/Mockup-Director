@@ -111,7 +111,7 @@ export function discPose(bounds: THREE.Box3, placement: DiscPlacement, overhang:
     // (widened by the gap): the disc just clears the front plane there.
     const x0 = bounds.min.x - GAP_BEHIND;
     const x1 = bounds.max.x + GAP_BEHIND;
-    const dx = cx < x0 ? x0 - cx : cx > x1 ? cx - x1 : 0;
+    const dx = Math.max(x0 - cx, cx - x1, 0);
     const reach = dx < DISC_R ? Math.sqrt(DISC_R * DISC_R - dx * dx) : 0;
     position.set(cx, 0, bounds.max.z + GAP_BEHIND + reach);
   } else if (placement === 'front') {

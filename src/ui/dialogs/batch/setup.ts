@@ -276,8 +276,7 @@ export function createSetup(d: SetupHost): { refresh: () => void } {
       },
     });
     modeCtl.el.classList.add('batch-mode');
-    const body =
-      choice.mode === 'artwork' ? artworkModeParts() : choice.mode === 'views' ? viewsModeParts() : projectsModeParts();
+    const body = { artwork: artworkModeParts, views: viewsModeParts, projects: projectsModeParts }[choice.mode]();
     content.replaceChildren(
       modeCtl.el,
       h('p', { class: 'dialog-message', text: MODE_HINT[choice.mode] }),

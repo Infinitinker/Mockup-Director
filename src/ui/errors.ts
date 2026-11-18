@@ -5,6 +5,9 @@
 import { UserError } from '../core/errors.ts';
 import { log } from '../platform/log.ts';
 
+/** The periods that end a message. */
+const TRAILING_PERIODS = /\.+$/u;
+
 /**
  * What the interface says about an error: a UserError's own message; for anything else (a bug, a
  * failure of the web engine, a value that is not an Error) a general message with the raw text as
@@ -26,7 +29,7 @@ export function errorMessage(e: unknown): string {
       raw = String(e);
     }
   }
-  const detail = raw.trim().replace(/\.+$/u, '');
+  const detail = raw.trim().replace(TRAILING_PERIODS, '');
   return `Something unexpected went wrong${detail ? `: ${detail}` : ''}. If it keeps happening, report it at github.com/Infinitinker/Mockup-Director/issues.`;
 }
 

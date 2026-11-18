@@ -13,5 +13,15 @@ const platform =
 /** True on macOS (and Apple's mobile systems), where shortcuts use ⌘ instead of Ctrl. */
 export const isMac: boolean = /Mac|iPhone|iPad|iPod/iu.test(platform);
 
+/** Windows's platform strings. */
+const WINDOWS = /Win/iu;
+
 /** The system the app runs on, from the same platform string: one that is neither Windows nor Apple's is Linux. */
-export const system: System = /Win/iu.test(platform) ? 'windows' : isMac ? 'macos' : 'linux';
+export const system: System = systemOf();
+
+function systemOf(): System {
+  if (WINDOWS.test(platform)) {
+    return 'windows';
+  }
+  return isMac ? 'macos' : 'linux';
+}

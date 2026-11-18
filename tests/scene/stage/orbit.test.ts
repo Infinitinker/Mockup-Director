@@ -162,8 +162,9 @@ class FakeCanvas extends EventTarget {
   releasePointerCapture(id: number): void {
     this.captured.delete(id);
   }
+  readonly rect = { left: 0, top: 0, width: 800, height: 600 };
   getBoundingClientRect() {
-    return { left: 0, top: 0, width: 800, height: 600 };
+    return this.rect;
   }
 }
 

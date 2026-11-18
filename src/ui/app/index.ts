@@ -118,9 +118,9 @@ export function startApp(root: HTMLElement): void {
   installShortcuts(ctx);
 
   // Dropping files outside the drop zones must not navigate the web view away.
-  window.addEventListener('dragover', (e) => e.preventDefault());
-  window.addEventListener('drop', (e) => e.preventDefault());
-  window.addEventListener('unhandledrejection', (e) => {
+  globalThis.addEventListener('dragover', (e) => e.preventDefault());
+  globalThis.addEventListener('drop', (e) => e.preventDefault());
+  globalThis.addEventListener('unhandledrejection', (e) => {
     notify.error('A command could not be finished', errorMessage(e.reason));
   });
 

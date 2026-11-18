@@ -162,10 +162,10 @@ describe('tabIdOf', () => {
 });
 
 describe('readSession', () => {
-  const index = (activeId: string, ...ids: string[]) => ({
+  const index = (activeId: string, ...tabIds: string[]) => ({
     version: SESSION_VERSION,
     activeId,
-    tabs: ids.map((id) => entry(id, id.toUpperCase())),
+    tabs: tabIds.map((id) => entry(id, id.toUpperCase())),
   });
   const storedAt = (savedAt: number) => ({ savedAt, file });
   /** Reads a session that must not be null. */

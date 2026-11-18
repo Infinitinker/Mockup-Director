@@ -76,8 +76,8 @@ export function readGif(bytes: Uint8Array): GifFile {
     o += 2;
     return v;
   };
-  const table = (packed: number) => {
-    const length = 3 << ((packed & 7) + 1);
+  const table = (fields: number) => {
+    const length = 3 << ((fields & 7) + 1);
     need(length);
     const t = bytes.slice(o, o + length);
     o += length;

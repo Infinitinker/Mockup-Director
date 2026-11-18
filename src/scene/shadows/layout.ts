@@ -40,7 +40,7 @@ export interface ShadowLayout {
   contact: LayerLayout;
   key: LayerLayout;
   /** Stable string – when it changes the textures must be re-rendered. */
-  key_: string;
+  textureKey: string;
 }
 
 interface ShadowInput {
@@ -130,8 +130,8 @@ export function computeShadowLayout(input: ShadowInput): ShadowLayout {
       ? union(grow(foot, contact.sigma * 3.5), grow(proj, key.sigma * 3.5))
       : grow(foot, contact.sigma * 3.5);
 
-  const r = (v: number) => v.toFixed(3);
-  const key_ = [
+  const fixed = (v: number) => v.toFixed(3);
+  const textureKey = [
     plane.minX,
     plane.maxX,
     plane.minZ,
@@ -144,7 +144,7 @@ export function computeShadowLayout(input: ShadowInput): ShadowLayout {
     key.fade,
     keyWeight,
   ]
-    .map(r)
+    .map(fixed)
     .join('|');
-  return { plane, visible, contactVisible, contact, key, key_ };
+  return { plane, visible, contactVisible, contact, key, textureKey };
 }

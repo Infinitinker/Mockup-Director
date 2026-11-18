@@ -63,7 +63,10 @@ export function formatSection(
       label: 'Quality',
       options: (['low', 'medium', 'high'] as const).map((q) => ({ value: q, label: QUALITY_LABEL[q] })),
       get: () => an().quality,
-      set: (v) => updA((a) => (a.quality = v)),
+      set: (v) =>
+        updA((a) => {
+          a.quality = v;
+        }),
     }),
   );
   const dither = add(
@@ -75,7 +78,10 @@ export function formatSection(
         { value: 'none', label: 'None' },
       ],
       get: () => an().dither,
-      set: (v) => updA((a) => (a.dither = v === 'ordered' || v === 'none' ? v : 'floyd')),
+      set: (v) =>
+        updA((a) => {
+          a.dither = v === 'ordered' || v === 'none' ? v : 'floyd';
+        }),
     }),
   );
   const palette = add(
@@ -86,7 +92,10 @@ export function formatSection(
         { value: 'frame', label: 'Per frame' },
       ],
       get: () => an().palette,
-      set: (v) => updA((a) => (a.palette = v)),
+      set: (v) =>
+        updA((a) => {
+          a.palette = v;
+        }),
     }),
   );
   const paletteNote = h('p', {
@@ -101,7 +110,10 @@ export function formatSection(
         { value: 'scene', label: 'As preview' },
       ],
       get: () => an().background,
-      set: (v) => updA((a) => (a.background = v)),
+      set: (v) =>
+        updA((a) => {
+          a.background = v;
+        }),
     }),
   );
   const gifAlphaNote = h('p', {

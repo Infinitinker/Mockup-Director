@@ -117,7 +117,7 @@ describe('buildBatchItems', () => {
     for (const [i, item] of items.entries()) {
       const { r, scenes } = batchStage();
       await expect(item.render(r)).rejects.toBe(RENDER_STOPPED);
-      const camera = scenes[0].camera;
+      const { camera } = scenes[0];
       if (i === 0) {
         expect(camera).toEqual(before.camera);
       } else {

@@ -4,6 +4,7 @@
  * layers, and inside ui/ through its parts, and the styles' entry imports each style file once.
  */
 import { describe, expect, it } from 'vitest';
+import { byText } from './byText.ts';
 
 /** The parts of Node's file system API the scan uses; the project has no type definitions for Node. */
 interface NodeFs {
@@ -33,7 +34,7 @@ const FILES = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--
 /** Scanned source files by path, with forward slashes. */
 const SOURCES = new Map(FILES.map((path) => [path, readFileSync(new URL(path, ROOT), 'utf8')]));
 
-const COMMENT_LINE = /^\s*(?:\/\/[/!]?|\/\*+|\*(?!\/))(.*?)(?:\*\/)?\s*$/u;
+const COMMENT_LINE = /^\s*(?:\/\/[/!]?|\/\*+|\*(?!\/))(?<text>.*?)(?:\*\/)?\s*$/u;
 const SEPARATOR_RUN = /^[-=\u2500-\u257F]{3,}|[-=\u2500-\u257F]{3,}$/u;
 
 /**
@@ -42,8 +43,8 @@ const SEPARATOR_RUN = /^[-=\u2500-\u257F]{3,}|[-=\u2500-\u257F]{3,}$/u;
  */
 function bannerLines(text: string): number[] {
   return text.split(/\r?\n/u).flatMap((line, i) => {
-    const comment = COMMENT_LINE.exec(line);
-    return comment && SEPARATOR_RUN.test(comment[1].trim()) ? [i + 1] : [];
+    const comment = COMMENT_LINE.exec(line)?.groups?.text;
+    return comment !== undefined && SEPARATOR_RUN.test(comment.trim()) ? [i + 1] : [];
   });
 }
 
@@ -82,7 +83,7 @@ const LAYERS: Record<string, number> = {
 const PLATFORM_USERS = ['ui', 'main.ts'];
 const LOG_MODULE = 'src/platform/log';
 
-const RELATIVE_IMPORT = /\b(?:from|import)\s*\(?\s*['"](\.{1,2}\/[^'"]+)['"]/gu;
+const RELATIVE_IMPORT = /\b(?:from|import)\s*\(?\s*['"](?<spec>\.{1,2}\/[^'"]+)['"]/gu;
 
 /** The path relative to the repository root, without a `.ts` extension, that a relative import in `from` names. */
 function resolveImport(from: string, specifier: string): string {
@@ -131,8 +132,9 @@ function breaksLayers(from: string, to: string): boolean {
 /** The imports in a module that run against the layer order, as `path imports specifier`. */
 function layerBreaches(path: string, text: string): string[] {
   return [...text.matchAll(RELATIVE_IMPORT)]
-    .filter((match) => breaksLayers(path, resolveImport(path, match[1])))
-    .map((match) => `${path} imports ${match[1]}`);
+    .map((match) => match.groups?.spec ?? '')
+    .filter((spec) => breaksLayers(path, resolveImport(path, spec)))
+    .map((spec) => `${path} imports ${spec}`);
 }
 
 describe('the scan', () => {
@@ -289,9 +291,11 @@ describe('the import order', () => {
 describe('the styles', () => {
   const STYLES = 'src/styles/';
   const ENTRY = `${STYLES}index.css`;
-  const CSS_IMPORT = /@import\s+(?:url\(\s*)?["']([^"']+)["']/gu;
+  const CSS_IMPORT = /@import\s+(?:url\(\s*)?["'](?<spec>[^"']+)["']/gu;
   const css = [...SOURCES].filter(([path]) => path.startsWith('src/') && path.endsWith('.css'));
-  const imports = css.flatMap(([path, text]) => [...text.matchAll(CSS_IMPORT)].map((match) => [path, match[1]]));
+  const imports = css.flatMap(([path, text]) =>
+    [...text.matchAll(CSS_IMPORT)].map((match) => [path, match.groups?.spec ?? '']),
+  );
 
   it('sit in src/styles/', () => {
     expect(css.map(([path]) => path).filter((path) => !path.startsWith(STYLES))).toEqual([]);
@@ -305,13 +309,15 @@ describe('the styles', () => {
   it('import every style file from index.css exactly once, and nothing else', () => {
     const imported = imports.map(([, spec]) => `${STYLES}${spec.replace(/^\.\//u, '')}`);
     const files = css.map(([path]) => path).filter((path) => path.startsWith(STYLES) && path !== ENTRY);
-    expect(imported.sort()).toEqual(files.sort());
+    expect(imported.sort(byText)).toEqual(files.sort(byText));
   });
 
   it('are imported only by main.ts, through index.css', () => {
     const cssImports = [...SOURCES]
       .filter(([path]) => path.endsWith('.ts'))
-      .flatMap(([path, text]) => [...text.matchAll(RELATIVE_IMPORT)].map((match) => `${path} imports ${match[1]}`))
+      .flatMap(([path, text]) =>
+        [...text.matchAll(RELATIVE_IMPORT)].map((match) => `${path} imports ${match.groups?.spec}`),
+      )
       .filter((line) => line.endsWith('.css'));
     expect(cssImports).toEqual(['src/main.ts imports ./styles/index.css']);
   });

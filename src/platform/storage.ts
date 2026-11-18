@@ -21,7 +21,7 @@ function logOnce(action: 'read' | 'write' | 'remove', key: string, e: unknown): 
 export const safeStorage: KeyValueStorage = {
   get(key) {
     try {
-      return window.localStorage.getItem(key);
+      return globalThis.localStorage.getItem(key);
     } catch (e) {
       logOnce('read', key, e);
       return null;
@@ -29,7 +29,7 @@ export const safeStorage: KeyValueStorage = {
   },
   set(key, value) {
     try {
-      window.localStorage.setItem(key, value);
+      globalThis.localStorage.setItem(key, value);
       return true;
     } catch (e) {
       logOnce('write', key, e);
@@ -38,7 +38,7 @@ export const safeStorage: KeyValueStorage = {
   },
   remove(key) {
     try {
-      window.localStorage.removeItem(key);
+      globalThis.localStorage.removeItem(key);
       return true;
     } catch (e) {
       logOnce('remove', key, e);

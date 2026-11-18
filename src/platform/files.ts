@@ -91,9 +91,14 @@ export async function writeBlob(blob: Blob, path: string): Promise<string> {
   return name;
 }
 
+/** The separator of a Windows or POSIX path. */
+const PATH_SEPARATOR = /[\\/]/u;
+/** What an extension may start with in a filter: `*.` or `.`. */
+const EXTENSION_PREFIX = /^\*?\./u;
+
 /** The last part of a path: the file name. */
 function fileNameOf(path: string): string {
-  return path.split(/[\\/]/u).pop() ?? path;
+  return path.split(PATH_SEPARATOR).pop() ?? path;
 }
 
 /** Let the user pick file(s). `accept` like "image/*" or ".mdproj". */
@@ -109,13 +114,13 @@ export function pickFiles(accept: string, { multiple = false }: { multiple?: boo
     input.setAttribute('aria-hidden', 'true');
 
     let settled = false;
-    let focusTimer = 0;
+    let focusTimer: ReturnType<typeof setTimeout> | undefined;
     const finish = (files: File[]) => {
       if (settled) {
         return;
       }
       settled = true;
-      window.clearTimeout(focusTimer);
+      globalThis.clearTimeout(focusTimer);
       window.removeEventListener('focus', onFocus);
       input.remove();
       resolve(files);
@@ -128,13 +133,13 @@ export function pickFiles(accept: string, { multiple = false }: { multiple?: boo
     // Fallback for older engines: the window regains focus when the panel closes. 'change'
     // may arrive slightly after 'focus', so give it a grace period before treating it as cancel.
     const onFocus = () => {
-      window.clearTimeout(focusTimer);
-      focusTimer = window.setTimeout(() => finish(current()), 1500);
+      globalThis.clearTimeout(focusTimer);
+      focusTimer = globalThis.setTimeout(() => finish(current()), 1500);
     };
 
     document.body.appendChild(input);
     // Register the focus fallback only after the panel had a chance to take focus.
-    window.setTimeout(() => {
+    globalThis.setTimeout(() => {
       if (!settled) {
         window.addEventListener('focus', onFocus);
       }
@@ -247,7 +252,7 @@ function ensureExtension(path: string, filters: FileFilter[], suggestedName: str
   if (exts.length === 0 || exts.includes('*')) {
     return path;
   }
-  const base = path.split(/[\\/]/u).pop() ?? path;
+  const base = path.split(PATH_SEPARATOR).pop() ?? path;
   const dot = base.lastIndexOf('.');
   const ext = dot > 0 ? base.slice(dot + 1).toLowerCase() : '';
   if (ext && exts.includes(ext)) {
@@ -260,7 +265,7 @@ function ensureExtension(path: string, filters: FileFilter[], suggestedName: str
 }
 
 function stripDot(e: string): string {
-  return e.replace(/^\*?\./u, '');
+  return e.replace(EXTENSION_PREFIX, '');
 }
 
 interface SavePickerWindow {
@@ -293,7 +298,7 @@ async function saveInBrowser(
   filters: FileFilter[],
   opts: SaveOptions,
 ): Promise<string | null> {
-  const w = window as unknown as SavePickerWindow;
+  const w = globalThis as unknown as SavePickerWindow;
   if (typeof w.showSaveFilePicker !== 'function' && opts.confirmed) {
     throw new UserError(UNCONFIRMED_SAVE);
   }
@@ -339,5 +344,5 @@ function downloadBlob(blob: Blob, name: string): void {
   a.click();
   a.remove();
   // Revoke later: revoking synchronously can abort the download in Safari.
-  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  globalThis.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }

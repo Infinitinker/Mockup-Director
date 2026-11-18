@@ -125,7 +125,7 @@ export function slabGeometry(
 
   const addCap = (k: number) => {
     const ring = rings[k];
-    const z = profile[k].z;
+    const { z } = profile[k];
     const up = Math.sin(profile[k].a) >= 0 ? 1 : -1;
     const base = pos.length / 3;
     for (const q of ring) {

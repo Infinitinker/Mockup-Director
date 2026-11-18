@@ -52,7 +52,7 @@ export class LzwEncoder {
     write(clear);
     const n = indices.length;
     if (n > 0) {
-      const table = this.table;
+      const { table } = this;
       let prefix = indices[0];
       for (let i = 1; i < n; i++) {
         const k = indices[i];

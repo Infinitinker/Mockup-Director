@@ -13,7 +13,9 @@ import { sceneOf, updateScene } from './settings.ts';
 /** The section; its controls are registered through `add`. */
 export function backgroundSection(ctx: AppContext, add: AddControl): HTMLElement {
   const bg = <K extends keyof BackgroundSettings>(k: K, v: BackgroundSettings[K]) =>
-    updateScene(ctx, (s) => (s.background = { ...s.background, [k]: v }));
+    updateScene(ctx, (s) => {
+      s.background = { ...s.background, [k]: v };
+    });
   return section('scene.background', 'Preview background', [
     add(
       segmentedControl<BackgroundSettings['mode']>({

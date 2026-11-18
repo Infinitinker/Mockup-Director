@@ -65,8 +65,8 @@ describe('sideWall', () => {
     const geo = sideWall({ halfW: 50, halfH: 30, r: 6, t: 2, e: 1 }, { midSegments: 4 });
     geo.computeBoundingBox();
     const b = geo.boundingBox as THREE.Box3;
-    expect(b.min.toArray().map((v) => +v.toFixed(5))).toEqual([-50, -30, -2]);
-    expect(b.max.toArray().map((v) => +v.toFixed(5))).toEqual([50, 30, 0]);
+    expect(b.min.toArray().map((v) => Number(v.toFixed(5)))).toEqual([-50, -30, -2]);
+    expect(b.max.toArray().map((v) => Number(v.toFixed(5)))).toEqual([50, 30, 0]);
   });
 
   it('makes a straight wall when the edges are not rounded', () => {

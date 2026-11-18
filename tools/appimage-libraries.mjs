@@ -29,6 +29,8 @@ import { fileURLToPath } from 'node:url';
 import process from 'node:process';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
+/** A web address, as the runtime names its source. */
+const ADDRESS = /https:\/\/\S+/u;
 
 /**
  * Files of the AppImage that come from no Ubuntu package, by the start of their path inside it:
@@ -162,7 +164,7 @@ export function launchpadUrl(source, version) {
  * @returns {string}
  */
 export function fenceFor(text) {
-  const longest = Math.max(0, ...(text.match(/`+/gu) ?? []).map((run) => run.length));
+  const longest = Math.max(0, ...(text.match(/`+/gu) ?? []).map((backticks) => backticks.length));
   return '`'.repeat(Math.max(3, longest + 1));
 }
 
@@ -206,7 +208,7 @@ export function renderList({ version, runtime, packages }) {
       `${p.name} ${p.version}, from the source package ${p.source} ${p.sourceVersion}. Its files in the AppImage: ${[
         ...p.files,
       ]
-        .sort()
+        .sort((a, b) => Number(a > b) - Number(a < b))
         .map((f) => `\`${f}\``)
         .join(', ')}.`,
       '',
@@ -276,7 +278,7 @@ function main(appImage, out) {
 
   // The runtime names its version as the address of its source: "...: https://github.com/AppImage/type2-runtime/commit/<id>".
   const said = run(path, ['--appimage-version']);
-  const runtime = `${said.stdout}${said.stderr}`.match(/https:\/\/\S+/u)?.[0];
+  const runtime = ADDRESS.exec(`${said.stdout}${said.stderr}`)?.[0];
   if (!runtime) {
     fail([`${appImage} --appimage-version did not name the runtime's source: ${said.stderr.trim()}`]);
   }
@@ -317,8 +319,8 @@ function main(appImage, out) {
         errors.push(`The package ${info.name} has no copyright file, ${copyright}.`);
         continue;
       }
-      const files = [...(packages.get(info.name)?.files ?? []), ...(byPackage.get(name) ?? [])];
-      packages.set(info.name, { ...info, files, copyright: readFileSync(copyright, 'utf8') });
+      const packageFiles = [...(packages.get(info.name)?.files ?? []), ...(byPackage.get(name) ?? [])];
+      packages.set(info.name, { ...info, files: packageFiles, copyright: readFileSync(copyright, 'utf8') });
     }
     if (errors.length > 0) {
       fail(errors);

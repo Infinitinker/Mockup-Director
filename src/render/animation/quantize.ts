@@ -170,7 +170,12 @@ export function buildPalette(hist: ColorHistogram, maxColors: number): Uint8Arra
     const vr = WR * (rr - (r * r) / w);
     const vg = WG * (gg - (g * g) / w);
     const vb = WB * (bb - (b * b) / w);
-    const axis = vr >= vg && vr >= vb ? pr : vg >= vb ? pg : pb;
+    let axis = pb;
+    if (vr >= vg && vr >= vb) {
+      axis = pr;
+    } else if (vg >= vb) {
+      axis = pg;
+    }
     order.subarray(box.start, box.end).sort((a, c) => axis[a] - axis[c]);
 
     // Split position minimizing SSE(left) + SSE(right) (prefix sums over the sorted points).
@@ -181,7 +186,11 @@ export function buildPalette(hist: ColorHistogram, maxColors: number): Uint8Arra
       prefB = new Float64Array(len + 1);
       prefQ = new Float64Array(len + 1);
     }
-    prefW[0] = prefR[0] = prefG[0] = prefB[0] = prefQ[0] = 0;
+    prefW[0] = 0;
+    prefR[0] = 0;
+    prefG[0] = 0;
+    prefB[0] = 0;
+    prefQ[0] = 0;
     for (let i = 0; i < len; i++) {
       const k = order[box.start + i];
       const c = pw[k];
@@ -365,7 +374,7 @@ const BAYER8 = new Uint8Array([
   53, 21,
 ]);
 
-const clampByte = (v: number) => (v < 0 ? 0 : v > 255 ? 255 : Math.round(v));
+const clampByte = (v: number) => Math.round(Math.min(255, Math.max(0, v)));
 
 /** Map an RGB frame to palette indices. */
 export function mapFrame(o: MapFrameOptions): void {

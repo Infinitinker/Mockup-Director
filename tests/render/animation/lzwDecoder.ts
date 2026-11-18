@@ -71,13 +71,13 @@ export function decodeLzw(minCodeSize: number, data: Uint8Array): LzwDecoded {
 
   let bitPos = 0;
   let largestCodeSize = 0;
-  const read = (size: number): number => {
-    if (bitPos + size > data.length * 8) {
+  const read = (bits: number): number => {
+    if (bitPos + bits > data.length * 8) {
       throw new Error('LZW data ends before the end code');
     }
-    largestCodeSize = Math.max(largestCodeSize, size);
+    largestCodeSize = Math.max(largestCodeSize, bits);
     let value = 0;
-    for (let k = 0; k < size; k++, bitPos++) {
+    for (let k = 0; k < bits; k++, bitPos++) {
       value |= ((data[bitPos >> 3] >> (bitPos & 7)) & 1) << k;
     }
     return value;

@@ -171,9 +171,9 @@ export function createModelPanel(ctx: AppContext): { el: HTMLElement } {
     if (e.kinds.has('model')) {
       refresh();
     } else if (e.kinds.has('params')) {
-      controls.forEach((c) => {
+      for (const c of controls) {
         c.sync();
-      });
+      }
     }
   });
   refresh();

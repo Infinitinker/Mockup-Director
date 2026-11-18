@@ -5,11 +5,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import license from '../LICENSE?raw';
-import pkg from '../package.json';
+import pkg from '../package.json' with { type: 'json' };
 import cargo from '../src-tauri/Cargo.toml?raw';
-import tauri from '../src-tauri/tauri.conf.json';
-import dev from '../src-tauri/tauri.dev.conf.json';
-import e2e from '../src-tauri/tauri.e2e.conf.json';
+import tauri from '../src-tauri/tauri.conf.json' with { type: 'json' };
+import dev from '../src-tauri/tauri.dev.conf.json' with { type: 'json' };
+import e2e from '../src-tauri/tauri.e2e.conf.json' with { type: 'json' };
 import { E2E_DATA_FOLDER } from './e2e/folders.ts';
 
 describe('tauri.conf.json', () => {

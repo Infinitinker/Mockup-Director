@@ -130,7 +130,10 @@ function baseTemplate(params: ParamValues): PrintTemplate {
 /** Lazily created solid material, shared by every face that uses it within one build. */
 function solid(finish: Finish, color: string): () => THREE.Material {
   let m: THREE.Material | null = null;
-  return () => (m ??= surfaceMaterial(finish, { color }));
+  return () => {
+    m ??= surfaceMaterial(finish, { color });
+    return m;
+  };
 }
 
 function buildSlimBox(ctx: ModelContext): THREE.Object3D {

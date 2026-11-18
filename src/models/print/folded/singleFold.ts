@@ -210,7 +210,7 @@ export function cardModel(
   def: Pick<ModelDefinition, 'id' | 'name' | 'description' | 'icon' | 'defaultCamera'>,
 ): ModelDefinition {
   const slots = cardSlots(v);
-  const aspect = slots[0].aspect;
+  const { aspect } = slots[0];
   return {
     ...def,
     category: 'print',

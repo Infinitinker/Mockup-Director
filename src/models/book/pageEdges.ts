@@ -44,14 +44,17 @@ function pageEdgeTexture(): THREE.Texture | null {
       for (let x = 0; x < w; x++) {
         const v = Math.round(255 * clamp(base * (0.985 + rnd() * 0.015), 0, 1));
         const k = ((y + r) * w + x) * 4;
-        img.data[k] = img.data[k + 1] = img.data[k + 2] = v;
+        img.data[k] = v;
+        img.data[k + 1] = v;
+        img.data[k + 2] = v;
         img.data[k + 3] = 255;
       }
     }
   }
   g.putImageData(img, 0, 0);
   const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   pageEdgeTex = tex;

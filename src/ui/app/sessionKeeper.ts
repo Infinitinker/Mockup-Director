@@ -77,7 +77,7 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
    * writes a new index.
    */
   let sessionReadable = false;
-  let autosaveTimer = 0;
+  let autosaveTimer: ReturnType<typeof setTimeout> | undefined;
   let autosaveDirty = false;
   let autosaveFailureShown = false;
   /** The message of the failure last logged while autosave keeps failing; null while it works. */
@@ -128,7 +128,7 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
       return;
     }
     clearTimeout(autosaveTimer);
-    autosaveTimer = window.setTimeout(() => void autosaveNow(), AUTOSAVE_MS);
+    autosaveTimer = globalThis.setTimeout(() => void autosaveNow(), AUTOSAVE_MS);
   };
   // Tabs opened, closed, renamed or switched change the session too.
   tabs.subscribe(scheduleAutosave);
@@ -237,7 +237,7 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
         reopened.map((r) => r.id),
         loaded.kept,
       );
-      kept = loaded.kept;
+      ({ kept } = loaded);
       // Nothing else may change: mark the session for the save that runs right after the reopening, so the
       // index is rewritten without the dropped entries and with every record it should list.
       if (repair) {

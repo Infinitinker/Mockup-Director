@@ -25,13 +25,13 @@ const G_ART = 'Artwork';
 export const BLEED_MM = 3;
 
 export function widthParam(def: number, min = 10, max = 600): NumberParamDef {
-  return mmParam('width', 'Width', { default: def, min: min, max: max, step: 1, group: G_DIM });
+  return mmParam('width', 'Width', { default: def, min, max, step: 1, group: G_DIM });
 }
 export function heightParam(def: number, min = 10, max = 600, label = 'Height'): NumberParamDef {
-  return mmParam('height', label, { default: def, min: min, max: max, step: 1, group: G_DIM });
+  return mmParam('height', label, { default: def, min, max, step: 1, group: G_DIM });
 }
 export function depthParam(def: number, min = 10, max = 600, label = 'Depth'): NumberParamDef {
-  return mmParam('depth', label, { default: def, min: min, max: max, step: 1, group: G_DIM });
+  return mmParam('depth', label, { default: def, min, max, step: 1, group: G_DIM });
 }
 
 export const bevelParam: NumberParamDef = {
@@ -55,6 +55,13 @@ export function edgeRadius(params: ParamValues, ...dims: number[]): number {
 }
 
 export type Finish = 'matte' | 'satin' | 'glossy';
+
+/** The carton surface of each finish. */
+const SURFACE_LOOKS: Record<Finish, { roughness: number; clearcoat: number; clearcoatRoughness: number }> = {
+  matte: { roughness: 0.82, clearcoat: 0, clearcoatRoughness: 0.5 },
+  satin: { roughness: 0.58, clearcoat: 0.35, clearcoatRoughness: 0.28 },
+  glossy: { roughness: 0.45, clearcoat: 1, clearcoatRoughness: 0.05 },
+};
 export const finishParam: SelectParamDef = {
   id: 'finish',
   label: 'Finish',
@@ -112,12 +119,7 @@ export function surfaceMaterial(
   finish: Finish,
   src: { map: THREE.Texture } | { color: string },
 ): THREE.MeshPhysicalMaterial {
-  const look =
-    finish === 'matte'
-      ? { roughness: 0.82, clearcoat: 0, clearcoatRoughness: 0.5 }
-      : finish === 'glossy'
-        ? { roughness: 0.45, clearcoat: 1, clearcoatRoughness: 0.05 }
-        : { roughness: 0.58, clearcoat: 0.35, clearcoatRoughness: 0.28 };
+  const look = SURFACE_LOOKS[finish];
   const mat = new THREE.MeshPhysicalMaterial({ ...look, metalness: 0 });
   if ('map' in src) {
     mat.map = src.map;

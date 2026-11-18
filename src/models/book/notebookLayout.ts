@@ -70,7 +70,8 @@ export function noteGeom(p: ParamValues): NoteGeom {
     const small = 2 * R <= 12;
     pitch = small ? INCH / 5 : INCH / 4;
     rw = small ? 0.55 : 0.65;
-    holeAlong = holeAcross = small ? 3.6 : 4.2;
+    holeAlong = small ? 3.6 : 4.2;
+    holeAcross = holeAlong;
   }
   const edgeLen = binding === 'left' ? H : W;
   const margin = Math.max(5, pitch * 0.6);

@@ -136,10 +136,10 @@ function rrOutline(
       out.push([ax + ((bx - ax) * i) / n, ay + ((by - ay) * i) / n]);
     }
   };
-  const arc = (cx: number, cy: number, a0: number) => {
+  const arc = (centerX: number, centerY: number, a0: number) => {
     for (let i = 0; i < arcSegs; i++) {
       const t = a0 + ((Math.PI / 2) * i) / arcSegs;
-      out.push([cx + rr * Math.cos(t), cy + rr * Math.sin(t)]);
+      out.push([centerX + rr * Math.cos(t), centerY + rr * Math.sin(t)]);
     }
   };
   line(x0 + rr, y0, x1 - rr, y0, nLong);
