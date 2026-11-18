@@ -54,6 +54,8 @@ npm run app:dev
 
 This is `tauri dev` with `src-tauri/tauri.dev.conf.json` merged in, which gives the app run from source its own identifier, `io.github.infinitinker.mockupdirector.dev`, and its own data folder, `Mockup Director Dev`. Each instance runs once at a time, and the lock that ensures this is named after the identifier, so without it an installed Mockup Director that is already running would take over: the build from source would hand its files to the installed app and quit. The separate data folder keeps its log apart from that of an installed app, and on Windows and Linux its open tabs and looks too (on macOS the web engine keeps the data of a binary run outside an app bundle under the process name, apart from the installed app's). Plain `npm run tauri dev` uses the installed app's identifier and data folder.
 
+The app takes no command-line options: its arguments are the project files to open, and it keeps only `.mdproj` paths (`project_paths` in `src-tauri/src/opened.rs`), so anything else, `--help` included, is ignored. On Windows and Linux a second launch hands its arguments to the running app the same way.
+
 Diagnostics go through `log` in `src/platform/log.ts` (`log::info`, `warn` and `error` in `src-tauri/src/log.rs`), never `console.*` or `eprintln!`; Biome's `noConsole` rule enforces it everywhere but in `tools/`, whose scripts print to the console. In the browser they show in the console. The desktop app run from source writes them to the log file in the logs folder of `Mockup Director Dev`, and also to the terminal (every entry, the page's too) and the devtools console (the page's). Where the logs folder is: [Log](architecture.md#log).
 
 ## Checks
