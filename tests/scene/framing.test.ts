@@ -132,10 +132,10 @@ describe('fitCamera, perspective', () => {
 
       const ty = Math.tan((cam.fov * Math.PI) / 360) / slack;
       const tx = ty * aspect;
-      let left = Infinity;
-      let right = Infinity;
-      let bottom = Infinity;
-      let top = Infinity;
+      let left = Number.POSITIVE_INFINITY;
+      let right = Number.POSITIVE_INFINITY;
+      let bottom = Number.POSITIVE_INFINITY;
+      let top = Number.POSITIVE_INFINITY;
       for (const p of inCameraFrame(points, fit)) {
         left = Math.min(left, tx * p.depth + p.x);
         right = Math.min(right, tx * p.depth - p.x);

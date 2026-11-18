@@ -277,7 +277,7 @@ async function rasterizeSvg(blob: Blob): Promise<HTMLCanvasElement> {
  * The longest side of a temporary canvas while downscaling. The engines cannot draw into a canvas with a side over
  * 32,767 px and drop such drawing without an error, so the first step goes down to this at most.
  */
-const MAX_STEP_SIDE = 16384;
+const MAX_STEP_SIDE = 16_384;
 
 /**
  * The sizes of the canvases that downscale an image of `width` × `height` px to at most MAX_TEXTURE_SIZE on its

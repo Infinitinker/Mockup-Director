@@ -60,7 +60,7 @@ describe('drawRectTemplate', () => {
     const drawn = draw({ ...COVER, regions });
     expect(drawn.filter((call) => call.startsWith('rotate('))).toEqual([`rotate(${-Math.PI / 2})`]);
     const turned = drawn.indexOf(`rotate(${-Math.PI / 2})`);
-    expect(drawn.slice(turned).find((call) => call.startsWith('fillText('))).toMatch(/^fillText\(Spine with /);
+    expect(drawn.slice(turned).find((call) => call.startsWith('fillText('))).toMatch(/^fillText\(Spine with /u);
     expect(draw(COVER).some((call) => call.startsWith('rotate('))).toBe(false);
   });
 

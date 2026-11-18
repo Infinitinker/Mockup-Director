@@ -69,15 +69,15 @@ export class GifAnimationEncoder {
   private headerWritten = false;
 
   constructor(options: GifEncoderOptions) {
-    this.w = Math.max(1, Math.min(65535, Math.round(options.width)));
-    this.h = Math.max(1, Math.min(65535, Math.round(options.height)));
+    this.w = Math.max(1, Math.min(65_535, Math.round(options.width)));
+    this.h = Math.max(1, Math.min(65_535, Math.round(options.height)));
     this.o = {
       transparent: options.transparent,
       alphaThreshold: Math.max(1, Math.min(255, Math.round(options.alphaThreshold ?? 128))),
       matte: options.matte ?? [255, 255, 255],
       dither: options.dither,
       palette: options.palette,
-      loopCount: Math.max(0, Math.min(65535, Math.round(options.loopCount ?? 0))),
+      loopCount: Math.max(0, Math.min(65_535, Math.round(options.loopCount ?? 0))),
     };
     const n = this.w * this.h;
     this.rgb = new Uint8Array(n * 3);
@@ -117,7 +117,7 @@ export class GifAnimationEncoder {
       this.writeHeader();
     }
     this.prepare(rgba);
-    const delay = Math.max(0, Math.min(65535, Math.round(delayCs)));
+    const delay = Math.max(0, Math.min(65_535, Math.round(delayCs)));
 
     if (this.global) {
       const g = this.global;

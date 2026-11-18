@@ -18,7 +18,7 @@ describe('tauri.conf.json', () => {
   });
 
   it('has the copyright line of LICENSE', () => {
-    const line = license.split(/\r?\n/).find((text) => text.startsWith('Copyright'));
+    const line = license.split(/\r?\n/u).find((text) => text.startsWith('Copyright'));
     expect(tauri.bundle.copyright).toBe(line);
   });
 });
@@ -26,7 +26,7 @@ describe('tauri.conf.json', () => {
 describe('the license', () => {
   it('has one license, the GPL-3.0-or-later', () => {
     expect(pkg.license).toBe('GPL-3.0-or-later');
-    expect(cargo).toMatch(/^license = "GPL-3\.0-or-later"$/m);
+    expect(cargo).toMatch(/^license = "GPL-3\.0-or-later"$/mu);
     expect(license).toContain('GNU GENERAL PUBLIC LICENSE');
     expect(license).toContain('Version 3, 29 June 2007');
   });

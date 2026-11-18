@@ -38,25 +38,25 @@ interface ZipEntry {
   date: number;
 }
 
-const SIG_LOCAL = 0x04034b50;
-const SIG_CENTRAL = 0x02014b50;
-const SIG_END = 0x06054b50;
+const SIG_LOCAL = 0x04_03_4b_50;
+const SIG_CENTRAL = 0x02_01_4b_50;
+const SIG_END = 0x06_05_4b_50;
 const LOCAL_HEADER = 30;
 const CENTRAL_HEADER = 46;
 const END_RECORD = 22;
 /** Version 2.0 (needed for UTF-8 names in practice; MS-DOS attribute compatibility). */
 const VERSION = 20;
 /** General purpose bit 11: file name and comment are UTF-8. */
-const FLAG_UTF8 = 0x0800;
-const MAX_U32 = 0xffffffff;
+const FLAG_UTF8 = 0x08_00;
+const MAX_U32 = 0xff_ff_ff_ff;
 /** ZIP stores every number little-endian: the last argument of DataView's setters. */
 const LITTLE_ENDIAN = true;
 /**
  * 0xFFFF / 0xFFFFFFFF in the end record are the ZIP64 sentinels ("look for the ZIP64 record") –
  * readers such as 7-Zip / libarchive would then search for a record we never write. Stay below them.
  */
-const MAX_ENTRIES = 0xfffe;
-const MAX_NAME_BYTES = 0xffff;
+const MAX_ENTRIES = 0xff_fe;
+const MAX_NAME_BYTES = 0xff_ff;
 
 /** MS-DOS time / date fields (local time, 2-second resolution, years 1980..2107). */
 function dosDateTime(d: Date): { time: number; date: number } {
@@ -69,10 +69,10 @@ function dosDateTime(d: Date): { time: number; date: number } {
 /** Make a safe relative entry name: forward slashes, no leading slash, no "." / ".." segments. */
 export function sanitizeZipName(name: string): string {
   const parts = name
-    .replace(/\\/g, '/')
+    .replace(/\\/gu, '/')
     .split('/')
     // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are removed from ZIP entry names.
-    .map((p) => p.replace(/[\u0000-\u001f]/g, '').trim())
+    .map((p) => p.replace(/[\u0000-\u001f]/gu, '').trim())
     .filter((p) => p && p !== '.' && p !== '..');
   return parts.join('/') || 'file';
 }

@@ -18,9 +18,9 @@ import { disposeObject } from '../../src/scene/dispose.ts';
 import { seededRandom } from '../random.ts';
 import { artworkTexture, fakeModelContext, stubCanvasDocument, textureState } from './fakeContext.ts';
 
-const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const CAMEL = /^[a-z][a-zA-Z0-9]*$/;
-const HEX = /^#[0-9a-f]{6}$/i;
+const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/u;
+const CAMEL = /^[a-z][a-zA-Z0-9]*$/u;
+const HEX = /^#[0-9a-f]{6}$/iu;
 const CATEGORIES = ['box', 'disc', 'book', 'print', 'device'];
 
 /**
@@ -170,7 +170,7 @@ function preciseBounds(root: THREE.Object3D): THREE.Box3 {
 
 /** The largest component along `axis` of the world normal of any triangle that shows `texture`. */
 function maxFacing(root: THREE.Object3D, texture: THREE.Texture, axis: 'y' | 'z'): number {
-  let best = -Infinity;
+  let best = Number.NEGATIVE_INFINITY;
   const a = new THREE.Vector3();
   const b = new THREE.Vector3();
   const c = new THREE.Vector3();
@@ -429,7 +429,7 @@ describe.each(MODELS.map((m) => [m.id, m] as const))('%s', (_id, model) => {
   });
 
   it('stands on the floor with seeded random parameters', () => {
-    const random = seededRandom(0x5eed);
+    const random = seededRandom(0x5e_ed);
     for (let i = 0; i < 20; i++) {
       const params = randomParams(model, random);
       expectPlaced(model, params, i % 2 === 0, `sample ${i} ${JSON.stringify(params)}`);

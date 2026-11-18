@@ -183,7 +183,7 @@ describe('PaletteMapper', () => {
   function bruteNearest(palette: Uint8Array, r: number, g: number, b: number): number {
     const q = [(r & ~3) + 1.5, (g & ~3) + 1.5, (b & ~3) + 1.5];
     let best = 0;
-    let bestDistance = Infinity;
+    let bestDistance = Number.POSITIVE_INFINITY;
     for (let j = 0; j < palette.length / 3; j++) {
       const d =
         3 * (q[0] - palette[j * 3]) ** 2 + 4 * (q[1] - palette[j * 3 + 1]) ** 2 + 2 * (q[2] - palette[j * 3 + 2]) ** 2;

@@ -76,7 +76,7 @@ export function createStage(container: HTMLElement): StageAPI {
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1;
   renderer.shadowMap.enabled = false; // shadows are rendered by GroundShadow
-  renderer.setClearColor(0x000000, 0);
+  renderer.setClearColor(0x00_00_00, 0);
   const canvas = renderer.domElement;
   Object.assign(canvas.style, {
     display: 'block',
@@ -105,8 +105,8 @@ export function createStage(container: HTMLElement): StageAPI {
   const shadow = new GroundShadow(renderer);
   scene.add(shadow.mesh);
 
-  const perspCam = new THREE.PerspectiveCamera(24, 1, 1, 10000);
-  const orthoCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 10000);
+  const perspCam = new THREE.PerspectiveCamera(24, 1, 1, 10_000);
+  const orthoCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 10_000);
   for (const c of [perspCam, orthoCam]) {
     c.layers.enable(REFLECTION_LAYER);
   }

@@ -81,12 +81,12 @@ export function fitCamera(
   const qx = scratch.subarray(0, n);
   const qy = scratch.subarray(n, n * 2);
   const qz = scratch.subarray(n * 2, n * 3);
-  let minX = Infinity,
-    maxX = -Infinity,
-    minY = Infinity,
-    maxY = -Infinity,
-    minZ = Infinity,
-    maxZ = -Infinity;
+  let minX = Number.POSITIVE_INFINITY,
+    maxX = Number.NEGATIVE_INFINITY,
+    minY = Number.POSITIVE_INFINITY,
+    maxY = Number.NEGATIVE_INFINITY,
+    minZ = Number.POSITIVE_INFINITY,
+    maxZ = Number.NEGATIVE_INFINITY;
   for (let i = 0; i < n; i++) {
     const px = points[i * 3] - pivot.x;
     const py = points[i * 3 + 1] - pivot.y;
@@ -144,10 +144,10 @@ export function fitCamera(
   const ty = Math.tan(fov / 2) / s;
   const tx = ty * aspect;
 
-  let ax = -Infinity,
-    bx = -Infinity,
-    ay = -Infinity,
-    by = -Infinity;
+  let ax = Number.NEGATIVE_INFINITY,
+    bx = Number.NEGATIVE_INFINITY,
+    ay = Number.NEGATIVE_INFINITY,
+    by = Number.NEGATIVE_INFINITY;
   for (let i = 0; i < n; i++) {
     ax = Math.max(ax, qz[i] + qx[i] / tx);
     bx = Math.max(bx, qz[i] - qx[i] / tx);
@@ -161,10 +161,10 @@ export function fitCamera(
   let d = Math.max((ax + bx) / 2, (ay + by) / 2, maxZ + extent * 0.05);
 
   // Feasible lateral offsets at this distance – take the interval centers.
-  let loX = -Infinity,
-    hiX = Infinity,
-    loY = -Infinity,
-    hiY = Infinity;
+  let loX = Number.NEGATIVE_INFINITY,
+    hiX = Number.POSITIVE_INFINITY,
+    loY = Number.NEGATIVE_INFINITY,
+    hiY = Number.POSITIVE_INFINITY;
   for (let i = 0; i < n; i++) {
     const depth = d - qz[i];
     loX = Math.max(loX, qx[i] - tx * depth);
@@ -178,7 +178,7 @@ export function fitCamera(
     d = extent * 3;
   }
 
-  let minDepth = Infinity,
+  let minDepth = Number.POSITIVE_INFINITY,
     maxDepth = 0;
   for (let i = 0; i < n; i++) {
     const depth = d - qz[i];
@@ -225,20 +225,20 @@ export class UnionFit {
   private readonly slack: number;
   private readonly aspect: number;
   private n = 0;
-  private minX = Infinity;
-  private maxX = -Infinity;
-  private minY = Infinity;
-  private maxY = -Infinity;
-  private minZ = Infinity;
-  private maxZ = -Infinity;
-  private ax = -Infinity;
-  private bx = -Infinity;
-  private ay = -Infinity;
-  private by = -Infinity;
-  private lx = -Infinity;
-  private hx = Infinity;
-  private ly = -Infinity;
-  private hy = Infinity;
+  private minX = Number.POSITIVE_INFINITY;
+  private maxX = Number.NEGATIVE_INFINITY;
+  private minY = Number.POSITIVE_INFINITY;
+  private maxY = Number.NEGATIVE_INFINITY;
+  private minZ = Number.POSITIVE_INFINITY;
+  private maxZ = Number.NEGATIVE_INFINITY;
+  private ax = Number.NEGATIVE_INFINITY;
+  private bx = Number.NEGATIVE_INFINITY;
+  private ay = Number.NEGATIVE_INFINITY;
+  private by = Number.NEGATIVE_INFINITY;
+  private lx = Number.NEGATIVE_INFINITY;
+  private hx = Number.POSITIVE_INFINITY;
+  private ly = Number.NEGATIVE_INFINITY;
+  private hy = Number.POSITIVE_INFINITY;
 
   constructor(
     private readonly pivot: THREE.Vector3,

@@ -18,6 +18,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { npmPackages } from './licenses.mjs';
+import process from 'node:process';
 
 export const NOTICES = 'THIRD-PARTY-NOTICES.md';
 export const KEPT = 'tools/licenses';
@@ -74,7 +75,7 @@ export const APPIMAGE =
  * @returns {string}
  */
 export function keptFile(name) {
-  return `${name.replace(/^@/, '').replace('/', '-')}.txt`;
+  return `${name.replace(/^@/u, '').replace('/', '-')}.txt`;
 }
 
 /**
@@ -84,8 +85,8 @@ export function keptFile(name) {
  */
 export function normalize(text) {
   return text
-    .replace(/\r\n?/g, '\n')
-    .replace(/[ \t]+$/gm, '')
+    .replace(/\r\n?/gu, '\n')
+    .replace(/[ \t]+$/gmu, '')
     .trim();
 }
 
@@ -95,7 +96,7 @@ export function normalize(text) {
  * @returns {string}
  */
 function fenced(text) {
-  const longest = Math.max(2, ...(text.match(/`+/g) ?? []).map((run) => run.length));
+  const longest = Math.max(2, ...(text.match(/`+/gu) ?? []).map((run) => run.length));
   const fence = '`'.repeat(longest + 1);
   return `${fence}\n${text}\n${fence}`;
 }
@@ -178,15 +179,15 @@ export function renderNotices({ bundled, npm, rust }) {
 export function tomlStrings(text, section, key) {
   const name = `\`${key}\` in [${section}]`;
   const where = `${name} of ${DENY}`;
-  const lines = text.split(/\r?\n/).map((line) => line.replace(/#.*$/, '').trim());
+  const lines = text.split(/\r?\n/u).map((line) => line.replace(/#.*$/u, '').trim());
   let inSection = false;
   for (let i = 0; i < lines.length; i++) {
     const line = /** @type {string} */ (lines[i]);
-    if (/^\[[^\]]*\]$/.test(line)) {
+    if (/^\[[^\]]*\]$/u.test(line)) {
       inSection = line === `[${section}]`;
       continue;
     }
-    const start = inSection ? line.match(new RegExp(`^${key}\\s*=\\s*\\[(.*)$`)) : null;
+    const start = inSection ? line.match(new RegExp(`^${key}\\s*=\\s*\\[(.*)$`, 'u')) : null;
     if (!start) {
       continue;
     }
@@ -203,7 +204,7 @@ export function tomlStrings(text, section, key) {
       .map((item) => item.trim())
       .filter(Boolean);
     const values = items.map((item) => {
-      const value = item.match(/^"([^"\\]*)"$/);
+      const value = item.match(/^"([^"\\]*)"$/u);
       if (!value) {
         throw new Error(`${where} holds ${item}, not a plain string in double quotes.`);
       }
@@ -249,7 +250,7 @@ function licenseFiles(path) {
     return [];
   }
   return readdirSync(path)
-    .filter((f) => /^(licen[cs]e|copying)([-._][\w.-]*)?$/i.test(f) && !/\.spdx$/i.test(f))
+    .filter((f) => /^(licen[cs]e|copying)([-._][\w.-]*)?$/iu.test(f) && !/\.spdx$/iu.test(f))
     .sort()
     .map((file) => ({ file, text: readFileSync(join(path, file), 'utf8') }));
 }

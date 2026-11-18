@@ -42,10 +42,10 @@ describe('commandErrorMessage', () => {
       for (const kind of USER_KINDS) {
         const message = commandErrorMessage(error(kind), action);
         expect(message, `${action} ${kind}`).toMatch(
-          /^“Okładka\.mdproj” could not be (saved|opened)(: .+)?\. [A-Z].*\.$/,
+          /^“Okładka\.mdproj” could not be (saved|opened)(: .+)?\. [A-Z].*\.$/u,
         );
         expect(message).not.toContain('os error');
-        expect(message).not.toMatch(/Please|"|'/);
+        expect(message).not.toMatch(/Please|"|'/u);
       }
     }
   });

@@ -5,7 +5,7 @@ import { MODELS } from '../src/models/registry.ts';
 
 describe('README.md', () => {
   it('states the number of models in MODELS', () => {
-    const match = /Shows your artwork on (\d+) models/.exec(readme);
+    const match = /Shows your artwork on (\d+) models/u.exec(readme);
     if (!match) {
       throw new Error(
         'README.md no longer says "Shows your artwork on N models": update this test to the sentence that states the number of models.',

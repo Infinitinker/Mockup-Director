@@ -101,7 +101,7 @@ export async function writeBlob(blob: Blob, path: string): Promise<string> {
 
 /** The last part of a path: the file name. */
 function fileNameOf(path: string): string {
-  return path.split(/[\\/]/).pop() ?? path;
+  return path.split(/[\\/]/u).pop() ?? path;
 }
 
 /** Let the user pick file(s). `accept` like "image/*" or ".mdproj". */
@@ -255,7 +255,7 @@ function ensureExtension(path: string, filters: FileFilter[], suggestedName: str
   if (exts.length === 0 || exts.includes('*')) {
     return path;
   }
-  const base = path.split(/[\\/]/).pop() ?? path;
+  const base = path.split(/[\\/]/u).pop() ?? path;
   const dot = base.lastIndexOf('.');
   const ext = dot > 0 ? base.slice(dot + 1).toLowerCase() : '';
   if (ext && exts.includes(ext)) {
@@ -268,7 +268,7 @@ function ensureExtension(path: string, filters: FileFilter[], suggestedName: str
 }
 
 function stripDot(e: string): string {
-  return e.replace(/^\*?\./, '');
+  return e.replace(/^\*?\./u, '');
 }
 
 interface SavePickerWindow {

@@ -97,8 +97,8 @@ export const FINISH_ROUGHNESS: Record<string, number> = { glossy: 0.3, satin: 0.
 /** Case thickness (= insert spine width) in mm for the given params. */
 export function thicknessOf(params: ParamValues, variant: KeepCaseVariant): number {
   const spec = SPECS[variant];
-  const v = parseFloat(str(params, 'thickness', spec.defaultThickness));
-  return Number.isFinite(v) && v >= 4 && v <= 30 ? v : parseFloat(spec.defaultThickness);
+  const v = Number.parseFloat(str(params, 'thickness', spec.defaultThickness));
+  return Number.isFinite(v) && v >= 4 && v <= 30 ? v : Number.parseFloat(spec.defaultThickness);
 }
 
 /** Radius of the rounded long edges (front/back face -> spine / sides), scales with thickness. */

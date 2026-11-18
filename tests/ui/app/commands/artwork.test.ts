@@ -130,7 +130,7 @@ describe('assignArtwork and the project size', () => {
     expect(notify.error).toHaveBeenCalledTimes(1);
     expect(notify.error).toHaveBeenCalledWith(
       'Could not add “e.png”',
-      expect.stringMatching(/^“e\.png” would make the project 500 MB, more than the 400 MB a project can hold\./),
+      expect.stringMatching(/^“e\.png” would make the project 500 MB, more than the 400 MB a project can hold\./u),
     );
   });
 });

@@ -11,8 +11,8 @@ interface ColorOpts {
   disabled?(): boolean;
 }
 
-const HEX6 = /^#?([0-9a-f]{6})$/i;
-const HEX3 = /^#?([0-9a-f])([0-9a-f])([0-9a-f])$/i;
+const HEX6 = /^#?([0-9a-f]{6})$/iu;
+const HEX3 = /^#?([0-9a-f])([0-9a-f])([0-9a-f])$/iu;
 
 /** A typed color as lowercase `#rrggbb` (the `#` is optional, `#rgb` is widened), or null if it is not one. */
 export function normalizeHex(v: string): string | null {

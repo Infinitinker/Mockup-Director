@@ -65,7 +65,7 @@ function describeOne(error: unknown): string {
 /** The frames of an error's stack, without the name and message V8 puts before them. */
 function framesOf(error: Error): string {
   const lines = (error.stack ?? '').split('\n');
-  const v8 = lines.findIndex((line) => /^\s+at /.test(line));
+  const v8 = lines.findIndex((line) => /^\s+at /u.test(line));
   if (v8 >= 0) {
     return lines.slice(v8).join('\n');
   }
@@ -96,7 +96,7 @@ export function formatEntry(message: string, error?: unknown): string {
   }
   // Never cut between the two halves of a character outside the BMP (an emoji): the shell refuses half a character.
   const last = text.charCodeAt(MAX_ENTRY_LENGTH - 1);
-  const end = last >= 0xd800 && last <= 0xdbff ? MAX_ENTRY_LENGTH - 1 : MAX_ENTRY_LENGTH;
+  const end = last >= 0xd8_00 && last <= 0xdb_ff ? MAX_ENTRY_LENGTH - 1 : MAX_ENTRY_LENGTH;
   return `${text.slice(0, end)} [${text.length - end} more characters left out]`;
 }
 

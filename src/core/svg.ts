@@ -8,15 +8,15 @@
  * from its intrinsic size (vw, vh in user units = CSS px) so the drawing scales instead of clipping.
  */
 export function sizeSvgRoot(svg: string, tw: number, th: number, vw: number, vh: number): string {
-  const m = /<svg\b[^>]*>/i.exec(svg);
+  const m = /<svg\b[^>]*>/iu.exec(svg);
   if (!m) {
     return svg;
   }
   let tag = m[0];
-  const hasViewBox = /\sviewBox\s*=/i.test(tag);
-  tag = tag.replace(/\s(width|height)\s*=\s*("[^"]*"|'[^']*')/gi, '');
-  const selfClosing = /\/\s*>$/.test(tag);
-  const head = tag.replace(/\/?\s*>$/, '');
+  const hasViewBox = /\sviewBox\s*=/iu.test(tag);
+  tag = tag.replace(/\s(width|height)\s*=\s*("[^"]*"|'[^']*')/giu, '');
+  const selfClosing = /\/\s*>$/u.test(tag);
+  const head = tag.replace(/\/?\s*>$/u, '');
   const extra = ` width="${tw}" height="${th}"${hasViewBox ? '' : ` viewBox="0 0 ${vw} ${vh}" preserveAspectRatio="none"`}`;
   tag = head + extra + (selfClosing ? '/>' : '>');
   return svg.slice(0, m.index) + tag + svg.slice(m.index + m[0].length);
@@ -24,20 +24,20 @@ export function sizeSvgRoot(svg: string, tw: number, th: number, vw: number, vh:
 
 /** Intrinsic size of an SVG document from width/height (absolute units) or the viewBox. */
 export function svgIntrinsicSize(svg: string): { width: number; height: number } | null {
-  const tag = /<svg\b[^>]*>/i.exec(svg)?.[0];
+  const tag = /<svg\b[^>]*>/iu.exec(svg)?.[0];
   if (!tag) {
     return null;
   }
-  const attr = (n: string) => new RegExp(`\\s${n}\\s*=\\s*["']([^"']*)["']`, 'i').exec(tag)?.[1];
+  const attr = (n: string) => new RegExp(`\\s${n}\\s*=\\s*["']([^"']*)["']`, 'iu').exec(tag)?.[1];
   const toPx = (v?: string): number | null => {
     if (!v) {
       return null;
     }
-    const m = /^\s*([\d.]+)\s*(px|pt|mm|cm|in)?\s*$/i.exec(v);
+    const m = /^\s*([\d.]+)\s*(px|pt|mm|cm|in)?\s*$/iu.exec(v);
     if (!m) {
       return null; // percentages etc. → fall back to viewBox
     }
-    const n = parseFloat(m[1]);
+    const n = Number.parseFloat(m[1]);
     const unit = (m[2] ?? 'px').toLowerCase();
     const k = unit === 'pt' ? 96 / 72 : unit === 'mm' ? 96 / 25.4 : unit === 'cm' ? 96 / 2.54 : unit === 'in' ? 96 : 1;
     return n > 0 ? n * k : null;
@@ -46,7 +46,7 @@ export function svgIntrinsicSize(svg: string): { width: number; height: number }
   const h = toPx(attr('height'));
   const vb = attr('viewBox')
     ?.trim()
-    .split(/[\s,]+/)
+    .split(/[\s,]+/u)
     .map(Number);
   const vbOk = vb && vb.length === 4 && vb[2] > 0 && vb[3] > 0;
   if (w && h) {

@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import type { ShadowLayout } from '../shadows/layout.ts';
 
 /** Max model vertices used for exact framing (subsampled above that). */
-const MAX_FIT_POINTS = 24000;
+const MAX_FIT_POINTS = 24_000;
 
 export interface ModelInfo {
   bounds: THREE.Box3;

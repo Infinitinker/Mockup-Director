@@ -430,8 +430,8 @@ describe('GifAnimationEncoder limits', () => {
     };
     const gif = readGif((await encode(options, [tiny, tiny, tiny], [-5, 1e6, 2.5])).bytes);
     expect([gif.width, gif.height]).toEqual([2, 2]);
-    expect(netscapeLoop(gif)).toBe(65535);
-    expect(gif.images.map((i) => i.control?.delayCs)).toEqual([0, 65535, 3]);
+    expect(netscapeLoop(gif)).toBe(65_535);
+    expect(gif.images.map((i) => i.control?.delayCs)).toEqual([0, 65_535, 3]);
     const rounded = readGif((await encode({ ...options, loopCount: 2.6 }, [tiny], [1])).bytes);
     expect(netscapeLoop(rounded)).toBe(3);
   });

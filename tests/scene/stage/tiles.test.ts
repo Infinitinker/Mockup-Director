@@ -8,21 +8,21 @@ import { renderLimits, renderSize, renderTiles } from '../../../src/scene/stage/
 
 describe('renderLimits', () => {
   it('takes the smallest of the limits', () => {
-    expect(renderLimits(16384, 16384, [32768, 32768])).toEqual({ limit: 8192, tile: 2048 });
-    expect(renderLimits(4096, 16384, [16384, 8192])).toEqual({ limit: 4096, tile: 2048 });
-    expect(renderLimits(16384, 3000, [16384, 16384])).toEqual({ limit: 3000, tile: 2048 });
-    expect(renderLimits(16384, 16384, [1500, 1024])).toEqual({ limit: 8192, tile: 1024 });
+    expect(renderLimits(16_384, 16_384, [32_768, 32_768])).toEqual({ limit: 8192, tile: 2048 });
+    expect(renderLimits(4096, 16_384, [16_384, 8192])).toEqual({ limit: 4096, tile: 2048 });
+    expect(renderLimits(16_384, 3000, [16_384, 16_384])).toEqual({ limit: 3000, tile: 2048 });
+    expect(renderLimits(16_384, 16_384, [1500, 1024])).toEqual({ limit: 8192, tile: 1024 });
   });
 
   it('takes 4096 for a renderbuffer or viewport limit that WebGL does not report', () => {
-    expect(renderLimits(16384, Number.NaN, [16384, 16384])).toEqual({ limit: 4096, tile: 2048 });
-    expect(renderLimits(16384, undefined, [16384, 16384])).toEqual({ limit: 4096, tile: 2048 });
-    expect(renderLimits(16384, 16384, null)).toEqual({ limit: 8192, tile: 2048 });
-    expect(renderLimits(16384, 1000, null)).toEqual({ limit: 1000, tile: 1000 });
+    expect(renderLimits(16_384, Number.NaN, [16_384, 16_384])).toEqual({ limit: 4096, tile: 2048 });
+    expect(renderLimits(16_384, undefined, [16_384, 16_384])).toEqual({ limit: 4096, tile: 2048 });
+    expect(renderLimits(16_384, 16_384, null)).toEqual({ limit: 8192, tile: 2048 });
+    expect(renderLimits(16_384, 1000, null)).toEqual({ limit: 1000, tile: 1000 });
   });
 
   it('never gives a tile below 256', () => {
-    expect(renderLimits(16384, 100, [100, 100]).tile).toBe(256);
+    expect(renderLimits(16_384, 100, [100, 100]).tile).toBe(256);
   });
 });
 
@@ -39,7 +39,7 @@ describe('renderSize', () => {
   });
 
   it('never gives a side below 1', () => {
-    expect(renderSize(100000, 1, 4096)).toMatchObject({ width: 4096, height: 1 });
+    expect(renderSize(100_000, 1, 4096)).toMatchObject({ width: 4096, height: 1 });
   });
 });
 

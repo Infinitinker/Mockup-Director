@@ -15,6 +15,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import process from 'node:process';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const BUILD = join(ROOT, 'src-tauri', 'target', 'release');
@@ -39,7 +40,7 @@ const ISCC_FOLDERS = [
  */
 export function dataFolder(config) {
   const root = config.app?.appDirectoriesOverride;
-  const name = typeof root === 'string' ? /^\$LOCALDATA\/(?!\.\.?$)([^/\\]+)$/.exec(root)?.[1] : undefined;
+  const name = typeof root === 'string' ? /^\$LOCALDATA\/(?!\.\.?$)([^/\\]+)$/u.exec(root)?.[1] : undefined;
   if (!name) {
     throw new Error('tauri.conf.json sets no app.appDirectoriesOverride of the form $LOCALDATA/<name>.');
   }
@@ -51,7 +52,7 @@ export function dataFolder(config) {
  * @param {string} version
  */
 export function numericVersion(version) {
-  const match = /^(\d+)\.(\d+)\.(\d+)(?:-|$)/.exec(version);
+  const match = /^(\d+)\.(\d+)\.(\d+)(?:-|$)/u.exec(version);
   if (!match) {
     throw new Error(`The version ${version} is not of the form 1.2.3 or 1.2.3-beta.1.`);
   }

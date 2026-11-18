@@ -61,7 +61,7 @@ describe('chromeTexture', () => {
     expect(drawn).toContain(`fillStyle=${PALETTES.light.pill}`);
     const texts = drawn.filter((d) => d.startsWith('fillText('));
     expect(texts).toHaveLength(1);
-    expect(texts[0]).toMatch(/^fillText\(shop\.example\.com,/);
+    expect(texts[0]).toMatch(/^fillText\(shop\.example\.com,/u);
     expect(drawn).toContain('font=500 40px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif');
     drawn = [];
     chromeTexture(300, 13.5, PALETTES.light, 'color', 'empty');

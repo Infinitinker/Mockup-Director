@@ -101,7 +101,7 @@ export function grayIdat(rows: Uint8Array[]): Uint8Array<ArrayBuffer> {
   stream[1] = 0x01;
   stream[2] = 0x01;
   view.setUint16(3, raw.length, true);
-  view.setUint16(5, ~raw.length & 0xffff, true);
+  view.setUint16(5, ~raw.length & 0xff_ff, true);
   stream.set(raw, 7);
   view.setUint32(7 + raw.length, adler32(raw));
   return stream;
@@ -111,8 +111,8 @@ function adler32(bytes: Uint8Array): number {
   let a = 1;
   let b = 0;
   for (const byte of bytes) {
-    a = (a + byte) % 65521;
-    b = (b + a) % 65521;
+    a = (a + byte) % 65_521;
+    b = (b + a) % 65_521;
   }
   return ((b << 16) | a) >>> 0;
 }

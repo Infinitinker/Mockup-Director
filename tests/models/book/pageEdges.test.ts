@@ -8,7 +8,7 @@ import { pageBlockUVs, pageMaterial } from '../../../src/models/book/pageEdges.t
 import { stubCanvasDocument } from '../fakeContext.ts';
 
 /** The hash of the page-line pixels as drawn today: the drawing is seeded, so it never changes. */
-const PAGE_LINES_HASH = 3736645400;
+const PAGE_LINES_HASH = 3_736_645_400;
 
 /** A canvas with a 2D context that keeps the last image data put on it. */
 interface PaintedCanvas {
@@ -39,9 +39,9 @@ function stubPaintingDocument(): void {
 
 /** FNV-1a hash of the bytes, to pin the drawn pixels. */
 function fnv1a(bytes: Uint8ClampedArray): number {
-  let h = 0x811c9dc5;
+  let h = 0x81_1c_9d_c5;
   for (const b of bytes) {
-    h = Math.imul(h ^ b, 0x01000193) >>> 0;
+    h = Math.imul(h ^ b, 0x01_00_01_93) >>> 0;
   }
   return h;
 }

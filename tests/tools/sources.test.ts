@@ -65,7 +65,7 @@ describe('npmLibraries', () => {
 
   it('stops when such a package has no resolved URL or integrity', () => {
     const bare = { packages: { 'node_modules/media': { version: '1.2.3', license: 'MPL-2.0' } } };
-    expect(() => npmLibraries(npmPackages(bare))).toThrow(/media@1\.2\.3: package-lock\.json gives no/);
+    expect(() => npmLibraries(npmPackages(bare))).toThrow(/media@1\.2\.3: package-lock\.json gives no/u);
   });
 });
 
@@ -118,7 +118,7 @@ describe('crateLibraries', () => {
 
   it('stops when such a crate has no checksum', () => {
     const about = { crates: [crate('cssparser', '0.38.0', 'MPL-2.0')] };
-    expect(() => crateLibraries(about, lock)).toThrow(/cssparser@0\.38\.0: Cargo\.lock gives no checksum/);
+    expect(() => crateLibraries(about, lock)).toThrow(/cssparser@0\.38\.0: Cargo\.lock gives no checksum/u);
   });
 });
 
@@ -156,6 +156,6 @@ describe('the sources file', () => {
     expect(text).toContain('MockupDirector-1.0.0.tar.gz');
     expect(text).toContain('  @scope/media 1.2.3 (npm)\r\n');
     expect(text).toContain('  cssparser 0.37.0 (crates.io)\r\n');
-    expect(text.replace(/\r\n/g, '')).not.toMatch(/[\r\n]/);
+    expect(text.replace(/\r\n/gu, '')).not.toMatch(/[\r\n]/u);
   });
 });

@@ -13,7 +13,7 @@ describe('describeError', () => {
     const [head, ...frames] = text.split('\n');
     expect(head).toBe('UserError: The file is damaged.');
     expect(frames.length).toBeGreaterThan(0);
-    expect(frames.every((line) => /^\s+at /.test(line))).toBe(true);
+    expect(frames.every((line) => /^\s+at /u.test(line))).toBe(true);
   });
 
   it('describes the causes', () => {

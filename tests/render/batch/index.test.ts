@@ -128,7 +128,7 @@ describe('runBatch', () => {
     const huge: BatchItem = {
       label: 'H',
       slug: 'h',
-      render: async () => ({ blob: new SizedBlob(0xffffffff), format: 'png' }),
+      render: async () => ({ blob: new SizedBlob(0xff_ff_ff_ff), format: 'png' }),
     };
     const after = { ...item('C', 'c'), render: vi.fn(item('C', 'c').render) };
     const describeError = vi.fn(() => 'not this message');

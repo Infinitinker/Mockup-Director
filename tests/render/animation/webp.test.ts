@@ -48,14 +48,14 @@ describe('parseWebp', () => {
     const still = parseWebp(riff([['VP8L', payload]], 0xee));
     expect([still.width, still.height, still.hasAlpha]).toEqual([320, 200, true]);
     expect(still.data).toEqual(Uint8Array.from([...ascii('VP8L'), ...le(9, 4), ...payload, 0]));
-    expect(parseWebp(riff([['VP8L', vp8l(16384, 1, false, [])]])).hasAlpha).toBe(false);
-    expect(parseWebp(riff([['VP8L', vp8l(16384, 1, false, [])]])).width).toBe(16384);
+    expect(parseWebp(riff([['VP8L', vp8l(16_384, 1, false, [])]])).hasAlpha).toBe(false);
+    expect(parseWebp(riff([['VP8L', vp8l(16_384, 1, false, [])]])).width).toBe(16_384);
   });
 
   it('reads a lossy still: the 14-bit size from the frame header', () => {
-    const still = parseWebp(riff([['VP8 ', vp8(0xc000 | 640, 0x4000 | 480, [9, 9])]]));
+    const still = parseWebp(riff([['VP8 ', vp8(0xc0_00 | 640, 0x40_00 | 480, [9, 9])]]));
     expect([still.width, still.height, still.hasAlpha]).toEqual([640, 480, false]);
-    expect(chunkIds(still.data)).toEqual([['VP8 ', Array.from(vp8(0xc000 | 640, 0x4000 | 480, [9, 9]))]]);
+    expect(chunkIds(still.data)).toEqual([['VP8 ', Array.from(vp8(0xc0_00 | 640, 0x40_00 | 480, [9, 9]))]]);
   });
 
   it('keeps only ALPH and image chunks of an extended still, sized by VP8X', () => {
@@ -176,7 +176,7 @@ describe('AnimatedWebpWriter', () => {
   it('clamps frame durations to 1..0xffffff milliseconds', async () => {
     const frame = lossless(false, [1]);
     const { webp } = await write([frame, frame, frame, frame], [0, -20, 0.4, 1e9]);
-    expect(webp.frames.map((f) => f.durationMs)).toEqual([1, 1, 1, 0xffffff]);
+    expect(webp.frames.map((f) => f.durationMs)).toEqual([1, 1, 1, 0xff_ff_ff]);
   });
 
   it('writes a valid file without frames', async () => {

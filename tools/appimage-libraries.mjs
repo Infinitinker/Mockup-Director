@@ -26,6 +26,7 @@ import {
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import process from 'node:process';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -161,7 +162,7 @@ export function launchpadUrl(source, version) {
  * @returns {string}
  */
 export function fenceFor(text) {
-  const longest = Math.max(0, ...(text.match(/`+/g) ?? []).map((run) => run.length));
+  const longest = Math.max(0, ...(text.match(/`+/gu) ?? []).map((run) => run.length));
   return '`'.repeat(Math.max(3, longest + 1));
 }
 
@@ -191,7 +192,7 @@ export function renderList({ version, runtime, packages }) {
     '| --- | --- | --- | --- |',
     ...sorted.map(
       (p) =>
-        `| [${p.name}](#${p.name.replace(/[^\w-]/g, '').toLowerCase()}) | ${p.version} | [${p.source} ${p.sourceVersion}](${launchpadUrl(p.source, p.sourceVersion)}) | ${p.files.length} |`,
+        `| [${p.name}](#${p.name.replace(/[^\w-]/gu, '').toLowerCase()}) | ${p.version} | [${p.source} ${p.sourceVersion}](${launchpadUrl(p.source, p.sourceVersion)}) | ${p.files.length} |`,
     ),
     '',
     '## The copyright files',
@@ -275,7 +276,7 @@ function main(appImage, out) {
 
   // The runtime names its version as the address of its source: "...: https://github.com/AppImage/type2-runtime/commit/<id>".
   const said = run(path, ['--appimage-version']);
-  const runtime = `${said.stdout}${said.stderr}`.match(/https:\/\/\S+/)?.[0];
+  const runtime = `${said.stdout}${said.stderr}`.match(/https:\/\/\S+/u)?.[0];
   if (!runtime) {
     fail([`${appImage} --appimage-version did not name the runtime's source: ${said.stderr.trim()}`]);
   }

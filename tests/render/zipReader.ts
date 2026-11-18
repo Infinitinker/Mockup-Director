@@ -3,9 +3,9 @@
  * entry, and the local header and stored data each entry points to.
  */
 
-const SIG_LOCAL = 0x04034b50;
-const SIG_CENTRAL = 0x02014b50;
-const SIG_END = 0x06054b50;
+const SIG_LOCAL = 0x04_03_4b_50;
+const SIG_CENTRAL = 0x02_01_4b_50;
+const SIG_END = 0x06_05_4b_50;
 
 /** The end-of-central-directory record. */
 export interface ZipEnd {

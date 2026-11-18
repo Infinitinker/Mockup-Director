@@ -9,6 +9,7 @@ import { arch, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { $, browser, expect } from '@wdio/globals';
 import { OUTPUT, logFile } from './folders.ts';
+import process from 'node:process';
 
 const TOOLBAR = 'header.toolbar';
 /** The last-resort screen of src/main.ts, which replaces everything in #app. */

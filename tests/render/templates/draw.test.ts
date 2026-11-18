@@ -50,8 +50,8 @@ describe('Draw', () => {
   it('measures text in millimeters, with the font at least one pixel high', () => {
     const { d, drawn } = pen(10);
     expect(d.measure('abc', 2, 700)).toBe(3);
-    expect(drawn[0]).toMatch(/^font=700 20px -apple-system, /);
-    expect(d.font(0.01, 500)).toMatch(/^500 1px /);
+    expect(drawn[0]).toMatch(/^font=700 20px -apple-system, /u);
+    expect(d.font(0.01, 500)).toMatch(/^500 1px /u);
   });
 
   it('writes text at a position in millimeters', () => {

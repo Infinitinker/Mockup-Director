@@ -17,11 +17,11 @@ const deg = THREE.MathUtils.degToRad;
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
+    a = (a + 0x6d_2b_79_f5) >>> 0;
     let t = a;
     t = Math.imul(t ^ (t >>> 15), t | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
   };
 }
 
@@ -114,7 +114,7 @@ export function arrange(
       break;
     }
     case 'stack': {
-      const rnd = mulberry32(0x5eed1234);
+      const rnd = mulberry32(0x5e_ed_12_34);
       const n = clamp(Math.round(count), 2, 12);
       const jitter = clamp(0.015 * Math.max(w, h), 0.4, 1.8);
       for (let i = 0; i < n; i++) {

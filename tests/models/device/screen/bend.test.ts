@@ -9,8 +9,8 @@ import { bendGeometry, bendOf } from '../../../../src/models/device/screen/bend.
 
 describe('bendOf', () => {
   it('keeps the panel flat at no curvature', () => {
-    expect(bendOf(300, 0)).toEqual({ rho: Infinity, midSegs: 1 });
-    expect(bendOf(300, 0.05)).toEqual({ rho: Infinity, midSegs: 1 });
+    expect(bendOf(300, 0)).toEqual({ rho: Number.POSITIVE_INFINITY, midSegs: 1 });
+    expect(bendOf(300, 0.05)).toEqual({ rho: Number.POSITIVE_INFINITY, midSegs: 1 });
   });
 
   it('bends the front up to 160° of a circle, concave or convex, with subdivisions to match', () => {
@@ -29,7 +29,7 @@ describe('bendGeometry', () => {
   it('leaves a flat panel untouched', () => {
     const geo = new THREE.PlaneGeometry(100, 50, 4, 1);
     const before = Array.from(geo.getAttribute('position').array);
-    bendGeometry(geo, Infinity);
+    bendGeometry(geo, Number.POSITIVE_INFINITY);
     expect(Array.from(geo.getAttribute('position').array)).toEqual(before);
   });
 

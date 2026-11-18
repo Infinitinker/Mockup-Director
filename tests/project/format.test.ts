@@ -180,7 +180,7 @@ describe('projectFileText', () => {
     const file = withArtwork(1, PNG);
     vi.spyOn(JSON, 'stringify').mockReturnValue({ length: MAX_PROJECT_SIZE + 1 } as unknown as string);
     expect(() => projectFileText(file)).toThrow(
-      /^The project is too large to save: 401 MB, more than the 400 MB a project can hold\./,
+      /^The project is too large to save: 401 MB, more than the 400 MB a project can hold\./u,
     );
   });
 
@@ -222,28 +222,28 @@ describe('parseProjectFile', () => {
 
   it('refuses a project from a newer version and says to update', () => {
     const message = errorOf(() => parseProjectFile(project({ version: PROJECT_VERSION + 1 }))).message;
-    expect(message).toMatch(/newer Mockup Director/);
-    expect(message).toMatch(/Update Mockup Director/);
+    expect(message).toMatch(/newer Mockup Director/u);
+    expect(message).toMatch(/Update Mockup Director/u);
   });
 
   it('refuses a version that is not a whole number from 1 as damaged', () => {
     for (const version of [0, -1, 1.5, '1', null, undefined]) {
       const message = errorOf(() => parseProjectFile(project({ version }))).message;
-      expect(message).toMatch(/it is damaged/);
+      expect(message).toMatch(/it is damaged/u);
       expect(message).not.toBe(NOT_A_PROJECT);
     }
   });
 
   it('refuses a project without an active model as damaged', () => {
     for (const modelId of [undefined, null, 3, { id: 'box' }]) {
-      expect(errorOf(() => parseProjectFile(project({ modelId }))).message).toMatch(/it is damaged/);
+      expect(errorOf(() => parseProjectFile(project({ modelId }))).message).toMatch(/it is damaged/u);
     }
   });
 
   it('refuses an unknown active model and says to update', () => {
     const message = errorOf(() => parseProjectFile(project({ modelId: 'no-such-model' }))).message;
-    expect(message).toMatch(/model that this Mockup Director does not have/);
-    expect(message).toMatch(/Update Mockup Director/);
+    expect(message).toMatch(/model that this Mockup Director does not have/u);
+    expect(message).toMatch(/Update Mockup Director/u);
   });
 
   it('fills a minimal project with defaults and reports nothing', () => {
@@ -339,14 +339,14 @@ describe('readProjectText', () => {
   it('refuses text that is not JSON as not a project or damaged', () => {
     for (const text of ['', 'not json', '{"app":"mockup-director",', '\u0089PNG']) {
       const error = errorOf(() => readProjectText(text));
-      expect(error.message).toMatch(/not a Mockup Director project, or it is damaged/);
+      expect(error.message).toMatch(/not a Mockup Director project, or it is damaged/u);
       expect(error.cause).toBeInstanceOf(SyntaxError);
     }
   });
 
   it('keeps the messages of the JSON reader', () => {
     expect(errorOf(() => readProjectText('{"app":"other"}')).message).toBe(NOT_A_PROJECT);
-    expect(errorOf(() => readProjectText('{"app":"mockup-director","version":0}')).message).toMatch(/damaged/);
+    expect(errorOf(() => readProjectText('{"app":"mockup-director","version":0}')).message).toMatch(/damaged/u);
   });
 });
 
@@ -364,7 +364,7 @@ describe('readProjectFile', () => {
       (e: unknown) => e,
     );
     expect(error).toBeInstanceOf(UserError);
-    expect((error as UserError).message).toMatch(/could not be read: .*then try again\.$/);
+    expect((error as UserError).message).toMatch(/could not be read: .*then try again\.$/u);
     expect((error as UserError).cause).toBe(failure);
   });
 });
@@ -383,8 +383,8 @@ describe('projectWarning', () => {
 
   it('leaves out a count of zero', () => {
     const warning = projectWarning({ settings: 2, artwork: 0 }, 0, 'file');
-    expect(warning).toMatch(/Settings: 2\./);
-    expect(warning).not.toMatch(/Artwork/);
+    expect(warning).toMatch(/Settings: 2\./u);
+    expect(warning).not.toMatch(/Artwork/u);
   });
 
   it('only says to add the artwork again when all that failed was decoding it', () => {
@@ -461,6 +461,6 @@ describe('readProjectToRender', () => {
       (e: unknown) => e,
     );
     expect(error).toBeInstanceOf(UserError);
-    expect((error as UserError).message).toMatch(/not a Mockup Director project, or it is damaged/);
+    expect((error as UserError).message).toMatch(/not a Mockup Director project, or it is damaged/u);
   });
 });

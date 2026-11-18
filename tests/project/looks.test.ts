@@ -191,7 +191,7 @@ describe('parseLooksFile', () => {
   });
 
   it('refuses looks from a newer version and says to update', () => {
-    expect(() => parseLooksFile(file([look], { version: LOOKS_VERSION + 1 }))).toThrow(/newer Mockup Director/);
+    expect(() => parseLooksFile(file([look], { version: LOOKS_VERSION + 1 }))).toThrow(/newer Mockup Director/u);
     try {
       parseLooksFile(file([look], { version: LOOKS_VERSION + 1 }));
     } catch (e) {

@@ -82,7 +82,7 @@ export function installShortcuts(ctx: AppContext): () => void {
 
     if (!e.metaKey && !e.ctrlKey && !e.altKey && !isTextEditing(e.target)) {
       // e.code keeps digits working on keyboard layouts where the number row needs Shift.
-      const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code) ?? /^([1-9])$/.exec(e.key);
+      const m = /^(?:Digit|Numpad)([1-9])$/u.exec(e.code) ?? /^([1-9])$/u.exec(e.key);
       if (m) {
         const idx = Number(m[1]) - 1;
         if (idx < VIEW_PRESETS.length) {

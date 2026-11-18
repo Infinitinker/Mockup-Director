@@ -21,7 +21,7 @@ function getCrcTable(): Uint32Array {
   for (let n = 0; n < 256; n++) {
     let c = n;
     for (let k = 0; k < 8; k++) {
-      c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      c = c & 1 ? 0xed_b8_83_20 ^ (c >>> 1) : c >>> 1;
     }
     t[n] = c >>> 0;
   }
@@ -32,11 +32,11 @@ function getCrcTable(): Uint32Array {
 /** Standard CRC-32 (IEEE 802.3, as used by PNG / zlib) of bytes[start, end). */
 export function crc32(bytes: Uint8Array, start = 0, end = bytes.length): number {
   const t = getCrcTable();
-  let c = 0xffffffff;
+  let c = 0xff_ff_ff_ff;
   for (let i = start; i < end; i++) {
     c = t[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
   }
-  return (c ^ 0xffffffff) >>> 0;
+  return (c ^ 0xff_ff_ff_ff) >>> 0;
 }
 
 /** DPI -> pixels per meter (PNG pHYs unit 1). 300 dpi -> 11811. */
@@ -156,7 +156,7 @@ export function setJpegDensity(jpeg: Uint8Array, dpi: number): Uint8Array<ArrayB
   if (!isJpeg(jpeg)) {
     throw new Error('Not a JPEG file');
   }
-  const d = Math.max(1, Math.min(65535, Math.round(dpi)));
+  const d = Math.max(1, Math.min(65_535, Math.round(dpi)));
   const hasJfif =
     jpeg.length > 18 &&
     jpeg[2] === 0xff &&

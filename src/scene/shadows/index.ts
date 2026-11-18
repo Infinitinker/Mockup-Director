@@ -213,7 +213,7 @@ export class GroundShadow {
     const prevAlpha = r.getClearAlpha();
     const prevAutoClear = r.autoClear;
     r.autoClear = false;
-    r.setClearColor(0x000000, 0);
+    r.setClearColor(0x00_00_00, 0);
 
     // Swap materials for the capture pass; restore afterwards.
     const restore: { o: THREE.Object3D; visible: boolean; material?: THREE.Material | THREE.Material[] }[] = [];

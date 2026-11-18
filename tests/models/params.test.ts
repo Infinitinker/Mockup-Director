@@ -160,7 +160,7 @@ describe('sanitizeParam', () => {
 
   it('accepts six-digit hex colors and makes them lowercase', () => {
     expect(sanitizeParam(COLOR, '#A1b2C3')).toBe('#a1b2c3');
-    for (const v of ['#fff', 'a1b2c3', '#a1b2c3 ', '#a1b2c3ff', 'red', 0xffffff, null]) {
+    for (const v of ['#fff', 'a1b2c3', '#a1b2c3 ', '#a1b2c3ff', 'red', 0xff_ff_ff, null]) {
       expect(sanitizeParam(COLOR, v)).toBeUndefined();
     }
   });
@@ -239,7 +239,7 @@ function validValue(def: ParamDef, t: number): unknown {
 
 describe('snapToStep', () => {
   it('snaps without floating-point noise', () => {
-    expect(snapToStep(0.30000000000000004, 0.1, 0, 1)).toBe(0.3);
+    expect(snapToStep(0.300_000_000_000_000_04, 0.1, 0, 1)).toBe(0.3);
     expect(snapToStep(0.27, 0.1, 0, 1)).toBe(0.3);
     expect(snapToStep(12.3, 0.5, 0.25, 100)).toBe(12.25);
     expect(snapToStep(7, 5, 2, 100)).toBe(7);
@@ -258,7 +258,7 @@ describe('snapToStep', () => {
   });
 
   it('handles steps that print with an exponent', () => {
-    expect(snapToStep(0.0000012, 5e-7, 0, 1)).toBe(0.000001);
+    expect(snapToStep(0.000_001_2, 5e-7, 0, 1)).toBe(0.000_001);
   });
 
   it('always gives a value on the step grid within the range', () => {

@@ -76,8 +76,8 @@ async function renderItemImage(stage: StageAPI, settings: RenderSettings, scene:
 
 /** "My Cover (final).png" → "my-cover-final" (max 60 chars, never empty). */
 function slugOf(name: string): string {
-  const stem = name.replace(/\.[a-z0-9]{1,5}$/i, '');
-  return slugify(stem).slice(0, 60).replace(/-+$/, '') || 'mockup';
+  const stem = name.replace(/\.[a-z0-9]{1,5}$/iu, '');
+  return slugify(stem).slice(0, 60).replace(/-+$/u, '') || 'mockup';
 }
 
 /**

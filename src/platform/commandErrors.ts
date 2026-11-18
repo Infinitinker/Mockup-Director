@@ -57,7 +57,7 @@ export function isCommandError(value: unknown): value is CommandError {
 
 /** The last part of a Windows or POSIX path. */
 function fileName(path: string): string {
-  return path.split(/[\\/]/).pop() || path;
+  return path.split(/[\\/]/u).pop() || path;
 }
 
 /** The message the user sees for an error the user can act on (any kind but `invalid-request`). */

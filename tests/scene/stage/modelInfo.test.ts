@@ -49,14 +49,14 @@ describe('computeModelInfo', () => {
 
   it('subsamples models with more than 24000 vertices', () => {
     const geometry = new THREE.BufferGeometry();
-    const count = 50000;
+    const count = 50_000;
     const values = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       values.set([i % 100, Math.floor(i / 100) % 50, i % 7], i * 3);
     }
     geometry.setAttribute('position', new THREE.BufferAttribute(values, 3));
     const info = computeModelInfo(new THREE.Mesh(geometry));
-    const stride = Math.ceil(count / 24000);
+    const stride = Math.ceil(count / 24_000);
     expect(stride).toBe(3);
     expect(info.samples.length).toBe(Math.ceil(count / stride) * 3);
     expect(Array.from(info.samples.subarray(3, 6))).toEqual(Array.from(values.subarray(stride * 3, stride * 3 + 3)));

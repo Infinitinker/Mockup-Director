@@ -22,7 +22,7 @@ const DEG = Math.PI / 180;
 export function bendOf(W: number, curvaturePct: number): { rho: number; midSegs: number } {
   const c = clamp(curvaturePct, -100, 100) / 100;
   if (Math.abs(c) < 1e-3) {
-    return { rho: Infinity, midSegs: 1 };
+    return { rho: Number.POSITIVE_INFINITY, midSegs: 1 };
   }
   const theta = Math.abs(c) * MAX_BEND;
   return { rho: Math.sign(c) * (W / theta), midSegs: clamp(Math.ceil(theta / DEG / 1.5), 4, 120) };

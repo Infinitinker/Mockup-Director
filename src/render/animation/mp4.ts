@@ -13,13 +13,13 @@ const BPP: Record<'low' | 'medium' | 'high', number> = { low: 0.06, medium: 0.12
 
 /** H.264 levels: [level_idc, MaxFS (macroblocks), MaxMBPS (macroblocks/s)]. */
 const LEVELS: [number, number, number][] = [
-  [0x1f, 3600, 108000], // 3.1
-  [0x20, 5120, 216000], // 3.2
-  [0x28, 8192, 245760], // 4.0
-  [0x2a, 8704, 522240], // 4.2
-  [0x32, 22080, 589824], // 5.0
-  [0x33, 36864, 983040], // 5.1
-  [0x34, 36864, 2073600], // 5.2
+  [0x1f, 3600, 108_000], // 3.1
+  [0x20, 5120, 216_000], // 3.2
+  [0x28, 8192, 245_760], // 4.0
+  [0x2a, 8704, 522_240], // 4.2
+  [0x32, 22_080, 589_824], // 5.0
+  [0x33, 36_864, 983_040], // 5.1
+  [0x34, 36_864, 2_073_600], // 5.2
 ];
 /** profile_idc + constraint flags: High, Main, Constrained Baseline, Baseline. */
 const PROFILES = ['6400', '4d00', '42e0', '4200'];

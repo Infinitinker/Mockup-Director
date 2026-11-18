@@ -10,7 +10,7 @@ import { randomBytes, randomInt, seededRandom } from '../random.ts';
 import { SizedBlob } from './sizedBlob.ts';
 import { type ZipArchive, readZip } from './zipReader.ts';
 
-const FLAG_UTF8 = 0x0800;
+const FLAG_UTF8 = 0x08_00;
 const DATE = new Date(2024, 4, 17, 13, 45, 58);
 const DOS_TIME = (13 << 11) | (45 << 5) | 29;
 const DOS_DATE = ((2024 - 1980) << 9) | (5 << 5) | 17;
@@ -123,7 +123,7 @@ describe('ZipWriter', () => {
     expect(blob.type).toBe('application/zip');
     const archive = readZip(new Uint8Array(await blob.arrayBuffer()));
     expect(archive.entries[0].data).toEqual(utf8('123456789'));
-    expect(archive.entries[0].central.crc).toBe(0xcbf43926);
+    expect(archive.entries[0].central.crc).toBe(0xcb_f4_39_26);
   });
 
   it('writes the DOS time and date of the entry in local time, clamped to 1980..2107', async () => {
@@ -170,7 +170,7 @@ describe('ZipWriter', () => {
   });
 
   it('round-trips random sets of entries', async () => {
-    const random = seededRandom(0x21b);
+    const random = seededRandom(0x2_1b);
     const letters = ['a', 'B', '7', '-', '_', 'é', 'ł', '日', '\u{1f600}'];
     for (let round = 0; round < 20; round++) {
       const files: [string, Uint8Array<ArrayBuffer>][] = [];
@@ -201,8 +201,8 @@ describe('ZipWriter limits', () => {
     const zip = new ZipWriter();
     await zip.add('small.bin', utf8('x'), DATE);
     const length = zip.byteLength;
-    await expect(zip.add('huge.bin', new SizedBlob(0xffffffff), DATE)).rejects.toBeInstanceOf(ZipLimitError);
-    await expect(zip.add('big.bin', new SizedBlob(0xffffffff - 207), DATE)).rejects.toBeInstanceOf(ZipLimitError);
+    await expect(zip.add('huge.bin', new SizedBlob(0xff_ff_ff_ff), DATE)).rejects.toBeInstanceOf(ZipLimitError);
+    await expect(zip.add('big.bin', new SizedBlob(0xff_ff_ff_ff - 207), DATE)).rejects.toBeInstanceOf(ZipLimitError);
     expect(zip.count).toBe(1);
     expect(zip.byteLength).toBe(length);
     expect(zip.has('big.bin')).toBe(false);
@@ -212,38 +212,38 @@ describe('ZipWriter limits', () => {
   it('accepts an entry that keeps the archive one byte below 4 GB', async () => {
     const zip = new ZipWriter();
     await zip.add('small.bin', utf8('x'), DATE);
-    await zip.add('big.bin', new SizedBlob(0xffffffff - 208), DATE);
+    await zip.add('big.bin', new SizedBlob(0xff_ff_ff_ff - 208), DATE);
     expect(zip.count).toBe(2);
-    expect(zip.byteLength).toBe(0xffffffff - 1);
+    expect(zip.byteLength).toBe(0xff_ff_ff_ff - 1);
   });
 
   it('refuses a name longer than 65535 bytes', async () => {
     const zip = new ZipWriter();
-    await zip.add('a'.repeat(0xffff), new Uint8Array(0), DATE);
-    await expect(zip.add('b'.repeat(0x10000), new Uint8Array(0), DATE)).rejects.toThrow();
+    await zip.add('a'.repeat(0xff_ff), new Uint8Array(0), DATE);
+    await expect(zip.add('b'.repeat(0x1_00_00), new Uint8Array(0), DATE)).rejects.toThrow();
     expect(zip.count).toBe(1);
   });
 
   it('counts the name limit in UTF-8 bytes, not characters', async () => {
     const zip = new ZipWriter();
-    await zip.add(`${'é'.repeat(0x7fff)}a`, new Uint8Array(0), DATE);
-    await expect(zip.add('é'.repeat(0x8000), new Uint8Array(0), DATE)).rejects.toThrow();
+    await zip.add(`${'é'.repeat(0x7f_ff)}a`, new Uint8Array(0), DATE);
+    await expect(zip.add('é'.repeat(0x80_00), new Uint8Array(0), DATE)).rejects.toThrow();
     expect(zip.count).toBe(1);
   });
 
   it('stops at 65534 entries, below the ZIP64 sentinel, and the archive stays valid', async () => {
     const zip = new ZipWriter();
     const empty = new Uint8Array(0);
-    for (let i = 0; i < 0xfffe; i++) {
+    for (let i = 0; i < 0xff_fe; i++) {
       await zip.add(`${i}`, empty, DATE);
     }
     await expect(zip.add('one-more', empty, DATE)).rejects.toBeInstanceOf(ZipLimitError);
-    expect(zip.count).toBe(0xfffe);
+    expect(zip.count).toBe(0xff_fe);
     const bytes = await bytesOf(zip);
     const archive = readZip(bytes);
-    expect(archive.end.entries).toBe(0xfffe);
-    expect(archive.end.entriesOnDisk).toBe(0xfffe);
-    expect(archive.entries[archive.entries.length - 1]?.name).toBe(`${0xfffe - 1}`);
+    expect(archive.end.entries).toBe(0xff_fe);
+    expect(archive.end.entriesOnDisk).toBe(0xff_fe);
+    expect(archive.entries[archive.entries.length - 1]?.name).toBe(`${0xff_fe - 1}`);
     expect(archive.end.centralOffset + archive.end.centralSize + 22).toBe(bytes.length);
   });
 });

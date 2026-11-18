@@ -19,18 +19,18 @@ const ascii = (text: string) => new TextEncoder().encode(text);
 
 /** Bytes from hex digits; spaces only group them for reading. */
 const hex = (digits: string) =>
-  Uint8Array.from(digits.match(/[0-9a-f]{2}/g) ?? [], (pair) => Number.parseInt(pair, 16));
+  Uint8Array.from(digits.match(/[0-9a-f]{2}/gu) ?? [], (pair) => Number.parseInt(pair, 16));
 
 /** A bit-by-bit CRC-32 (reflected polynomial 0xEDB88320), independent of the table in the module. */
 function bitwiseCrc32(bytes: Uint8Array): number {
-  let c = 0xffffffff;
+  let c = 0xff_ff_ff_ff;
   for (const byte of bytes) {
     c ^= byte;
     for (let k = 0; k < 8; k++) {
-      c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1;
+      c = c & 1 ? (c >>> 1) ^ 0xed_b8_83_20 : c >>> 1;
     }
   }
-  return (c ^ 0xffffffff) >>> 0;
+  return (c ^ 0xff_ff_ff_ff) >>> 0;
 }
 
 function physData(pixelsPerMeter: number, unit: number): Uint8Array<ArrayBuffer> {
@@ -65,20 +65,20 @@ function validChunks(png: Uint8Array) {
 
 describe('crc32', () => {
   it('gives the standard check values', () => {
-    expect(crc32(ascii('123456789'))).toBe(0xcbf43926);
-    expect(crc32(ascii('IEND'))).toBe(0xae426082);
+    expect(crc32(ascii('123456789'))).toBe(0xcb_f4_39_26);
+    expect(crc32(ascii('IEND'))).toBe(0xae_42_60_82);
     expect(crc32(new Uint8Array(0))).toBe(0);
   });
 
   it('covers only the bytes from start to end', () => {
     const bytes = ascii('xx123456789yyy');
-    expect(crc32(bytes, 2, 11)).toBe(0xcbf43926);
+    expect(crc32(bytes, 2, 11)).toBe(0xcb_f4_39_26);
     expect(crc32(bytes, 2)).toBe(crc32(bytes.subarray(2)));
     expect(crc32(bytes, 5, 5)).toBe(0);
   });
 
   it('matches a bit-by-bit CRC-32 on random data', () => {
-    const random = seededRandom(0x5eed);
+    const random = seededRandom(0x5e_ed);
     for (let i = 0; i < 50; i++) {
       const bytes = randomBytes(random, randomInt(random, 0, 600));
       expect(crc32(bytes)).toBe(bitwiseCrc32(bytes));
@@ -88,7 +88,7 @@ describe('crc32', () => {
 
 describe('dpiToPixelsPerMeter', () => {
   it('rounds to whole pixels per meter', () => {
-    expect(dpiToPixelsPerMeter(300)).toBe(11811);
+    expect(dpiToPixelsPerMeter(300)).toBe(11_811);
     expect(dpiToPixelsPerMeter(72)).toBe(2835);
     expect(dpiToPixelsPerMeter(96)).toBe(3780);
   });
@@ -128,7 +128,7 @@ describe('buildPhysChunk', () => {
     const view = new DataView(chunk.buffer);
     expect(view.getUint32(0)).toBe(9);
     expect(String.fromCharCode(...chunk.subarray(4, 8))).toBe('pHYs');
-    expect(chunk.subarray(8, 17)).toEqual(physData(11811, 1));
+    expect(chunk.subarray(8, 17)).toEqual(physData(11_811, 1));
     expect(view.getUint32(17)).toBe(crc32(chunk, 4, 17));
   });
 });
@@ -144,7 +144,7 @@ describe('setPngPhys', () => {
 
     const chunks = validChunks(out);
     expect(chunks.map((c) => c.type)).toEqual(['IHDR', 'pHYs', 'tEXt', 'IDAT', 'IEND']);
-    expect(chunks[1].data).toEqual(physData(11811, 1));
+    expect(chunks[1].data).toEqual(physData(11_811, 1));
     const others = chunks.filter((c) => c.type !== 'pHYs');
     expect(others.map(({ type, data, crc }) => ({ type, data, crc }))).toEqual(
       readPngChunks(png).map(({ type, data, crc }) => ({ type, data, crc })),
@@ -159,7 +159,7 @@ describe('setPngPhys', () => {
     expect(chunks.map((c) => c.type)).toEqual(['IHDR', 'pHYs', 'tEXt', 'IDAT', 'IEND']);
     expect(chunks[1].data).toEqual(physData(dpiToPixelsPerMeter(150), 1));
 
-    const late = setPngPhys(buildPng([IHDR, IDAT, { type: 'pHYs', data: physData(11811, 1) }, IEND], crc32), 150);
+    const late = setPngPhys(buildPng([IHDR, IDAT, { type: 'pHYs', data: physData(11_811, 1) }, IEND], crc32), 150);
     const lateChunks = validChunks(late);
     expect(lateChunks.map((c) => c.type)).toEqual(['IHDR', 'pHYs', 'IDAT', 'IEND']);
     expect(lateChunks[1].data).toEqual(physData(dpiToPixelsPerMeter(150), 1));
@@ -221,7 +221,7 @@ describe('setJpegDensity', () => {
     const density = (dpi: number) => new DataView(setJpegDensity(jfifJpeg(), dpi).buffer).getUint16(14);
     expect(density(299.6)).toBe(300);
     expect(density(0)).toBe(1);
-    expect(density(100000)).toBe(65535);
+    expect(density(100_000)).toBe(65_535);
   });
 
   it('refuses data that is not a JPEG', () => {

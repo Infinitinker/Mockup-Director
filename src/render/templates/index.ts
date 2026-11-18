@@ -13,7 +13,7 @@ import { drawCircleTemplate } from './circle.ts';
 import { drawLegend } from './legend.ts';
 
 /** Pixel limits for the template canvas (WebKit canvas memory budget). */
-const MAX_SIDE_PX = 12000;
+const MAX_SIDE_PX = 12_000;
 const MAX_PIXELS = 60_000_000;
 
 interface TemplateRenderResult extends TemplateResolution {

@@ -6,7 +6,7 @@
 import type { ModelDefinition, NumberParamDef, ParamDef, ParamValue, ParamValues } from '../core/types/model.ts';
 import { defaultParams } from '../core/defaults.ts';
 
-const HEX = /^#[0-9a-f]{6}$/i;
+const HEX = /^#[0-9a-f]{6}$/iu;
 
 /** Read a numeric param with fallback. */
 export function num(params: ParamValues, id: string, fallback: number): number {

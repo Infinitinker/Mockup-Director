@@ -10,7 +10,7 @@ export function formatNumber(v: number, decimals: number): string {
     return '';
   }
   const s = v.toFixed(decimals);
-  return s === '-0' || /^-0\.0+$/.test(s) ? s.slice(1) : s;
+  return s === '-0' || /^-0\.0+$/u.test(s) ? s.slice(1) : s;
 }
 
 /** The decimals a number field with this step shows (0 to 4); 0 for a step that is not positive. */
@@ -30,9 +30,9 @@ export function decimalsFor(step: number): number {
 export function parseNumber(s: string): number | null {
   const cleaned = s
     .trim()
-    .replace(/\s+/g, '')
+    .replace(/\s+/gu, '')
     .replace(',', '.')
-    .replace(/[^0-9.eE+-]+$/, '');
+    .replace(/[^0-9.eE+-]+$/u, '');
   if (!cleaned) {
     return null;
   }

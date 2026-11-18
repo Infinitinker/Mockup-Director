@@ -97,7 +97,7 @@ function webpSize(b: Uint8Array): PixelSize | null {
     if (!at(b, 23, 0x9d, 0x01, 0x2a) || b.length < 30) {
       return null;
     }
-    return { width: u16le(b, 26) & 0x3fff, height: u16le(b, 28) & 0x3fff };
+    return { width: u16le(b, 26) & 0x3f_ff, height: u16le(b, 28) & 0x3f_ff };
   }
   if (ascii(b, 12, 'VP8L')) {
     // The signature byte, then the width and the height less one, 14 bits each.

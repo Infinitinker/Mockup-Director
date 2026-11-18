@@ -146,7 +146,7 @@ function dimField(which: 'width' | 'height', target: DimTarget, lock: AspectLock
     h('span', { class: 'num-wrap' }, input, h('span', { class: 'unit', text: 'px' })),
   );
   const commit = () => {
-    const n = Number(input.value.replace(/\s/g, '').replace(',', '.'));
+    const n = Number(input.value.replace(/\s/gu, '').replace(',', '.'));
     if (!Number.isFinite(n) || n <= 0) {
       sync();
       return;

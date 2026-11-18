@@ -29,7 +29,7 @@ function applyPreviewBackground(el: HTMLElement, bg: BackgroundSettings): void {
 }
 
 function isImageFile(f: File): boolean {
-  return f.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp|tiff?|avif|heic|svg)$/i.test(f.name);
+  return f.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp|tiff?|avif|heic|svg)$/iu.test(f.name);
 }
 function isProjectFile(f: File): boolean {
   return isProjectFileName(f.name);

@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { addBody, finishPanel, type PanelDims } from '../../../../src/models/device/screen/assembly.ts';
 
-const FLAT: PanelDims = { W: 300, H: 200, t: 2, r: 6, e: 1, rho: Infinity, midSegs: 1 };
+const FLAT: PanelDims = { W: 300, H: 200, t: 2, r: 6, e: 1, rho: Number.POSITIVE_INFINITY, midSegs: 1 };
 
 describe('addBody', () => {
   it('adds the edge and the back, and the frame face when there is a frame', () => {

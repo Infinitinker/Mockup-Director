@@ -5,10 +5,10 @@ import { Signal, frameCoalescer, nextId } from '../../src/ui/dom.ts';
 describe('nextId', () => {
   it('gives a new id with the prefix on every call', () => {
     const [a, b] = [nextId('field'), nextId('field')];
-    expect(a).toMatch(/^field-\d+$/);
-    expect(b).toMatch(/^field-\d+$/);
+    expect(a).toMatch(/^field-\d+$/u);
+    expect(b).toMatch(/^field-\d+$/u);
     expect(a).not.toBe(b);
-    expect(nextId()).toMatch(/^cb-\d+$/);
+    expect(nextId()).toMatch(/^cb-\d+$/u);
   });
 });
 

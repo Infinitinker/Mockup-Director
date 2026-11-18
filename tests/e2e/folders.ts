@@ -9,6 +9,7 @@ import { rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import process from 'node:process';
 
 /** The name of the e2e build's data folder (app.appDirectoriesOverride in src-tauri/tauri.e2e.conf.json). */
 export const E2E_DATA_FOLDER = 'Mockup Director E2E';

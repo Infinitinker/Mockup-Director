@@ -22,6 +22,7 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import process from 'node:process';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -89,7 +90,7 @@ export function checkVersion({ version, tag }) {
     return { errors: ['package.json has no version.'] };
   }
   const errors = [];
-  if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-(alpha|beta|rc)\.(0|[1-9]\d*))?$/.test(version)) {
+  if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-(alpha|beta|rc)\.(0|[1-9]\d*))?$/u.test(version)) {
     errors.push(`The version ${version} is not of the form 1.2.3 or 1.2.3-beta.1.`);
   }
   if (tag !== undefined && tag !== `v${version}`) {
@@ -135,7 +136,7 @@ export function renderNotes(template, { version, tag, repository, checksums }) {
     download: `https://github.com/${repository}/releases/download/${tag}`,
     checksums: checksums.map(({ name, sha256 }) => `${sha256}  ${name}`).join('\n'),
   };
-  return template.replace(/\{(\w+)\}/g, (_whole, key) => {
+  return template.replace(/\{(\w+)\}/gu, (_whole, key) => {
     if (!Object.hasOwn(values, key)) {
       throw new Error(`tools/release-notes.md uses {${key}}, which is not a known value.`);
     }

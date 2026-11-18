@@ -80,16 +80,16 @@ describe('checkArtworkBytes', () => {
 describe('checkArtworkPixels', () => {
   it('takes an image up to the limit, an A1 poster at 300 dpi included', () => {
     expect(() => checkArtworkPixels('a.png', { width: 7016, height: 9933 })).not.toThrow();
-    expect(() => checkArtworkPixels('a.png', { width: 10000, height: MAX_ARTWORK_PIXELS / 10000 })).not.toThrow();
+    expect(() => checkArtworkPixels('a.png', { width: 10_000, height: MAX_ARTWORK_PIXELS / 10_000 })).not.toThrow();
   });
 
   it('refuses a larger image, naming it, its size and the limit', () => {
-    expect(() => checkArtworkPixels('x.png', { width: 20000, height: 20000 })).toThrow(
+    expect(() => checkArtworkPixels('x.png', { width: 20_000, height: 20_000 })).toThrow(
       new UserError(
         'The artwork file “x.png” is 20,000 × 20,000 pixels, more than Mockup Director can use (100 megapixels). Scale it down, then choose it again.',
       ),
     );
-    expect(() => checkArtworkPixels('x.png', { width: 10001, height: 10000 })).toThrow(UserError);
+    expect(() => checkArtworkPixels('x.png', { width: 10_001, height: 10_000 })).toThrow(UserError);
   });
 });
 
@@ -99,7 +99,7 @@ describe('loadArtworkFile', () => {
     const file = { name: 'big.png', size: MAX_ARTWORK_BYTES + 1, type: 'image/png', arrayBuffer } as unknown as File;
     const error = await rejectionOf(loadArtworkFile(file));
     expect(error).toBeInstanceOf(UserError);
-    expect((error as UserError).message).toMatch(/^The file “big\.png” is 101 MB/);
+    expect((error as UserError).message).toMatch(/^The file “big\.png” is 101 MB/u);
     expect(arrayBuffer).not.toHaveBeenCalled();
   });
 
@@ -111,9 +111,9 @@ describe('loadArtworkFile', () => {
         readAsDataURL = readAsDataURL;
       },
     );
-    const error = await rejectionOf(loadArtworkFile(new File([pngHeader(20000, 20000)], 'x.png')));
+    const error = await rejectionOf(loadArtworkFile(new File([pngHeader(20_000, 20_000)], 'x.png')));
     expect(error).toBeInstanceOf(UserError);
-    expect((error as UserError).message).toMatch(/^The artwork file “x\.png” is 20,000 × 20,000 pixels/);
+    expect((error as UserError).message).toMatch(/^The artwork file “x\.png” is 20,000 × 20,000 pixels/u);
     expect(readAsDataURL).not.toHaveBeenCalled();
   });
 
@@ -158,10 +158,10 @@ describe('loadArtworkFile with an image whose header does not say its size', () 
   it('refuses a decoded bitmap over the pixel limit before drawing it, and closes it', async () => {
     const close = vi.fn();
     vi.stubGlobal('FileReader', ReadingFileReader);
-    vi.stubGlobal('createImageBitmap', async () => ({ width: 20000, height: 20000, close }));
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 20_000, height: 20_000, close }));
     const error = await rejectionOf(loadArtworkFile(new File([AVIF], 'x.avif')));
     expect(error).toBeInstanceOf(UserError);
-    expect((error as UserError).message).toMatch(/^The artwork file “x\.avif” is 20,000 × 20,000 pixels/);
+    expect((error as UserError).message).toMatch(/^The artwork file “x\.avif” is 20,000 × 20,000 pixels/u);
     expect(close).toHaveBeenCalledTimes(1);
   });
 
@@ -170,8 +170,8 @@ describe('loadArtworkFile with an image whose header does not say its size', () 
     vi.stubGlobal(
       'Image',
       class {
-        naturalWidth = 30000;
-        naturalHeight = 10000;
+        naturalWidth = 30_000;
+        naturalHeight = 10_000;
         onload: (() => void) | null = null;
         set src(_url: string) {
           queueMicrotask(() => this.onload?.());
@@ -180,7 +180,7 @@ describe('loadArtworkFile with an image whose header does not say its size', () 
     );
     const error = await rejectionOf(loadArtworkFile(new File([AVIF], 'y.avif')));
     expect(error).toBeInstanceOf(UserError);
-    expect((error as UserError).message).toMatch(/^The artwork file “y\.avif” is 30,000 × 10,000 pixels/);
+    expect((error as UserError).message).toMatch(/^The artwork file “y\.avif” is 30,000 × 10,000 pixels/u);
   });
 });
 
@@ -211,15 +211,15 @@ describe('loading one image at a time', () => {
 
 describe('loadArtworkDataUrl', () => {
   it('refuses artwork whose header is over the pixel limit before decoding it', async () => {
-    const error = await rejectionOf(loadArtworkDataUrl(dataUrlOf(pngHeader(30000, 10000)), 'cover.png'));
+    const error = await rejectionOf(loadArtworkDataUrl(dataUrlOf(pngHeader(30_000, 10_000)), 'cover.png'));
     expect(error).toBeInstanceOf(UserError);
-    expect((error as UserError).message).toMatch(/^The artwork file “cover\.png” is 30,000 × 10,000 pixels/);
+    expect((error as UserError).message).toMatch(/^The artwork file “cover\.png” is 30,000 × 10,000 pixels/u);
   });
 
   it('refuses a damaged data URL', async () => {
     const error = await rejectionOf(loadArtworkDataUrl('not a data URL', 'cover.png'));
     expect(error).toBeInstanceOf(UserError);
-    expect((error as UserError).message).toMatch(/is damaged/);
+    expect((error as UserError).message).toMatch(/is damaged/u);
   });
 });
 
@@ -231,21 +231,21 @@ describe('downscaleSteps', () => {
 
   it('halves a large image until it is within 2× of the texture, then draws the texture', () => {
     expect(downscaleSteps(8000, 6000)).toEqual([{ width: 4096, height: 3072 }]);
-    expect(downscaleSteps(20000, 5000)).toEqual([
-      { width: 10000, height: 2500 },
+    expect(downscaleSteps(20_000, 5000)).toEqual([
+      { width: 10_000, height: 2500 },
       { width: 5000, height: 1250 },
       { width: 4096, height: 1024 },
     ]);
   });
 
   it('first scales a very wide or tall image so no side is over 16,384 px, then halves it', () => {
-    expect(downscaleSteps(100000, 1000)).toEqual([
-      { width: 16384, height: 164 },
+    expect(downscaleSteps(100_000, 1000)).toEqual([
+      { width: 16_384, height: 164 },
       { width: 8192, height: 82 },
       { width: 4096, height: 41 },
     ]);
-    expect(downscaleSteps(2500, 40000)).toEqual([
-      { width: 1024, height: 16384 },
+    expect(downscaleSteps(2500, 40_000)).toEqual([
+      { width: 1024, height: 16_384 },
       { width: 512, height: 8192 },
       { width: 256, height: 4096 },
     ]);
@@ -255,16 +255,16 @@ describe('downscaleSteps', () => {
     for (const [w, h] of [
       [100_000_000, 1],
       [1, 100_000_000],
-      [10000, 10000],
-      [32769, 3051],
-      [65535, 1525],
+      [10_000, 10_000],
+      [32_769, 3051],
+      [65_535, 1525],
       [7016, 9933],
     ]) {
       const steps = downscaleSteps(w, h);
       const last = steps[steps.length - 1];
       expect(Math.max(last.width, last.height), `${w} × ${h}`).toBe(Math.min(4096, Math.max(w, h)));
       for (const step of steps) {
-        expect(Math.max(step.width, step.height), `${w} × ${h}`).toBeLessThanOrEqual(16384);
+        expect(Math.max(step.width, step.height), `${w} × ${h}`).toBeLessThanOrEqual(16_384);
         expect(step.width).toBeGreaterThanOrEqual(last.width);
         expect(step.height).toBeGreaterThanOrEqual(last.height);
       }
@@ -301,7 +301,7 @@ describe('croppedTexture', () => {
 
   it('keeps one copy per aspect ratio for every model built from the artwork', () => {
     const art = artwork(1000, 2000);
-    expect(croppedTexture(art, 1)).toBe(croppedTexture(art, 1.00001));
+    expect(croppedTexture(art, 1)).toBe(croppedTexture(art, 1.000_01));
     expect(croppedTexture(art, 1)).not.toBe(croppedTexture(art, 0.75));
   });
 

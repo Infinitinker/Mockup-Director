@@ -86,7 +86,7 @@ describe('LzwEncoder', () => {
     const encoder = new LzwEncoder();
     for (const size of MIN_CODE_SIZES) {
       roundTrip(encoder, runIndices(50 + size, 30_000, size, 40), size);
-      roundTrip(encoder, runIndices(60 + size, 5_000, size, 3), size);
+      roundTrip(encoder, runIndices(60 + size, 5000, size, 3), size);
       const pattern = Uint8Array.from({ length: 20_000 }, (_, i) => (i * 7 + (i >> 5)) % (1 << size));
       roundTrip(encoder, pattern, size);
     }
@@ -114,7 +114,7 @@ describe('LzwEncoder', () => {
 
   it('writes full 255-byte sub-blocks and one shorter last block', () => {
     const encoder = new LzwEncoder();
-    const { sizes } = unpack(encoder.encode(randomIndices(7, 5_000, 8), 8));
+    const { sizes } = unpack(encoder.encode(randomIndices(7, 5000, 8), 8));
     expect(sizes.length).toBeGreaterThan(2);
     expect(sizes.slice(0, -1).every((s) => s === 255)).toBe(true);
     expect(sizes[sizes.length - 1]).toBeGreaterThan(0);

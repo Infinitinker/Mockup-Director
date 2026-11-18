@@ -133,7 +133,7 @@ describe('renderTemplateDetailed', () => {
     stubTemplateDocument();
     const result = await renderTemplateDetailed(slot({ widthMm: 1000, heightMm: 10 }), 600, {});
     expect(result).toMatchObject({ dpi: 304, requestedDpi: 600 });
-    expect(result?.widthPx).toBeLessThanOrEqual(12000);
+    expect(result?.widthPx).toBeLessThanOrEqual(12_000);
     expect(texts()).toContain('304 dpi · 11969 × 120 px (reduced from 600 dpi)');
   });
 

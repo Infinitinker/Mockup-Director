@@ -26,7 +26,7 @@ export function errorMessage(e: unknown): string {
       raw = String(e);
     }
   }
-  const detail = raw.trim().replace(/\.+$/, '');
+  const detail = raw.trim().replace(/\.+$/u, '');
   return `Something unexpected went wrong${detail ? `: ${detail}` : ''}. If it keeps happening, report it at github.com/Infinitinker/Mockup-Director/issues.`;
 }
 

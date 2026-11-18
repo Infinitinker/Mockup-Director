@@ -194,7 +194,7 @@ export function buildPalette(hist: ColorHistogram, maxColors: number): Uint8Arra
     const sseOf = (wq: number, ws: number, rs: number, gs: number, bs: number) =>
       ws > 0 ? wq - (WR * rs * rs + WG * gs * gs + WB * bs * bs) / ws : 0;
     let bestI = 1,
-      best = Infinity;
+      best = Number.POSITIVE_INFINITY;
     const tw = prefW[len],
       tr = prefR[len],
       tg = prefG[len],
@@ -254,7 +254,7 @@ export function buildPalette(hist: ColorHistogram, maxColors: number): Uint8Arra
     aw.fill(0);
     for (let k = 0; k < m; k++) {
       let bj = 0,
-        bd = Infinity;
+        bd = Number.POSITIVE_INFINITY;
       const r = pr[k],
         g = pg[k],
         b = pb[k];
@@ -317,7 +317,7 @@ export class PaletteMapper {
       qb = (b & ~3) + 1.5;
     const p = this.palette;
     let best = 0,
-      bd = Infinity;
+      bd = Number.POSITIVE_INFINITY;
     for (let j = 0; j < this.size; j++) {
       const dr = qr - p[j * 3],
         dg = qg - p[j * 3 + 1],

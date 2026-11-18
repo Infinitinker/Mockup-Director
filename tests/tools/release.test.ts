@@ -80,7 +80,7 @@ describe('checkFiles', () => {
   it('makes up the whole release from its parts', () => {
     const parts = Object.keys(PARTS).flatMap((part) => releaseFiles('0.2.0', part));
     expect(parts).toEqual(releaseFiles('0.2.0'));
-    expect(() => releaseFiles('0.2.0', 'android')).toThrow(/android is not a part/);
+    expect(() => releaseFiles('0.2.0', 'android')).toThrow(/android is not a part/u);
   });
 
   it('names missing and unexpected files', () => {
@@ -109,11 +109,11 @@ describe('renderNotes', () => {
     for (const { name, sha256 } of values.checksums) {
       expect(notes).toContain(`${sha256}  ${name}`);
     }
-    expect(notes).not.toMatch(/\{\w+\}/);
+    expect(notes).not.toMatch(/\{\w+\}/u);
   });
 
   it('refuses a placeholder it has no value for', () => {
-    expect(() => renderNotes('Mockup Director {versoin}', values)).toThrow(/\{versoin\}/);
-    expect(() => renderNotes('{constructor}', values)).toThrow(/\{constructor\}/);
+    expect(() => renderNotes('Mockup Director {versoin}', values)).toThrow(/\{versoin\}/u);
+    expect(() => renderNotes('{constructor}', values)).toThrow(/\{constructor\}/u);
   });
 });

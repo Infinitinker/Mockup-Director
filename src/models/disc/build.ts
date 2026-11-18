@@ -154,10 +154,10 @@ function dataThicknessTexture(): THREE.DataTexture {
   }
   const n = 256;
   const data = new Uint8Array(n * 4);
-  let seed = 1234567;
+  let seed = 1_234_567;
   const rnd = () => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
+    seed = (seed * 16_807) % 2_147_483_647;
+    return seed / 2_147_483_647;
   };
   let walk = 0;
   for (let i = 0; i < n; i++) {

@@ -37,8 +37,8 @@ describe('keyboardGeometry', () => {
     const pos = geo.getAttribute('position');
     const rowEdges = [0, FN_ROW, FN_ROW + 1, FN_ROW + 2, FN_ROW + 3, FN_ROW + 4, FN_ROW + 5].map((e) => e * U);
     for (let row = 0; row < rowEdges.length - 1; row++) {
-      let minX = Infinity;
-      let maxX = -Infinity;
+      let minX = Number.POSITIVE_INFINITY;
+      let maxX = Number.NEGATIVE_INFINITY;
       for (let i = 0; i < pos.count; i++) {
         const z = pos.getZ(i);
         if (z <= rowEdges[row] || z >= rowEdges[row + 1]) {

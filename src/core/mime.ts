@@ -5,17 +5,17 @@
 
 /** Parse a data: URL into bytes (base64 or percent-encoded). */
 export function parseDataUrl(url: string): { mime: string; bytes: Uint8Array<ArrayBuffer> } | null {
-  const m = /^data:([^,]*?),/i.exec(url);
+  const m = /^data:([^,]*?),/iu.exec(url);
   if (!m) {
     return null;
   }
   const meta = m[1];
   const body = url.slice(m[0].length);
-  const isB64 = /;base64$/i.test(meta);
-  const mime = (meta.replace(/;base64$/i, '').split(';')[0] || 'application/octet-stream').toLowerCase();
+  const isB64 = /;base64$/iu.test(meta);
+  const mime = (meta.replace(/;base64$/iu, '').split(';')[0] || 'application/octet-stream').toLowerCase();
   try {
     if (isB64) {
-      const bin = atob(body.replace(/\s+/g, ''));
+      const bin = atob(body.replace(/\s+/gu, ''));
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) {
         bytes[i] = bin.charCodeAt(i);
@@ -55,7 +55,7 @@ export function sniffMime(b: Uint8Array, declared: string, name = ''): string {
     if (brand === 'avif' || brand === 'avis') {
       return 'image/avif';
     }
-    if (/^(heic|heix|hevc|heim|heis|mif1|msf1)$/.test(brand)) {
+    if (/^(heic|heix|hevc|heim|heis|mif1|msf1)$/u.test(brand)) {
       return 'image/heic';
     }
   }
@@ -68,13 +68,13 @@ export function sniffMime(b: Uint8Array, declared: string, name = ''): string {
   // SVG: text starting (after optional BOM / whitespace / XML prolog / comments) with <svg
   const head = new TextDecoder('utf-8', { fatal: false }).decode(b.subarray(0, 2048)).toLowerCase();
   // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters mark a binary file, not SVG text.
-  if (/<svg[\s>]/.test(head) && !/[\x00-\x08]/.test(head)) {
+  if (/<svg[\s>]/u.test(head) && !/[\x00-\x08]/u.test(head)) {
     return 'image/svg+xml';
   }
   if (declared) {
     return declared.toLowerCase();
   }
-  if (/\.svgz?$/i.test(name)) {
+  if (/\.svgz?$/iu.test(name)) {
     return 'image/svg+xml';
   }
   return 'application/octet-stream';

@@ -13,11 +13,11 @@ export function slugify(s: string): string {
   const map: Record<string, string> = { ą: 'a', ć: 'c', ę: 'e', ł: 'l', ń: 'n', ó: 'o', ś: 's', ź: 'z', ż: 'z' };
   return s
     .toLowerCase()
-    .replace(/[ąćęłńóśźż]/g, (c) => map[c] ?? c)
+    .replace(/[ąćęłńóśźż]/gu, (c) => map[c] ?? c)
     .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+    .replace(/[̀-ͯ]/gu, '')
+    .replace(/[^a-z0-9]+/gu, '-')
+    .replace(/^-+|-+$/gu, '');
 }
 
 /** "2026-11-04-1530" in local time. */

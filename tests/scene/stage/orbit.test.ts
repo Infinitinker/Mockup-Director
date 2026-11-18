@@ -55,9 +55,9 @@ describe('panCamera', () => {
 
   it('limits the pan to ±1', () => {
     const cam = camera({ panX: 0.5, panY: -0.5 });
-    panCamera(cam, 10000, 10000, 800, 600);
+    panCamera(cam, 10_000, 10_000, 800, 600);
     expect([cam.panX, cam.panY]).toEqual([1, -1]);
-    panCamera(cam, -10000, -10000, 800, 600);
+    panCamera(cam, -10_000, -10_000, 800, 600);
     expect([cam.panX, cam.panY]).toEqual([-1, 1]);
   });
 });

@@ -20,9 +20,10 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { npmPackages, satisfies } from './licenses.mjs';
 import { aboutGenerate } from './notices.mjs';
+import process from 'node:process';
 
 /** The license ids whose libraries the sources file carries. */
-const COPYLEFT_ID = /^(MPL|LGPL|GPL)-/;
+const COPYLEFT_ID = /^(MPL|LGPL|GPL)-/u;
 
 /**
  * A shipped library under the MPL, LGPL or GPL, and its source archive.
@@ -66,7 +67,7 @@ export function npmLibraries(packages) {
     if (!p.shipped || !isCopyleft(p.license)) {
       continue;
     }
-    const integrity = /^sha512-(.+)$/.exec(p.integrity ?? '');
+    const integrity = /^sha512-(.+)$/u.exec(p.integrity ?? '');
     if (!p.resolved || !p.version || !integrity) {
       errors.push(`${p.name}@${p.version}: package-lock.json gives no resolved URL and sha512 integrity for it.`);
       continue;
@@ -98,7 +99,7 @@ export function cargoChecksums(lock) {
   const sums = new Map();
   for (const block of lock.split('[[package]]').slice(1)) {
     /** @param {string} key */
-    const value = (key) => new RegExp(`^${key} = "([^"]*)"`, 'm').exec(block)?.[1];
+    const value = (key) => new RegExp(`^${key} = "([^"]*)"`, 'mu').exec(block)?.[1];
     const checksum = value('checksum');
     if (checksum) {
       sums.set(`${value('name')}@${value('version')}`, checksum);
@@ -153,7 +154,7 @@ export function crateLibraries(about, lock) {
  * @returns {string}
  */
 function folderOf(library) {
-  return `third-party/${library.name.replace(/^@/, '').replace('/', '-')}-${library.version}`;
+  return `third-party/${library.name.replace(/^@/u, '').replace('/', '-')}-${library.version}`;
 }
 
 /**
@@ -239,7 +240,7 @@ function run(command, args, cwd) {
  */
 async function main(args) {
   const [version, folder] = args;
-  if (!version || !folder || !/^[\w.+-]+$/.test(version)) {
+  if (!version || !folder || !/^[\w.+-]+$/u.test(version)) {
     console.error('Usage: node tools/sources.mjs <version> <folder>');
     process.exit(1);
   }

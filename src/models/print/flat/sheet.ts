@@ -103,7 +103,7 @@ export function bentSheetGeometries(
   const longY = h >= w;
   const len = longY ? h : w;
   const theta = clamp(bend, 0, 1) * MAX_BEND;
-  const R = theta > 1e-4 ? len / theta : Infinity;
+  const R = theta > 1e-4 ? len / theta : Number.POSITIVE_INFINITY;
   const segs = Number.isFinite(R) ? 40 : 1;
   const nu = longY ? 1 : segs;
   const nv = longY ? segs : 1;

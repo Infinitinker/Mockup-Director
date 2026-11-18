@@ -270,8 +270,8 @@ function yieldToUi(): Promise<void> {
 
 /** Matte for GIF anti-aliased / semi-transparent pixels: the scene's main color, else white. */
 function matteFor(bg: BackgroundSettings): [number, number, number] {
-  const m = bg.mode !== 'transparent' ? /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(bg.color) : null;
-  return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : [255, 255, 255];
+  const m = bg.mode !== 'transparent' ? /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/iu.exec(bg.color) : null;
+  return m ? [Number.parseInt(m[1], 16), Number.parseInt(m[2], 16), Number.parseInt(m[3], 16)] : [255, 255, 255];
 }
 
 function createCanvas(w: number, h: number): HTMLCanvasElement {

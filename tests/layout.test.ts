@@ -20,7 +20,7 @@ const { existsSync, readFileSync }: NodeFs = await import('node:fs' as string);
 const { execFileSync }: NodeChildProcess = await import('node:child_process' as string);
 
 const ROOT = new URL('../', import.meta.url);
-const SCANNED = /^(?:src\/.*\.(?:ts|css)|tests\/.*\.ts|tools\/.*\.mjs|src-tauri\/(?:src|tests)\/.*\.rs)$/;
+const SCANNED = /^(?:src\/.*\.(?:ts|css)|tests\/.*\.ts|tools\/.*\.mjs|src-tauri\/(?:src|tests)\/.*\.rs)$/u;
 
 /** Files git tracks or would track (untracked but not ignored), by path relative to the repository root. */
 const FILES = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
@@ -33,15 +33,15 @@ const FILES = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--
 /** Scanned source files by path, with forward slashes. */
 const SOURCES = new Map(FILES.map((path) => [path, readFileSync(new URL(path, ROOT), 'utf8')]));
 
-const COMMENT_LINE = /^\s*(?:\/\/[/!]?|\/\*+|\*(?!\/))(.*?)(?:\*\/)?\s*$/;
-const SEPARATOR_RUN = /^[-=\u2500-\u257F]{3,}|[-=\u2500-\u257F]{3,}$/;
+const COMMENT_LINE = /^\s*(?:\/\/[/!]?|\/\*+|\*(?!\/))(.*?)(?:\*\/)?\s*$/u;
+const SEPARATOR_RUN = /^[-=\u2500-\u257F]{3,}|[-=\u2500-\u257F]{3,}$/u;
 
 /**
  * Line numbers (from 1) of banner comments: comment lines whose text starts or ends with a run of three or more
  * dashes, equals signs or box-drawing characters.
  */
 function bannerLines(text: string): number[] {
-  return text.split(/\r?\n/).flatMap((line, i) => {
+  return text.split(/\r?\n/u).flatMap((line, i) => {
     const comment = COMMENT_LINE.exec(line);
     return comment && SEPARATOR_RUN.test(comment[1].trim()) ? [i + 1] : [];
   });
@@ -49,15 +49,15 @@ function bannerLines(text: string): number[] {
 
 /** Whether the file opens with the header comment its language uses, after an optional shebang in tools. */
 function hasHeader(path: string, text: string): boolean {
-  const body = text.replace(/^\uFEFF/, '');
-  const start = (path.endsWith('.mjs') ? body.replace(/^#!.*\r?\n/, '') : body).trimStart();
+  const body = text.replace(/^\uFEFF/u, '');
+  const start = (path.endsWith('.mjs') ? body.replace(/^#!.*\r?\n/u, '') : body).trimStart();
   if (path.endsWith('.rs')) {
     return start.startsWith('//!');
   }
   if (path.endsWith('.css')) {
     return start.startsWith('/*');
   }
-  return /^\/\*\*(?!\/)/.test(start);
+  return /^\/\*\*(?!\/)/u.test(start);
 }
 
 /**
@@ -82,7 +82,7 @@ const LAYERS: Record<string, number> = {
 const PLATFORM_USERS = ['ui', 'main.ts'];
 const LOG_MODULE = 'src/platform/log';
 
-const RELATIVE_IMPORT = /\b(?:from|import)\s*\(?\s*['"](\.{1,2}\/[^'"]+)['"]/g;
+const RELATIVE_IMPORT = /\b(?:from|import)\s*\(?\s*['"](\.{1,2}\/[^'"]+)['"]/gu;
 
 /** The path relative to the repository root, without a `.ts` extension, that a relative import in `from` names. */
 function resolveImport(from: string, specifier: string): string {
@@ -94,7 +94,7 @@ function resolveImport(from: string, specifier: string): string {
       parts.push(part);
     }
   }
-  return parts.join('/').replace(/\.ts$/, '');
+  return parts.join('/').replace(/\.ts$/u, '');
 }
 
 /** The layer of a path under src/: its first folder, or the file itself at the top. */
@@ -289,7 +289,7 @@ describe('the import order', () => {
 describe('the styles', () => {
   const STYLES = 'src/styles/';
   const ENTRY = `${STYLES}index.css`;
-  const CSS_IMPORT = /@import\s+(?:url\(\s*)?["']([^"']+)["']/g;
+  const CSS_IMPORT = /@import\s+(?:url\(\s*)?["']([^"']+)["']/gu;
   const css = [...SOURCES].filter(([path]) => path.startsWith('src/') && path.endsWith('.css'));
   const imports = css.flatMap(([path, text]) => [...text.matchAll(CSS_IMPORT)].map((match) => [path, match[1]]));
 
@@ -298,12 +298,12 @@ describe('the styles', () => {
   });
 
   it('are imported only by index.css, each from its own folder', () => {
-    const stray = imports.filter(([path, spec]) => path !== ENTRY || !/^\.\/[^/]+\.css$/.test(spec));
+    const stray = imports.filter(([path, spec]) => path !== ENTRY || !/^\.\/[^/]+\.css$/u.test(spec));
     expect(stray.map(([path, spec]) => `${path} imports ${spec}`)).toEqual([]);
   });
 
   it('import every style file from index.css exactly once, and nothing else', () => {
-    const imported = imports.map(([, spec]) => `${STYLES}${spec.replace(/^\.\//, '')}`);
+    const imported = imports.map(([, spec]) => `${STYLES}${spec.replace(/^\.\//u, '')}`);
     const files = css.map(([path]) => path).filter((path) => path.startsWith(STYLES) && path !== ENTRY);
     expect(imported.sort()).toEqual(files.sort());
   });

@@ -327,7 +327,7 @@ describe('readSession', () => {
   });
 
   it('says that a damaged list was recovered from the stored copies, and what to do', () => {
-    expect(SESSION_DAMAGED).toMatch(/damaged.*stored copies\. Check them and save them to files\.$/);
+    expect(SESSION_DAMAGED).toMatch(/damaged.*stored copies\. Check them and save them to files\.$/u);
   });
 });
 
@@ -397,7 +397,7 @@ describe('keptCopyFileText', () => {
 
   it('never advises deleting a copy that is too large', () => {
     for (const message of [copyTooLarge(), copyTooLarge(MAX_PROJECT_SIZE + 1)]) {
-      expect(message).not.toMatch(/[Dd]elete/);
+      expect(message).not.toMatch(/[Dd]elete/u);
     }
   });
 });

@@ -4,7 +4,7 @@
  */
 import type { BackgroundSettings } from '../core/types/scene.ts';
 
-const HEX = /^#[0-9a-f]{6}$/i;
+const HEX = /^#[0-9a-f]{6}$/iu;
 const safe = (c: string, fallback: string) => (HEX.test(c) ? c : fallback);
 
 /** Radial gradient center (fractions of width / height) – a soft studio "spot" slightly above center. */

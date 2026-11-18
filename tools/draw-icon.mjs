@@ -23,6 +23,7 @@
 import { Resvg } from '@resvg/resvg-js';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import process from 'node:process';
 
 const OUT_DIR = 'src-tauri/icons';
 const LOGO_SVG = 'src/ui/app-logo.svg'; // toolbar logo + favicon
@@ -382,8 +383,8 @@ const mac = (size) => render(size <= SMALL ? svgs.macSimple : svgs.macDetailed, 
 // prefixed ids (it is inlined into the page) and no fixed size (CSS sizes it).
 const logo = svgs.roundSimple
   .replace(' width="1024" height="1024"', '')
-  .replace(/id="/g, 'id="mdlogo-')
-  .replace(/url\(#/g, 'url(#mdlogo-');
+  .replace(/id="/gu, 'id="mdlogo-')
+  .replace(/url\(#/gu, 'url(#mdlogo-');
 write(LOGO_SVG, `${logo}\n`);
 
 // PNGs (round), the ones bundle.icon in tauri.conf.json lists: the Linux packages install them as

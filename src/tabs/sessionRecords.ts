@@ -322,6 +322,6 @@ export function keptCopyFileText(record: unknown): string {
 /** The suggested name of the file a kept copy is saved to: its tab's name, made safe for a file name. */
 export function keptCopyFileName(name: string): string {
   // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are not allowed in file names.
-  const safe = name.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim();
+  const safe = name.replace(/[\\/:*?"<>|\u0000-\u001f]+/gu, ' ').trim();
   return `${safe || RECOVERED_NAME}.${PROJECT_EXT}`;
 }

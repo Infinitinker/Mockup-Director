@@ -54,8 +54,8 @@ export function parseWebp(bytes: Uint8Array): ParsedFrame {
     } else if (id === 'VP8 ') {
       // Frame header: 3-byte frame tag, start code 9d 01 2a, 14-bit width / height.
       if (!width && size >= 10) {
-        width = (bytes[payload + 6] | (bytes[payload + 7] << 8)) & 0x3fff;
-        height = (bytes[payload + 8] | (bytes[payload + 9] << 8)) & 0x3fff;
+        width = (bytes[payload + 6] | (bytes[payload + 7] << 8)) & 0x3f_ff;
+        height = (bytes[payload + 8] | (bytes[payload + 9] << 8)) & 0x3f_ff;
       }
       keep.push(chunkCopy(bytes, o, size));
     } else if (id === 'VP8L') {
@@ -63,8 +63,8 @@ export function parseWebp(bytes: Uint8Array): ParsedFrame {
       if (size >= 5) {
         const bits = u32(bytes, payload + 1);
         if (!width) {
-          width = (bits & 0x3fff) + 1;
-          height = ((bits >>> 14) & 0x3fff) + 1;
+          width = (bits & 0x3f_ff) + 1;
+          height = ((bits >>> 14) & 0x3f_ff) + 1;
         }
         hasAlpha = hasAlpha || ((bits >>> 28) & 1) === 1;
       }
@@ -165,7 +165,7 @@ export class AnimatedWebpWriter {
     w.u24(0); // y / 2
     w.u24(this.width - 1);
     w.u24(this.height - 1);
-    w.u24(Math.max(1, Math.min(0xffffff, Math.round(durationMs))));
+    w.u24(Math.max(1, Math.min(0xff_ff_ff, Math.round(durationMs))));
     // Reserved (6 bits) | blending method (1 = do NOT blend – full frames replace the canvas,
     // transparent pixels included) | disposal (0 = none).
     w.u8(0x02);

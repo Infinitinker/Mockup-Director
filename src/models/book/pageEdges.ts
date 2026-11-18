@@ -31,10 +31,10 @@ function pageEdgeTexture(): THREE.Texture | null {
     return null;
   }
   const img = g.createImageData(w, h);
-  let seed = 0x2f6b1d;
+  let seed = 0x2f_6b_1d;
   const rnd = () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
+    seed = (Math.imul(seed, 1_664_525) + 1_013_904_223) >>> 0;
+    return seed / 4_294_967_296;
   };
   for (let y = 0; y < h; y += 2) {
     // Paper row + a slightly darker "gap" row; now and then a darker / lighter sheet.

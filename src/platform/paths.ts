@@ -17,7 +17,7 @@ export function samePath(a: string, b: string, on: System = current): boolean {
 
 function comparable(path: string, on: 'windows' | 'macos'): string {
   if (on === 'windows') {
-    return path.replace(/\\/g, '/').toLowerCase();
+    return path.replace(/\\/gu, '/').toLowerCase();
   }
   return path.normalize('NFC').toLowerCase();
 }

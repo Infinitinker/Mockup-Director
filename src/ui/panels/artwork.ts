@@ -187,7 +187,7 @@ export function createArtworkPanel(ctx: AppContext): { el: HTMLElement } {
       depth = 0;
       el.classList.remove('drop-target');
       const file = Array.from(e.dataTransfer?.files ?? []).find(
-        (f) => f.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp|tiff?|avif|heic|svg)$/i.test(f.name),
+        (f) => f.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp|tiff?|avif|heic|svg)$/iu.test(f.name),
       );
       // An empty list makes assignArtwork show an "unsupported file" hint.
       void ctx.commands.assignArtwork(file ? [file] : [], [slot.id]);

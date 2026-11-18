@@ -8,6 +8,7 @@
 import { readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import process from 'node:process';
 
 /**
  * An entry of package-lock.json's `packages`, keyed by its folder: the fields this check reads, and
@@ -99,11 +100,11 @@ export function satisfies(expr, accepts) {
   if (!expr || typeof expr !== 'string') {
     return false;
   }
-  const clean = expr.replace(/[()]/g, ' ').trim();
-  if (/\bAND\b/.test(clean)) {
-    return clean.split(/\s+AND\s+/).every((p) => satisfies(p, accepts));
+  const clean = expr.replace(/[()]/gu, ' ').trim();
+  if (/\bAND\b/u.test(clean)) {
+    return clean.split(/\s+AND\s+/u).every((p) => satisfies(p, accepts));
   }
-  return clean.split(/\s+OR\s+/).some((id) => accepts(id.trim()));
+  return clean.split(/\s+OR\s+/u).some((id) => accepts(id.trim()));
 }
 
 /**
@@ -164,7 +165,7 @@ function licenseOf(entry, manifest) {
 function repositoryOf(manifest) {
   const repo = manifest?.repository;
   const url = typeof repo === 'string' ? repo : repo?.url;
-  return url ? url.replace(/^git\+/, '').replace(/\.git$/, '') : null;
+  return url ? url.replace(/^git\+/u, '').replace(/\.git$/u, '') : null;
 }
 
 /**
@@ -183,7 +184,7 @@ export function npmPackages(lock = /** @type {PackageLock} */ (readJson('package
     const manifest = manifestOf(path);
     packages.push({
       path,
-      name: path.replace(/^.*node_modules\//, ''),
+      name: path.replace(/^.*node_modules\//u, ''),
       version: entry.version,
       license: licenseOf(entry, manifest),
       repository: repositoryOf(manifest),
