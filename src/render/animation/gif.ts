@@ -123,10 +123,10 @@ export class GifAnimationEncoder {
       const g = this.global;
       // Diff mode: only for opaque output (transparent output needs full frames + disposal 2).
       const diff = !this.o.transparent;
-      let x0 = 0,
-        y0 = 0,
-        x1 = this.w - 1,
-        y1 = this.h - 1;
+      let x0 = 0;
+      let y0 = 0;
+      let x1 = this.w - 1;
+      let y1 = this.h - 1;
       if (diff) {
         const rect = this.markUnchanged();
         if (!rect) {
@@ -238,9 +238,9 @@ export class GifAnimationEncoder {
     const [mr, mg, mb] = this.o.matte;
     for (let p = 0; p < n; p++) {
       const a = rgba[p * 4 + 3];
-      const r = rgba[p * 4],
-        g = rgba[p * 4 + 1],
-        b = rgba[p * 4 + 2];
+      const r = rgba[p * 4];
+      const g = rgba[p * 4 + 1];
+      const b = rgba[p * 4 + 2];
       if (vis) {
         vis[p] = a >= thr ? 1 : 0;
       }
@@ -265,10 +265,10 @@ export class GifAnimationEncoder {
       keep.fill(0);
       return { x0: 0, y0: 0, x1: w - 1, y1: h - 1 };
     }
-    let x0 = w,
-      y0 = h,
-      x1 = -1,
-      y1 = -1;
+    let x0 = w;
+    let y0 = h;
+    let x1 = -1;
+    let y1 = -1;
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const p = y * w + x;

@@ -97,7 +97,7 @@ async function clearToasts(): Promise<void> {
   const errors = await browser.execute(() =>
     Array.from(document.querySelectorAll('.toasts .toast-error'), (el) => el.textContent ?? ''),
   );
-  if (errors.length) {
+  if (errors.length > 0) {
     throw new Error(`The app showed an error: ${errors.join('; ')}`);
   }
   await browser.execute(() => {

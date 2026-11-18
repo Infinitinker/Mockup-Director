@@ -15,7 +15,7 @@ interface PaintedCanvas {
   width: number;
   height: number;
   data: Uint8ClampedArray | null;
-  getContext(kind: string): unknown;
+  getContext: (kind: string) => unknown;
 }
 
 function stubPaintingDocument(): void {

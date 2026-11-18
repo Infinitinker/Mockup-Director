@@ -19,7 +19,7 @@ interface Write {
 class FakeStore implements SessionStore {
   writes: Write[] = [];
   fail = false;
-  private held: (() => void)[] = [];
+  private readonly held: (() => void)[] = [];
   hold = false;
 
   write(index: IndexRecord, puts: readonly TabPut[], deletes: readonly string[]): Promise<void> {

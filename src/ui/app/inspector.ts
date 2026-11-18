@@ -21,7 +21,7 @@ const TABS: { id: TabId; label: string }[] = [
   { id: 'looks', label: 'Looks' },
 ];
 
-export function createInspector(ctx: AppContext): { el: HTMLElement; show(tab: TabId): void } {
+export function createInspector(ctx: AppContext): { el: HTMLElement; show: (tab: TabId) => void } {
   const stored = safeStorage.get(TAB_KEY) as TabId | null;
   let active: TabId = TABS.some((x) => x.id === stored) ? (stored as TabId) : 'artwork';
 
@@ -50,7 +50,7 @@ export function createInspector(ctx: AppContext): { el: HTMLElement; show(tab: T
     const s = ctx.store.state;
     const model = getModel(s.modelId);
     const n = model.slots.filter((sl) => !!s.artwork[model.id]?.[sl.id]).length;
-    return model.slots.length ? `${n}/${model.slots.length}` : '';
+    return model.slots.length > 0 ? `${n}/${model.slots.length}` : '';
   };
 
   const refreshTabs = () => {

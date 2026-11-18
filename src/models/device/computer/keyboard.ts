@@ -5,11 +5,11 @@ import { rrSlab } from './slabs.ts';
 
 /** Key widths per row in key units (each row = 15 u); the bottom row adds 3 u of arrow keys. */
 const KEY_ROWS: number[][] = [
-  Array<number>(14).fill(15 / 14),
-  [...Array<number>(13).fill(1), 2],
-  [1.5, ...Array<number>(12).fill(1), 1.5],
-  [1.75, ...Array<number>(11).fill(1), 2.25],
-  [2.25, ...Array<number>(10).fill(1), 2.75],
+  new Array<number>(14).fill(15 / 14),
+  [...new Array<number>(13).fill(1), 2],
+  [1.5, ...new Array<number>(12).fill(1), 1.5],
+  [1.75, ...new Array<number>(11).fill(1), 2.25],
+  [2.25, ...new Array<number>(10).fill(1), 2.75],
   [1, 1, 1, 1.25, 5.5, 1.25, 1],
 ];
 /** Height of the function-key row in key units. */

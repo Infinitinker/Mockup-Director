@@ -26,7 +26,7 @@ export function describeProgress(p: AnimationProgress): { text: string; fraction
 /** The progress with its Cancel button, hidden while no animation render runs. */
 export function createAnimationProgress(ctx: AppContext): {
   el: HTMLElement;
-  update(p: AnimationProgress | null): void;
+  update: (p: AnimationProgress | null) => void;
 } {
   const progress = createProgress();
   const cancelBtn = h('button', {

@@ -121,11 +121,11 @@ export function roundedBoxGeometry(spec: RoundedBoxSpec): THREE.BufferGeometry {
     const base = positions.length / 3;
     const start = indices.length;
 
-    for (let j = 0; j < tc.length; j++) {
-      for (let i = 0; i < sc.length; i++) {
+    for (const t of tc) {
+      for (const s of sc) {
         p[f.n[0]] = f.n[1] * half[f.n[0]];
-        p[f.s[0]] = f.s[1] * sc[i];
-        p[f.t[0]] = f.t[1] * tc[j];
+        p[f.s[0]] = f.s[1] * s;
+        p[f.t[0]] = f.t[1] * t;
         if (sharp) {
           positions.push(p[0], p[1], p[2]);
           const nn = [0, 0, 0];
@@ -143,7 +143,7 @@ export function roundedBoxGeometry(spec: RoundedBoxSpec): THREE.BufferGeometry {
           positions.push(p[0] - d[0] + nx * rad, p[1] - d[1] + ny * rad, p[2] - d[2] + nz * rad);
           normals.push(nx, ny, nz);
         }
-        const [u, v] = mapUV((sc[i] + hs) / (2 * hs), (tc[j] + ht) / (2 * ht));
+        const [u, v] = mapUV((s + hs) / (2 * hs), (t + ht) / (2 * ht));
         uvs.push(u, v);
       }
     }

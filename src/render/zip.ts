@@ -78,8 +78,8 @@ export function sanitizeZipName(name: string): string {
 }
 
 export class ZipWriter {
-  private entries: ZipEntry[] = [];
-  private names = new Set<string>();
+  private readonly entries: ZipEntry[] = [];
+  private readonly names = new Set<string>();
   /** Bytes of local headers + data written so far (= offset of the next local header). */
   private dataBytes = 0;
   /** Bytes the central directory will take. */

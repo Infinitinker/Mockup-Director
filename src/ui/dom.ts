@@ -112,8 +112,8 @@ export function paintedFrame(): Promise<void> {
 
 /** Work coalesced to one run per animation frame: `schedule` asks for a run, `flush` runs a pending one now. */
 export interface Coalescer {
-  schedule(): void;
-  flush(): void;
+  schedule: () => void;
+  flush: () => void;
 }
 
 /**
@@ -148,7 +148,7 @@ export function frameCoalescer(fn: () => void): Coalescer {
 
 /** Simple observable value. */
 export class Signal<T> {
-  private listeners = new Set<(v: T) => void>();
+  private readonly listeners = new Set<(v: T) => void>();
   constructor(private v: T) {}
   get value(): T {
     return this.v;

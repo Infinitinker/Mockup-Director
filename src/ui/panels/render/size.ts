@@ -54,9 +54,9 @@ export function withLongSide(width: number, height: number, longSide: number): [
 
 /** Width / height pair edited by the dimension fields (image or animation). */
 export interface DimTarget {
-  get(which: 'width' | 'height'): number;
-  set(w: number, h: number): void;
-  max(): number;
+  get: (which: 'width' | 'height') => number;
+  set: (w: number, h: number) => void;
+  max: () => number;
   min: number;
 }
 
@@ -198,7 +198,7 @@ function lockButton(lock: AspectLock): HTMLButtonElement {
 /** A row of preset chips with its label; `isOn` marks the chip of the current size, `isOff` grays one out. */
 function chipRow(
   label: string,
-  chips: { text: string; title: string; apply(): void; isOn(): boolean; isOff(): boolean }[],
+  chips: { text: string; title: string; apply: () => void; isOn: () => boolean; isOff: () => boolean }[],
   add: AddControl,
 ): HTMLElement {
   const group = h('div', { class: 'chips', attrs: { role: 'group', 'aria-label': label } });

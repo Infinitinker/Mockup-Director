@@ -141,7 +141,7 @@ export function imageSections(
   });
   const formatSection = section('render.format', 'Format & background', [
     format.el,
-    !webp ? h('p', { class: 'ctl-note', text: WEBP_IMAGE_UNSUPPORTED }) : null,
+    webp ? null : h('p', { class: 'ctl-note', text: WEBP_IMAGE_UNSUPPORTED }),
     quality.el,
     background.el,
     jpegNote,

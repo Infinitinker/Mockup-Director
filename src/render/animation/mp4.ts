@@ -38,7 +38,7 @@ function avcCandidates(width: number, height: number, fps: number): string[] {
   const fits = LEVELS.filter(
     ([, maxFs, maxMbps]) => fs <= maxFs && mbps <= maxMbps && Math.max(mbw, mbh) <= Math.sqrt(maxFs * 8),
   );
-  const levels = fits.length ? fits : [LEVELS[LEVELS.length - 1]];
+  const levels = fits.length > 0 ? fits : [LEVELS[LEVELS.length - 1]];
   const out: string[] = [];
   for (const [level] of levels) {
     for (const p of PROFILES) {
@@ -83,7 +83,7 @@ export class Mp4Writer {
 
   private constructor(
     private readonly encoder: VideoEncoder,
-    private readonly output: { finalize(): Promise<void>; cancel(): Promise<void> },
+    private readonly output: { finalize: () => Promise<void>; cancel: () => Promise<void> },
     private readonly target: { buffer: ArrayBuffer | null },
     private readonly fps: number,
     private readonly keyEvery: number,
@@ -114,17 +114,10 @@ export class Mp4Writer {
         if (!w) {
           throw new Error('The MP4 encoder produced output before its writer was made.');
         }
-        // Packets must reach the muxer in decode order – chain the (async) adds.
-        w.chain = w.chain
-          .then(() => source.add(mb.EncodedPacket.fromEncodedChunk(chunk), meta))
-          .catch((e: unknown) => {
-            w.failure ??= e;
-          });
+        w.enqueue(() => source.add(mb.EncodedPacket.fromEncodedChunk(chunk), meta));
       },
       error: (e) => {
-        if (writer) {
-          writer.failure ??= e;
-        }
+        writer?.fail(e);
       },
     });
     encoder.configure(config);
@@ -189,6 +182,16 @@ export class Mp4Writer {
     } catch (e) {
       log.warn('Cannot close the video encoder', e);
     }
+  }
+
+  /** Adds a packet after the ones before it: they must reach the muxer in decode order. */
+  private enqueue(add: () => Promise<void>): void {
+    this.chain = this.chain.then(add).catch((e: unknown) => this.fail(e));
+  }
+
+  /** Keeps the first error of the encoder or the muxer, which the next call throws. */
+  private fail(e: unknown): void {
+    this.failure ??= e;
   }
 
   private throwIfFailed(): void {

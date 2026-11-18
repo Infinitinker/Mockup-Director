@@ -167,10 +167,10 @@ export function createPreview(store: Store, host: HTMLElement, showError: (messa
           log.warn('Cannot resize the 3D preview', e);
         }
       });
-      if (typeof ResizeObserver !== 'undefined') {
-        new ResizeObserver(() => resize.schedule()).observe(host);
-      } else {
+      if (typeof ResizeObserver === 'undefined') {
         window.addEventListener('resize', () => resize.schedule());
+      } else {
+        new ResizeObserver(() => resize.schedule()).observe(host);
       }
     },
   };

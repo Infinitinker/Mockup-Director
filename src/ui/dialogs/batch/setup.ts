@@ -33,9 +33,9 @@ export interface SetupHost {
   actions: HTMLElement;
   choice: SetupChoice;
   /** Render the dialog's current phase again. */
-  refresh(): void;
-  close(): void;
-  start(): void;
+  refresh: () => void;
+  close: () => void;
+  start: () => void;
 }
 
 const MODE_HINT: Record<BatchMode, string> = {
@@ -55,13 +55,13 @@ function settingsSummary(e: RenderSettings): string {
 }
 
 /** The setup phase of one dialog; `refresh` fills the dialog's content and actions with it. */
-export function createSetup(d: SetupHost): { refresh(): void } {
+export function createSetup(d: SetupHost): { refresh: () => void } {
   const { ctx, content, actions, choice } = d;
 
   const itemCount = (): number => {
     switch (choice.mode) {
       case 'artwork':
-        return getModel(ctx.store.state.modelId).slots.length ? selection.artworkFiles.length : 0;
+        return getModel(ctx.store.state.modelId).slots.length > 0 ? selection.artworkFiles.length : 0;
       case 'views':
         return selection.views.filter(Boolean).length;
       case 'projects':
@@ -70,7 +70,7 @@ export function createSetup(d: SetupHost): { refresh(): void } {
   };
 
   const fileList = (files: File[], onRemove: (i: number) => void): HTMLElement => {
-    if (!files.length) {
+    if (files.length === 0) {
       return h('p', { class: 'ctl-note batch-empty', text: 'No files chosen yet.' });
     }
     const list = h('ul', { class: 'batch-list' });
@@ -100,7 +100,7 @@ export function createSetup(d: SetupHost): { refresh(): void } {
         which === 'artwork'
           ? (await pickFiles(ARTWORK_ACCEPT, { multiple: true })).filter(isArtworkFile)
           : (await pickFiles(`.${PROJECT_EXT}`, { multiple: true })).filter(isProjectFile);
-      if (!files.length) {
+      if (files.length === 0) {
         return;
       }
       if (which === 'artwork') {
@@ -119,7 +119,7 @@ export function createSetup(d: SetupHost): { refresh(): void } {
     const s = ctx.store.state;
     const model = getModel(s.modelId);
     const out: Child[] = [h('p', { class: 'batch-model', text: `Model: ${model.name}` })];
-    if (!model.slots.length) {
+    if (model.slots.length === 0) {
       out.push(h('p', { class: 'ctl-note warn-note', text: 'This model has no artwork slots.' }));
       return out;
     }
@@ -150,7 +150,8 @@ export function createSetup(d: SetupHost): { refresh(): void } {
           h('span', { class: 'btn-icon', html: ICONS.image }),
           h('span', { class: 'btn-text', text: 'Choose artwork…' }),
         ),
-        selection.artworkFiles.length
+
+        selection.artworkFiles.length > 0
           ? textButton('Clear list', 'btn-ghost', () => {
               selection.artworkFiles = [];
               d.refresh();
@@ -158,7 +159,8 @@ export function createSetup(d: SetupHost): { refresh(): void } {
           : null,
       ),
       h('p', { class: 'ctl-note', text: 'You can also drop files onto this window.' }),
-      selection.artworkFiles.length
+
+      selection.artworkFiles.length > 0
         ? h('div', { class: 'batch-count', text: `Files chosen: ${selection.artworkFiles.length}` })
         : null,
       fileList(selection.artworkFiles, (i) => {
@@ -201,7 +203,8 @@ export function createSetup(d: SetupHost): { refresh(): void } {
           h('span', { class: 'btn-icon', html: ICONS.open }),
           h('span', { class: 'btn-text', text: 'Choose projects…' }),
         ),
-        selection.projectFiles.length
+
+        selection.projectFiles.length > 0
           ? textButton('Clear list', 'btn-ghost', () => {
               selection.projectFiles = [];
               d.refresh();
@@ -209,7 +212,8 @@ export function createSetup(d: SetupHost): { refresh(): void } {
           : null,
       ),
       h('p', { class: 'ctl-note', text: 'You can also drop files onto this window.' }),
-      selection.projectFiles.length
+
+      selection.projectFiles.length > 0
         ? h('div', { class: 'batch-count', text: `Files chosen: ${selection.projectFiles.length}` })
         : null,
       fileList(selection.projectFiles, (i) => {

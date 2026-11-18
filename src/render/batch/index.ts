@@ -25,9 +25,9 @@ export interface BatchHost {
    * Make the stage show the latest document, then freeze it (document rebuilds / scene updates are
    * deferred) and mark the render as busy. Returns false when another render is running.
    */
-  begin(): boolean;
+  begin: () => boolean;
   /** Restore the project's model, scene settings and camera on the stage and clear the busy state. */
-  end(): void;
+  end: () => void;
 }
 
 /** Per-item outcome reported in the final summary. */
@@ -62,29 +62,29 @@ export interface BatchStage {
    * Show a temporary model. `dispose` frees the item's own resources (artwork textures) and runs once
    * the stage no longer shows the model (after the next showModel() or after the batch).
    */
-  showModel(object: THREE.Object3D, dispose: () => void): void;
+  showModel: (object: THREE.Object3D, dispose: () => void) => void;
 }
 
 export interface BatchItem {
   label: string;
   /** File-name stem inside the ZIP (already slugified). */
   slug: string;
-  render(r: BatchStage): Promise<RenderedItem>;
+  render: (r: BatchStage) => Promise<RenderedItem>;
 }
 
 /** What the run needs from the interface, which this layer may not import. */
 export interface BatchCallbacks {
   /** Called before each item with its index and label. */
-  onProgress(index: number, label: string): void;
+  onProgress: (index: number, label: string) => void;
   /** Asked before each item; true stops the batch. */
-  isCanceled(): boolean;
+  isCanceled: () => boolean;
   /** Resolves once the progress has painted: nextFrame (src/ui/dom.ts) in the app. */
-  nextFrame(): Promise<void>;
+  nextFrame: () => Promise<void>;
   /**
    * Logs a failed item and returns the message shown for it; an item that hits the ZIP limit is
    * still logged here but keeps the ZipLimitError's own message.
    */
-  describeError(label: string, error: unknown): string;
+  describeError: (label: string, error: unknown) => string;
 }
 
 /** Unique entry name `<stem>.<ext>`, adding -2, -3 … on (unlikely) collisions. */

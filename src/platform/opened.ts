@@ -74,7 +74,7 @@ export async function handleOpenedFiles(
   }
   const take = () =>
     readBatch('take_opened_files').then(({ projects, errors }) => {
-      if (projects.length) {
+      if (projects.length > 0) {
         onOpened(projects);
       }
       for (const error of errors) {

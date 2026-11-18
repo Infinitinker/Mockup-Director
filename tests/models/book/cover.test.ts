@@ -80,9 +80,9 @@ describe.each(CASES)('the cover, $name', ({ kind, params, groove }) => {
 
   it('puts the folds in order, and the grooves between them and the fore-edges', () => {
     const { fold0, fold1, gB, gF } = outer.marks;
-    expect(0 < fold0 && fold0 < fold1 && fold1 < last).toBe(true);
+    expect(fold0 > 0 && fold0 < fold1 && fold1 < last).toBe(true);
     if (groove) {
-      expect(0 < gB && gB < fold0).toBe(true);
+      expect(gB > 0 && gB < fold0).toBe(true);
       expect(fold1 < gF && gF < last).toBe(true);
     } else {
       expect([gB, gF]).toEqual([-1, -1]);
@@ -92,9 +92,9 @@ describe.each(CASES)('the cover, $name', ({ kind, params, groove }) => {
   it('lays out the wrap with the spine between the folds and the grooves beside it', () => {
     const w = wrapLayout(params, kind);
     expect(w.L).toBe(nodes[last].s);
-    expect(0 < w.s0 && w.s0 < w.s1 && w.s1 < w.L).toBe(true);
+    expect(w.s0 > 0 && w.s0 < w.s1 && w.s1 < w.L).toBe(true);
     if (groove) {
-      expect(0 < w.sgB && w.sgB < w.s0).toBe(true);
+      expect(w.sgB > 0 && w.sgB < w.s0).toBe(true);
       expect(w.s1 < w.sgF && w.sgF < w.L).toBe(true);
     } else {
       expect([w.sgB, w.sgF]).toEqual([-1, -1]);

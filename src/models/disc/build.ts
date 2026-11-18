@@ -199,7 +199,7 @@ function labelMaterial(map: THREE.Texture, { glossy }: { glossy: boolean }): THR
  * needed (rotateX(+90°) stands it up facing +Z with the label artwork upright).
  * Reads the disc* params (see discParams); missing ones fall back to defaults.
  */
-export function buildDisc(ctx: ModelContext, slotId: string = 'disc'): THREE.Object3D {
+export function buildDisc(ctx: ModelContext, slotId = 'disc'): THREE.Object3D {
   const p = ctx.params;
   const { inner, outer } = discPrintArea(p);
   const glossy = str(p, 'discFinish', 'matte') === 'glossy';

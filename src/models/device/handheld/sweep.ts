@@ -115,10 +115,10 @@ export function slabGeometry(
       const b = k * n + i1;
       const c = (k + 1) * n + i;
       const dd = (k + 1) * n + i1;
-      if (!flip) {
-        idx.push(a, b, c, b, dd, c);
-      } else {
+      if (flip) {
         idx.push(a, c, b, b, c, dd);
+      } else {
+        idx.push(a, b, c, b, dd, c);
       }
     }
   }

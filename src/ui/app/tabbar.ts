@@ -13,9 +13,9 @@ import { isMac } from '../../platform/system.ts';
 import { ICONS } from '../icons.ts';
 
 interface TabBarOptions {
-  onNew(): void;
-  onClose(id: string): void;
-  onActivate(id: string): void;
+  onNew: () => void;
+  onClose: (id: string) => void;
+  onActivate: (id: string) => void;
   /** While true (a render runs), tabs cannot be switched, closed or added. */
   busy: Signal<boolean>;
 }

@@ -41,7 +41,7 @@ const ANIM_SLACK = 1.04;
 
 /** A running animation, as the stage keeps it: the viewport is frozen while it exists. */
 export interface AnimationHandle {
-  end(): void;
+  end: () => void;
 }
 
 /** What an animation needs from the stage; the functions read the stage's state at the moment they are called. */
@@ -51,36 +51,36 @@ export interface AnimationHost {
   readonly wrapper: HTMLElement;
   readonly reflection: Reflection;
   readonly fitPoints: FitPoints;
-  isDisposed(): boolean;
-  isContextLost(): boolean;
-  settings(): SceneSettings;
-  model(): THREE.Object3D | null;
-  info(): ModelInfo;
+  isDisposed: () => boolean;
+  isContextLost: () => boolean;
+  settings: () => SceneSettings;
+  model: () => THREE.Object3D | null;
+  info: () => ModelInfo;
   /** Render the on-screen view right now. */
-  frameNow(): void;
-  resize(): void;
+  frameNow: () => void;
+  resize: () => void;
   /** Forget the pointers down. */
-  cancelGestures(): void;
+  cancelGestures: () => void;
   /** Lights, shadow and reflection for a camera yaw, at the render's shadow resolution. */
-  layoutRenderEffects(s: SceneSettings, view: { yaw: number; aboveFloor: boolean }): void;
+  layoutRenderEffects: (s: SceneSettings, view: { yaw: number; aboveFloor: boolean }) => void;
   /** Configure (and activate) the camera for a solved framing. */
-  applyCamera(
+  applyCamera: (
     cam: CameraSettings,
     aspect: number,
     fit: FitResult,
     zoom: number,
-  ): THREE.PerspectiveCamera | THREE.OrthographicCamera;
+  ) => THREE.PerspectiveCamera | THREE.OrthographicCamera;
   /** The camera applyCamera activated last. */
-  activeCamera(): THREE.PerspectiveCamera | THREE.OrthographicCamera;
+  activeCamera: () => THREE.PerspectiveCamera | THREE.OrthographicCamera;
   /** The running animation, if there is one. */
-  animation(): AnimationHandle | null;
-  setAnimation(handle: AnimationHandle | null): void;
+  animation: () => AnimationHandle | null;
+  setAnimation: (handle: AnimationHandle | null) => void;
 }
 
 /** The angles of the frames: values that are not finite numbers become 0, and no angles become one frame at 0. */
 export function animationAngles(angles: unknown): number[] {
   const out = (Array.isArray(angles) ? angles : []).map((a) => finite(a, 0));
-  if (!out.length) {
+  if (out.length === 0) {
     out.push(0);
   }
   return out;

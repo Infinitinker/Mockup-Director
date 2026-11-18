@@ -159,7 +159,7 @@ export function promptDialog(
   const body = h('div', { class: 'dialog-field' }, h('label', { text: opts.label, attrs: { for: id } }), input);
   const value = () => {
     const v = input.value.trim();
-    return v.length ? v : null;
+    return v.length > 0 ? v : null;
   };
   return openDialog({ ...opts, body }, okCancel(opts, value, null), null);
 }

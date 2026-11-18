@@ -36,12 +36,12 @@ function activeTabDrawn(): Promise<void> {
 
 export interface SessionKeeper {
   /** Marks the session changed: it is saved a moment later, or when the reopening is done. */
-  scheduleAutosave(): void;
+  scheduleAutosave: () => void;
   /**
    * Reopens the tabs of the last session, then calls `whenDone`; autosave starts only if the stored tabs could
    * be read.
    */
-  reopen(whenDone: () => void): void;
+  reopen: (whenDone: () => void) => void;
 }
 
 /** Settles once no render runs. */
@@ -255,12 +255,12 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
     }
     // The rest of the start does not wait for the drawing.
     void activeTabDrawn().then(() => marker.finish(reopeningIds));
-    if (indexDamaged && reopened.length) {
+    if (indexDamaged && reopened.length > 0) {
       notify.warning(SESSION_DAMAGED);
     } else if (recovered) {
       notify.warning(`Projects reopened from their stored copies: ${recovered}. Check them and save them to files.`);
     }
-    if (reopened.length) {
+    if (reopened.length > 0) {
       notify.info(`Reopened the projects that were open: ${reopened.length}`);
     }
     if (missing) {
@@ -290,7 +290,7 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
           if (autosaveDirty) {
             void autosaveNow();
           }
-          if (kept.length) {
+          if (kept.length > 0) {
             void openRecoveryDialog(kept, { forget: forgetKept, open: openInterrupted, refuse: refuseHeld });
           }
           kept = [];

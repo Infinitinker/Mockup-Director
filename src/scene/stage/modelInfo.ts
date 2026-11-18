@@ -79,7 +79,7 @@ export function computeModelInfo(model: THREE.Object3D): ModelInfo {
       }
     }
   }
-  const samples = pts.length ? new Float32Array(pts) : boxCorners(bounds);
+  const samples = pts.length > 0 ? new Float32Array(pts) : boxCorners(bounds);
   const height = Math.max(bounds.max.y, bounds.max.y - bounds.min.y, 1e-3);
   const sz = bounds.getSize(new THREE.Vector3());
   return {

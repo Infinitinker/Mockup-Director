@@ -49,7 +49,7 @@ export class ReopenMarker {
   /** The marked ids that stay in the marker. */
   private staying: Set<string>;
   /** The ids of the tabs being reopened, from `begin` until `finish` or `cancel`; none are kept. */
-  private reopening = new Set<string>();
+  private readonly reopening = new Set<string>();
 
   constructor(private readonly storage: KeyValueStorage) {
     this.marked = readIds(storage.get(REOPENING_KEY));
@@ -95,7 +95,7 @@ export class ReopenMarker {
    * which is no crash, so the next start reopens them as usual. Does nothing when none is being reopened.
    */
   cancel(): void {
-    if (!this.reopening.size) {
+    if (this.reopening.size === 0) {
       return;
     }
     this.reopening.clear();
@@ -111,7 +111,7 @@ export class ReopenMarker {
 
   private write(): void {
     const ids = [...this.staying, ...this.reopening];
-    if (ids.length) {
+    if (ids.length > 0) {
       this.storage.set(REOPENING_KEY, JSON.stringify(ids));
     } else {
       this.storage.remove(REOPENING_KEY);

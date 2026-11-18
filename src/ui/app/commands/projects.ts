@@ -32,7 +32,7 @@ export interface ProjectCommands
    * an untouched new tab. A file that cannot be opened is reported and skipped; one whose parts were left out
    * opens with a warning.
    */
-  openProjectFiles(projects: OpenedProject[]): Promise<void>;
+  openProjectFiles: (projects: OpenedProject[]) => Promise<void>;
 }
 
 /** Reports a project file that could not be opened. */
@@ -51,7 +51,7 @@ export function createProjectCommands({
   let waitingFiles: OpenedProject[] = [];
 
   const openProjectFiles = async (projects: OpenedProject[]): Promise<void> => {
-    if (!projects.length) {
+    if (projects.length === 0) {
       return;
     }
     if (renderBusy.value) {
@@ -98,7 +98,7 @@ export function createProjectCommands({
   };
 
   renderBusy.subscribe((busy) => {
-    if (busy || !waitingFiles.length) {
+    if (busy || waitingFiles.length === 0) {
       return;
     }
     const files = waitingFiles;

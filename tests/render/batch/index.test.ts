@@ -55,7 +55,7 @@ async function run(items: BatchItem[], cb?: (events: string[]) => BatchCallbacks
   return { result, events, host };
 }
 
-const entriesOf = async (zip: { finish(): Blob }) =>
+const entriesOf = async (zip: { finish: () => Blob }) =>
   readZip(new Uint8Array(await zip.finish().arrayBuffer())).entries.map((e) => [
     e.name,
     new TextDecoder().decode(e.data),

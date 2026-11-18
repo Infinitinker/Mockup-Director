@@ -118,7 +118,7 @@ export function npmEntries(packages, kept) {
   const errors = [];
   for (const p of packages) {
     let texts = p.texts;
-    if (!texts.length) {
+    if (texts.length === 0) {
       const file = keptFile(p.name);
       if (kept.has(file)) {
         texts = [{ file, text: /** @type {string} */ (kept.get(file)) }];
@@ -210,7 +210,7 @@ export function tomlStrings(text, section, key) {
       }
       return /** @type {string} */ (value[1]);
     });
-    if (!values.length) {
+    if (values.length === 0) {
       throw new Error(`${where} is empty.`);
     }
     return values;
@@ -341,7 +341,7 @@ function build() {
       errors.push(`${KEPT}/${file} is not needed by anything the app ships: delete it.`);
     }
   }
-  if (errors.length) {
+  if (errors.length > 0) {
     throw new Error(errors.join('\n'));
   }
   return renderNotices({ bundled, npm: npm.entries, rust: aboutGenerate(['src-tauri/about.hbs']) });

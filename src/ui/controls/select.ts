@@ -7,9 +7,9 @@ import type { Control } from './index.ts';
 interface SelectOpts {
   label: string;
   options: { value: string; label: string; disabled?: boolean }[];
-  get(): string;
-  set(v: string): void;
-  disabled?(): boolean;
+  get: () => string;
+  set: (v: string) => void;
+  disabled?: () => boolean;
 }
 
 export function selectControl(o: SelectOpts): Control {

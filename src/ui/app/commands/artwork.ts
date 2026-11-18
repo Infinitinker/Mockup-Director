@@ -52,11 +52,11 @@ export function createArtworkCommands({
   const commands: ArtworkCommands = {
     async assignArtwork(files, slotIds) {
       const model = getModel(store.state.modelId);
-      if (!files.length) {
+      if (files.length === 0) {
         notify.warning('This file type is not supported. Choose an artwork file, such as PNG, JPEG or WebP.');
         return;
       }
-      if (!model.slots.length) {
+      if (model.slots.length === 0) {
         notify.warning('This model has no artwork slots. Choose a model that takes artwork.');
         return;
       }
@@ -90,7 +90,7 @@ export function createArtworkCommands({
             showFailure(`Could not load “${pair.file.name}”`, e);
           }
         }
-        if (!loaded.length) {
+        if (loaded.length === 0) {
           return;
         }
         const target = tabs.state(tabId);
@@ -120,7 +120,7 @@ export function createArtworkCommands({
           own[slotId] = art;
           added[slotId] = art;
         }
-        if (!Object.keys(added).length) {
+        if (Object.keys(added).length === 0) {
           return;
         }
         tabs.activate(tabId);
@@ -140,7 +140,7 @@ export function createArtworkCommands({
     async pickArtworkFor(slotId) {
       try {
         const files = await pickFiles('image/*');
-        if (files.length) {
+        if (files.length > 0) {
           await commands.assignArtwork(files.slice(0, 1), [slotId]);
         }
       } catch (e) {

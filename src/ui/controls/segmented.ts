@@ -16,13 +16,13 @@ interface SegOption<T extends string> {
 interface SegmentedOpts<T extends string> {
   label?: string;
   options: SegOption<T>[];
-  get(): T;
-  set(v: T): void;
+  get: () => T;
+  set: (v: T) => void;
   /** Smaller variant without the label row. */
   compact?: boolean;
   /** Accessible name for controls without a visible label. */
   ariaLabel?: string;
-  disabled?(): boolean;
+  disabled?: () => boolean;
 }
 
 export function segmentedControl<T extends string>(o: SegmentedOpts<T>): Control {

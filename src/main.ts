@@ -8,7 +8,7 @@ import './styles/index.css';
 import { startApp } from './ui/app/index.ts';
 import { log } from './platform/log.ts';
 
-const root = document.getElementById('app');
+const root = document.querySelector<HTMLElement>('#app');
 if (root) {
   try {
     startApp(root);

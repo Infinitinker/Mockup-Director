@@ -17,7 +17,7 @@ const CATEGORY_LABEL: Record<ModelCategory, string> = {
   device: 'Devices & screens',
 };
 
-export function createGallery(ctx: AppContext): { el: HTMLElement; refresh(): void } {
+export function createGallery(ctx: AppContext): { el: HTMLElement; refresh: () => void } {
   const el = h('nav', { class: 'sidebar sidebar-left' });
 
   const refresh = () => {
@@ -32,7 +32,7 @@ export function createGallery(ctx: AppContext): { el: HTMLElement; refresh(): vo
     ];
     for (const cat of cats) {
       const models = MODELS.filter((m) => m.category === cat);
-      if (!models.length) {
+      if (models.length === 0) {
         continue;
       }
       const list = h('ul', { class: 'gallery-list', attrs: { role: 'list' } });

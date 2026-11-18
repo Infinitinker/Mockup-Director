@@ -59,7 +59,7 @@ describe('bookPanelTemplate', () => {
     const back = bookPanelTemplate({}, 'hard', 'back');
     const [gF] = positions(front, 'Hinge groove');
     const [gB] = positions(back, 'Hinge groove');
-    expect(3 < gF && gF < front.widthMm / 2).toBe(true);
+    expect(gF > 3 && gF < front.widthMm / 2).toBe(true);
     expect(back.widthMm / 2 < gB && gB < back.widthMm - 3).toBe(true);
     expect(guides(bookPanelTemplate({}, 'hard', 'spine'), 'Hinge groove')).toEqual([]);
     expect(guides(bookPanelTemplate({}, 'soft', 'front'), 'Hinge groove')).toEqual([]);

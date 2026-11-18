@@ -58,9 +58,9 @@ export interface LooksFile {
 /** A store of string values by key. */
 export interface KeyValueStorage {
   /** The value under `key`; null when there is none or storage cannot be read. */
-  get(key: string): string | null;
+  get: (key: string) => string | null;
   /** Write `value` under `key`; false when it could not be written. */
-  set(key: string, value: string): boolean;
+  set: (key: string, value: string) => boolean;
   /** Remove the value under `key`; false when it could not be removed. */
-  remove(key: string): boolean;
+  remove: (key: string) => boolean;
 }

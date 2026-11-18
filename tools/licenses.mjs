@@ -233,19 +233,19 @@ function main() {
   }
 
   const { bad, excepted, stale } = checkLicenses(packages);
-  if (excepted.length) {
+  if (excepted.length > 0) {
     console.log(`\nBuild-only exceptions (${excepted.length}):`);
     for (const p of excepted) {
       console.log(`  ${keyOf(p)}  ${BUILD_ONLY_EXCEPTIONS.get(keyOf(p))}`);
     }
   }
-  if (bad.length) {
+  if (bad.length > 0) {
     console.error(`\nDisallowed or missing licenses (${bad.length}):`);
     for (const p of bad) {
       console.error(`  ${p.name}@${p.version}  ${p.license ?? '(none)'}${p.shipped ? '  [shipped]' : ''}`);
     }
   }
-  if (stale.length) {
+  if (stale.length > 0) {
     console.error(
       `\nExceptions that match no installed package, to remove from BUILD_ONLY_EXCEPTIONS (${stale.length}):`,
     );
@@ -253,11 +253,11 @@ function main() {
       console.error(`  ${key}`);
     }
   }
-  if (bad.length || stale.length) {
+  if (bad.length > 0 || stale.length > 0) {
     process.exit(1);
   }
   console.log(
-    excepted.length
+    excepted.length > 0
       ? `All npm licenses are allowed, apart from ${excepted.length} build-only exceptions.`
       : 'All npm licenses are allowed.',
   );

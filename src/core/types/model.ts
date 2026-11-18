@@ -110,9 +110,9 @@ export interface SlotDef {
 
 export interface ModelContext {
   /** The user's artwork for this slot, or a generated placeholder texture (never null). */
-  getTexture(slotId: string): THREE.Texture;
+  getTexture: (slotId: string) => THREE.Texture;
   /** True if the user has provided artwork for the slot. */
-  hasArtwork(slotId: string): boolean;
+  hasArtwork: (slotId: string) => boolean;
   /** Parameter values (always complete – defaults are filled in). */
   params: ParamValues;
 }
@@ -131,5 +131,5 @@ export interface ModelDefinition {
   /** Suggested initial camera when the model is picked. */
   defaultCamera?: Partial<CameraSettings>;
   /** Build a NEW object tree. Called again whenever params or artwork change. */
-  build(ctx: ModelContext): THREE.Object3D;
+  build: (ctx: ModelContext) => THREE.Object3D;
 }

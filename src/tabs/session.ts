@@ -23,7 +23,7 @@ export interface SessionStore {
    * or nothing. Rejects with a UserError when it cannot: SESSION_NEWER when the stored index comes
    * from a newer version, which is then left alone.
    */
-  write(index: IndexRecord, puts: readonly TabPut[], deletes: readonly string[]): Promise<void>;
+  write: (index: IndexRecord, puts: readonly TabPut[], deletes: readonly string[]) => Promise<void>;
 }
 
 interface PreparedTab extends TabPut {
@@ -54,9 +54,9 @@ export class SessionSaver {
    * Tab id -> the revision the running save writes. A save requested meanwhile serializes these
    * tabs too: an undo may bring back the revision that was written before.
    */
-  private writing = new Map<string, number>();
+  private readonly writing = new Map<string, number>();
   /** Ids of the tab records this saver may delete when their tab is closed. */
-  private owned = new Set<string>();
+  private readonly owned = new Set<string>();
 
   /** Entries of the reopened session whose copy is not opened (./sessionRecords): in every index, their records kept. */
   private kept: readonly IndexTab[] = [];
@@ -64,7 +64,7 @@ export class SessionSaver {
    * Kept copy id -> the save that leaves it out of the index and deletes its record. The ids
    * are taken when a write starts, so a write includes every id whose promise is that write's.
    */
-  private forgetting = new Map<string, Promise<void>>();
+  private readonly forgetting = new Map<string, Promise<void>>();
   /** Settles when the running save (if any) has ended. Never rejects. */
   private tail: Promise<void> = Promise.resolve();
   private queued: SaveRequest | null = null;

@@ -100,19 +100,19 @@ export interface OrbitOptions {
   /** Removes the listeners when aborted. */
   signal: AbortSignal;
   /** The camera the gestures change, read at every event (the stage replaces it when settings are applied). */
-  camera(): CameraSettings;
+  camera: () => CameraSettings;
   /** The view's size in CSS pixels. */
-  viewSize(): { w: number; h: number };
+  viewSize: () => { w: number; h: number };
   /** Called after a gesture changed the camera. */
-  changed(): void;
+  changed: () => void;
 }
 
 /** The gestures on a canvas. */
 export interface Orbit {
   /** Whether a pointer is down or a Safari trackpad gesture runs. */
-  isActive(): boolean;
+  isActive: () => boolean;
   /** Forget the pointers down (the animation render freezes the viewport); a running trackpad gesture stays. */
-  cancel(): void;
+  cancel: () => void;
 }
 
 /** Safari's non-standard trackpad pinch event. */

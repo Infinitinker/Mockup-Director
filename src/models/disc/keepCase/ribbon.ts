@@ -138,10 +138,10 @@ export function ribbon(
     const c = a + 1;
     const b = a + 2;
     const d = a + 3;
-    if (!flip) {
-      idx.push(a, b, c, b, d, c);
-    } else {
+    if (flip) {
       idx.push(a, c, b, b, c, d);
+    } else {
+      idx.push(a, b, c, b, d, c);
     }
   }
   const geo = new THREE.BufferGeometry();

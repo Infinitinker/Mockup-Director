@@ -92,42 +92,41 @@ export function buildCoil(g: NoteGeom, material: THREE.Material): THREE.Mesh | n
     const m = new THREE.Mesh(wire, material);
     m.name = 'double-loop-wire';
     return m;
-  } else {
-    // One continuous coil: inside the book (between back and front hole, φ ∈ [-φf, φf]) the wire
-    // stays at its hole; on the way round the edge it advances by one pitch to the next hole.
-    // φ runs from -π to turns·2π + π: the extra half turn at each end threads the first back hole
-    // and the last front hole too and forms the crimped tails that bend round the binding edge
-    // (without them one hole at each end would stay empty).
-    const turns = g.positions.length - 1;
-    const a0 = g.positions[0];
-    const base = centerAt(0);
-    const phiStart = -PI;
-    const phiSpan = turns * 2 * PI + 2 * PI;
-    const curve = new FnCurve((t, out) => {
-      const phi = phiStart + t * phiSpan;
-      const k = clamp(Math.floor(phi / (2 * PI)), 0, turns - 1);
-      const psi = phi - k * 2 * PI;
-      let f: number;
-      if (psi <= phiF) {
-        f = 0;
-      } else if (psi >= 2 * PI - phiF) {
-        f = 1;
-      } else {
-        f = (psi - phiF) / (2 * PI - 2 * phiF);
-      }
-      const a = a0 + (k + f) * g.pitch;
-      return out
-        .copy(base)
-        .addScaledVector(along, a)
-        .addScaledVector(dIn, g.R * Math.cos(phi))
-        .addScaledVector(zAxis, g.R * Math.sin(phi));
-    });
-    const segs = (turns + 1) * 32;
-    // Dense arc-length table (the default 200 divisions is far too coarse for dozens of turns).
-    curve.arcLengthDivisions = segs * 2;
-    const tube = new THREE.TubeGeometry(curve, segs, g.rw, 6, false);
-    const coil = new THREE.Mesh(tube, material);
-    coil.name = 'coil';
-    return coil;
   }
+  // One continuous coil: inside the book (between back and front hole, φ ∈ [-φf, φf]) the wire
+  // stays at its hole; on the way round the edge it advances by one pitch to the next hole.
+  // φ runs from -π to turns·2π + π: the extra half turn at each end threads the first back hole
+  // and the last front hole too and forms the crimped tails that bend round the binding edge
+  // (without them one hole at each end would stay empty).
+  const turns = g.positions.length - 1;
+  const a0 = g.positions[0];
+  const base = centerAt(0);
+  const phiStart = -PI;
+  const phiSpan = turns * 2 * PI + 2 * PI;
+  const curve = new FnCurve((t, out) => {
+    const phi = phiStart + t * phiSpan;
+    const k = clamp(Math.floor(phi / (2 * PI)), 0, turns - 1);
+    const psi = phi - k * 2 * PI;
+    let f: number;
+    if (psi <= phiF) {
+      f = 0;
+    } else if (psi >= 2 * PI - phiF) {
+      f = 1;
+    } else {
+      f = (psi - phiF) / (2 * PI - 2 * phiF);
+    }
+    const a = a0 + (k + f) * g.pitch;
+    return out
+      .copy(base)
+      .addScaledVector(along, a)
+      .addScaledVector(dIn, g.R * Math.cos(phi))
+      .addScaledVector(zAxis, g.R * Math.sin(phi));
+  });
+  const segs = (turns + 1) * 32;
+  // Dense arc-length table (the default 200 divisions is far too coarse for dozens of turns).
+  curve.arcLengthDivisions = segs * 2;
+  const tube = new THREE.TubeGeometry(curve, segs, g.rw, 6, false);
+  const coil = new THREE.Mesh(tube, material);
+  coil.name = 'coil';
+  return coil;
 }

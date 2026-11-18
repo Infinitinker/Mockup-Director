@@ -83,7 +83,7 @@ export function npmLibraries(packages) {
       digest: integrity[1],
     });
   }
-  if (errors.length) {
+  if (errors.length > 0) {
     throw new Error(errors.join('\n'));
   }
   return libraries;
@@ -142,7 +142,7 @@ export function crateLibraries(about, lock) {
       digest,
     });
   }
-  if (errors.length) {
+  if (errors.length > 0) {
     throw new Error(errors.join('\n'));
   }
   return libraries;

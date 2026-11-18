@@ -103,12 +103,12 @@ if (!existsSync(join(ROOT, 'dist'))) {
 
 // The web build of a release has no WebdriverIO code ...
 const inDist = filesWith('dist', 'wdio');
-if (inDist.length) {
+if (inDist.length > 0) {
   fail([`dist contains WebdriverIO code: ${inDist.join(', ')}`]);
 }
 // ... while the e2e build has it, so the check can see the bridge at all.
 run(process.execPath, [VITE, 'build', '--mode', 'e2e'], 'inherit');
-if (!filesWith('dist-e2e', 'wdioTauri').length) {
+if (filesWith('dist-e2e', 'wdioTauri').length === 0) {
   fail(['dist-e2e has no WebdriverIO bridge']);
 }
 
@@ -124,7 +124,7 @@ if (testPlugins(['--features', 'e2e']) < 2) {
 // No capability file or the main config names a test permission (a release build would fail on it
 // anyway).
 const named = [...filesWith('src-tauri/capabilities', 'wdio'), ...filesWith('src-tauri/tauri.conf.json', 'wdio')];
-if (named.length) {
+if (named.length > 0) {
   fail([`a release capability names a test permission: ${named.join(', ')}`]);
 }
 

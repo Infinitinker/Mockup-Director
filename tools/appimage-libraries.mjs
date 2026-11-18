@@ -320,7 +320,7 @@ function main(appImage, out) {
       const files = [...(packages.get(info.name)?.files ?? []), ...(byPackage.get(name) ?? [])];
       packages.set(info.name, { ...info, files, copyright: readFileSync(copyright, 'utf8') });
     }
-    if (errors.length) {
+    if (errors.length > 0) {
       fail(errors);
     }
     writeFileSync(out, renderList({ version, runtime, packages: [...packages.values()] }));

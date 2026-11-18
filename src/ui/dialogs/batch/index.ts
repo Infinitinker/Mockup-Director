@@ -93,7 +93,7 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
   };
 
   const noteList = (title: string, notes: ItemNote[], cls: string): HTMLElement | null => {
-    if (!notes.length) {
+    if (notes.length === 0) {
       return null;
     }
     const list = h('ul', { class: `batch-notes ${cls}` });
@@ -112,7 +112,7 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
     content.replaceChildren();
     append(
       content,
-      h('p', { class: `batch-status${r.errors.length ? ' has-errors' : ''}`, text: outcome.count }),
+      h('p', { class: `batch-status${r.errors.length > 0 ? ' has-errors' : ''}`, text: outcome.count }),
       outcome.zip ? h('p', { class: 'batch-status', text: outcome.zip }) : null,
       r.done === 0 ? h('p', { class: 'ctl-note warn-note', text: 'No images were created.' }) : null,
       noteList(`Errors: ${r.errors.length}`, r.errors, 'is-error'),
@@ -145,7 +145,7 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
       return;
     }
     const items = buildBatchItems(ctx.store.state, batchRequest(choice.mode, choice.slotId), readProjectToRender);
-    if (!items.length) {
+    if (items.length === 0) {
       return;
     }
     if (!host.begin()) {
@@ -240,21 +240,21 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
     const files = Array.from(e.dataTransfer?.files ?? []);
     const projects = files.filter(isProjectFile);
     const artwork = files.filter((f) => !isProjectFile(f) && isArtworkFile(f));
-    if (!projects.length && !artwork.length) {
+    if (projects.length === 0 && artwork.length === 0) {
       notify.warning(`These files are not supported. Drop artwork files or project files (.${PROJECT_EXT}).`);
       return;
     }
     // Switch to the mode the dropped files belong to. When both kinds are dropped, a file mode that is
     // already shown stays; from "many views" the projects win.
-    if (projects.length) {
+    if (projects.length > 0) {
       selection.projectFiles = addUnique(selection.projectFiles, projects);
     }
-    if (artwork.length) {
+    if (artwork.length > 0) {
       selection.artworkFiles = addUnique(selection.artworkFiles, artwork);
     }
-    if (!artwork.length) {
+    if (artwork.length === 0) {
       choice.mode = 'projects';
-    } else if (!projects.length) {
+    } else if (projects.length === 0) {
       choice.mode = 'artwork';
     } else if (choice.mode === 'views') {
       choice.mode = 'projects';
@@ -282,7 +282,7 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
       const focusables = Array.from(dialog.querySelectorAll<HTMLElement>('button, input, select, textarea')).filter(
         (x) => !x.hasAttribute('disabled') && x.tabIndex !== -1,
       );
-      if (!focusables.length) {
+      if (focusables.length === 0) {
         return;
       }
       const first = focusables[0];

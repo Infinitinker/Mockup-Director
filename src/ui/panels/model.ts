@@ -129,7 +129,7 @@ export function createModelPanel(ctx: AppContext): { el: HTMLElement } {
         ),
       ),
     );
-    if (!model.params.length) {
+    if (model.params.length === 0) {
       el.appendChild(h('p', { class: 'empty-state', text: 'This model has no parameters.' }));
       return;
     }

@@ -7,9 +7,9 @@ import type { Control } from './index.ts';
 interface SwitchOpts {
   label: string;
   title?: string;
-  get(): boolean;
-  set(v: boolean): void;
-  disabled?(): boolean;
+  get: () => boolean;
+  set: (v: boolean) => void;
+  disabled?: () => boolean;
 }
 
 export function switchControl(o: SwitchOpts): Control {

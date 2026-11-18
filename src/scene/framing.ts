@@ -81,12 +81,12 @@ export function fitCamera(
   const qx = scratch.subarray(0, n);
   const qy = scratch.subarray(n, n * 2);
   const qz = scratch.subarray(n * 2, n * 3);
-  let minX = Number.POSITIVE_INFINITY,
-    maxX = Number.NEGATIVE_INFINITY,
-    minY = Number.POSITIVE_INFINITY,
-    maxY = Number.NEGATIVE_INFINITY,
-    minZ = Number.POSITIVE_INFINITY,
-    maxZ = Number.NEGATIVE_INFINITY;
+  let minX = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+  let minZ = Number.POSITIVE_INFINITY;
+  let maxZ = Number.NEGATIVE_INFINITY;
   for (let i = 0; i < n; i++) {
     const px = points[i * 3] - pivot.x;
     const py = points[i * 3 + 1] - pivot.y;
@@ -144,10 +144,10 @@ export function fitCamera(
   const ty = Math.tan(fov / 2) / s;
   const tx = ty * aspect;
 
-  let ax = Number.NEGATIVE_INFINITY,
-    bx = Number.NEGATIVE_INFINITY,
-    ay = Number.NEGATIVE_INFINITY,
-    by = Number.NEGATIVE_INFINITY;
+  let ax = Number.NEGATIVE_INFINITY;
+  let bx = Number.NEGATIVE_INFINITY;
+  let ay = Number.NEGATIVE_INFINITY;
+  let by = Number.NEGATIVE_INFINITY;
   for (let i = 0; i < n; i++) {
     ax = Math.max(ax, qz[i] + qx[i] / tx);
     bx = Math.max(bx, qz[i] - qx[i] / tx);
@@ -161,10 +161,10 @@ export function fitCamera(
   let d = Math.max((ax + bx) / 2, (ay + by) / 2, maxZ + extent * 0.05);
 
   // Feasible lateral offsets at this distance – take the interval centers.
-  let loX = Number.NEGATIVE_INFINITY,
-    hiX = Number.POSITIVE_INFINITY,
-    loY = Number.NEGATIVE_INFINITY,
-    hiY = Number.POSITIVE_INFINITY;
+  let loX = Number.NEGATIVE_INFINITY;
+  let hiX = Number.POSITIVE_INFINITY;
+  let loY = Number.NEGATIVE_INFINITY;
+  let hiY = Number.POSITIVE_INFINITY;
   for (let i = 0; i < n; i++) {
     const depth = d - qz[i];
     loX = Math.max(loX, qx[i] - tx * depth);
@@ -178,8 +178,8 @@ export function fitCamera(
     d = extent * 3;
   }
 
-  let minDepth = Number.POSITIVE_INFINITY,
-    maxDepth = 0;
+  let minDepth = Number.POSITIVE_INFINITY;
+  let maxDepth = 0;
   for (let i = 0; i < n; i++) {
     const depth = d - qz[i];
     if (depth < minDepth) {
@@ -292,8 +292,8 @@ export class UnionFit {
       if (z > this.maxZ) {
         this.maxZ = z;
       }
-      const zx = x / tx,
-        zy = y / ty;
+      const zx = x / tx;
+      const zy = y / ty;
       if (z + zx > this.ax) {
         this.ax = z + zx;
       }
@@ -306,8 +306,8 @@ export class UnionFit {
       if (z - zy > this.by) {
         this.by = z - zy;
       }
-      const xz = tx * z,
-        yz = ty * z;
+      const xz = tx * z;
+      const yz = ty * z;
       if (x + xz > this.lx) {
         this.lx = x + xz;
       }

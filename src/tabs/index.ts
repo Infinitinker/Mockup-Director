@@ -66,7 +66,7 @@ const newId = () => `tab-${Date.now().toString(36)}-${(++idCounter).toString(36)
 export class Tabs {
   private entries: Entry[];
   private active: Entry;
-  private listeners = new Set<() => void>();
+  private readonly listeners = new Set<() => void>();
   private lastDirty: boolean;
   /** True during store.swap(): its change notification comes while the tabs are half switched. */
   private switching = false;

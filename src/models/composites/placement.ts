@@ -143,7 +143,7 @@ export function discPose(bounds: THREE.Box3, placement: DiscPlacement, overhang:
     ];
     const inStrip = clipToStrip(poly, bounds.min.x - GAP_BEHIND, bounds.max.x + GAP_BEHIND);
     // Entirely beside the case (very large overhang): just line its front up with the case back.
-    const zs = (inStrip.length ? inStrip : poly).map((p) => p[1]);
+    const zs = (inStrip.length > 0 ? inStrip : poly).map((p) => p[1]);
     const maxZ = Math.max(...zs);
     position.set(cx, -ey.lo, bounds.min.z - GAP_BEHIND - maxZ);
     // Note: the box spans y 0..H and the disc 0..120, so their heights always overlap; treating

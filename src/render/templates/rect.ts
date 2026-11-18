@@ -33,7 +33,7 @@ export function drawRectTemplate(d: Draw, tpl: PrintTemplate, slot: SlotDef): vo
 
   // Safe area: per region (clipped to the trim box) or for the whole trim box.
   d.stroke(COLORS.safe, 0.2, [1.6, 1.0]);
-  const safeBoxes = regions.length ? regions.map((r) => intersect(r, trim)).filter(nonNull) : [trim];
+  const safeBoxes = regions.length > 0 ? regions.map((r) => intersect(r, trim)).filter(nonNull) : [trim];
   for (const r of safeBoxes) {
     const s = SAFE_MARGIN_MM;
     if (r.w > 2 * s + 0.5 && r.h > 2 * s + 0.5) {
@@ -69,7 +69,7 @@ export function drawRectTemplate(d: Draw, tpl: PrintTemplate, slot: SlotDef): vo
 
   // Region labels (or one label for the whole template).
   // Labels show the TRIMMED (finished) size of each region and are centered on its visible part.
-  if (regions.length) {
+  if (regions.length > 0) {
     regions.forEach((r) => {
       const v = intersect(r, trim);
       if (v) {

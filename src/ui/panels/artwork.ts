@@ -148,11 +148,11 @@ export function createArtworkPanel(ctx: AppContext): { el: HTMLElement } {
       el.classList.toggle('warn', bad);
       if (bad) {
         const exp = expected.map((x) => formatNumber(x, 3)).join(' / ');
-        const shown = !slot.fitsArtwork
-          ? 'its center is shown, cropped to fit. For an exact fit, design it on the print template (Template…)'
-          : model.params.some((p) => p.id === 'fit')
+        const shown = slot.fitsArtwork
+          ? model.params.some((p) => p.id === 'fit')
             ? 'Artwork fit in the Model tab says whether it is cropped or stretched'
-            : 'its center is shown, cropped to fit the screen';
+            : 'its center is shown, cropped to fit the screen'
+          : 'its center is shown, cropped to fit. For an exact fit, design it on the print template (Template…)';
         badge.title = `The artwork's aspect ratio (${formatNumber(asset.width / asset.height, 3)}) differs from the expected one (${exp}) by more than 3%: ${shown}.`;
       }
     };
@@ -202,7 +202,7 @@ export function createArtworkPanel(ctx: AppContext): { el: HTMLElement } {
     warnUpdaters = [];
     const s = ctx.store.state;
     const model = getModel(s.modelId);
-    if (!model.slots.length) {
+    if (model.slots.length === 0) {
       el.appendChild(h('p', { class: 'empty-state', text: 'This model has no artwork slots.' }));
       return;
     }

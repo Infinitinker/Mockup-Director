@@ -159,14 +159,7 @@ function buildCard(ctx: ModelContext, v: CardVariant, aspect: number): THREE.Obj
   let height: number;
   let outUV: UVFn;
   let inUV: UVFn;
-  if (!tent) {
-    // Sheet X across [Back | Front], Y up the card.
-    widths = [pw, pw];
-    height = ph;
-    const uv = horizontalUV(2 * pw, ph);
-    outUV = uv.out;
-    inUV = uv.inn;
-  } else {
+  if (tent) {
     // Tent: sheet X runs DOWN the vertical print spread (X = 0 at the back's free edge = image
     // top, X = ph at the fold, X = 2 ph at the front's free edge = image bottom); Y runs left to
     // right across the card. Outside seen from +Z with image-up = -X: u grows with Y, v with -X.
@@ -179,6 +172,13 @@ function buildCard(ctx: ModelContext, v: CardVariant, aspect: number): THREE.Obj
     const th = 2 * ph + 2 * BLEED;
     outUV = (X, Y) => [(BLEED + Y) / tw, 1 - (BLEED + X) / th];
     inUV = (X, Y) => [(BLEED + Y) / tw, (BLEED + X) / th];
+  } else {
+    // Sheet X across [Back | Front], Y up the card.
+    widths = [pw, pw];
+    height = ph;
+    const uv = horizontalUV(2 * pw, ph);
+    outUV = uv.out;
+    inUV = uv.inn;
   }
   return buildFolded(
     ctx,

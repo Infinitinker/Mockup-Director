@@ -11,43 +11,43 @@ import type { AnimationProgress } from '../render/animation/index.ts';
 export type TabId = 'artwork' | 'model' | 'scene' | 'render' | 'looks';
 
 export interface Commands {
-  selectModel(id: string): void;
+  selectModel: (id: string) => void;
   /** A new project in a new tab. */
-  newProject(): Promise<void>;
+  newProject: () => Promise<void>;
   /**
    * Opens a project file (one dropped on the window, which has no path to save back to) in its own tab (an
    * untouched new tab is reused). Without a file: asks for project files.
    */
-  openProject(file?: File): Promise<void>;
+  openProject: (file?: File) => Promise<void>;
   /**
    * Saves a tab's project (the active one by default) to its file, asking where only when it has none. Resolves
    * true when it was saved.
    */
-  saveProject(tabId?: string): Promise<boolean>;
+  saveProject: (tabId?: string) => Promise<boolean>;
   /** Saves the active tab's project to a file the user picks. Resolves true when it was saved. */
-  saveProjectAs(): Promise<boolean>;
+  saveProjectAs: () => Promise<boolean>;
   /** Closes a project tab (the active one by default), asking first when it has unsaved changes. */
-  closeProject(tabId?: string): Promise<void>;
+  closeProject: (tabId?: string) => Promise<void>;
   /** Switches to the next (+1) or previous (-1) project tab. */
-  switchProject(step: 1 | -1): void;
-  renderImage(): Promise<void>;
+  switchProject: (step: 1 | -1) => void;
+  renderImage: () => Promise<void>;
   /** Render + save the animation (Render panel → Animation). */
-  renderAnimation(): Promise<void>;
+  renderAnimation: () => Promise<void>;
   /** Cancel a running animation render (no-op otherwise). */
-  cancelAnimation(): void;
+  cancelAnimation: () => void;
   /** Open the batch render dialog (many mockups → one ZIP file). */
-  openBatchRender(): void;
-  undo(): void;
-  redo(): void;
+  openBatchRender: () => void;
+  undo: () => void;
+  redo: () => void;
   /** Apply preset view by index into VIEW_PRESETS (src/scene/views.ts). */
-  setView(index: number): void;
-  resetView(): void;
+  setView: (index: number) => void;
+  resetView: () => void;
   /** Load files into slots of the current model. Without slotIds: fill empty slots in slot order. */
-  assignArtwork(files: File[], slotIds?: string[]): Promise<void>;
-  pickArtworkFor(slotId: string): Promise<void>;
-  removeArtwork(slotId: string): void;
-  renderTemplateFile(slotId: string): Promise<void>;
-  showTab(tab: TabId): void;
+  assignArtwork: (files: File[], slotIds?: string[]) => Promise<void>;
+  pickArtworkFor: (slotId: string) => Promise<void>;
+  removeArtwork: (slotId: string) => void;
+  renderTemplateFile: (slotId: string) => Promise<void>;
+  showTab: (tab: TabId) => void;
 }
 
 export interface AppContext {
@@ -75,15 +75,15 @@ export interface Preview {
   /** True while a batch render drives the stage. */
   readonly batchActive: boolean;
   /** Locks the model for an animation render: rebuilds asked for meanwhile wait. */
-  lockModel(): void;
+  lockModel: () => void;
   /** Unlocks it and schedules a rebuild that was asked for meanwhile. */
-  unlockModel(): void;
+  unlockModel: () => void;
   /** Hands the stage to a batch render: the model is locked and the scene settings are not applied. */
-  beginBatch(): void;
+  beginBatch: () => void;
   /** Puts the project back on the stage after a batch render: its scene settings and a rebuild of its model. */
-  endBatch(): void;
+  endBatch: () => void;
   /** Keeps the renderer sized to the host. */
-  followSize(): void;
+  followSize: () => void;
 }
 
 /**

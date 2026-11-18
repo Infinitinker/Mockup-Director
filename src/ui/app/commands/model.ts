@@ -35,7 +35,7 @@ export function createModelCommands({ store }: Pick<CommandContext, 'store'>): P
       }
       // The project file holds the artwork once for each model, so the carried artwork counts again.
       const size = artworkSize({ ...store.state.artwork, [model.id]: inheritedArtwork });
-      if (Object.keys(inheritedArtwork).length && size > MAX_PROJECT_SIZE) {
+      if (Object.keys(inheritedArtwork).length > 0 && size > MAX_PROJECT_SIZE) {
         inheritedArtwork = {};
         notify.info(
           `The artwork was not carried over to “${model.name}”`,
@@ -49,18 +49,18 @@ export function createModelCommands({ store }: Pick<CommandContext, 'store'>): P
       if (model.defaultCamera) {
         kinds.push('camera');
       }
-      if (Object.keys(inheritedArtwork).length) {
+      if (Object.keys(inheritedArtwork).length > 0) {
         kinds.push('artwork');
       }
-      if (Object.keys(inheritParams).length) {
+      if (Object.keys(inheritParams).length > 0) {
         kinds.push('params');
       }
       store.update(kinds, (s) => {
         s.modelId = model.id;
-        if (Object.keys(inheritedArtwork).length) {
+        if (Object.keys(inheritedArtwork).length > 0) {
           s.artwork[model.id] = { ...inheritedArtwork };
         }
-        if (Object.keys(inheritParams).length) {
+        if (Object.keys(inheritParams).length > 0) {
           s.params[model.id] = { ...inheritParams };
         }
         if (model.defaultCamera) {

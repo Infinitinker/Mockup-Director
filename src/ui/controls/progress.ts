@@ -9,7 +9,7 @@ export interface Progress {
   /** The control: the text, then the bar. */
   el: HTMLElement;
   /** Show how far it is (0..1, clamped) and what it is doing. */
-  set(fraction: number, text: string): void;
+  set: (fraction: number, text: string) => void;
 }
 
 /** A progress control at 0 %; `className` and `textClassName` are added to the control's and the text's classes. */

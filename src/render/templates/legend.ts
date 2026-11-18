@@ -24,7 +24,11 @@ export function drawLegend(
   const lh = fs * 1.45;
   const sw = fs * 2.4; // swatch width
 
-  type Item = { kind: 'bleed' | 'trim' | 'safe' | 'fold' | 'hole' | 'none'; text: string; bold?: boolean };
+  interface Item {
+    kind: 'bleed' | 'trim' | 'safe' | 'fold' | 'hole' | 'none';
+    text: string;
+    bold?: boolean;
+  }
   const items: Item[] = [{ kind: 'none', text: slot.label, bold: true }];
   if (b > 0) {
     items.push({ kind: 'bleed', text: `${TEXTS.bleed}: ${fmtMm(b)} mm` });

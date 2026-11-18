@@ -32,9 +32,9 @@ export function parseWebp(bytes: Uint8Array): ParsedFrame {
   }
   const end = Math.min(bytes.length, 8 + u32(bytes, 4));
   const keep: Uint8Array[] = [];
-  let width = 0,
-    height = 0,
-    hasAlpha = false;
+  let width = 0;
+  let height = 0;
+  let hasAlpha = false;
   let o = 12;
   while (o + 8 <= end) {
     const id = fourcc(bytes, o);

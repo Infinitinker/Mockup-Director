@@ -222,9 +222,9 @@ export interface LooksSaver {
    * Save the looks. A failure warns once while saving keeps failing, and again only after a save has
    * worked in between; a save that was kept wrote nothing and changes neither.
    */
-  save(): LooksSave;
+  save: () => LooksSave;
   /** Replace damaged stored looks (`replaceDamagedLooks`); its failure is reported by the caller. */
-  replaceDamaged(): SaveLooksResult;
+  replaceDamaged: () => SaveLooksResult;
 }
 
 /** A LooksSaver for the user's looks of this run. */

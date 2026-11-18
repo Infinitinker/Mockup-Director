@@ -96,7 +96,7 @@ export function checkVersion({ version, tag }) {
   if (tag !== undefined && tag !== `v${version}`) {
     errors.push(`The tag is ${tag}, but the version in package.json is ${version}: the tag must be v${version}.`);
   }
-  if (errors.length) {
+  if (errors.length > 0) {
     return { errors };
   }
   return { errors, version, tag: `v${version}`, prerelease: version.includes('-') };
@@ -196,7 +196,7 @@ function listFolder(folder) {
 function main([command, ...args]) {
   if (command === 'check') {
     const result = readVersion(args[0]);
-    if (result.errors.length) {
+    if (result.errors.length > 0) {
       fail(result.errors);
     }
     console.log(`version ${result.version}${result.prerelease ? ' (pre-release)' : ''}`);
@@ -206,7 +206,7 @@ function main([command, ...args]) {
   } else if (command === 'files' && args.length === 2 && Object.hasOwn(PARTS, args[0])) {
     const [part, folder] = args;
     const result = readVersion(undefined);
-    if (result.errors.length) {
+    if (result.errors.length > 0) {
       fail(result.errors);
     }
     const names = listFolder(folder);
@@ -216,19 +216,19 @@ function main([command, ...args]) {
         errors.push(`${name} did not arrive as a file.`);
       }
     }
-    if (errors.length) {
+    if (errors.length > 0) {
       fail(errors);
     }
     console.log(`the ${part} files of ${result.version} are complete: ${names.join(', ')}`);
   } else if (command === 'notes' && args.length === 2) {
     const [folder, out] = args;
     const result = readVersion(undefined);
-    if (result.errors.length) {
+    if (result.errors.length > 0) {
       fail(result.errors);
     }
     const names = listFolder(folder);
     const errors = checkFiles(names, /** @type {string} */ (result.version));
-    if (errors.length) {
+    if (errors.length > 0) {
       fail(errors);
     }
     const checksums = releaseFiles(/** @type {string} */ (result.version)).map((name) => ({

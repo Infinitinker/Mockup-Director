@@ -7,13 +7,13 @@ import { describe, expect, it } from 'vitest';
 
 /** The parts of Node's file system API the scan uses; the project has no type definitions for Node. */
 interface NodeFs {
-  existsSync(path: URL): boolean;
-  readFileSync(path: URL, encoding: 'utf8'): string;
+  existsSync: (path: URL) => boolean;
+  readFileSync: (path: URL, encoding: 'utf8') => string;
 }
 
 /** The part of Node's child process API the scan uses. */
 interface NodeChildProcess {
-  execFileSync(file: string, args: string[], options: { cwd: URL; encoding: 'utf8' }): string;
+  execFileSync: (file: string, args: string[], options: { cwd: URL; encoding: 'utf8' }) => string;
 }
 
 const { existsSync, readFileSync }: NodeFs = await import('node:fs' as string);

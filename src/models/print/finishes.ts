@@ -28,7 +28,7 @@ export const PLASTIC_FINISH: Record<Finish, FinishDef> = {
   gloss: { roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.03 },
 };
 
-export function finishParam(def: Finish, label: string = 'Finish'): SelectParamDef {
+export function finishParam(def: Finish, label = 'Finish'): SelectParamDef {
   return {
     id: 'finish',
     type: 'select',

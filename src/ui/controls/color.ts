@@ -6,9 +6,9 @@ import type { Control } from './index.ts';
 
 interface ColorOpts {
   label: string;
-  get(): string;
-  set(v: string): void;
-  disabled?(): boolean;
+  get: () => string;
+  set: (v: string) => void;
+  disabled?: () => boolean;
 }
 
 const HEX6 = /^#?([0-9a-f]{6})$/iu;

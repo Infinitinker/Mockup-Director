@@ -277,7 +277,7 @@ interface SavePickerWindow {
     types?: { description?: string; accept: Record<string, string[]> }[];
   }) => Promise<{
     name: string;
-    createWritable(): Promise<{ write(data: Blob): Promise<void>; close(): Promise<void> }>;
+    createWritable: () => Promise<{ write: (data: Blob) => Promise<void>; close: () => Promise<void> }>;
   }>;
 }
 
@@ -308,13 +308,13 @@ async function saveInBrowser(
   if (typeof w.showSaveFilePicker === 'function') {
     try {
       const types = filters
-        .filter((f) => f.extensions.length && !f.extensions.includes('*'))
+        .filter((f) => f.extensions.length > 0 && !f.extensions.includes('*'))
         .map((f) => {
           const exts = f.extensions.map((e) => `.${stripDot(e).toLowerCase()}`);
           const mime = blob.type || MIME_BY_EXT[exts[0].slice(1)] || 'application/octet-stream';
           return { description: f.name, accept: { [mime]: exts } };
         });
-      const handle = await w.showSaveFilePicker(types.length ? { suggestedName, types } : { suggestedName });
+      const handle = await w.showSaveFilePicker(types.length > 0 ? { suggestedName, types } : { suggestedName });
       const writable = await handle.createWritable();
       await writable.write(blob);
       await writable.close();

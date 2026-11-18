@@ -36,9 +36,9 @@ export class ColorHistogram {
       if (visible && !visible[p]) {
         continue;
       }
-      const r = rgb[p * 3],
-        g = rgb[p * 3 + 1],
-        b = rgb[p * 3 + 2];
+      const r = rgb[p * 3];
+      const g = rgb[p * 3 + 1];
+      const b = rgb[p * 3 + 2];
       const bin = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
       count[bin] += 1;
       sumR[bin] += r;
@@ -72,10 +72,10 @@ export function buildPalette(hist: ColorHistogram, maxColors: number): Uint8Arra
   if (m === 0) {
     return new Uint8Array([0, 0, 0]);
   }
-  const pr = new Float32Array(m),
-    pg = new Float32Array(m),
-    pb = new Float32Array(m),
-    pw = new Float64Array(m);
+  const pr = new Float32Array(m);
+  const pg = new Float32Array(m);
+  const pb = new Float32Array(m);
+  const pw = new Float64Array(m);
   for (let i = 0, k = 0; i < BINS; i++) {
     const c = hist.count[i];
     if (c <= 0) {
@@ -103,16 +103,16 @@ export function buildPalette(hist: ColorHistogram, maxColors: number): Uint8Arra
   }
 
   const boxSse = (start: number, end: number): number => {
-    let w = 0,
-      r = 0,
-      g = 0,
-      b = 0,
-      rr = 0,
-      gg = 0,
-      bb = 0;
+    let w = 0;
+    let r = 0;
+    let g = 0;
+    let b = 0;
+    let rr = 0;
+    let gg = 0;
+    let bb = 0;
     for (let i = start; i < end; i++) {
-      const k = order[i],
-        c = pw[k];
+      const k = order[i];
+      const c = pw[k];
       w += c;
       r += c * pr[k];
       g += c * pg[k];
@@ -128,11 +128,11 @@ export function buildPalette(hist: ColorHistogram, maxColors: number): Uint8Arra
   };
 
   const boxes: Box[] = [{ start: 0, end: m, sse: boxSse(0, m) }];
-  let prefW = new Float64Array(0),
-    prefR = prefW,
-    prefG = prefW,
-    prefB = prefW,
-    prefQ = prefW;
+  let prefW = new Float64Array(0);
+  let prefR = prefW;
+  let prefG = prefW;
+  let prefB = prefW;
+  let prefQ = prefW;
   while (boxes.length < max) {
     // The box with the largest error that can still be split.
     let bi = -1;
@@ -149,16 +149,16 @@ export function buildPalette(hist: ColorHistogram, maxColors: number): Uint8Arra
     const len = box.end - box.start;
 
     // Split axis: the channel with the largest weighted variance.
-    let w = 0,
-      r = 0,
-      g = 0,
-      b = 0,
-      rr = 0,
-      gg = 0,
-      bb = 0;
+    let w = 0;
+    let r = 0;
+    let g = 0;
+    let b = 0;
+    let rr = 0;
+    let gg = 0;
+    let bb = 0;
     for (let i = box.start; i < box.end; i++) {
-      const k = order[i],
-        c = pw[k];
+      const k = order[i];
+      const c = pw[k];
       w += c;
       r += c * pr[k];
       g += c * pg[k];
@@ -167,9 +167,9 @@ export function buildPalette(hist: ColorHistogram, maxColors: number): Uint8Arra
       gg += c * pg[k] * pg[k];
       bb += c * pb[k] * pb[k];
     }
-    const vr = WR * (rr - (r * r) / w),
-      vg = WG * (gg - (g * g) / w),
-      vb = WB * (bb - (b * b) / w);
+    const vr = WR * (rr - (r * r) / w);
+    const vg = WG * (gg - (g * g) / w);
+    const vb = WB * (bb - (b * b) / w);
     const axis = vr >= vg && vr >= vb ? pr : vg >= vb ? pg : pb;
     order.subarray(box.start, box.end).sort((a, c) => axis[a] - axis[c]);
 
@@ -183,8 +183,8 @@ export function buildPalette(hist: ColorHistogram, maxColors: number): Uint8Arra
     }
     prefW[0] = prefR[0] = prefG[0] = prefB[0] = prefQ[0] = 0;
     for (let i = 0; i < len; i++) {
-      const k = order[box.start + i],
-        c = pw[k];
+      const k = order[box.start + i];
+      const c = pw[k];
       prefW[i + 1] = prefW[i] + c;
       prefR[i + 1] = prefR[i] + c * pr[k];
       prefG[i + 1] = prefG[i] + c * pg[k];
@@ -193,13 +193,13 @@ export function buildPalette(hist: ColorHistogram, maxColors: number): Uint8Arra
     }
     const sseOf = (wq: number, ws: number, rs: number, gs: number, bs: number) =>
       ws > 0 ? wq - (WR * rs * rs + WG * gs * gs + WB * bs * bs) / ws : 0;
-    let bestI = 1,
-      best = Number.POSITIVE_INFINITY;
-    const tw = prefW[len],
-      tr = prefR[len],
-      tg = prefG[len],
-      tb = prefB[len],
-      tq = prefQ[len];
+    let bestI = 1;
+    let best = Number.POSITIVE_INFINITY;
+    const tw = prefW[len];
+    const tr = prefR[len];
+    const tg = prefG[len];
+    const tb = prefB[len];
+    const tq = prefQ[len];
     for (let i = 1; i < len; i++) {
       const e =
         sseOf(prefQ[i], prefW[i], prefR[i], prefG[i], prefB[i]) +
@@ -220,17 +220,17 @@ export function buildPalette(hist: ColorHistogram, maxColors: number): Uint8Arra
 
   // Box means = initial palette.
   const n = boxes.length;
-  const cr = new Float64Array(n),
-    cg = new Float64Array(n),
-    cb = new Float64Array(n);
+  const cr = new Float64Array(n);
+  const cg = new Float64Array(n);
+  const cb = new Float64Array(n);
   boxes.forEach((bx, j) => {
-    let w = 0,
-      r = 0,
-      g = 0,
-      b = 0;
+    let w = 0;
+    let r = 0;
+    let g = 0;
+    let b = 0;
     for (let i = bx.start; i < bx.end; i++) {
-      const k = order[i],
-        c = pw[k];
+      const k = order[i];
+      const c = pw[k];
       w += c;
       r += c * pr[k];
       g += c * pg[k];
@@ -243,25 +243,25 @@ export function buildPalette(hist: ColorHistogram, maxColors: number): Uint8Arra
 
   // Weighted k-means refinement (a few passes are enough – the median cut start is already good).
   const assign = new Int32Array(m);
-  const ar = new Float64Array(n),
-    ag = new Float64Array(n),
-    ab = new Float64Array(n),
-    aw = new Float64Array(n);
+  const ar = new Float64Array(n);
+  const ag = new Float64Array(n);
+  const ab = new Float64Array(n);
+  const aw = new Float64Array(n);
   for (let iter = 0; iter < 3; iter++) {
     ar.fill(0);
     ag.fill(0);
     ab.fill(0);
     aw.fill(0);
     for (let k = 0; k < m; k++) {
-      let bj = 0,
-        bd = Number.POSITIVE_INFINITY;
-      const r = pr[k],
-        g = pg[k],
-        b = pb[k];
+      let bj = 0;
+      let bd = Number.POSITIVE_INFINITY;
+      const r = pr[k];
+      const g = pg[k];
+      const b = pb[k];
       for (let j = 0; j < n; j++) {
-        const dr = r - cr[j],
-          dg = g - cg[j],
-          db = b - cb[j];
+        const dr = r - cr[j];
+        const dg = g - cg[j];
+        const db = b - cb[j];
         const d = WR * dr * dr + WG * dg * dg + WB * db * db;
         if (d < bd) {
           bd = d;
@@ -312,16 +312,16 @@ export class PaletteMapper {
     }
     // Search for the center of the 6-bit cell, so the cached answer does not depend on which
     // color of the cell happened to be looked up first.
-    const qr = (r & ~3) + 1.5,
-      qg = (g & ~3) + 1.5,
-      qb = (b & ~3) + 1.5;
+    const qr = (r & ~3) + 1.5;
+    const qg = (g & ~3) + 1.5;
+    const qb = (b & ~3) + 1.5;
     const p = this.palette;
-    let best = 0,
-      bd = Number.POSITIVE_INFINITY;
+    let best = 0;
+    let bd = Number.POSITIVE_INFINITY;
     for (let j = 0; j < this.size; j++) {
-      const dr = qr - p[j * 3],
-        dg = qg - p[j * 3 + 1],
-        db = qb - p[j * 3 + 2];
+      const dr = qr - p[j * 3];
+      const dg = qg - p[j * 3 + 1];
+      const db = qb - p[j * 3 + 2];
       const d = WR * dr * dr + WG * dg * dg + WB * db * db;
       if (d < bd) {
         bd = d;
@@ -427,9 +427,9 @@ export function mapFrame(o: MapFrameOptions): void {
         out[p] = T;
         continue;
       }
-      let r = rgb[p * 3],
-        g = rgb[p * 3 + 1],
-        b = rgb[p * 3 + 2];
+      let r = rgb[p * 3];
+      let g = rgb[p * 3 + 1];
+      let b = rgb[p * 3 + 2];
       if (ordered) {
         const d = ((BAYER8[((y & 7) << 3) | (x & 7)] + 0.5) / 64 - 0.5) * ORDERED_SPREAD;
         r = clampByte(r + d);

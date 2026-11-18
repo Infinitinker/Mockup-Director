@@ -19,14 +19,14 @@ import {
 /** What the dialog asks the session to do with a copy. */
 export interface CopyCommands {
   /** Removes a copy from the app's storage; rejects with a UserError when it stays stored. */
-  forget(id: string): Promise<void>;
+  forget: (id: string) => Promise<void>;
   /**
    * Opens an interrupted copy in a tab; artwork that cannot be decoded is left out and reported. Rejects only on
    * an unexpected failure, and the copy then stays offered.
    */
-  open(copy: InterruptedKeptCopy): Promise<void>;
+  open: (copy: InterruptedKeptCopy) => Promise<void>;
   /** Why a copy must not be saved to the file at `path`, named `name` (an open tab holds it), or null. */
-  refuse(path: string, name: string): string | null;
+  refuse: (path: string, name: string) => string | null;
 }
 
 /** Numbers the rows, so the ids their buttons refer to stay unique however often the dialog opens. */

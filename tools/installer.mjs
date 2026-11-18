@@ -94,7 +94,7 @@ function main() {
     fail('Install Inno Setup 7 (https://jrsoftware.org/isdl.php), or set ISCC to its ISCC.exe.');
   }
   const missing = BUILT.filter((file) => !existsSync(join(BUILD, file)));
-  if (missing.length) {
+  if (missing.length > 0) {
     fail(`Build the app first with npm run tauri build: src-tauri/target/release has no ${missing.join(', ')}.`);
   }
 

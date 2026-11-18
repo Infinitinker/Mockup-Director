@@ -16,8 +16,8 @@ interface ViewportShell {
   el: HTMLElement;
   /** Element the stage renders into. */
   host: HTMLElement;
-  mount(ctx: AppContext): void;
-  showError(message: string): void;
+  mount: (ctx: AppContext) => void;
+  showError: (message: string) => void;
 }
 
 /** CSS background for the preview (also visible when the stage renders with alpha). */
@@ -181,7 +181,7 @@ export function createViewportShell(): ViewportShell {
       return;
     }
     const artwork = files.filter(isImageFile);
-    if (artwork.length) {
+    if (artwork.length > 0) {
       void ctx.commands.assignArtwork(artwork);
     }
   });

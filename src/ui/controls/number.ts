@@ -22,9 +22,9 @@ interface NumberOpts {
   inputMin?: number;
   inputMax?: number;
   title?: string;
-  get(): number;
-  set(v: number): void;
-  disabled?(): boolean;
+  get: () => number;
+  set: (v: number) => void;
+  disabled?: () => boolean;
 }
 
 export function numberControl(o: NumberOpts): Control {

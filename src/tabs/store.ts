@@ -97,8 +97,8 @@ function sameArtwork(a: ArtworkMap, b: ArtworkMap): boolean {
 
 export class Store {
   private s: ProjectState;
-  private listeners = new Set<(e: ChangeEvent) => void>();
-  private historyListeners = new Set<() => void>();
+  private readonly listeners = new Set<(e: ChangeEvent) => void>();
+  private readonly historyListeners = new Set<() => void>();
   private undoStack: Snapshot[] = [];
   private redoStack: Snapshot[] = [];
   private burstTimer: ReturnType<typeof setTimeout> | null = null;

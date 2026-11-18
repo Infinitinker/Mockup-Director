@@ -31,7 +31,7 @@ export interface SheetMaterials {
 function edgeFromOutline(outline: THREE.Vector2[], t: number): THREE.BufferGeometry {
   const pts: THREE.Vector2[] = [];
   for (const p of outline) {
-    if (!pts.length || pts[pts.length - 1].distanceTo(p) > 1e-6) {
+    if (pts.length === 0 || pts[pts.length - 1].distanceTo(p) > 1e-6) {
       pts.push(p);
     }
   }

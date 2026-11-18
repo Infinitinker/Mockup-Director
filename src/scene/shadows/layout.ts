@@ -76,9 +76,9 @@ export function computeShadowLayout(input: ShadowInput): ShadowLayout {
   };
 
   const L = input.lightDir;
-  let kx = 0,
-    kz = 0,
-    keyWeight = 0;
+  let kx = 0;
+  let kz = 0;
+  let keyWeight = 0;
   if (L.y > 0.02) {
     // A studio key is a large soft box, not the sun: its shadow reads shorter and softer than
     // a point light's, so the geometric shadow length is scaled down (and clamped).

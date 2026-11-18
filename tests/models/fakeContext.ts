@@ -11,7 +11,7 @@ import type { ModelContext, ModelDefinition, ParamValues } from '../../src/core/
 export interface FakeCanvas {
   width: number;
   height: number;
-  getContext(kind: string): null;
+  getContext: (kind: string) => null;
 }
 
 /** Replaces `document` so `createElement('canvas')` gives a `FakeCanvas`, as models draw nothing without a 2D context. */

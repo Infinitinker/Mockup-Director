@@ -69,16 +69,16 @@ class MeshBuilder {
       const b = a + 1;
       const c = a + 2;
       const d = a + 3;
-      if (!flip) {
-        this.idx.push(a, c, b, c, d, b);
-      } else {
+      if (flip) {
         this.idx.push(a, b, c, c, b, d);
+      } else {
+        this.idx.push(a, c, b, c, d, b);
       }
     }
   }
 
   build(): THREE.BufferGeometry | null {
-    if (!this.idx.length) {
+    if (this.idx.length === 0) {
       return null;
     }
     const geo = new THREE.BufferGeometry();

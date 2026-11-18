@@ -87,7 +87,7 @@ describe('saveBlob in the desktop app', () => {
       if (command === 'save_write' && writes++ === 0) {
         await firstWrite;
       }
-      return undefined;
+      return;
     });
 
     const saved = saveBlob(blob, 'batch.zip', FILTERS);
@@ -124,7 +124,7 @@ describe('saveBlob in the desktop app', () => {
       if (command === 'save_abort') {
         throw { kind: 'invalid-request', path: '' };
       }
-      return undefined;
+      return;
     });
 
     const saved = saveBlob(new Blob(['x']), 'batch.zip', FILTERS);
@@ -157,7 +157,7 @@ describe('saveBlob in the desktop app', () => {
       if (command === 'save_commit') {
         throw { kind: 'permission-denied', path: PATH };
       }
-      return undefined;
+      return;
     });
 
     await expect(saveBlob(new Blob(['x']), 'batch.zip', FILTERS)).rejects.toThrow('the system does not allow writing');
@@ -177,7 +177,7 @@ describe('saveBlob in the desktop app', () => {
       if (command === 'save_open') {
         throw { kind: 'not-found', path: PATH };
       }
-      return undefined;
+      return;
     });
 
     await expect(saveBlob(new Blob(['x']), 'batch.zip', FILTERS)).rejects.toThrow('its folder no longer exists');
@@ -194,7 +194,7 @@ describe('saveBlob in the desktop app, for a name without its extension', () => 
   function existingCorrectedFile(): void {
     shell.invoke.mockImplementation(async (command, args) => {
       if (command !== 'save_open') {
-        return undefined;
+        return;
       }
       const { path, replace } = args as { path: string; replace: boolean };
       if (path === CORRECTED && !replace) {

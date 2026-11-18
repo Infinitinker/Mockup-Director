@@ -34,7 +34,7 @@ export function toProjectFile(s: ProjectState): ProjectFile {
   const artwork: ProjectFile['artwork'] = {};
   for (const [modelId, slots] of Object.entries(s.artwork)) {
     const entries = Object.entries(slots).filter(([, a]) => !!a);
-    if (!entries.length) {
+    if (entries.length === 0) {
       continue;
     }
     artwork[modelId] = {};
