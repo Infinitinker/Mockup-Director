@@ -132,8 +132,8 @@ src/
                 with each project's state and undo history (store.ts), and the session autosave: the
                 saver (session.ts), its records (sessionRecords.ts), IndexedDB (sessionDb.ts) and the
                 marker of the tabs being reopened (reopenMarker.ts)
-  platform/     reading and saving files (files.ts: the Tauri save dialog in the desktop app, the
-                browser otherwise), project files to open with their paths, those the system asks
+  platform/     whether the page runs in the desktop app (desktop.ts), reading and saving files
+                (files.ts: the Tauri save dialog in the desktop app, the browser otherwise), project files to open with their paths, those the system asks
                 the app to open and those picked in the open dialog (opened.ts), the messages for
                 the shell's file errors (commandErrors.ts), localStorage through calls that never
                 throw (storage.ts), the system (system.ts: isMac), the window: its title and a last

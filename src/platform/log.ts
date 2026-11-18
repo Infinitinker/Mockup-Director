@@ -5,7 +5,7 @@
  * quotes a file (such as a JSON parser's) is logged without it.
  */
 import { invoke } from '@tauri-apps/api/core';
-import { inDesktopApp } from './files.ts';
+import { inDesktopApp } from './desktop.ts';
 
 export type LogLevel = 'info' | 'warn' | 'error';
 

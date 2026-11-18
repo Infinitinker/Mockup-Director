@@ -16,9 +16,10 @@
  * A failed command rejects with a `CommandError`, which `fromCommandError` turns into a `UserError`
  * naming the file (a malformed call, `invalid-request`, becomes a plain `Error`).
  */
-import { isTauri, invoke } from '@tauri-apps/api/core';
+import { invoke } from '@tauri-apps/api/core';
 import { UserError } from '../core/errors.ts';
 import { fromCommandError, isCommandError } from './commandErrors.ts';
+import { inDesktopApp } from './desktop.ts';
 import { log } from './log.ts';
 
 interface FileFilter {
@@ -45,15 +46,6 @@ interface SaveOptions {
 
 const UNCONFIRMED_SAVE =
   'This browser cannot confirm that the file was saved, so the copy is kept. Save it from the desktop app, or from a browser that has a save dialog.';
-
-/** True when running inside the Tauri desktop shell. */
-export function inDesktopApp(): boolean {
-  try {
-    return isTauri();
-  } catch {
-    return false;
-  }
-}
 
 /**
  * Asks where to save and writes the blob. Resolves with the saved file, whose name the user may have

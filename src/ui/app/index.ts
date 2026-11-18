@@ -7,7 +7,7 @@ import { MODELS } from '../../models/registry.ts';
 import { Store, hasAny } from '../../tabs/store.ts';
 import { Tabs, freshProject } from '../../tabs/index.ts';
 import type { AnimationProgress } from '../../render/animation/index.ts';
-import { inDesktopApp } from '../../platform/files.ts';
+import { inDesktopApp } from '../../platform/desktop.ts';
 import { handleOpenedFiles } from '../../platform/opened.ts';
 import { isMac } from '../../platform/system.ts';
 import { setWindowTitle } from '../../platform/window.ts';

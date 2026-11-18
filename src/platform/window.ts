@@ -3,7 +3,7 @@
  * the Tauri window; in a browser through the document and the page lifecycle events.
  */
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { inDesktopApp } from './files.ts';
+import { inDesktopApp } from './desktop.ts';
 import { log } from './log.ts';
 
 /** How long closing the desktop window waits for the last save before it closes anyway. */
