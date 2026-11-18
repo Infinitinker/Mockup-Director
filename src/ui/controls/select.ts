@@ -15,8 +15,9 @@ interface SelectOpts {
 export function selectControl(o: SelectOpts): Control {
   const id = nextId('sel');
   const select = h('select', { class: 'select', attrs: { id } });
-  for (const opt of o.options)
+  for (const opt of o.options) {
     select.appendChild(h('option', { text: opt.label, attrs: { value: opt.value, disabled: opt.disabled ?? false } }));
+  }
   select.addEventListener('change', () => o.set(select.value));
   const el = h(
     'div',

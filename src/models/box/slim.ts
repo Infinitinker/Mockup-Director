@@ -155,7 +155,9 @@ function buildSlimBox(ctx: ModelContext): THREE.Object3D {
   const lidSidesMat = ctx.hasArtwork('lidSides') ? surfaceMaterial(finish, { map: ctx.getTexture('lidSides') }) : null;
   const sidesTpl = lidSidesTemplate(p);
   WALL_FACES.forEach((face, i) => {
-    if (lidSidesMat) lidUV[face] = regionMapper(sidesTpl, i);
+    if (lidSidesMat) {
+      lidUV[face] = regionMapper(sidesTpl, i);
+    }
     lidMats[FACE_INDEX[face]] = lidSidesMat ?? sidePlain();
   });
   // Underside of the lid: the narrow rim around the base – or the whole bottom of a full-telescope box.

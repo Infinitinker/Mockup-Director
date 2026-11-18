@@ -27,21 +27,37 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   ...children: Child[]
 ): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag);
-  if (props.class) el.className = props.class;
-  if (props.html !== undefined) el.innerHTML = props.html;
-  if (props.text !== undefined) el.textContent = props.text;
-  if (props.title) el.title = props.title;
-  if (props.label) el.setAttribute('aria-label', props.label);
-  if (props.style) el.setAttribute('style', props.style);
+  if (props.class) {
+    el.className = props.class;
+  }
+  if (props.html !== undefined) {
+    el.innerHTML = props.html;
+  }
+  if (props.text !== undefined) {
+    el.textContent = props.text;
+  }
+  if (props.title) {
+    el.title = props.title;
+  }
+  if (props.label) {
+    el.setAttribute('aria-label', props.label);
+  }
+  if (props.style) {
+    el.setAttribute('style', props.style);
+  }
   if (props.attrs) {
     for (const [k, v] of Object.entries(props.attrs)) {
-      if (v === null || v === undefined || v === false) continue;
+      if (v === null || v === undefined || v === false) {
+        continue;
+      }
       el.setAttribute(k, v === true ? '' : String(v));
     }
   }
   if (props.on) {
     for (const [ev, fn] of Object.entries(props.on)) {
-      if (fn) el.addEventListener(ev, fn as EventListener);
+      if (fn) {
+        el.addEventListener(ev, fn as EventListener);
+      }
     }
   }
   append(el, ...children);
@@ -50,13 +66,17 @@ export function h<K extends keyof HTMLElementTagNameMap>(
 
 export function append(parent: Node, ...children: Child[]): void {
   for (const c of children) {
-    if (c === null || c === undefined || c === false) continue;
+    if (c === null || c === undefined || c === false) {
+      continue;
+    }
     parent.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
   }
 }
 
 export function clear(el: Element): void {
-  while (el.firstChild) el.removeChild(el.firstChild);
+  while (el.firstChild) {
+    el.removeChild(el.firstChild);
+  }
 }
 
 let uid = 0;
@@ -71,7 +91,9 @@ export function nextFrame(): Promise<void> {
   return new Promise((resolve) => {
     let done = false;
     const finish = () => {
-      if (done) return;
+      if (done) {
+        return;
+      }
       done = true;
       resolve();
     };
@@ -103,7 +125,9 @@ export function frameCoalescer(fn: () => void): Coalescer {
   let raf = 0;
   let timer = 0;
   const run = () => {
-    if (!queued) return;
+    if (!queued) {
+      return;
+    }
     queued = false;
     cancelAnimationFrame(raf);
     clearTimeout(timer);
@@ -111,7 +135,9 @@ export function frameCoalescer(fn: () => void): Coalescer {
   };
   return {
     schedule() {
-      if (queued) return;
+      if (queued) {
+        return;
+      }
       queued = true;
       raf = requestAnimationFrame(run);
       timer = window.setTimeout(run, 120);
@@ -141,15 +167,23 @@ export class Signal<T> {
 
 /** Human-readable shortcut label: ⌘S on macOS, Ctrl+S elsewhere. */
 export function shortcutLabel(key: string, { shift = false }: { shift?: boolean } = {}): string {
-  if (isMac) return `${shift ? '⇧' : ''}⌘${key}`;
+  if (isMac) {
+    return `${shift ? '⇧' : ''}⌘${key}`;
+  }
   return `Ctrl+${shift ? 'Shift+' : ''}${key}`;
 }
 
 /** True when keyboard focus is in a text-editing control. */
 export function isTextEditing(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  if (target.isContentEditable) return true;
-  if (target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return true;
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+  if (target.isContentEditable) {
+    return true;
+  }
+  if (target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) {
+    return true;
+  }
   if (target instanceof HTMLInputElement) {
     return !['range', 'checkbox', 'radio', 'button', 'color', 'submit', 'reset'].includes(target.type);
   }

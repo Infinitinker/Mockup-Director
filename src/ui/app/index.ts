@@ -67,10 +67,16 @@ export function startApp(root: HTMLElement): void {
   };
 
   store.subscribe((e) => {
-    if (hasAny(e, 'model', 'params', 'artwork')) preview.rebuild.schedule();
+    if (hasAny(e, 'model', 'params', 'artwork')) {
+      preview.rebuild.schedule();
+    }
     // Camera changes made in the viewport are already applied there – never push them back.
-    if (e.kinds.has('scene') || (e.kinds.has('camera') && e.source !== 'stage')) preview.applyScene.schedule();
-    if (hasAny(e, 'model', 'params', 'artwork', 'scene', 'camera', 'render')) session.scheduleAutosave();
+    if (e.kinds.has('scene') || (e.kinds.has('camera') && e.source !== 'stage')) {
+      preview.applyScene.schedule();
+    }
+    if (hasAny(e, 'model', 'params', 'artwork', 'scene', 'camera', 'render')) {
+      session.scheduleAutosave();
+    }
   });
 
   const ctx: AppContext = { store, stage: preview.stage, commands, renderBusy, animationProgress, loadingSlots };
@@ -82,7 +88,9 @@ export function startApp(root: HTMLElement): void {
     onNew: () => void commands.newProject(),
     onClose: (id) => void commands.closeProject(id),
     onActivate: (id) => {
-      if (!renderBusy.value) tabs.activate(id);
+      if (!renderBusy.value) {
+        tabs.activate(id);
+      }
     },
     busy: renderBusy,
   });

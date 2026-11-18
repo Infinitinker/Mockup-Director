@@ -93,9 +93,12 @@ function tabIds(): Promise<string[]> {
 /** Fails unless the tab the app started with is still the only one and no recovery dialog is open. */
 async function expectCleanProfile(firstTab: string): Promise<void> {
   const tabs = await tabIds();
-  if (await $(RECOVERY).isExisting()) throw new Error('The e2e profile was not clean: the recovery dialog opened.');
-  if (tabs.length !== 1 || tabs[0] !== firstTab)
+  if (await $(RECOVERY).isExisting()) {
+    throw new Error('The e2e profile was not clean: the recovery dialog opened.');
+  }
+  if (tabs.length !== 1 || tabs[0] !== firstTab) {
     throw new Error(`The e2e profile was not clean: the session reopening opened tabs (now ${tabs.length}).`);
+  }
 }
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -106,9 +109,14 @@ describe('Mockup Director', () => {
 
   afterEach(function () {
     const test = this.currentTest;
-    if (!test) return;
-    if (test.state === 'passed') report.passed.push(test.title);
-    else report.failed.push({ test: test.title, error: test.err?.message ?? String(test.state) });
+    if (!test) {
+      return;
+    }
+    if (test.state === 'passed') {
+      report.passed.push(test.title);
+    } else {
+      report.failed.push({ test: test.title, error: test.err?.message ?? String(test.state) });
+    }
   });
 
   after(async () => {
@@ -126,8 +134,9 @@ describe('Mockup Director', () => {
       timeoutMsg: 'neither the toolbar nor the start failure screen appeared',
     });
     // The failure screen holds the error and its stack.
-    if (await $(START_FAILED).isExisting())
+    if (await $(START_FAILED).isExisting()) {
       throw new Error(`The app failed to start: ${await $(START_FAILED).getText()}`);
+    }
     report.startMs = Math.round(performance.now() - began);
     const tabs = await tabIds();
     expect(tabs.length).toBe(1);
@@ -166,8 +175,9 @@ describe('Mockup Director', () => {
     report.probeMatchesView = probe.webgl2 === (report.view === 'webgl');
     // The app shows the same message for any failure to create the 3D preview. A canvas although the
     // probe found no WebGL 2 is only reported.
-    if (probe.webgl2 && report.view === 'no-webgl')
+    if (probe.webgl2 && report.view === 'no-webgl') {
       throw new Error('The 3D preview failed to start although WebGL 2 works in the page: see the app log.');
+    }
     expect(await errorToasts()).toEqual([]);
   });
 
@@ -207,7 +217,9 @@ describe('Mockup Director', () => {
         },
         { interval: 100, timeoutMsg: 'neither a "Project saved" message nor an error appeared' },
       );
-      if (!shown.success.includes('Project saved')) throw new Error(`The save failed: ${shown.errors.join('; ')}`);
+      if (!shown.success.includes('Project saved')) {
+        throw new Error(`The save failed: ${shown.errors.join('; ')}`);
+      }
       await expect($(ACTIVE_TAB_LABEL)).toHaveText('smoke');
       report.saveMs = Math.round(performance.now() - start);
 

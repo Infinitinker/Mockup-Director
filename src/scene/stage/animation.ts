@@ -80,7 +80,9 @@ export interface AnimationHost {
 /** The angles of the frames: values that are not finite numbers become 0, and no angles become one frame at 0. */
 export function animationAngles(angles: unknown): number[] {
   const out = (Array.isArray(angles) ? angles : []).map((a) => finite(a, 0));
-  if (!out.length) out.push(0);
+  if (!out.length) {
+    out.push(0);
+  }
   return out;
 }
 
@@ -103,7 +105,9 @@ export function animationFit(
   const seen = new Set<number>();
   for (const a of angles) {
     const k = Math.round(a * 1e6);
-    if (seen.has(k)) continue; // swings repeat every angle twice
+    if (seen.has(k)) {
+      continue; // swings repeat every angle twice
+    }
     seen.add(k);
     union.add(basePts, a);
     if (shadow) {
@@ -124,8 +128,9 @@ export function animationFit(
 
 /** Start rendering an animation on the stage; it ends any animation that runs. */
 export function startAnimation(host: AnimationHost, o: AnimationFramingOptions): AnimationRenderSession {
-  if (host.isDisposed() || host.isContextLost())
+  if (host.isDisposed() || host.isContextLost()) {
     throw new UserError('The 3D preview is not available right now. Try again in a moment.');
+  }
   host.animation()?.end();
 
   const { renderer, scene, wrapper, reflection } = host;
@@ -187,9 +192,13 @@ export function startAnimation(host: AnimationHost, o: AnimationFramingOptions):
   let ended = false;
 
   const end = () => {
-    if (ended) return;
+    if (ended) {
+      return;
+    }
     ended = true;
-    if (host.animation() === handle) host.setAnimation(null);
+    if (host.animation() === handle) {
+      host.setAnimation(null);
+    }
     overlay.remove();
     overlay.width = 0;
     overlay.height = 0;
@@ -198,7 +207,9 @@ export function startAnimation(host: AnimationHost, o: AnimationFramingOptions):
       low.height = 0;
       low = null;
     }
-    if (host.isDisposed()) return;
+    if (host.isDisposed()) {
+      return;
+    }
     host.activeCamera().clearViewOffset();
     renderer.setPixelRatio(prevRatio);
     renderer.setSize(prevSize.x, prevSize.y, false);
@@ -211,7 +222,9 @@ export function startAnimation(host: AnimationHost, o: AnimationFramingOptions):
   return {
     frameCount: angles.length,
     renderFrame(index: number, target: HTMLCanvasElement) {
-      if (ended) throw new Error('The animation session has ended.');
+      if (ended) {
+        throw new Error('The animation session has ended.');
+      }
       if (host.isDisposed() || host.isContextLost() || host.model() !== startModel) {
         throw new UserError(
           'The model changed or the 3D preview was reset while the animation was being rendered. Render the animation again.',
@@ -219,8 +232,12 @@ export function startAnimation(host: AnimationHost, o: AnimationFramingOptions):
       }
       const i = THREE.MathUtils.clamp(Math.round(finite(index, 0)), 0, angles.length - 1);
       const a = angles[i];
-      if (target.width !== W) target.width = W;
-      if (target.height !== H) target.height = H;
+      if (target.width !== W) {
+        target.width = W;
+      }
+      if (target.height !== H) {
+        target.height = H;
+      }
       const outCtx = target.getContext('2d');
       if (!outCtx) {
         throw new UserError('Not enough memory for an animation this large. Reduce the size.');
@@ -234,7 +251,9 @@ export function startAnimation(host: AnimationHost, o: AnimationFramingOptions):
           low.height = RH;
         }
         const lowCtx = low.getContext('2d');
-        if (!lowCtx) throw new UserError('Not enough memory for an animation this large. Reduce the size.');
+        if (!lowCtx) {
+          throw new UserError('Not enough memory for an animation this large. Reduce the size.');
+        }
         ctx = lowCtx;
         ctx.clearRect(0, 0, RW, RH);
       }

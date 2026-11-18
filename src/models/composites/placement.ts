@@ -68,7 +68,9 @@ function clipToStrip(poly: [number, number][], x0: number, x1: number): [number,
       const b = pts[(i + 1) % pts.length];
       const ia = inside(a[0]);
       const ib = inside(b[0]);
-      if (ia) out.push(a);
+      if (ia) {
+        out.push(a);
+      }
       if (ia !== ib) {
         const t = (xc - a[0]) / (b[0] - a[0]);
         out.push([xc, a[1] + t * (b[1] - a[1])]);

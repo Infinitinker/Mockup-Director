@@ -14,7 +14,9 @@ function slowAlphaBounds(data: Uint8Array, width: number, height: number, minAlp
   let bottom = -1;
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      if (data[(y * width + x) * 4 + 3] <= minAlpha) continue;
+      if (data[(y * width + x) * 4 + 3] <= minAlpha) {
+        continue;
+      }
       left = Math.min(left, x);
       right = Math.max(right, x);
       top = Math.min(top, y);
@@ -27,7 +29,11 @@ function slowAlphaBounds(data: Uint8Array, width: number, height: number, minAlp
 /** RGBA pixels with random colors, transparent except for a few random dots of random alpha. */
 function randomImage(random: () => number, width: number, height: number): Uint8Array {
   const data = new Uint8Array(width * height * 4);
-  for (let i = 0; i < data.length; i++) if (i % 4 !== 3) data[i] = randomInt(random, 0, 255);
+  for (let i = 0; i < data.length; i++) {
+    if (i % 4 !== 3) {
+      data[i] = randomInt(random, 0, 255);
+    }
+  }
   const dots = randomInt(random, 0, 6);
   for (let d = 0; d < dots; d++) {
     const i = randomInt(random, 0, width * height - 1);

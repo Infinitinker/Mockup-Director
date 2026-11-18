@@ -39,7 +39,9 @@ const PNG = buildPng(
 function stubTemplateDocument(refusals = 0): void {
   vi.stubGlobal('document', {
     createElement(tag: string) {
-      if (tag !== 'canvas') throw new Error(`The fake document only creates canvases, not ${tag}.`);
+      if (tag !== 'canvas') {
+        throw new Error(`The fake document only creates canvases, not ${tag}.`);
+      }
       const record: FakeTemplateCanvas = { width: 300, height: 150, sizes: [], refused: canvases.length < refusals };
       canvases.push(record);
       return {

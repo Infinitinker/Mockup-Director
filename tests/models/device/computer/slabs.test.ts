@@ -38,8 +38,12 @@ describe('slab and rrSlab', () => {
     const pos = geo.getAttribute('position');
     const nor = geo.getAttribute('normal');
     for (let i = 0; i < pos.count; i++) {
-      if (Math.abs(pos.getZ(i) - 8) < 1e-4) expect(nor.getZ(i)).toBe(1);
-      if (Math.abs(pos.getZ(i)) < 1e-4) expect(nor.getZ(i)).toBe(-1);
+      if (Math.abs(pos.getZ(i) - 8) < 1e-4) {
+        expect(nor.getZ(i)).toBe(1);
+      }
+      if (Math.abs(pos.getZ(i)) < 1e-4) {
+        expect(nor.getZ(i)).toBe(-1);
+      }
     }
     expect(geo.getAttribute('uv')).toBeUndefined();
   });

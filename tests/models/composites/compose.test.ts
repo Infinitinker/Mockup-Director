@@ -120,7 +120,9 @@ describe('compose', () => {
       composed({ discPlacement })
         .getObjectByName('disc-holder')
         ?.traverse((o) => {
-          if ((o as THREE.Mesh).isMesh) out.push(o.renderOrder);
+          if ((o as THREE.Mesh).isMesh) {
+            out.push(o.renderOrder);
+          }
         });
       return [...new Set(out)].sort((a, b) => a - b);
     };

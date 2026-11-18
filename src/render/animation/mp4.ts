@@ -40,7 +40,11 @@ function avcCandidates(width: number, height: number, fps: number): string[] {
   );
   const levels = fits.length ? fits : [LEVELS[LEVELS.length - 1]];
   const out: string[] = [];
-  for (const [level] of levels) for (const p of PROFILES) out.push(`avc1.${p}${level.toString(16).padStart(2, '0')}`);
+  for (const [level] of levels) {
+    for (const p of PROFILES) {
+      out.push(`avc1.${p}${level.toString(16).padStart(2, '0')}`);
+    }
+  }
   return out;
 }
 
@@ -51,13 +55,17 @@ async function findAvcConfig(
   fps: number,
   bitrate: number,
 ): Promise<VideoEncoderConfig | null> {
-  if (!mp4EncodingAvailable()) return null;
+  if (!mp4EncodingAvailable()) {
+    return null;
+  }
   for (const codec of avcCandidates(width, height, fps)) {
     const base: VideoEncoderConfig = { codec, width, height, bitrate, framerate: fps, latencyMode: 'quality' };
     for (const cfg of [{ ...base, avc: { format: 'avc' as const } }, base]) {
       try {
         const res = await VideoEncoder.isConfigSupported(cfg);
-        if (res.supported) return { ...cfg, ...(res.config ?? {}) } as VideoEncoderConfig;
+        if (res.supported) {
+          return { ...cfg, ...(res.config ?? {}) } as VideoEncoderConfig;
+        }
       } catch {
         /* invalid for this engine – try the next one */
       }
@@ -89,7 +97,9 @@ export class Mp4Writer {
     quality: 'low' | 'medium' | 'high',
   ): Promise<Mp4Writer | null> {
     const config = await findAvcConfig(width, height, fps, bitrateFor(width, height, fps, quality));
-    if (!config) return null;
+    if (!config) {
+      return null;
+    }
     const mb = await import('mediabunny');
     const target = new mb.BufferTarget();
     const output = new mb.Output({ format: new mb.Mp4OutputFormat({ fastStart: 'in-memory' }), target });
@@ -101,7 +111,9 @@ export class Mp4Writer {
     const encoder = new VideoEncoder({
       output: (chunk, meta) => {
         const w = writer;
-        if (!w) throw new Error('The MP4 encoder produced output before its writer was made.');
+        if (!w) {
+          throw new Error('The MP4 encoder produced output before its writer was made.');
+        }
         // Packets must reach the muxer in decode order – chain the (async) adds.
         w.chain = w.chain
           .then(() => source.add(mb.EncodedPacket.fromEncodedChunk(chunk), meta))
@@ -110,7 +122,9 @@ export class Mp4Writer {
           });
       },
       error: (e) => {
-        if (writer) writer.failure ??= e;
+        if (writer) {
+          writer.failure ??= e;
+        }
       },
     });
     encoder.configure(config);
@@ -146,7 +160,9 @@ export class Mp4Writer {
     this.closeEncoder();
     await this.output.finalize();
     const buf = this.target.buffer;
-    if (!buf) throw new Error('MP4 muxer produced no data');
+    if (!buf) {
+      throw new Error('MP4 muxer produced no data');
+    }
     return new Blob([buf], { type: 'video/mp4' });
   }
 
@@ -162,16 +178,22 @@ export class Mp4Writer {
   }
 
   private closeEncoder(): void {
-    if (this.closed) return;
+    if (this.closed) {
+      return;
+    }
     this.closed = true;
     try {
-      if (this.encoder.state !== 'closed') this.encoder.close();
+      if (this.encoder.state !== 'closed') {
+        this.encoder.close();
+      }
     } catch (e) {
       log.warn('Cannot close the video encoder', e);
     }
   }
 
   private throwIfFailed(): void {
-    if (this.failure) throw this.failure instanceof Error ? this.failure : new Error(String(this.failure));
+    if (this.failure) {
+      throw this.failure instanceof Error ? this.failure : new Error(String(this.failure));
+    }
   }
 }

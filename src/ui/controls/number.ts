@@ -66,7 +66,9 @@ export function numberControl(o: NumberOpts): Control {
     const dv = v * factor;
     range.value = String(clamp(dv, dMin, dMax));
     updateFill(dv);
-    if (document.activeElement !== field) field.value = formatNumber(dv, decimals);
+    if (document.activeElement !== field) {
+      field.value = formatNumber(dv, decimals);
+    }
   };
   const commit = (dv: number) => {
     const clamped = clamp(dv, iMin, iMax);
@@ -82,8 +84,11 @@ export function numberControl(o: NumberOpts): Control {
   });
   field.addEventListener('change', () => {
     const n = parseNumber(field.value);
-    if (n === null) show(o.get());
-    else commit(n);
+    if (n === null) {
+      show(o.get());
+    } else {
+      commit(n);
+    }
   });
   field.addEventListener('blur', () => show(o.get()));
   field.addEventListener('keydown', (e) => {

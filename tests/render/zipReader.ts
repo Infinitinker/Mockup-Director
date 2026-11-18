@@ -65,7 +65,9 @@ export function readZip(zip: Uint8Array): ZipArchive {
   const view = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
   const names = new TextDecoder('utf-8', { fatal: true });
   const endOffset = zip.length - 22;
-  if (endOffset < 0 || view.getUint32(endOffset, true) !== SIG_END) throw new Error('no end record at the end');
+  if (endOffset < 0 || view.getUint32(endOffset, true) !== SIG_END) {
+    throw new Error('no end record at the end');
+  }
   const end: ZipEnd = {
     offset: endOffset,
     disk: view.getUint16(endOffset + 4, true),
@@ -84,16 +86,22 @@ export function readZip(zip: Uint8Array): ZipArchive {
     const local = readLocalHeader(zip, view, central.localOffset);
     const dataStart = central.localOffset + 30 + local.nameBytes.length + local.extraLength;
     const dataEnd = dataStart + local.compressedSize;
-    if (dataEnd > end.centralOffset) throw new Error(`data of entry ${i} runs into the central directory`);
+    if (dataEnd > end.centralOffset) {
+      throw new Error(`data of entry ${i} runs into the central directory`);
+    }
     entries.push({ name: names.decode(central.nameBytes), central, local, data: zip.slice(dataStart, dataEnd) });
     offset += 46 + central.nameBytes.length + central.extraLength + central.commentLength;
   }
-  if (offset !== end.centralOffset + end.centralSize) throw new Error('central directory size does not match');
+  if (offset !== end.centralOffset + end.centralSize) {
+    throw new Error('central directory size does not match');
+  }
   return { end, entries };
 }
 
 function readCentralHeader(zip: Uint8Array, view: DataView, offset: number): ZipCentralHeader {
-  if (view.getUint32(offset, true) !== SIG_CENTRAL) throw new Error(`no central header at ${offset}`);
+  if (view.getUint32(offset, true) !== SIG_CENTRAL) {
+    throw new Error(`no central header at ${offset}`);
+  }
   const nameLength = view.getUint16(offset + 28, true);
   return {
     versionMadeBy: view.getUint16(offset + 4, true),
@@ -116,7 +124,9 @@ function readCentralHeader(zip: Uint8Array, view: DataView, offset: number): Zip
 }
 
 function readLocalHeader(zip: Uint8Array, view: DataView, offset: number): ZipHeader {
-  if (view.getUint32(offset, true) !== SIG_LOCAL) throw new Error(`no local header at ${offset}`);
+  if (view.getUint32(offset, true) !== SIG_LOCAL) {
+    throw new Error(`no local header at ${offset}`);
+  }
   const nameLength = view.getUint16(offset + 26, true);
   return {
     versionNeeded: view.getUint16(offset + 4, true),

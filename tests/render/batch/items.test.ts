@@ -118,8 +118,9 @@ describe('buildBatchItems', () => {
       const { r, scenes } = batchStage();
       await expect(item.render(r)).rejects.toBe(RENDER_STOPPED);
       const camera = scenes[0].camera;
-      if (i === 0) expect(camera).toEqual(before.camera);
-      else {
+      if (i === 0) {
+        expect(camera).toEqual(before.camera);
+      } else {
         const v = VIEW_PRESETS[i - 1];
         expect(camera).toEqual({ ...before.camera, yaw: v.yaw, pitch: v.pitch, roll: 0, panX: 0, panY: 0 });
       }
@@ -207,9 +208,15 @@ describe('the Many projects items', () => {
     );
     const { r, disposers } = batchStage();
     await expect(only.render(r)).rejects.toBe(RENDER_STOPPED);
-    for (const spy of project.spies) expect(spy).not.toHaveBeenCalled();
-    for (const dispose of disposers) dispose();
-    for (const spy of project.spies) expect(spy).toHaveBeenCalledOnce();
+    for (const spy of project.spies) {
+      expect(spy).not.toHaveBeenCalled();
+    }
+    for (const dispose of disposers) {
+      dispose();
+    }
+    for (const spy of project.spies) {
+      expect(spy).toHaveBeenCalledOnce();
+    }
   });
 
   it('frees the project artwork at once when its model cannot be built', async () => {
@@ -228,6 +235,8 @@ describe('the Many projects items', () => {
     const { r, models } = batchStage();
     await expect(only.render(r)).rejects.not.toBe(RENDER_STOPPED);
     expect(models).toEqual([]);
-    for (const spy of spies) expect(spy).toHaveBeenCalledOnce();
+    for (const spy of spies) {
+      expect(spy).toHaveBeenCalledOnce();
+    }
   });
 });

@@ -63,7 +63,9 @@ describe('slabGeometry', () => {
       const face = v(b)
         .sub(v(a))
         .cross(v(c).sub(v(a)));
-      if (face.lengthSq() < 1e-12) continue;
+      if (face.lengthSq() < 1e-12) {
+        continue;
+      }
       const n = new THREE.Vector3().fromBufferAttribute(nor, a).add(new THREE.Vector3().fromBufferAttribute(nor, c));
       expect(face.dot(n)).toBeGreaterThan(0);
     }

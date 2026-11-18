@@ -26,16 +26,21 @@ export function drawLegend(
 
   type Item = { kind: 'bleed' | 'trim' | 'safe' | 'fold' | 'hole' | 'none'; text: string; bold?: boolean };
   const items: Item[] = [{ kind: 'none', text: slot.label, bold: true }];
-  if (b > 0) items.push({ kind: 'bleed', text: `${TEXTS.bleed}: ${fmtMm(b)} mm` });
+  if (b > 0) {
+    items.push({ kind: 'bleed', text: `${TEXTS.bleed}: ${fmtMm(b)} mm` });
+  }
   const net = b > 0 ? `: ${fmtMm(W - 2 * b)} × ${fmtMm(H - 2 * b)} mm` : '';
   items.push({
     kind: 'trim',
     text: tpl.circle ? `${TEXTS.trim}: Ø ${fmtMm(tpl.circle.outerMm)} mm` : `${TEXTS.trim}${net}`,
   });
   items.push({ kind: 'safe', text: `${TEXTS.safe}: ${fmtMm(SAFE_MARGIN_MM)} mm` });
-  if (tpl.guides?.length) items.push({ kind: 'fold', text: TEXTS.foldLegend });
-  if (tpl.circle && tpl.circle.innerMm > 0)
+  if (tpl.guides?.length) {
+    items.push({ kind: 'fold', text: TEXTS.foldLegend });
+  }
+  if (tpl.circle && tpl.circle.innerMm > 0) {
     items.push({ kind: 'hole', text: `${TEXTS.hole}: Ø ${fmtMm(tpl.circle.innerMm)} mm` });
+  }
   const sizeTxt = `${TEXTS.artboard}: ${fmtMm(W)} × ${fmtMm(H)} mm${b > 0 ? ` (${TEXTS.inclBleed})` : ''}`;
   items.push({ kind: 'none', text: sizeTxt });
   const reduced =

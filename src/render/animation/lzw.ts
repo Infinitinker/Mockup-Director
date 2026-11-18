@@ -69,7 +69,9 @@ export class LzwEncoder {
           table[slot] = nextCode + 1;
           this.used[this.usedCount++] = slot;
           nextCode++;
-          if (nextCode > 1 << size && size < 12) size++;
+          if (nextCode > 1 << size && size < 12) {
+            size++;
+          }
         } else {
           write(clear);
           this.reset();
@@ -80,10 +82,14 @@ export class LzwEncoder {
       }
       write(prefix);
       // The decoder adds one more entry after reading this code; keep its code size in sync.
-      if (nextCode < MAX_CODES && nextCode + 1 > 1 << size && size < 12) size++;
+      if (nextCode < MAX_CODES && nextCode + 1 > 1 << size && size < 12) {
+        size++;
+      }
     }
     write(eoi);
-    if (this.accBits > 0) this.push(this.acc & 0xff);
+    if (this.accBits > 0) {
+      this.push(this.acc & 0xff);
+    }
 
     // Split into sub-blocks.
     const data = this.buf.subarray(0, this.len);
@@ -102,7 +108,9 @@ export class LzwEncoder {
   }
 
   private reset(): void {
-    for (let i = 0; i < this.usedCount; i++) this.table[this.used[i]] = 0;
+    for (let i = 0; i < this.usedCount; i++) {
+      this.table[this.used[i]] = 0;
+    }
     this.usedCount = 0;
   }
 

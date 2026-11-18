@@ -29,14 +29,18 @@ class PathBuilder {
   private add(a: number, b: number, na: number, nb: number): void {
     const p = this.pts[this.pts.length - 1];
     const d = Math.hypot(a - p.a, b - p.b);
-    if (d < 1e-6) return; // duplicate (e.g. line end == arc start)
+    if (d < 1e-6) {
+      return; // duplicate (e.g. line end == arc start)
+    }
     this.pts.push({ a, b, na, nb, s: p.s + d });
   }
 
   lineTo(a: number, b: number): this {
     const p = this.pts[this.pts.length - 1];
     const len = Math.hypot(a - p.a, b - p.b);
-    if (len < 1e-6) return this;
+    if (len < 1e-6) {
+      return this;
+    }
     this.add(a, b, -(b - p.b) / len, (a - p.a) / len);
     return this;
   }
@@ -57,11 +61,17 @@ class PathBuilder {
 }
 
 function pointAt(pts: Pt[], s: number): Pt {
-  if (s <= pts[0].s) return { ...pts[0] };
+  if (s <= pts[0].s) {
+    return { ...pts[0] };
+  }
   const last = pts[pts.length - 1];
-  if (s >= last.s) return { ...last };
+  if (s >= last.s) {
+    return { ...last };
+  }
   let i = 1;
-  while (pts[i].s < s) i++;
+  while (pts[i].s < s) {
+    i++;
+  }
   const p = pts[i - 1];
   const q = pts[i];
   const t = (s - p.s) / (q.s - p.s);
@@ -74,7 +84,11 @@ function pointAt(pts: Pt[], s: number): Pt {
 /** Sub-path between arc lengths s0 < s1 (end points interpolated exactly). */
 export function slicePath(pts: Pt[], s0: number, s1: number): Pt[] {
   const out = [pointAt(pts, s0)];
-  for (const p of pts) if (p.s > s0 + 1e-6 && p.s < s1 - 1e-6) out.push(p);
+  for (const p of pts) {
+    if (p.s > s0 + 1e-6 && p.s < s1 - 1e-6) {
+      out.push(p);
+    }
+  }
   out.push(pointAt(pts, s1));
   return out;
 }
@@ -124,8 +138,11 @@ export function ribbon(
     const c = a + 1;
     const b = a + 2;
     const d = a + 3;
-    if (!flip) idx.push(a, b, c, b, d, c);
-    else idx.push(a, c, b, b, c, d);
+    if (!flip) {
+      idx.push(a, b, c, b, d, c);
+    } else {
+      idx.push(a, c, b, b, c, d);
+    }
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));

@@ -11,7 +11,9 @@ const logged = new Set<string>();
 
 /** Logs the first failure for a key (never its value). */
 function logOnce(action: 'read' | 'write' | 'remove', key: string, e: unknown): void {
-  if (logged.has(`${action} ${key}`)) return;
+  if (logged.has(`${action} ${key}`)) {
+    return;
+  }
   logged.add(`${action} ${key}`);
   log.warn(`Cannot ${action} the stored value ${key}`, e);
 }

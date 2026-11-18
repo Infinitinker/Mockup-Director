@@ -93,7 +93,9 @@ export function createLooksPanel(ctx: AppContext): { el: HTMLElement } {
       okLabel: 'Delete',
       danger: true,
     });
-    if (!ok) return;
+    if (!ok) {
+      return;
+    }
     // An explicit command: its failure is always reported, not only the first time.
     if (saver.replaceDamaged() === 'failed') {
       log.error('Could not delete the saved looks');
@@ -109,12 +111,16 @@ export function createLooksPanel(ctx: AppContext): { el: HTMLElement } {
 
   // What the user is told when the stored looks could not be read; only damaged ones can be deleted.
   const storedNote = (): HTMLElement | null => {
-    if (user.stored === 'ok') return null;
+    if (user.stored === 'ok') {
+      return null;
+    }
     const note = h('p', {
       class: 'ctl-note warn-note',
       text: user.stored === 'newer' ? STORED_LOOKS_NEWER : STORED_LOOKS_DAMAGED,
     });
-    if (user.stored === 'newer') return note;
+    if (user.stored === 'newer') {
+      return note;
+    }
     return h(
       'div',
       {},
@@ -164,7 +170,9 @@ export function createLooksPanel(ctx: AppContext): { el: HTMLElement } {
               value: looks[index].name,
               okLabel: 'Rename',
             });
-            if (!v) return;
+            if (!v) {
+              return;
+            }
             looks[index] = { ...looks[index], name: uniqueName(v, looks, index) };
             persist();
             refresh();
@@ -181,7 +189,9 @@ export function createLooksPanel(ctx: AppContext): { el: HTMLElement } {
               okLabel: 'Delete',
               danger: true,
             });
-            if (!ok) return;
+            if (!ok) {
+              return;
+            }
             looks.splice(index, 1);
             persist();
             refresh();
@@ -281,7 +291,9 @@ export function createLooksPanel(ctx: AppContext): { el: HTMLElement } {
   const loadLooksFile = async () => {
     try {
       const files = await pickFiles('.json,application/json', { multiple: true });
-      if (!files.length) return;
+      if (!files.length) {
+        return;
+      }
       // Read every file before adding any look, so a file that fails leaves the list as it was.
       const imported: Look[] = [];
       for (const f of files) {
@@ -317,7 +329,9 @@ export function createLooksPanel(ctx: AppContext): { el: HTMLElement } {
       }
       const blob = new Blob([JSON.stringify(toLooksFile(looks), null, 2)], { type: 'application/json' });
       const saved = await saveBlob(blob, LOOKS_FILE_NAME, [{ name: 'JSON', extensions: ['json'] }]);
-      if (saved) notify.success('Saved', saved);
+      if (saved) {
+        notify.success('Saved', saved);
+      }
     } catch (e) {
       logShownError('Could not save the looks file', e);
       notify.error('Could not save the looks file', errorMessage(e));

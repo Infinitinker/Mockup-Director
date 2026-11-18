@@ -33,7 +33,9 @@ describe('MeshBuilder', () => {
       mb.quad(corners[0], corners[1], corners[2], corners[3]);
       const normals = faceNormals(mb.build());
       expect(normals).toHaveLength(2);
-      for (const n of normals) expect(n.z).toBeGreaterThan(0);
+      for (const n of normals) {
+        expect(n.z).toBeGreaterThan(0);
+      }
     }
   });
 
@@ -41,7 +43,9 @@ describe('MeshBuilder', () => {
     const down = new THREE.Vector3(0, 0, -1);
     const mb = new MeshBuilder();
     mb.quad(v(0, 0, down), v(1, 0, down), v(1, 1, down), v(0, 1, down));
-    for (const n of faceNormals(mb.build())) expect(n.z).toBeLessThan(0);
+    for (const n of faceNormals(mb.build())) {
+      expect(n.z).toBeLessThan(0);
+    }
   });
 
   it('handles a quad with two corners in one place (a fan) by the same rule', () => {

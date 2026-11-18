@@ -72,9 +72,14 @@ function ringGeometry(
       const z = -r * s;
       pos.set([x, y, z], k * 3);
       nor.set([0, ny, 0], k * 3);
-      if (uv === 'label') uvs.set([0.5 + x / DISC_DIAMETER, 0.5 - z / DISC_DIAMETER], k * 2);
-      else uvs.set([j / SEG, i / radialSegments], k * 2);
-      if (tan) tan.set([c, 0, -s, 1], k * 4);
+      if (uv === 'label') {
+        uvs.set([0.5 + x / DISC_DIAMETER, 0.5 - z / DISC_DIAMETER], k * 2);
+      } else {
+        uvs.set([j / SEG, i / radialSegments], k * 2);
+      }
+      if (tan) {
+        tan.set([c, 0, -s, 1], k * 4);
+      }
     }
   }
   const idx: number[] = [];
@@ -84,15 +89,20 @@ function ringGeometry(
       const b = a + 1;
       const c = a + cols;
       const d = c + 1;
-      if (up) idx.push(a, c, d, a, d, b);
-      else idx.push(a, d, c, a, b, d);
+      if (up) {
+        idx.push(a, c, d, a, d, b);
+      } else {
+        idx.push(a, d, c, a, b, d);
+      }
     }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
   g.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-  if (tan) g.setAttribute('tangent', new THREE.BufferAttribute(tan, 4));
+  if (tan) {
+    g.setAttribute('tangent', new THREE.BufferAttribute(tan, 4));
+  }
   g.setIndex(idx);
   return g;
 }
@@ -139,7 +149,9 @@ let thicknessTex: THREE.DataTexture | null = null;
  * Module-level cache, not flagged disposeWithModel → survives disposeObject().
  */
 function dataThicknessTexture(): THREE.DataTexture {
-  if (thicknessTex) return thicknessTex;
+  if (thicknessTex) {
+    return thicknessTex;
+  }
   const n = 256;
   const data = new Uint8Array(n * 4);
   let seed = 1234567;

@@ -40,7 +40,9 @@ function spacedColors(seed: number, count: number): Rgb[] {
   while (byBin.size < count) {
     const color: Rgb = [channel(), channel(), channel()];
     const bin = binOf(...color);
-    if (!byBin.has(bin)) byBin.set(bin, color);
+    if (!byBin.has(bin)) {
+      byBin.set(bin, color);
+    }
   }
   return [...byBin.values()];
 }
@@ -49,7 +51,9 @@ function spacedColors(seed: number, count: number): Rgb[] {
 function imageOf(seed: number, colors: readonly Rgb[], pixels: number): Uint8Array {
   const random = seededRandom(seed);
   const rgb = new Uint8Array(pixels * 3);
-  for (let p = 0; p < pixels; p++) rgb.set(colors[randomInt(random, 0, colors.length - 1)], p * 3);
+  for (let p = 0; p < pixels; p++) {
+    rgb.set(colors[randomInt(random, 0, colors.length - 1)], p * 3);
+  }
   return rgb;
 }
 
@@ -80,7 +84,9 @@ function map(rgb: Uint8Array, width: number, palette: Uint8Array, dither: Dither
 function rmsError(rgb: Uint8Array, indices: Uint8Array, palette: Uint8Array): number {
   let sum = 0;
   for (let p = 0; p < indices.length; p++) {
-    for (let c = 0; c < 3; c++) sum += (rgb[p * 3 + c] - palette[indices[p] * 3 + c]) ** 2;
+    for (let c = 0; c < 3; c++) {
+      sum += (rgb[p * 3 + c] - palette[indices[p] * 3 + c]) ** 2;
+    }
   }
   return Math.sqrt(sum / (indices.length * 3));
 }
@@ -131,7 +137,9 @@ describe('buildPalette', () => {
   it('keeps the palette within the limit, clamped to 1..256', () => {
     const rgb = imageOf(3, spacedColors(4, 600), 20_000);
     const hist = histogramOf(rgb);
-    for (const max of [1, 2, 7, 16, 255, 256]) expect(buildPalette(hist, max)).toHaveLength(max * 3);
+    for (const max of [1, 2, 7, 16, 255, 256]) {
+      expect(buildPalette(hist, max)).toHaveLength(max * 3);
+    }
     expect(buildPalette(hist, 0)).toHaveLength(3);
     expect(buildPalette(hist, 1000)).toHaveLength(768);
     expect(buildPalette(hist, 9.9)).toHaveLength(27);

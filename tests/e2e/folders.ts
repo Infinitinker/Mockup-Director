@@ -38,7 +38,9 @@ export const OUTPUT = process.env.E2E_OUTPUT ?? join(tmpdir(), 'mockup-director-
  * WebKit makes for it in ~/Library.
  */
 function profileFolders(): string[] {
-  if (process.platform !== 'darwin') return [dataFolder()];
+  if (process.platform !== 'darwin') {
+    return [dataFolder()];
+  }
   return ['WebKit', 'Caches', 'HTTPStorages'].map((folder) => join(homedir(), 'Library', folder, PROCESS_NAME));
 }
 
@@ -46,7 +48,9 @@ function profileFolders(): string[] {
 function dataFolder(): string {
   if (process.platform === 'win32') {
     const local = process.env.LOCALAPPDATA;
-    if (!local) throw new Error('LOCALAPPDATA is not set, so the data folder of Mockup Director E2E cannot be found.');
+    if (!local) {
+      throw new Error('LOCALAPPDATA is not set, so the data folder of Mockup Director E2E cannot be found.');
+    }
     return join(local, E2E_DATA_FOLDER);
   }
   return join(xdgFolder('XDG_DATA_HOME', '.local/share'), E2E_DATA_FOLDER);
@@ -65,13 +69,17 @@ function xdgFolder(variable: string, fallback: string): string {
  */
 export function logFile(): string {
   const name = 'mockup-director.log';
-  if (process.platform === 'win32') return join(dataFolder(), 'logs', name);
+  if (process.platform === 'win32') {
+    return join(dataFolder(), 'logs', name);
+  }
   return join(logRoot(), process.platform === 'darwin' ? name : join('log', name));
 }
 
 /** The e2e app's folder in the folder where the system keeps logs, on Linux and macOS. */
 function logRoot(): string {
-  if (process.platform === 'darwin') return join(homedir(), 'Library/Logs', E2E_DATA_FOLDER);
+  if (process.platform === 'darwin') {
+    return join(homedir(), 'Library/Logs', E2E_DATA_FOLDER);
+  }
   return join(xdgFolder('XDG_STATE_HOME', '.local/state'), E2E_DATA_FOLDER);
 }
 
@@ -82,6 +90,10 @@ function logRoot(): string {
  */
 export function clearProfile(): void {
   const remove = (folder: string) => rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
-  for (const folder of profileFolders()) remove(folder);
-  if (process.platform !== 'win32') remove(logRoot());
+  for (const folder of profileFolders()) {
+    remove(folder);
+  }
+  if (process.platform !== 'win32') {
+    remove(logRoot());
+  }
 }

@@ -44,6 +44,8 @@ export function motionAngles(
 export function frameDelays(count: number, fps: number, unitsPerSecond: number): number[] {
   const out: number[] = [];
   const step = unitsPerSecond / Math.max(1, fps);
-  for (let k = 0; k < count; k++) out.push(Math.max(1, Math.round((k + 1) * step) - Math.round(k * step)));
+  for (let k = 0; k < count; k++) {
+    out.push(Math.max(1, Math.round((k + 1) * step) - Math.round(k * step)));
+  }
   return out;
 }

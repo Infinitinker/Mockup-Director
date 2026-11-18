@@ -16,7 +16,9 @@ export const REOPENING_KEY = 'mockup-director.session.reopening';
 
 /** The ids in a stored marker; the ones that are not usable are left out, and logged. */
 function readIds(stored: string | null): Set<string> {
-  if (stored === null) return new Set();
+  if (stored === null) {
+    return new Set();
+  }
   let raw: unknown;
   try {
     raw = JSON.parse(stored);
@@ -29,8 +31,9 @@ function readIds(stored: string | null): Set<string> {
     return new Set();
   }
   const ids = raw.filter((id): id is string => typeof id === 'string' && id !== '');
-  if (ids.length < raw.length)
+  if (ids.length < raw.length) {
     log.warn(`The list of the projects being reopened has unusable entries: ${raw.length - ids.length}`);
+  }
   return new Set(ids);
 }
 
@@ -60,7 +63,9 @@ export class ReopenMarker {
   keepOnly(keptIds: readonly string[]): void {
     const still = new Set(keptIds);
     const staying = [...this.staying].filter((id) => still.has(id));
-    if (staying.length === this.staying.size) return;
+    if (staying.length === this.staying.size) {
+      return;
+    }
     this.staying = new Set(staying);
     this.write();
   }
@@ -79,7 +84,9 @@ export class ReopenMarker {
    * start reopens them as usual.
    */
   finish(ids: readonly string[]): void {
-    for (const id of ids) this.reopening.delete(id);
+    for (const id of ids) {
+      this.reopening.delete(id);
+    }
     this.write();
   }
 
@@ -88,19 +95,26 @@ export class ReopenMarker {
    * which is no crash, so the next start reopens them as usual. Does nothing when none is being reopened.
    */
   cancel(): void {
-    if (!this.reopening.size) return;
+    if (!this.reopening.size) {
+      return;
+    }
     this.reopening.clear();
     this.write();
   }
 
   /** Takes out a marked id once the user saved its copy to a file or deleted it. */
   forget(id: string): void {
-    if (this.staying.delete(id)) this.write();
+    if (this.staying.delete(id)) {
+      this.write();
+    }
   }
 
   private write(): void {
     const ids = [...this.staying, ...this.reopening];
-    if (ids.length) this.storage.set(REOPENING_KEY, JSON.stringify(ids));
-    else this.storage.remove(REOPENING_KEY);
+    if (ids.length) {
+      this.storage.set(REOPENING_KEY, JSON.stringify(ids));
+    } else {
+      this.storage.remove(REOPENING_KEY);
+    }
   }
 }

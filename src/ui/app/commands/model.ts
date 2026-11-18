@@ -15,7 +15,9 @@ import { notify } from '../../toast.ts';
 export function createModelCommands({ store }: Pick<CommandContext, 'store'>): Pick<Commands, 'selectModel'> {
   return {
     selectModel(id) {
-      if (id === store.state.modelId) return;
+      if (id === store.state.modelId) {
+        return;
+      }
       const model = getModel(id);
       const prevId = store.state.modelId;
       // Carry artwork and matching params over to a related model the user has not touched yet
@@ -26,7 +28,9 @@ export function createModelCommands({ store }: Pick<CommandContext, 'store'>): P
       if (Object.keys(store.state.artwork[model.id] ?? {}).length === 0) {
         for (const slot of model.slots) {
           const a = prevArtwork[slot.id];
-          if (a) inheritedArtwork[slot.id] = a;
+          if (a) {
+            inheritedArtwork[slot.id] = a;
+          }
         }
       }
       // The project file holds the artwork once for each model, so the carried artwork counts again.
@@ -42,14 +46,26 @@ export function createModelCommands({ store }: Pick<CommandContext, 'store'>): P
       const inheritParams: ParamValues =
         Object.keys(store.state.params[model.id] ?? {}).length === 0 ? inheritedParams(model, prevParams) : {};
       const kinds: ('model' | 'camera' | 'artwork' | 'params')[] = ['model'];
-      if (model.defaultCamera) kinds.push('camera');
-      if (Object.keys(inheritedArtwork).length) kinds.push('artwork');
-      if (Object.keys(inheritParams).length) kinds.push('params');
+      if (model.defaultCamera) {
+        kinds.push('camera');
+      }
+      if (Object.keys(inheritedArtwork).length) {
+        kinds.push('artwork');
+      }
+      if (Object.keys(inheritParams).length) {
+        kinds.push('params');
+      }
       store.update(kinds, (s) => {
         s.modelId = model.id;
-        if (Object.keys(inheritedArtwork).length) s.artwork[model.id] = { ...inheritedArtwork };
-        if (Object.keys(inheritParams).length) s.params[model.id] = { ...inheritParams };
-        if (model.defaultCamera) s.scene.camera = { ...s.scene.camera, ...model.defaultCamera };
+        if (Object.keys(inheritedArtwork).length) {
+          s.artwork[model.id] = { ...inheritedArtwork };
+        }
+        if (Object.keys(inheritParams).length) {
+          s.params[model.id] = { ...inheritParams };
+        }
+        if (model.defaultCamera) {
+          s.scene.camera = { ...s.scene.camera, ...model.defaultCamera };
+        }
       });
     },
   };

@@ -46,7 +46,9 @@ export function hasAspect(width: number, height: number, preset: AspectPreset): 
 /** The size scaled so that its longer side is `longSide` px, keeping its aspect ratio. */
 export function withLongSide(width: number, height: number, longSide: number): [number, number] {
   const long = Math.max(width, height);
-  if (long <= 0) return [longSide, longSide];
+  if (long <= 0) {
+    return [longSide, longSide];
+  }
   return [Math.round((width * longSide) / long), Math.round((height * longSide) / long)];
 }
 
@@ -111,14 +113,22 @@ export function typedSize(
   const v = clamp(Math.round(value), min, max);
   if (which === 'width') {
     let hh = chh;
-    if (locked && cw > 0) hh = (chh / cw) * v;
+    if (locked && cw > 0) {
+      hh = (chh / cw) * v;
+    }
     // Keep the other side inside the limit too (scale both down proportionally).
-    if (hh > max) return [(v * max) / hh, max];
+    if (hh > max) {
+      return [(v * max) / hh, max];
+    }
     return [v, hh];
   }
   let ww = cw;
-  if (locked && chh > 0) ww = (cw / chh) * v;
-  if (ww > max) return [max, (v * max) / ww];
+  if (locked && chh > 0) {
+    ww = (cw / chh) * v;
+  }
+  if (ww > max) {
+    return [max, (v * max) / ww];
+  }
   return [ww, v];
 }
 
@@ -158,7 +168,9 @@ function dimField(which: 'width' | 'height', target: DimTarget, lock: AspectLock
     }
   });
   const sync = () => {
-    if (document.activeElement !== input) input.value = String(target.get(which));
+    if (document.activeElement !== input) {
+      input.value = String(target.get(which));
+    }
   };
   sync();
   return { el, sync };
@@ -206,7 +218,9 @@ function chipRow(
     sync: () =>
       buttons.forEach((b, i) => {
         const c = chips[i];
-        if (!c) return;
+        if (!c) {
+          return;
+        }
         const on = c.isOn();
         b.classList.toggle('active', on);
         b.setAttribute('aria-pressed', String(on));

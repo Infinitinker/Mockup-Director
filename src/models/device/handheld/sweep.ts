@@ -93,7 +93,9 @@ export function slabGeometry(
   for (let k = 0; k < profile.length - 1; k++) {
     const p0 = profile[k];
     const p1 = profile[k + 1];
-    if (Math.abs(p0.d - p1.d) < 1e-6 && Math.abs(p0.z - p1.z) < 1e-6) continue; // degenerate band
+    if (Math.abs(p0.d - p1.d) < 1e-6 && Math.abs(p0.z - p1.z) < 1e-6) {
+      continue; // degenerate band
+    }
     // Default winding (a, b, c) = (i,k) (i+1,k) (i,k+1); flip when it disagrees with the normals.
     const a0 = k * n;
     const b0 = k * n + 1;
@@ -113,8 +115,11 @@ export function slabGeometry(
       const b = k * n + i1;
       const c = (k + 1) * n + i;
       const dd = (k + 1) * n + i1;
-      if (!flip) idx.push(a, b, c, b, dd, c);
-      else idx.push(a, c, b, b, c, dd);
+      if (!flip) {
+        idx.push(a, b, c, b, dd, c);
+      } else {
+        idx.push(a, c, b, b, c, dd);
+      }
     }
   }
 
@@ -133,14 +138,21 @@ export function slabGeometry(
       const B = contour[i1];
       const C = contour[i2];
       const area = (B.x - A.x) * (C.y - A.y) - (C.x - A.x) * (B.y - A.y); // > 0 = CCW = faces +Z
-      if (area * up >= 0) idx.push(base + i0, base + i1, base + i2);
-      else idx.push(base + i0, base + i2, base + i1);
+      if (area * up >= 0) {
+        idx.push(base + i0, base + i1, base + i2);
+      } else {
+        idx.push(base + i0, base + i2, base + i1);
+      }
     }
   };
   const bandsEnd = idx.length;
-  if (caps.start) addCap(0);
+  if (caps.start) {
+    addCap(0);
+  }
   const startEnd = idx.length;
-  if (caps.end) addCap(profile.length - 1);
+  if (caps.end) {
+    addCap(profile.length - 1);
+  }
 
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -149,8 +161,12 @@ export function slabGeometry(
   // Groups (only used when the mesh gets a material array): bands + end cap = 0, start cap =
   // caps.startGroup (default 0).
   geo.addGroup(0, bandsEnd, 0);
-  if (startEnd > bandsEnd) geo.addGroup(bandsEnd, startEnd - bandsEnd, caps.startGroup ?? 0);
-  if (idx.length > startEnd) geo.addGroup(startEnd, idx.length - startEnd, 0);
+  if (startEnd > bandsEnd) {
+    geo.addGroup(bandsEnd, startEnd - bandsEnd, caps.startGroup ?? 0);
+  }
+  if (idx.length > startEnd) {
+    geo.addGroup(startEnd, idx.length - startEnd, 0);
+  }
   return geo;
 }
 

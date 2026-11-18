@@ -40,7 +40,9 @@ export function parseWebp(bytes: Uint8Array): ParsedFrame {
     const id = fourcc(bytes, o);
     const size = u32(bytes, o + 4);
     const payload = o + 8;
-    if (payload + size > end) throw new Error('Truncated WebP chunk');
+    if (payload + size > end) {
+      throw new Error('Truncated WebP chunk');
+    }
     const total = 8 + size + (size & 1);
     if (id === 'VP8X') {
       hasAlpha = hasAlpha || (bytes[payload] & 0x10) !== 0;
@@ -91,7 +93,9 @@ function chunkCopy(bytes: Uint8Array, offset: number, size: number): Uint8Array 
 
 function concat(parts: Uint8Array[]): Uint8Array {
   let n = 0;
-  for (const p of parts) n += p.length;
+  for (const p of parts) {
+    n += p.length;
+  }
   const out = new Uint8Array(n);
   let o = 0;
   for (const p of parts) {
@@ -108,7 +112,9 @@ class Writer {
     this.b = new Uint8Array(size);
   }
   ascii(s: string) {
-    for (let i = 0; i < s.length; i++) this.b[this.o++] = s.charCodeAt(i);
+    for (let i = 0; i < s.length; i++) {
+      this.b[this.o++] = s.charCodeAt(i);
+    }
   }
   u8(v: number) {
     this.b[this.o++] = v & 0xff;

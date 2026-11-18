@@ -71,7 +71,9 @@ function pickInSaveDialog(path: string, name: string): void {
   written = [];
   vi.mocked(saveBlobAs).mockImplementation(async (_blob, _suggested, _filters, opts) => {
     const refused = opts?.refuse?.(path, name);
-    if (refused) throw new UserError(refused);
+    if (refused) {
+      throw new UserError(refused);
+    }
     written.push(path);
     return { name, path };
   });

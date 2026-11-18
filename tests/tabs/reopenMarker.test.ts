@@ -17,12 +17,16 @@ function fakeStorage(stored?: string): KeyValueStorage & { items: Map<string, st
       return items.get(key) ?? null;
     },
     set(key, value) {
-      if (this.full) return false;
+      if (this.full) {
+        return false;
+      }
       items.set(key, value);
       return true;
     },
     remove(key) {
-      if (this.full) return false;
+      if (this.full) {
+        return false;
+      }
       items.delete(key);
       return true;
     },

@@ -23,7 +23,9 @@ export function columnXs(halfW: number, rc: number, midSegs: number): number[] {
     const th = Math.PI - (Math.PI / 2) * (segs ? i / segs : 1);
     xs.push(-cx + rc * Math.cos(th));
   }
-  for (let j = 1; j < midSegs; j++) xs.push(-cx + (2 * cx * j) / midSegs);
+  for (let j = 1; j < midSegs; j++) {
+    xs.push(-cx + (2 * cx * j) / midSegs);
+  }
   for (let i = 0; i <= segs; i++) {
     const th = (Math.PI / 2) * (1 - (segs ? i / segs : 1));
     xs.push(cx + rc * Math.cos(th));
@@ -35,7 +37,9 @@ export function columnXs(halfW: number, rc: number, midSegs: number): number[] {
 /** How far a rounded corner of radius rc pulls the top/bottom edge in at column x. */
 export function cornerDrop(x: number, halfW: number, rc: number): number {
   const dx = Math.abs(x) - (halfW - rc);
-  if (rc <= 1e-6 || dx <= 0) return 0;
+  if (rc <= 1e-6 || dx <= 0) {
+    return 0;
+  }
   return rc - Math.sqrt(Math.max(0, rc * rc - dx * dx));
 }
 
@@ -72,8 +76,11 @@ export function faceStrip(
     const t0 = b0 + 1;
     const b1 = b0 + 2;
     const t1 = b0 + 3;
-    if (facing > 0) idx.push(b0, b1, t1, b0, t1, t0);
-    else idx.push(b0, t1, b1, b0, t0, t1);
+    if (facing > 0) {
+      idx.push(b0, b1, t1, b0, t1, t0);
+    } else {
+      idx.push(b0, t1, b1, b0, t0, t1);
+    }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -113,7 +120,9 @@ export function sideWall(
     }
   };
   const line = (xa: number, xb: number, y: number, ny: number) => {
-    for (let j = 1; j < midSegs; j++) loop.push({ x: xa + ((xb - xa) * j) / midSegs, y, nx: 0, ny });
+    for (let j = 1; j < midSegs; j++) {
+      loop.push({ x: xa + ((xb - xa) * j) / midSegs, y, nx: 0, ny });
+    }
   };
   arc(cx, -cy, -Math.PI / 2, 0);
   arc(cx, cy, 0, Math.PI / 2);

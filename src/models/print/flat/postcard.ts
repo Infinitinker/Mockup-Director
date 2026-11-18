@@ -118,12 +118,15 @@ export const postcardModel: ModelDefinition = {
     const rect = trimRect(w, h);
     let back: THREE.Material;
     let backRect = rect;
-    if (ctx.hasArtwork('back')) back = printedMat(ctx.getTexture('back'), f);
-    else if (bool(p, 'backPattern', { fallback: true })) {
+    if (ctx.hasArtwork('back')) {
+      back = printedMat(ctx.getTexture('back'), f);
+    } else if (bool(p, 'backPattern', { fallback: true })) {
       // The generated back covers exactly the trim area (no bleed), so it maps onto the full 0..1.
       back = printedMat(genericPostcardBack(w, h, paper), f);
       backRect = FULL_RECT;
-    } else back = solidMat(paper, f);
+    } else {
+      back = solidMat(paper, f);
+    }
     const geos = flatSheetGeometries({ w, h, t, r }, { front: rect, back: backRect });
     const mats: SheetMaterials = { front: printedMat(ctx.getTexture('front'), f), back, edge: edgeMat(paper) };
     const root = arrange(

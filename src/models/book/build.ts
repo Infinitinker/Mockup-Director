@@ -170,7 +170,9 @@ export function buildBook(ctx: ModelContext, kind: BookKind): THREE.Object3D {
         const u = U(O[i].s);
         const o = mb.vert(O[i].x, y, O[i].z, 0, ny, 0, u, vAt(0));
         const n = mb.vert(I[i].x, y, I[i].z, 0, ny, 0, u, vAt(1));
-        if (prevO >= 0) mb.quad(prevO, o, n, prevI);
+        if (prevO >= 0) {
+          mb.quad(prevO, o, n, prevI);
+        }
         prevO = o;
         prevI = n;
       }
@@ -180,17 +182,27 @@ export function buildBook(ctx: ModelContext, kind: BookKind): THREE.Object3D {
         let prev = -1;
         nodes.forEach((n, j) => {
           const vtx = mb.vert(n.x, y, n.z, 0, ny, 0, U(sOf(j)), vAt(depthOf(n.z)));
-          if (prev >= 0) mb.tri(c, prev, vtx);
+          if (prev >= 0) {
+            mb.tri(c, prev, vtx);
+          }
           prev = vtx;
         });
       };
-      if (frontForeEdge) fan(En, sE, { ...I[last], s: wrapLen });
-      if (backForeEdge) fan(Bn, sB, { ...I[0], s: 0 });
+      if (frontForeEdge) {
+        fan(En, sE, { ...I[last], s: wrapLen });
+      }
+      if (backForeEdge) {
+        fan(Bn, sB, { ...I[0], s: 0 });
+      }
     }
 
     // Fore-edge faces of the boards (artwork continues into the side bleed).
-    if (frontForeEdge) addRibbon(mb, En, { y0: 0, y1: Hc }, { u: (j) => U(sE(j)), v: V });
-    if (backForeEdge) addRibbon(mb, Bn, { y0: 0, y1: Hc }, { u: (j) => U(sB(j)), v: V });
+    if (frontForeEdge) {
+      addRibbon(mb, En, { y0: 0, y1: Hc }, { u: (j) => U(sE(j)), v: V });
+    }
+    if (backForeEdge) {
+      addRibbon(mb, Bn, { y0: 0, y1: Hc }, { u: (j) => U(sB(j)), v: V });
+    }
 
     const mesh = new THREE.Mesh(mb.geometry(), mat);
     mesh.name = name;
@@ -245,8 +257,9 @@ export function buildBook(ctx: ModelContext, kind: BookKind): THREE.Object3D {
 
   // Page block.
   root.add(buildPageBlock(g, pageMaterial(colorOf(p, 'pageColor', kind === 'hard' ? '#f3ecdc' : '#f1ead8'))));
-  if (kind === 'hard' && bool(p, 'headband', { fallback: true }))
+  if (kind === 'hard' && bool(p, 'headband', { fallback: true })) {
     root.add(...buildHeadbands(g, colorOf(p, 'headbandColor', '#8a1c22')));
+  }
 
   castShadows(root);
   placeOnGround(root);

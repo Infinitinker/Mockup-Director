@@ -56,7 +56,9 @@ export function buildJewelCase(ctx: ModelContext): THREE.Object3D {
   const shell = (geo: THREE.BufferGeometry, mat: THREE.Material | THREE.Material[], name?: string) => {
     const m = new THREE.Mesh(geo, mat);
     m.renderOrder = SHELL_ORDER;
-    if (name) m.name = name;
+    if (name) {
+      m.name = name;
+    }
     root.add(m);
     return m;
   };

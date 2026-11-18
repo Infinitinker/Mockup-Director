@@ -51,7 +51,9 @@ async function readBatch(command: 'take_opened_files' | 'pick_project_files'): P
  * known); none when the user cancels.
  */
 export async function pickProjectFiles(accept: string): Promise<OpenedProjects> {
-  if (inDesktopApp()) return readBatch('pick_project_files');
+  if (inDesktopApp()) {
+    return readBatch('pick_project_files');
+  }
   const files = await pickFiles(accept, { multiple: true });
   return { projects: files.map((file) => ({ file, path: null })), errors: [] };
 }
@@ -67,11 +69,17 @@ export async function handleOpenedFiles(
   onOpened: (projects: OpenedProject[]) => void,
   onError: (e: unknown) => void,
 ): Promise<void> {
-  if (!inDesktopApp()) return;
+  if (!inDesktopApp()) {
+    return;
+  }
   const take = () =>
     readBatch('take_opened_files').then(({ projects, errors }) => {
-      if (projects.length) onOpened(projects);
-      for (const error of errors) onError(error);
+      if (projects.length) {
+        onOpened(projects);
+      }
+      for (const error of errors) {
+        onError(error);
+      }
     }, onError);
   try {
     await listen('files-opened', () => void take());

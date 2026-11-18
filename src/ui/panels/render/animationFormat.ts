@@ -51,8 +51,12 @@ export function formatSection(
     }),
   );
   const unsupportedNotes: HTMLElement[] = [];
-  if (!support.webp) unsupportedNotes.push(h('p', { class: 'ctl-note', text: WEBP_ANIMATION_UNSUPPORTED }));
-  if (!support.mp4) unsupportedNotes.push(h('p', { class: 'ctl-note', text: MP4_UNSUPPORTED }));
+  if (!support.webp) {
+    unsupportedNotes.push(h('p', { class: 'ctl-note', text: WEBP_ANIMATION_UNSUPPORTED }));
+  }
+  if (!support.mp4) {
+    unsupportedNotes.push(h('p', { class: 'ctl-note', text: MP4_UNSUPPORTED }));
+  }
 
   const quality = add(
     segmentedControl<AnimationSettings['quality']>({

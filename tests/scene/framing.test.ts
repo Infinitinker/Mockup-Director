@@ -19,10 +19,14 @@ function randomCloud(random: () => number): number[] {
   const half = [between(random, 1, 250), between(random, 1, 250), between(random, 1, 250)];
   const points: number[] = [];
   for (let corner = 0; corner < 8; corner++) {
-    for (let axis = 0; axis < 3; axis++) points.push(center[axis] + ((corner >> axis) & 1 ? half[axis] : -half[axis]));
+    for (let axis = 0; axis < 3; axis++) {
+      points.push(center[axis] + ((corner >> axis) & 1 ? half[axis] : -half[axis]));
+    }
   }
   for (let i = 0; i < 12; i++) {
-    for (let axis = 0; axis < 3; axis++) points.push(center[axis] + between(random, -half[axis], half[axis]));
+    for (let axis = 0; axis < 3; axis++) {
+      points.push(center[axis] + between(random, -half[axis], half[axis]));
+    }
   }
   return points;
 }
@@ -82,7 +86,9 @@ describe('cameraBasis', () => {
         pitch: between(random, -89, 89),
         roll: between(random, -180, 180),
       });
-      for (const axis of [basis.right, basis.up, basis.back]) expect(axis.length()).toBeCloseTo(1, 12);
+      for (const axis of [basis.right, basis.up, basis.back]) {
+        expect(axis.length()).toBeCloseTo(1, 12);
+      }
       expect(basis.right.dot(basis.up)).toBeCloseTo(0, 12);
       expect(basis.up.dot(basis.back)).toBeCloseTo(0, 12);
       expect(basis.right.clone().cross(basis.up).distanceTo(basis.back)).toBeLessThan(1e-12);

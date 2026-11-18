@@ -9,11 +9,15 @@ import { system as current, type System } from './system.ts';
  * Linux exactly. Only the text is compared: links and relative paths are not resolved.
  */
 export function samePath(a: string, b: string, on: System = current): boolean {
-  if (on === 'linux') return a === b;
+  if (on === 'linux') {
+    return a === b;
+  }
   return comparable(a, on) === comparable(b, on);
 }
 
 function comparable(path: string, on: 'windows' | 'macos'): string {
-  if (on === 'windows') return path.replace(/\\/g, '/').toLowerCase();
+  if (on === 'windows') {
+    return path.replace(/\\/g, '/').toLowerCase();
+  }
   return path.normalize('NFC').toLowerCase();
 }

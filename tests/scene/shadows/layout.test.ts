@@ -33,8 +33,9 @@ const grow = (r: ShadowRect, m: number): ShadowRect => ({
 
 /** Expects two rectangles to match to six decimals. */
 function expectRect(actual: ShadowRect, expected: ShadowRect): void {
-  for (const side of ['minX', 'maxX', 'minZ', 'maxZ'] as const)
+  for (const side of ['minX', 'maxX', 'minZ', 'maxZ'] as const) {
     expect(actual[side], side).toBeCloseTo(expected[side], 6);
+  }
 }
 
 describe('computeShadowLayout', () => {

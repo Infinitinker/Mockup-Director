@@ -12,7 +12,9 @@ export function createViewCommands({ store }: Pick<CommandContext, 'store'>): Pi
   return {
     setView(index) {
       const v = VIEW_PRESETS[index];
-      if (!v) return;
+      if (!v) {
+        return;
+      }
       store.endBurst();
       store.update(['camera'], (s) => {
         s.scene.camera = { ...s.scene.camera, yaw: v.yaw, pitch: v.pitch, roll: 0, panX: 0, panY: 0 };

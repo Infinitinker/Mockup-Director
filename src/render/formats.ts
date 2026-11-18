@@ -38,7 +38,9 @@ let webpSupport: boolean | null = null;
  * toBlob silently returns PNG.) The interface should hide or disable the WebP option when false. Cached.
  */
 export function supportsWebpEncoding(): boolean {
-  if (webpSupport !== null) return webpSupport;
+  if (webpSupport !== null) {
+    return webpSupport;
+  }
   try {
     const c = document.createElement('canvas');
     c.width = 2;

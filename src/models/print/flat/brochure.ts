@@ -26,7 +26,9 @@ const BROCHURE_SIZES: Record<string, [number, number]> = {
 };
 function brochureDims(p: ParamValues): [number, number] {
   const size = str(p, 'size', 'a4');
-  if (size === 'custom') return [clamp(num(p, 'width', 210), 80, 350), clamp(num(p, 'height', 297), 80, 450)];
+  if (size === 'custom') {
+    return [clamp(num(p, 'width', 210), 80, 350), clamp(num(p, 'height', 297), 80, 450)];
+  }
   return BROCHURE_SIZES[size] ?? BROCHURE_SIZES.a4;
 }
 
@@ -85,7 +87,9 @@ function pageEdgeTexture(sheets: number, paper: string): THREE.CanvasTexture {
     g.fillStyle = `#${line.getHexString()}`;
     const band = canvas.height / sheets;
     // flipY: v = 0 is the canvas BOTTOM, so band i spans canvas y = H - (i + 1) * band ... H - i * band.
-    for (let i = 1; i < sheets; i++) g.fillRect(0, canvas.height - i * band - 0.75, canvas.width, 1.5);
+    for (let i = 1; i < sheets; i++) {
+      g.fillRect(0, canvas.height - i * band - 0.75, canvas.width, 1.5);
+    }
   }
   const tex = modelTexture(canvas);
   tex.anisotropy = 4;
@@ -214,7 +218,9 @@ export const brochureModel: ModelDefinition = {
     const add = (x: number, z: number, nx: number, nz: number) => {
       const prev = sec[sec.length - 1];
       const s = prev ? prev.s + Math.hypot(x - prev.x, z - prev.z) : 0;
-      if (prev && s - prev.s < 1e-7) return;
+      if (prev && s - prev.s < 1e-7) {
+        return;
+      }
       sec.push({ x, z, nx, nz, s });
     };
     const ARC = 12; // even, so the spine apex is an exact vertex at s = S / 2

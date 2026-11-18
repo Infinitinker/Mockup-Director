@@ -15,8 +15,12 @@ type Finish = 'screen' | 'screenMatte' | 'printMatte' | 'printGloss';
  * texture as emissiveMap); the diffuse part is dimmed as the glow rises so it does not wash out.
  */
 export function artMaterial(map: THREE.Texture, finish: string, glow: number): THREE.MeshPhysicalMaterial {
-  if (finish === 'printMatte') return printMaterial(map, { roughness: 0.82 });
-  if (finish === 'printGloss') return printMaterial(map, { roughness: 0.38, gloss: 1 });
+  if (finish === 'printMatte') {
+    return printMaterial(map, { roughness: 0.82 });
+  }
+  if (finish === 'printGloss') {
+    return printMaterial(map, { roughness: 0.38, gloss: 1 });
+  }
   const matte = finish === 'screenMatte';
   return new THREE.MeshPhysicalMaterial({
     map,

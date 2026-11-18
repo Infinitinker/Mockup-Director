@@ -35,7 +35,9 @@ describe('crossSection', () => {
 
   it('measures its arc length along the way, about 2 × halfLen in all', () => {
     expect(path[0].s).toBe(0);
-    for (let i = 1; i < path.length; i++) expect(path[i].s).toBeGreaterThan(path[i - 1].s);
+    for (let i = 1; i < path.length; i++) {
+      expect(path[i].s).toBeGreaterThan(path[i - 1].s);
+    }
     expect(path[path.length - 1].s / (2 * halfLen)).toBeCloseTo(1, 3);
   });
 });
@@ -99,7 +101,9 @@ function facesAlongNormals(geo: THREE.BufferGeometry): boolean {
     c.fromBufferAttribute(pos, index[i + 2]);
     n.fromBufferAttribute(nor, index[i]);
     const face = b.sub(a).cross(c.sub(a));
-    if (face.dot(n) <= 0) return false;
+    if (face.dot(n) <= 0) {
+      return false;
+    }
   }
   return true;
 }

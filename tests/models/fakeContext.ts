@@ -18,7 +18,9 @@ export interface FakeCanvas {
 export function stubCanvasDocument(): void {
   vi.stubGlobal('document', {
     createElement(tag: string): FakeCanvas {
-      if (tag !== 'canvas') throw new Error(`The fake document only creates canvases, not ${tag}.`);
+      if (tag !== 'canvas') {
+        throw new Error(`The fake document only creates canvases, not ${tag}.`);
+      }
       return { width: 300, height: 150, getContext: () => null };
     },
   });
@@ -34,7 +36,9 @@ export function recordingContext(record: (call: string) => void): CanvasRenderin
   };
   return new Proxy(state, {
     get(target, key) {
-      if (key in target) return target[key];
+      if (key in target) {
+        return target[key];
+      }
       return (...args: unknown[]) => {
         record(`${String(key)}(${args.join(',')})`);
       };
@@ -71,7 +75,9 @@ export function fakeModelContext(model: ModelDefinition, params: ParamValues, wi
   const images = new Map<string, unknown>();
   const getTexture = (slotId: string): THREE.Texture => {
     const known = textures.get(slotId);
-    if (known) return known;
+    if (known) {
+      return known;
+    }
     const aspect = model.slots.find((s) => s.id === slotId)?.aspect ?? 1;
     const texture = artworkTexture(Math.round(1000 * aspect), 1000);
     textures.set(slotId, texture);

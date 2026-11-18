@@ -28,7 +28,9 @@ export interface BatchOutcome {
 /** The result of a run that rendered `counts`, with what `write` did; `write` is null when nothing was rendered. */
 export function batchOutcome(counts: BatchCounts, write: ZipWrite | null): BatchOutcome {
   const count = `${counts.canceled ? 'Stopped. ' : ''}Done: ${counts.done} of ${counts.total}.`;
-  if (!write) return { count, zip: null, retry: false, escapeCloses: true };
+  if (!write) {
+    return { count, zip: null, retry: false, escapeCloses: true };
+  }
   switch (write.kind) {
     case 'written':
       return { count, zip: `Wrote the ZIP file “${write.name}”.`, retry: false, escapeCloses: true };

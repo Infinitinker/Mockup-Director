@@ -26,7 +26,9 @@ function bitwiseCrc32(bytes: Uint8Array): number {
   let c = 0xffffffff;
   for (const byte of bytes) {
     c ^= byte;
-    for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1;
+    for (let k = 0; k < 8; k++) {
+      c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1;
+    }
   }
   return (c ^ 0xffffffff) >>> 0;
 }
@@ -55,7 +57,9 @@ const pngWithPhys = (...phys: Uint8Array[]) =>
 /** Checks every chunk's CRC and returns the chunks. */
 function validChunks(png: Uint8Array) {
   const chunks = readPngChunks(png);
-  for (const chunk of chunks) expect(chunk.crc, `CRC of ${chunk.type}`).toBe(crc32(crcInput(chunk)));
+  for (const chunk of chunks) {
+    expect(chunk.crc, `CRC of ${chunk.type}`).toBe(crc32(crcInput(chunk)));
+  }
   return chunks;
 }
 

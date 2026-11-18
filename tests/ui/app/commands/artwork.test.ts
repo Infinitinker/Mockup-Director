@@ -66,7 +66,9 @@ describe('assignArtwork', () => {
       most = Math.max(most, decoding);
       await new Promise((resolve) => setTimeout(resolve, 1));
       decoding -= 1;
-      if (file.name === 'bad.png') throw new UserError('The file “bad.png” is damaged.');
+      if (file.name === 'bad.png') {
+        throw new UserError('The file “bad.png” is damaged.');
+      }
       return fakeImage(file.name).asset;
     });
     const { store, tabs, loadingSlots, commands } = setup();
@@ -120,8 +122,9 @@ describe('assignArtwork and the project size', () => {
       slots,
     );
     // The first replaces the front's artwork, so four fit exactly; the fifth does not.
-    for (const [i, slot] of slots.slice(0, 4).entries())
+    for (const [i, slot] of slots.slice(0, 4).entries()) {
       expect(store.state.artwork.box?.[slot]).toBe(loads.get(names[i]));
+    }
     expect(store.state.artwork.box?.top).toBeUndefined();
     expect(disposeArtwork).toHaveBeenCalledWith(loads.get('e.png'));
     expect(notify.error).toHaveBeenCalledTimes(1);
@@ -137,8 +140,12 @@ describe('assignArtwork while another one runs', () => {
     const first = { front: deferred<Artwork>(), back: deferred<Artwork>() };
     const later = fakeImage('later.png').asset;
     vi.mocked(loadArtworkFile).mockImplementation((file) => {
-      if (file.name === 'front.png') return first.front.promise;
-      if (file.name === 'back.png') return first.back.promise;
+      if (file.name === 'front.png') {
+        return first.front.promise;
+      }
+      if (file.name === 'back.png') {
+        return first.back.promise;
+      }
       return Promise.resolve(later);
     });
     const { store, loadingSlots, commands } = setup();

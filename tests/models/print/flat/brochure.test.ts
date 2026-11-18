@@ -42,7 +42,9 @@ describe('brochureModel', () => {
       const root = brochureModel.build(fakeModelContext(brochureModel, {}, withArtwork).ctx);
       const found: string[] = [];
       root.traverse((o) => {
-        if (o instanceof THREE.Mesh) found.push(o.name);
+        if (o instanceof THREE.Mesh) {
+          found.push(o.name);
+        }
       });
       return found;
     };

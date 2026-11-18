@@ -31,7 +31,9 @@ describe('tabHolding', () => {
 describe('freePath', () => {
   it('opens the second of two stored tabs with one file without it', () => {
     const tabs = setup();
-    for (const path of [BOX, BOX]) tabs.add(projectState('box'), { name: 'Box', path: freePath(tabs, path) });
+    for (const path of [BOX, BOX]) {
+      tabs.add(projectState('box'), { name: 'Box', path: freePath(tabs, path) });
+    }
     expect(tabs.list().map((t) => t.path)).toEqual([null, BOX, null]);
   });
 

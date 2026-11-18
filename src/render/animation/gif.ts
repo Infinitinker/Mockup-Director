@@ -92,7 +92,9 @@ export class GifAnimationEncoder {
 
   /** Feed a sample frame (RGBA, width * height) for the global palette. */
   addPaletteSample(rgba: Uint8ClampedArray): void {
-    if (!this.needsPaletteSamples) return;
+    if (!this.needsPaletteSamples) {
+      return;
+    }
     this.prepare(rgba);
     this.histogram ??= new ColorHistogram();
     this.histogram.addRgb(this.rgb, this.visible, Math.ceil((this.w * this.h) / HIST_SAMPLES));
@@ -101,13 +103,19 @@ export class GifAnimationEncoder {
   /** Encode one frame (RGBA, width * height, un-premultiplied – as from getImageData). */
   addFrame(rgba: Uint8ClampedArray, delayCs: number): void {
     const n = this.w * this.h;
-    if (rgba.length < n * 4) throw new Error('GIF frame has the wrong size');
+    if (rgba.length < n * 4) {
+      throw new Error('GIF frame has the wrong size');
+    }
     if (this.o.palette === 'global' && !this.global) {
       // No samples were given – build the palette from this first frame.
-      if (!this.histogram) this.addPaletteSample(rgba);
+      if (!this.histogram) {
+        this.addPaletteSample(rgba);
+      }
       this.finishGlobalPalette();
     }
-    if (!this.headerWritten) this.writeHeader();
+    if (!this.headerWritten) {
+      this.writeHeader();
+    }
     this.prepare(rgba);
     const delay = Math.max(0, Math.min(65535, Math.round(delayCs)));
 
@@ -144,7 +152,9 @@ export class GifAnimationEncoder {
         keep: diff && this.frames > 0 ? this.keep : null,
         transparentIndex: g.transparentIndex,
       });
-      if (diff) this.rememberShown();
+      if (diff) {
+        this.rememberShown();
+      }
       const sub = this.crop(x0, y0, x1, y1);
       const useTransparency = this.o.transparent || (diff && this.frames > 0);
       this.writeFrame(
@@ -190,7 +200,9 @@ export class GifAnimationEncoder {
   /** Finish the file and return it. */
   finish(): Blob {
     if (!this.headerWritten) {
-      if (this.o.palette === 'global' && !this.global) this.finishGlobalPalette();
+      if (this.o.palette === 'global' && !this.global) {
+        this.finishGlobalPalette();
+      }
       this.writeHeader();
     }
     this.chunks.push(new Uint8Array([0x3b])); // trailer
@@ -229,7 +241,9 @@ export class GifAnimationEncoder {
       const r = rgba[p * 4],
         g = rgba[p * 4 + 1],
         b = rgba[p * 4 + 2];
-      if (vis) vis[p] = a >= thr ? 1 : 0;
+      if (vis) {
+        vis[p] = a >= thr ? 1 : 0;
+      }
       if (a === 255) {
         rgb[p * 3] = r;
         rgb[p * 3 + 1] = g;
@@ -265,10 +279,18 @@ export class GifAnimationEncoder {
           Math.abs(rgb[i + 2] - shown[i + 2]) <= KEEP_TOLERANCE;
         keep[p] = same ? 1 : 0;
         if (!same) {
-          if (x < x0) x0 = x;
-          if (x > x1) x1 = x;
-          if (y < y0) y0 = y;
-          if (y > y1) y1 = y;
+          if (x < x0) {
+            x0 = x;
+          }
+          if (x > x1) {
+            x1 = x;
+          }
+          if (y < y0) {
+            y0 = y;
+          }
+          if (y > y1) {
+            y1 = y;
+          }
         }
       }
     }
@@ -283,7 +305,9 @@ export class GifAnimationEncoder {
     const rgb = this.rgb;
     const n = this.w * this.h;
     for (let p = 0; p < n; p++) {
-      if (keep?.[p]) continue;
+      if (keep?.[p]) {
+        continue;
+      }
       shown[p * 3] = rgb[p * 3];
       shown[p * 3 + 1] = rgb[p * 3 + 1];
       shown[p * 3 + 2] = rgb[p * 3 + 2];
@@ -293,14 +317,18 @@ export class GifAnimationEncoder {
   /** Diff mode: the buffers made together with the global palette. */
   private diffBuffers(): { keep: Uint8Array; shown: Uint8Array } {
     const { keep, shown } = this;
-    if (!keep || !shown) throw new Error('The GIF encoder used diff mode before its buffers were made.');
+    if (!keep || !shown) {
+      throw new Error('The GIF encoder used diff mode before its buffers were made.');
+    }
     return { keep, shown };
   }
 
   private crop(x0: number, y0: number, x1: number, y1: number): Uint8Array {
     const cw = x1 - x0 + 1;
     const ch = y1 - y0 + 1;
-    if (cw === this.w && ch === this.h) return this.indices;
+    if (cw === this.w && ch === this.h) {
+      return this.indices;
+    }
     const out = new Uint8Array(cw * ch);
     for (let y = 0; y < ch; y++) {
       const src = (y0 + y) * this.w + x0;
@@ -321,7 +349,9 @@ export class GifAnimationEncoder {
     head.u8(0); // background color index
     head.u8(0); // pixel aspect ratio
     this.chunks.push(head.bytes());
-    if (g) this.chunks.push(g.table);
+    if (g) {
+      this.chunks.push(g.table);
+    }
     // NETSCAPE2.0 application extension: loop count.
     const loop = new ByteWriter(19);
     loop.u8(0x21);
@@ -356,7 +386,9 @@ export class GifAnimationEncoder {
     head.u16(h);
     head.u8(localTable ? 0x80 | (bits - 1) : 0);
     this.chunks.push(head.bytes());
-    if (localTable) this.chunks.push(localTable);
+    if (localTable) {
+      this.chunks.push(localTable);
+    }
     this.chunks.push(this.lzw.encode(indices, Math.max(2, bits)));
   }
 }
@@ -364,7 +396,9 @@ export class GifAnimationEncoder {
 /** Color table size exponent (1..8) for `count` entries. */
 function bitsFor(count: number): number {
   let bits = 1;
-  while (1 << bits < count && bits < 8) bits++;
+  while (1 << bits < count && bits < 8) {
+    bits++;
+  }
   return bits;
 }
 
@@ -382,7 +416,9 @@ class ByteWriter {
     this.u8(v >> 8);
   }
   ascii(s: string): void {
-    for (let i = 0; i < s.length; i++) this.u8(s.charCodeAt(i));
+    for (let i = 0; i < s.length; i++) {
+      this.u8(s.charCodeAt(i));
+    }
   }
   bytes(): Uint8Array {
     return this.buf.slice(0, this.pos);

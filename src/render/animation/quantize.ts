@@ -33,7 +33,9 @@ export class ColorHistogram {
     const s = Math.max(1, Math.floor(step));
     const { count, sumR, sumG, sumB } = this;
     for (let p = 0; p < n; p += s) {
-      if (visible && !visible[p]) continue;
+      if (visible && !visible[p]) {
+        continue;
+      }
       const r = rgb[p * 3],
         g = rgb[p * 3 + 1],
         b = rgb[p * 3 + 2];
@@ -62,15 +64,23 @@ export function buildPalette(hist: ColorHistogram, maxColors: number): Uint8Arra
   const max = Math.max(1, Math.min(256, Math.floor(maxColors)));
   // Collect the non-empty bins as weighted points.
   let m = 0;
-  for (let i = 0; i < BINS; i++) if (hist.count[i] > 0) m++;
-  if (m === 0) return new Uint8Array([0, 0, 0]);
+  for (let i = 0; i < BINS; i++) {
+    if (hist.count[i] > 0) {
+      m++;
+    }
+  }
+  if (m === 0) {
+    return new Uint8Array([0, 0, 0]);
+  }
   const pr = new Float32Array(m),
     pg = new Float32Array(m),
     pb = new Float32Array(m),
     pw = new Float64Array(m);
   for (let i = 0, k = 0; i < BINS; i++) {
     const c = hist.count[i];
-    if (c <= 0) continue;
+    if (c <= 0) {
+      continue;
+    }
     pr[k] = hist.sumR[i] / c;
     pg[k] = hist.sumG[i] / c;
     pb[k] = hist.sumB[i] / c;
@@ -88,7 +98,9 @@ export function buildPalette(hist: ColorHistogram, maxColors: number): Uint8Arra
   }
 
   const order = new Int32Array(m);
-  for (let k = 0; k < m; k++) order[k] = k;
+  for (let k = 0; k < m; k++) {
+    order[k] = k;
+  }
 
   const boxSse = (start: number, end: number): number => {
     let w = 0,
@@ -109,7 +121,9 @@ export function buildPalette(hist: ColorHistogram, maxColors: number): Uint8Arra
       gg += c * pg[k] * pg[k];
       bb += c * pb[k] * pb[k];
     }
-    if (w <= 0) return 0;
+    if (w <= 0) {
+      return 0;
+    }
     return WR * (rr - (r * r) / w) + WG * (gg - (g * g) / w) + WB * (bb - (b * b) / w);
   };
 
@@ -124,9 +138,13 @@ export function buildPalette(hist: ColorHistogram, maxColors: number): Uint8Arra
     let bi = -1;
     for (let i = 0; i < boxes.length; i++) {
       const bx = boxes[i];
-      if (bx.end - bx.start >= 2 && bx.sse > 0 && (bi < 0 || bx.sse > boxes[bi].sse)) bi = i;
+      if (bx.end - bx.start >= 2 && bx.sse > 0 && (bi < 0 || bx.sse > boxes[bi].sse)) {
+        bi = i;
+      }
     }
-    if (bi < 0) break;
+    if (bi < 0) {
+      break;
+    }
     const box = boxes[bi];
     const len = box.end - box.start;
 
@@ -289,7 +307,9 @@ export class PaletteMapper {
   nearest(r: number, g: number, b: number): number {
     const key = ((r >> 2) << 12) | ((g >> 2) << 6) | (b >> 2);
     const hit = this.cache[key];
-    if (hit >= 0) return hit;
+    if (hit >= 0) {
+      return hit;
+    }
     // Search for the center of the 6-bit cell, so the cached answer does not depend on which
     // color of the cell happened to be looked up first.
     const qr = (r & ~3) + 1.5,
@@ -306,7 +326,9 @@ export class PaletteMapper {
       if (d < bd) {
         bd = d;
         best = j;
-        if (d === 0) break;
+        if (d === 0) {
+          break;
+        }
       }
     }
     this.cache[key] = best;

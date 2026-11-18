@@ -63,7 +63,9 @@ export function npmLibraries(packages) {
   /** @type {Library[]} */
   const libraries = [];
   for (const p of packages) {
-    if (!p.shipped || !isCopyleft(p.license)) continue;
+    if (!p.shipped || !isCopyleft(p.license)) {
+      continue;
+    }
     const integrity = /^sha512-(.+)$/.exec(p.integrity ?? '');
     if (!p.resolved || !p.version || !integrity) {
       errors.push(`${p.name}@${p.version}: package-lock.json gives no resolved URL and sha512 integrity for it.`);
@@ -80,7 +82,9 @@ export function npmLibraries(packages) {
       digest: integrity[1],
     });
   }
-  if (errors.length) throw new Error(errors.join('\n'));
+  if (errors.length) {
+    throw new Error(errors.join('\n'));
+  }
   return libraries;
 }
 
@@ -96,7 +100,9 @@ export function cargoChecksums(lock) {
     /** @param {string} key */
     const value = (key) => new RegExp(`^${key} = "([^"]*)"`, 'm').exec(block)?.[1];
     const checksum = value('checksum');
-    if (checksum) sums.set(`${value('name')}@${value('version')}`, checksum);
+    if (checksum) {
+      sums.set(`${value('name')}@${value('version')}`, checksum);
+    }
   }
   return sums;
 }
@@ -114,7 +120,9 @@ export function crateLibraries(about, lock) {
   /** @type {Library[]} */
   const libraries = [];
   for (const c of about.crates) {
-    if (!isCopyleft(c.license)) continue;
+    if (!isCopyleft(c.license)) {
+      continue;
+    }
     const { name, version } = c.package;
     const digest = sums.get(`${name}@${version}`);
     if (!digest) {
@@ -133,7 +141,9 @@ export function crateLibraries(about, lock) {
       digest,
     });
   }
-  if (errors.length) throw new Error(errors.join('\n'));
+  if (errors.length) {
+    throw new Error(errors.join('\n'));
+  }
   return libraries;
 }
 
@@ -183,8 +193,9 @@ export function readmeText(version, libraries) {
  */
 function check(library, bytes) {
   const digest = createHash(library.algorithm).update(bytes).digest(library.encoding);
-  if (digest !== library.digest)
+  if (digest !== library.digest) {
     throw new Error(`${library.name}@${library.version}: ${library.url} does not match the lockfile's checksum.`);
+  }
 }
 
 /**
@@ -196,7 +207,9 @@ async function download(library, folder) {
   let bytes;
   try {
     const response = await fetch(library.url);
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
     bytes = Buffer.from(await response.arrayBuffer());
   } catch (e) {
     throw new Error(`${library.name}@${library.version}: ${library.url} could not be downloaded: ${e}`);
@@ -215,8 +228,9 @@ async function download(library, folder) {
  */
 function run(command, args, cwd) {
   const result = spawnSync(command, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-  if (result.error || result.status !== 0)
+  if (result.error || result.status !== 0) {
     throw new Error(`${command} failed:\n${result.stderr || String(result.error)}`);
+  }
 }
 
 /**
@@ -240,14 +254,18 @@ async function main(args) {
     ];
     const archive = join(stage, `MockupDirector-${version}.tar.gz`);
     run('git', ['archive', '--format=tar.gz', `--prefix=MockupDirector-${version}/`, '-o', archive, 'HEAD'], '.');
-    for (const library of libraries) await download(library, stage);
+    for (const library of libraries) {
+      await download(library, stage);
+    }
     writeFileSync(join(stage, 'README.txt'), readmeText(version, libraries));
     mkdirSync(folder, { recursive: true });
     const zip = resolve(folder, `MockupDirector-${version}-sources.zip`);
     rmSync(zip, { force: true });
     run('zip', ['-X', '-r', zip, ...zipPaths(version, libraries)], stage);
     console.log(`${zip} written, with the sources of ${libraries.length} libraries:`);
-    for (const l of libraries) console.log(`  ${l.name} ${l.version} (${l.registry})`);
+    for (const l of libraries) {
+      console.log(`  ${l.name} ${l.version} (${l.registry})`);
+    }
   } catch (e) {
     console.error(e instanceof Error ? e.message : String(e));
     process.exitCode = 1;
@@ -257,5 +275,6 @@ async function main(args) {
 }
 
 // Run as a script, not imported (by the tests).
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url))
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   await main(process.argv.slice(2));
+}

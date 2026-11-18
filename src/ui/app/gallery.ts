@@ -32,7 +32,9 @@ export function createGallery(ctx: AppContext): { el: HTMLElement; refresh(): vo
     ];
     for (const cat of cats) {
       const models = MODELS.filter((m) => m.category === cat);
-      if (!models.length) continue;
+      if (!models.length) {
+        continue;
+      }
       const list = h('ul', { class: 'gallery-list', attrs: { role: 'list' } });
       for (const m of models) {
         const active = m.id === current;
@@ -56,11 +58,15 @@ export function createGallery(ctx: AppContext): { el: HTMLElement; refresh(): vo
       }
       el.append(h('div', { class: 'sidebar-heading', text: CATEGORY_LABEL[cat] }), list);
     }
-    if (hadFocus) el.querySelector<HTMLButtonElement>('.gallery-item.active')?.focus();
+    if (hadFocus) {
+      el.querySelector<HTMLButtonElement>('.gallery-item.active')?.focus();
+    }
   };
 
   ctx.store.subscribe((e) => {
-    if (hasAny(e, 'model', 'artwork')) refresh();
+    if (hasAny(e, 'model', 'artwork')) {
+      refresh();
+    }
   });
   refresh();
   return { el, refresh };

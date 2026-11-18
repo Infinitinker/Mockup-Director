@@ -76,7 +76,9 @@ export const MAX_ANIMATION_DURATION = 20;
 
 export function defaultParams(model: ModelDefinition): ParamValues {
   const out: ParamValues = {};
-  for (const p of model.params) out[p.id] = p.default;
+  for (const p of model.params) {
+    out[p.id] = p.default;
+  }
   return out;
 }
 

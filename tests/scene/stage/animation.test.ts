@@ -76,7 +76,9 @@ function turned(points: ArrayLike<number>, angle: number): number[] {
 function expectSameFit(a: FitResult, b: FitResult): void {
   expect(a.position.distanceTo(b.position)).toBeLessThan(1e-5);
   const q = b.quaternion.toArray();
-  for (const [i, v] of a.quaternion.toArray().entries()) expect(v).toBeCloseTo(q[i], 9);
+  for (const [i, v] of a.quaternion.toArray().entries()) {
+    expect(v).toBeCloseTo(q[i], 9);
+  }
   expect(a.near).toBeCloseTo(b.near, 6);
   expect(a.far).toBeCloseTo(b.far, 6);
   expect(a.orthoHalfHeight).toBeCloseTo(b.orthoHalfHeight, 6);

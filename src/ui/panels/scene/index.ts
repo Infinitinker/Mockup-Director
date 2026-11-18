@@ -28,10 +28,11 @@ export function createScenePanel(ctx: AppContext): { el: HTMLElement } {
   el.append(camera, light, shadow, reflection, background);
 
   ctx.store.subscribe((e) => {
-    if (hasAny(e, 'scene', 'camera'))
+    if (hasAny(e, 'scene', 'camera')) {
       controls.forEach((c) => {
         c.sync();
       });
+    }
   });
   return { el };
 }

@@ -15,15 +15,21 @@ let pageEdgeTex: THREE.Texture | null = null;
  * app, never flagged for disposal) and it is tinted by the material color (page color).
  */
 function pageEdgeTexture(): THREE.Texture | null {
-  if (pageEdgeTex) return pageEdgeTex;
-  if (typeof document === 'undefined') return null;
+  if (pageEdgeTex) {
+    return pageEdgeTex;
+  }
+  if (typeof document === 'undefined') {
+    return null;
+  }
   const w = 64;
   const h = 256;
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
   const g = canvas.getContext('2d');
-  if (!g) return null;
+  if (!g) {
+    return null;
+  }
   const img = g.createImageData(w, h);
   let seed = 0x2f6b1d;
   const rnd = () => {

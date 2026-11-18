@@ -91,7 +91,9 @@ export function createPreview(store: Store, host: HTMLElement, showError: (messa
     }
   });
   const applyScene = frameCoalescer(() => {
-    if (batchActive) return; // re-applied by endBatch()
+    if (batchActive) {
+      return; // re-applied by endBatch()
+    }
     try {
       stage.applySettings(store.state.scene);
     } catch (e) {
@@ -102,7 +104,9 @@ export function createPreview(store: Store, host: HTMLElement, showError: (messa
 
   stage.onCameraChange((cam) => {
     const c = normalizeCamera(cam);
-    if (cameraEquals(c, store.state.scene.camera, CAMERA_CHANGE_TOLERANCE)) return;
+    if (cameraEquals(c, store.state.scene.camera, CAMERA_CHANGE_TOLERANCE)) {
+      return;
+    }
     store.update(
       ['camera'],
       (s) => {
@@ -156,13 +160,18 @@ export function createPreview(store: Store, host: HTMLElement, showError: (messa
         try {
           stage.resize();
         } catch (e) {
-          if (resizeFailed) return;
+          if (resizeFailed) {
+            return;
+          }
           resizeFailed = true;
           log.warn('Cannot resize the 3D preview', e);
         }
       });
-      if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => resize.schedule()).observe(host);
-      else window.addEventListener('resize', () => resize.schedule());
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => resize.schedule()).observe(host);
+      } else {
+        window.addEventListener('resize', () => resize.schedule());
+      }
     },
   };
 }

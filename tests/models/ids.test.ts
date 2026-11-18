@@ -33,7 +33,9 @@ function paramIds(param: ParamDef): ParamIds {
 
 function modelIds(model: ModelDefinition): ModelIds {
   const params: Record<string, ParamIds> = {};
-  for (const param of [...model.params].sort((a, b) => byText(a.id, b.id))) params[param.id] = paramIds(param);
+  for (const param of [...model.params].sort((a, b) => byText(a.id, b.id))) {
+    params[param.id] = paramIds(param);
+  }
   return { category: model.category, slots: model.slots.map((s) => s.id).sort(byText), params };
 }
 
@@ -44,7 +46,9 @@ function duplicates(values: string[]): string[] {
 describe('saved ids', () => {
   it('match the snapshot', () => {
     const all: Record<string, ModelIds> = {};
-    for (const model of [...MODELS].sort((a, b) => byText(a.id, b.id))) all[model.id] = modelIds(model);
+    for (const model of [...MODELS].sort((a, b) => byText(a.id, b.id))) {
+      all[model.id] = modelIds(model);
+    }
     expect(all).toMatchSnapshot();
   });
 
@@ -56,13 +60,17 @@ describe('saved ids', () => {
     expect(duplicates(model.slots.map((s) => s.id))).toEqual([]);
     expect(duplicates(model.params.map((p) => p.id))).toEqual([]);
     for (const param of model.params) {
-      if (param.type === 'select') expect(duplicates(param.options.map((o) => o.value))).toEqual([]);
+      if (param.type === 'select') {
+        expect(duplicates(param.options.map((o) => o.value))).toEqual([]);
+      }
     }
   });
 
   it.each(MODELS.map((m) => [m.id, m] as const))('include every select default of %s', (_id, model) => {
     for (const param of model.params) {
-      if (param.type === 'select') expect(param.options.map((o) => o.value)).toContain(param.default);
+      if (param.type === 'select') {
+        expect(param.options.map((o) => o.value)).toContain(param.default);
+      }
     }
   });
 });

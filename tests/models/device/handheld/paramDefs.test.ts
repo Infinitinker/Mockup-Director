@@ -10,7 +10,9 @@ import { tabletModel } from '../../../../src/models/device/handheld/tablet.ts';
 
 function param(params: ParamDef[], id: string): ParamDef {
   const found = params.find((p) => p.id === id);
-  if (!found) throw new Error(`No parameter ${id}.`);
+  if (!found) {
+    throw new Error(`No parameter ${id}.`);
+  }
   return found;
 }
 

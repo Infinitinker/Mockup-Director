@@ -22,7 +22,9 @@ const TEST_PLUGIN = 'tauri-plugin-wdio';
  * @returns {never}
  */
 function fail(errors) {
-  for (const e of errors) console.error(process.env.GITHUB_ACTIONS ? `::error::${e}` : `error: ${e}`);
+  for (const e of errors) {
+    console.error(process.env.GITHUB_ACTIONS ? `::error::${e}` : `error: ${e}`);
+  }
   process.exit(1);
 }
 
@@ -94,23 +96,35 @@ function testPlugins(args) {
   return tree.split('\n').filter((line) => line.startsWith(TEST_PLUGIN)).length;
 }
 
-if (!existsSync(join(ROOT, 'dist'))) fail(['there is no dist/: run npm run build first']);
+if (!existsSync(join(ROOT, 'dist'))) {
+  fail(['there is no dist/: run npm run build first']);
+}
 
 // The web build of a release has no WebdriverIO code ...
 const inDist = filesWith('dist', 'wdio');
-if (inDist.length) fail([`dist contains WebdriverIO code: ${inDist.join(', ')}`]);
+if (inDist.length) {
+  fail([`dist contains WebdriverIO code: ${inDist.join(', ')}`]);
+}
 // ... while the e2e build has it, so the check can see the bridge at all.
 run(process.execPath, [VITE, 'build', '--mode', 'e2e'], 'inherit');
-if (!filesWith('dist-e2e', 'wdioTauri').length) fail(['dist-e2e has no WebdriverIO bridge']);
+if (!filesWith('dist-e2e', 'wdioTauri').length) {
+  fail(['dist-e2e has no WebdriverIO bridge']);
+}
 
 // The shell's dependency graph without features has no test plugin; with e2e it has both (so the
 // check can see them).
-if (testPlugins([]) !== 0) fail(['a release build would contain a test plugin']);
-if (testPlugins(['--features', 'e2e']) < 2) fail(['cargo tree no longer shows the test plugins']);
+if (testPlugins([]) !== 0) {
+  fail(['a release build would contain a test plugin']);
+}
+if (testPlugins(['--features', 'e2e']) < 2) {
+  fail(['cargo tree no longer shows the test plugins']);
+}
 
 // No capability file or the main config names a test permission (a release build would fail on it
 // anyway).
 const named = [...filesWith('src-tauri/capabilities', 'wdio'), ...filesWith('src-tauri/tauri.conf.json', 'wdio')];
-if (named.length) fail([`a release capability names a test permission: ${named.join(', ')}`]);
+if (named.length) {
+  fail([`a release capability names a test permission: ${named.join(', ')}`]);
+}
 
 console.log('The release builds carry no test code.');

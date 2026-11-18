@@ -91,14 +91,20 @@ export function createRenderPanel(ctx: AppContext): { el: HTMLElement } {
       imageBtn.disabled = busy;
       imageBtn.classList.toggle('busy', busy && !animating);
       const text = imageBtn.querySelector('.btn-text');
-      if (text) text.textContent = busy && !animating ? 'Rendering…' : 'Render image…';
+      if (text) {
+        text.textContent = busy && !animating ? 'Rendering…' : 'Render image…';
+      }
     }
-    if (batchBtn) batchBtn.disabled = busy;
+    if (batchBtn) {
+      batchBtn.disabled = busy;
+    }
     if (animBtn) {
       animBtn.disabled = busy;
       animBtn.classList.toggle('busy', animating);
       const text = animBtn.querySelector('.btn-text');
-      if (text) text.textContent = animating ? 'Rendering…' : 'Render animation…';
+      if (text) {
+        text.textContent = animating ? 'Rendering…' : 'Render animation…';
+      }
     }
   };
 
@@ -108,7 +114,9 @@ export function createRenderPanel(ctx: AppContext): { el: HTMLElement } {
     });
   ctx.store.subscribe((e) => {
     if (hasAny(e, 'render', 'scene')) {
-      if (renderType === 'animation' && animationOf(ctx).format !== shownFormat) refresh();
+      if (renderType === 'animation' && animationOf(ctx).format !== shownFormat) {
+        refresh();
+      }
       syncAll();
     }
   });

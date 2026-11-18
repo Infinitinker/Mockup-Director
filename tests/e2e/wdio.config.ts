@@ -48,7 +48,9 @@ export const config: WebdriverIO.Config = {
   waitforTimeout: 60_000,
   // Runs before the service starts the app. Only a SevereServiceError stops the run.
   onPrepare() {
-    if (!existsSync(APP)) throw new SevereServiceError(`No e2e build at ${APP}: run npm run e2e:build first.`);
+    if (!existsSync(APP)) {
+      throw new SevereServiceError(`No e2e build at ${APP}: run npm run e2e:build first.`);
+    }
     mkdirSync(OUTPUT, { recursive: true });
     try {
       clearProfile();

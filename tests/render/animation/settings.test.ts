@@ -75,7 +75,9 @@ function randomAvailability(random: () => number): Partial<Record<AnimationForma
   const available: Partial<Record<AnimationFormat, boolean>> = {};
   for (const format of FORMATS) {
     const pick = randomInt(random, 0, 2);
-    if (pick < 2) available[format] = pick === 1;
+    if (pick < 2) {
+      available[format] = pick === 1;
+    }
   }
   return available;
 }
@@ -94,7 +96,9 @@ describe('format limits', () => {
   });
 
   it('keeps the default frame rates within their limits', () => {
-    for (const format of FORMATS) expect(defaultFpsFor(format)).toBeLessThanOrEqual(maxFpsFor(format));
+    for (const format of FORMATS) {
+      expect(defaultFpsFor(format)).toBeLessThanOrEqual(maxFpsFor(format));
+    }
   });
 });
 
@@ -220,10 +224,13 @@ describe('normalizeAnimationSettings', () => {
       for (const [key, choices] of Object.entries(CHOICES)) {
         expect(choices).toContain(s[key as keyof typeof CHOICES]);
       }
-      if (available[s.format] === false) expect(s.format).toBe('gif');
+      if (available[s.format] === false) {
+        expect(s.format).toBe('gif');
+      }
       expect(typeof s.useViewZoomPan).toBe('boolean');
-      for (const value of [s.width, s.height, s.margin, s.fps, s.swingAngle])
+      for (const value of [s.width, s.height, s.margin, s.fps, s.swingAngle]) {
         expect(Number.isInteger(value)).toBe(true);
+      }
       for (const side of [s.width, s.height]) {
         expect(side).toBeGreaterThanOrEqual(MIN_ANIMATION_SIZE);
         expect(side).toBeLessThanOrEqual(maxSizeFor(s.format));

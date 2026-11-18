@@ -20,9 +20,13 @@ function toast(kind: ToastKind, title: string, detail?: string): void {
   const key = `${kind}|${title}|${detail ?? ''}`;
   const now = Date.now();
   const last = recent.get(key);
-  if (last && now - last < 3000) return;
+  if (last && now - last < 3000) {
+    return;
+  }
   recent.set(key, now);
-  if (recent.size > 50) recent.clear();
+  if (recent.size > 50) {
+    recent.clear();
+  }
 
   if (!container) {
     // The interface is not mounted yet – at least log it.
@@ -55,7 +59,9 @@ function toast(kind: ToastKind, title: string, detail?: string): void {
 
   let gone = false;
   const dismiss = () => {
-    if (gone) return;
+    if (gone) {
+      return;
+    }
     gone = true;
     el.classList.remove('show');
     el.classList.add('hide');
@@ -63,7 +69,9 @@ function toast(kind: ToastKind, title: string, detail?: string): void {
   };
   setTimeout(dismiss, kind === 'error' ? 7000 : kind === 'warning' ? 5500 : 3200);
   // Keep at most 4 toasts on screen.
-  while (container.children.length > 4) container.firstElementChild?.remove();
+  while (container.children.length > 4) {
+    container.firstElementChild?.remove();
+  }
 }
 
 export const notify = {

@@ -72,13 +72,21 @@ interface RoundedBoxSpec {
  * spaced so that, after bending, the segments have EQUAL angles (smooth highlight with few segments).
  */
 function axisCoords(h: number, r: number, nb: number): number[] {
-  if (r <= 0) return [-h, h];
+  if (r <= 0) {
+    return [-h, h];
+  }
   const inner = h - r;
   const out: number[] = [];
-  for (let k = nb; k >= 1; k--) out.push(-inner - r * Math.tan(((Math.PI / 4) * k) / nb));
+  for (let k = nb; k >= 1; k--) {
+    out.push(-inner - r * Math.tan(((Math.PI / 4) * k) / nb));
+  }
   out.push(-inner);
-  if (inner > 1e-6) out.push(inner);
-  for (let k = 1; k <= nb; k++) out.push(inner + r * Math.tan(((Math.PI / 4) * k) / nb));
+  if (inner > 1e-6) {
+    out.push(inner);
+  }
+  for (let k = 1; k <= nb; k++) {
+    out.push(inner + r * Math.tan(((Math.PI / 4) * k) / nb));
+  }
   return out;
 }
 
@@ -101,7 +109,9 @@ export function roundedBoxGeometry(spec: RoundedBoxSpec): THREE.BufferGeometry {
   const d = [0, 0, 0];
 
   for (const fid of FACES) {
-    if (spec.skip?.includes(fid)) continue;
+    if (spec.skip?.includes(fid)) {
+      continue;
+    }
     const f = FRAMES[fid];
     const hs = half[f.s[0]];
     const ht = half[f.t[0]];
@@ -123,7 +133,9 @@ export function roundedBoxGeometry(spec: RoundedBoxSpec): THREE.BufferGeometry {
           normals.push(nn[0], nn[1], nn[2]);
         } else {
           // Offset from the core box; its length is >= r because the normal component is exactly r.
-          for (let a = 0; a < 3; a++) d[a] = p[a] - Math.max(-core[a], Math.min(core[a], p[a]));
+          for (let a = 0; a < 3; a++) {
+            d[a] = p[a] - Math.max(-core[a], Math.min(core[a], p[a]));
+          }
           const len = Math.hypot(d[0], d[1], d[2]);
           const nx = d[0] / len;
           const ny = d[1] / len;

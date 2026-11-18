@@ -50,11 +50,17 @@ export function readChunks(bytes: Uint8Array, start: number, end: number): RiffC
   const chunks: RiffChunk[] = [];
   let o = start;
   while (o < end) {
-    if (o + 8 > end) throw new Error(`chunk header at ${o} runs past ${end}`);
+    if (o + 8 > end) {
+      throw new Error(`chunk header at ${o} runs past ${end}`);
+    }
     const size = u32(bytes, o + 4);
     const padded = size + (size & 1);
-    if (o + 8 + padded > end) throw new Error(`chunk at ${o} runs past ${end}`);
-    if (size & 1 && bytes[o + 8 + size] !== 0) throw new Error(`chunk at ${o} has a nonzero padding byte`);
+    if (o + 8 + padded > end) {
+      throw new Error(`chunk at ${o} runs past ${end}`);
+    }
+    if (size & 1 && bytes[o + 8 + size] !== 0) {
+      throw new Error(`chunk at ${o} has a nonzero padding byte`);
+    }
     chunks.push({ id: fourcc(bytes, o), offset: o, payload: bytes.slice(o + 8, o + 8 + size) });
     o += 8 + padded;
   }
@@ -63,18 +69,26 @@ export function readChunks(bytes: Uint8Array, start: number, end: number): RiffC
 
 /** Reads `bytes` as an animated WebP file. */
 export function readAnimatedWebp(bytes: Uint8Array): AnimatedWebp {
-  if (fourcc(bytes, 0) !== 'RIFF' || fourcc(bytes, 8) !== 'WEBP') throw new Error('not a RIFF WEBP file');
+  if (fourcc(bytes, 0) !== 'RIFF' || fourcc(bytes, 8) !== 'WEBP') {
+    throw new Error('not a RIFF WEBP file');
+  }
   const riffSize = u32(bytes, 4);
-  if (riffSize + 8 !== bytes.length) throw new Error(`RIFF size ${riffSize} does not match ${bytes.length} bytes`);
+  if (riffSize + 8 !== bytes.length) {
+    throw new Error(`RIFF size ${riffSize} does not match ${bytes.length} bytes`);
+  }
   const chunks = readChunks(bytes, 12, bytes.length);
   const one = (id: string) => {
     const found = chunks.filter((c) => c.id === id);
-    if (found.length !== 1) throw new Error(`expected one ${id} chunk, found ${found.length}`);
+    if (found.length !== 1) {
+      throw new Error(`expected one ${id} chunk, found ${found.length}`);
+    }
     return found[0].payload;
   };
   const vp8x = one('VP8X');
   const anim = one('ANIM');
-  if (vp8x.length !== 10 || anim.length !== 6) throw new Error('VP8X or ANIM has the wrong size');
+  if (vp8x.length !== 10 || anim.length !== 6) {
+    throw new Error('VP8X or ANIM has the wrong size');
+  }
   const frames = chunks
     .filter((c) => c.id === 'ANMF')
     .map((c): WebpFrame => {

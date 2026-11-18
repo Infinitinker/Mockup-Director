@@ -26,13 +26,21 @@ function roundedRectAt(x0: number, y0: number, x1: number, y1: number, r: number
   const s = new THREE.Shape();
   s.moveTo(x0 + rr, y0);
   s.lineTo(x1 - rr, y0);
-  if (rr > 0) s.absarc(x1 - rr, y0 + rr, rr, -Math.PI / 2, 0, false);
+  if (rr > 0) {
+    s.absarc(x1 - rr, y0 + rr, rr, -Math.PI / 2, 0, false);
+  }
   s.lineTo(x1, y1 - rr);
-  if (rr > 0) s.absarc(x1 - rr, y1 - rr, rr, 0, Math.PI / 2, false);
+  if (rr > 0) {
+    s.absarc(x1 - rr, y1 - rr, rr, 0, Math.PI / 2, false);
+  }
   s.lineTo(x0 + rr, y1);
-  if (rr > 0) s.absarc(x0 + rr, y1 - rr, rr, Math.PI / 2, Math.PI, false);
+  if (rr > 0) {
+    s.absarc(x0 + rr, y1 - rr, rr, Math.PI / 2, Math.PI, false);
+  }
   s.lineTo(x0, y0 + rr);
-  if (rr > 0) s.absarc(x0 + rr, y0 + rr, rr, Math.PI, Math.PI * 1.5, false);
+  if (rr > 0) {
+    s.absarc(x0 + rr, y0 + rr, rr, Math.PI, Math.PI * 1.5, false);
+  }
   return s;
 }
 
@@ -194,8 +202,12 @@ export const plasticCardModel: ModelDefinition = {
 
     const make = () => {
       const g = sheetMeshes(geos, mats);
-      if (chip) g.add(chip.clone()); // clone() shares geometry + materials
-      if (stripe) g.add(stripe.clone());
+      if (chip) {
+        g.add(chip.clone()); // clone() shares geometry + materials
+      }
+      if (stripe) {
+        g.add(stripe.clone());
+      }
       return g;
     };
     const root = arrange(

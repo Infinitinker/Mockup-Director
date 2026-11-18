@@ -12,7 +12,9 @@ export const DEFAULT_ASPECT = 16 / 10;
 
 /** Aspect ratio of the user's image in a slot (the placeholder / missing image -> fallback). */
 export function imageAspect(ctx: ModelContext, slotId: string, fallback: number): number {
-  if (!ctx.hasArtwork(slotId)) return fallback;
+  if (!ctx.hasArtwork(slotId)) {
+    return fallback;
+  }
   const img = ctx.getTexture(slotId).image as
     | { width?: number; height?: number; naturalWidth?: number; naturalHeight?: number }
     | null

@@ -36,18 +36,25 @@ export function drawRectTemplate(d: Draw, tpl: PrintTemplate, slot: SlotDef): vo
   const safeBoxes = regions.length ? regions.map((r) => intersect(r, trim)).filter(nonNull) : [trim];
   for (const r of safeBoxes) {
     const s = SAFE_MARGIN_MM;
-    if (r.w > 2 * s + 0.5 && r.h > 2 * s + 0.5) d.rect(r.x + s, r.y + s, r.w - 2 * s, r.h - 2 * s);
+    if (r.w > 2 * s + 0.5 && r.h > 2 * s + 0.5) {
+      d.rect(r.x + s, r.y + s, r.w - 2 * s, r.h - 2 * s);
+    }
   }
 
   // Fold guides.
-  for (const gd of tpl.guides ?? []) drawGuide(d, gd, { width: W, height: H }, trim);
+  for (const gd of tpl.guides ?? []) {
+    drawGuide(d, gd, { width: W, height: H }, trim);
+  }
 
   // Trim line (on top of everything else). Without bleed it coincides with the artboard edge,
   // so inset it by half the stroke to keep it fully visible.
   const lw = d.lineMm(0.25);
   d.stroke(COLORS.trim, 0.25, [3, 1.5]);
-  if (b > 0) d.rect(trim.x, trim.y, trim.w, trim.h);
-  else d.rect(lw / 2, lw / 2, W - lw, H - lw);
+  if (b > 0) {
+    d.rect(trim.x, trim.y, trim.w, trim.h);
+  } else {
+    d.rect(lw / 2, lw / 2, W - lw, H - lw);
+  }
   if (b > 0) {
     // Small "cut" caption in the top bleed area.
     const fs = Math.min(b * 0.6, 2.4);
@@ -65,9 +72,13 @@ export function drawRectTemplate(d: Draw, tpl: PrintTemplate, slot: SlotDef): vo
   if (regions.length) {
     regions.forEach((r) => {
       const v = intersect(r, trim);
-      if (v) drawRegionLabel(d, { xMm: v.x, yMm: v.y, wMm: v.w, hMm: v.h, label: r.label });
+      if (v) {
+        drawRegionLabel(d, { xMm: v.x, yMm: v.y, wMm: v.w, hMm: v.h, label: r.label });
+      }
     });
-  } else drawRegionLabel(d, { xMm: trim.x, yMm: trim.y, wMm: trim.w, hMm: trim.h, label: slot.label });
+  } else {
+    drawRegionLabel(d, { xMm: trim.x, yMm: trim.y, wMm: trim.w, hMm: trim.h, label: slot.label });
+  }
 }
 
 /** Draws a fold guide across the whole artboard, labeled along the line just inside the safe area. */
@@ -118,11 +129,15 @@ function drawRegionLabel(d: Draw, r: TemplateRegion): void {
   const fitV = fitLabel(d, { label, dims }, { width: r.hMm * 0.86, height: r.wMm * 0.8 }, maxFont);
   const rotate = fitV > fitH * 1.3;
   const fs = rotate ? fitV : fitH;
-  if (fs < 0.8) return;
+  if (fs < 0.8) {
+    return;
+  }
   const g = d.g;
   g.save();
   g.translate(d.px(r.xMm + r.wMm / 2), d.px(r.yMm + r.hMm / 2));
-  if (rotate) g.rotate(-Math.PI / 2); // spine text reads bottom→top (EU convention)
+  if (rotate) {
+    g.rotate(-Math.PI / 2); // spine text reads bottom→top (EU convention)
+  }
   const dimFs = fs * 0.42;
   const gap = fs * 0.25;
   const total = fs + gap + dimFs;
@@ -147,7 +162,9 @@ function fitLabel(
   { width: maxW, height: maxH }: { width: number; height: number },
   maxFont: number,
 ): number {
-  if (maxW <= 0 || maxH <= 0) return 0;
+  if (maxW <= 0 || maxH <= 0) {
+    return 0;
+  }
   const ref = 10; // mm
   const wLabel = d.measure(label, ref, 700);
   const wDims = d.measure(dims, ref * 0.42, 500);

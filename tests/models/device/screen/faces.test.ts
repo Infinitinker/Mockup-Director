@@ -12,7 +12,9 @@ describe('columnXs', () => {
     expect(xs[0]).toBeCloseTo(-50, 10);
     expect(xs[xs.length - 1]).toBeCloseTo(50, 10);
     expect(xs).toHaveLength(11 + 7 + 11);
-    for (let i = 1; i < xs.length; i++) expect(xs[i]).toBeGreaterThan(xs[i - 1] + 1e-6);
+    for (let i = 1; i < xs.length; i++) {
+      expect(xs[i]).toBeGreaterThan(xs[i - 1] + 1e-6);
+    }
   });
 
   it('splits only the straight part for sharp corners', () => {
@@ -70,6 +72,8 @@ describe('sideWall', () => {
   it('makes a straight wall when the edges are not rounded', () => {
     const geo = sideWall({ halfW: 50, halfH: 30, r: 6, t: 2, e: 0 }, { midSegments: 1 });
     const nor = geo.getAttribute('normal');
-    for (let i = 0; i < nor.count; i++) expect(nor.getZ(i)).toBe(0);
+    for (let i = 0; i < nor.count; i++) {
+      expect(nor.getZ(i)).toBe(0);
+    }
   });
 });

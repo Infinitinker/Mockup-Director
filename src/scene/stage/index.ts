@@ -107,7 +107,9 @@ export function createStage(container: HTMLElement): StageAPI {
 
   const perspCam = new THREE.PerspectiveCamera(24, 1, 1, 10000);
   const orthoCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 10000);
-  for (const c of [perspCam, orthoCam]) c.layers.enable(REFLECTION_LAYER);
+  for (const c of [perspCam, orthoCam]) {
+    c.layers.enable(REFLECTION_LAYER);
+  }
   let activeCam: THREE.PerspectiveCamera | THREE.OrthographicCamera = perspCam;
 
   // State.
@@ -131,7 +133,9 @@ export function createStage(container: HTMLElement): StageAPI {
 
   // Rendering.
   function invalidate(): void {
-    if (disposed || rafId) return;
+    if (disposed || rafId) {
+      return;
+    }
     rafId = requestAnimationFrame(frame);
   }
 
@@ -235,9 +239,13 @@ export function createStage(container: HTMLElement): StageAPI {
 
   function frame(): void {
     rafId = 0;
-    if (disposed || contextLost) return;
+    if (disposed || contextLost) {
+      return;
+    }
     // While an animation is rendered the viewport shows a frozen snapshot; repaint at the end.
-    if (anim) return;
+    if (anim) {
+      return;
+    }
     const { w, h } = viewSize();
     layoutScene({ aspect: w / h, slack: PREVIEW_SLACK, shadowRes: PREVIEW_SHADOW_RES }, { mode: 'preview' });
     renderer.render(scene, activeCam);
@@ -266,12 +274,18 @@ export function createStage(container: HTMLElement): StageAPI {
   }
 
   function resize(): void {
-    if (disposed) return;
+    if (disposed) {
+      return;
+    }
     const { w, h } = viewSize();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    if (renderer.getPixelRatio() !== dpr) renderer.setPixelRatio(dpr);
+    if (renderer.getPixelRatio() !== dpr) {
+      renderer.setPixelRatio(dpr);
+    }
     const cur = renderer.getSize(new THREE.Vector2());
-    if (cur.x !== w || cur.y !== h) renderer.setSize(w, h, false);
+    if (cur.x !== w || cur.y !== h) {
+      renderer.setSize(w, h, false);
+    }
     invalidate();
   }
 
@@ -343,15 +357,21 @@ export function createStage(container: HTMLElement): StageAPI {
   // API.
   return {
     setModel(object: THREE.Object3D | null) {
-      if (disposed) return;
+      if (disposed) {
+        return;
+      }
       reflection.setModel(null, 1);
       if (model) {
         holder.remove(model);
-        if (model !== object) disposeObject(model);
+        if (model !== object) {
+          disposeObject(model);
+        }
       }
       model = object;
       if (object) {
-        if (object.parent) object.parent.remove(object);
+        if (object.parent) {
+          object.parent.remove(object);
+        }
         holder.add(object);
         info = computeModelInfo(object);
       } else {
@@ -363,14 +383,18 @@ export function createStage(container: HTMLElement): StageAPI {
     },
 
     applySettings(s: SceneSettings) {
-      if (disposed) return;
+      if (disposed) {
+        return;
+      }
       const next = cloneScene(s);
       let camera = sanitizeCamera(next.camera);
       // Ignore a stale echo of the camera we emitted LAST (interface sliders following a drag). Only the
       // most recent emission is matched: an older emitted camera arriving here is a deliberate
       // change (undo/redo, a view from the view bar) and must be applied.
       const recentlyActive = orbit.isActive() || performance.now() - lastEmitTime < 500;
-      if (recentlyActive && lastEmitted && cameraEquals(lastEmitted, camera, ECHO_TOLERANCE)) camera = settings.camera;
+      if (recentlyActive && lastEmitted && cameraEquals(lastEmitted, camera, ECHO_TOLERANCE)) {
+        camera = settings.camera;
+      }
       next.camera = { ...camera };
       settings = next;
       applyCssBackground(wrapper, settings.background);
@@ -387,8 +411,9 @@ export function createStage(container: HTMLElement): StageAPI {
     renderToCanvas(o: RenderOptions): HTMLCanvasElement {
       const W = Math.max(1, Math.round(finite(o.width, 1)));
       const H = Math.max(1, Math.round(finite(o.height, 1)));
-      if (disposed || contextLost)
+      if (disposed || contextLost) {
         throw new UserError('The 3D preview is not available right now. Try again in a moment.');
+      }
       const out = document.createElement('canvas');
       out.width = W;
       out.height = H;
@@ -398,7 +423,9 @@ export function createStage(container: HTMLElement): StageAPI {
           'The image could not be rendered: there may not be enough graphics memory. Choose a smaller size.',
         );
       }
-      if (!o.transparent) paintBackground(outCtx, W, H, settings.background);
+      if (!o.transparent) {
+        paintBackground(outCtx, W, H, settings.background);
+      }
 
       const { limit, tile } = gpuLimits(renderer);
       // If the GPU cannot render this big, render smaller and scale up into the exact size.
@@ -410,7 +437,9 @@ export function createStage(container: HTMLElement): StageAPI {
         target.width = RW;
         target.height = RH;
         const targetCtx = target.getContext('2d');
-        if (!targetCtx) throw new UserError('Not enough memory for an image this large. Choose a smaller size.');
+        if (!targetCtx) {
+          throw new UserError('Not enough memory for an image this large. Choose a smaller size.');
+        }
         ctx = targetCtx;
       }
       const prevRatio = renderer.getPixelRatio();
@@ -441,10 +470,14 @@ export function createStage(container: HTMLElement): StageAPI {
     },
 
     dispose() {
-      if (disposed) return;
+      if (disposed) {
+        return;
+      }
       anim?.end();
       disposed = true;
-      if (rafId) cancelAnimationFrame(rafId);
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+      }
       rafId = 0;
       ro.disconnect();
       abort.abort();

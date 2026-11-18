@@ -52,7 +52,9 @@ export async function renderImage(
 ): Promise<Blob> {
   const s = normalizeSettings(settings);
   const format = s.format;
-  if (format === 'webp' && !supportsWebpEncoding()) throw webpError();
+  if (format === 'webp' && !supportsWebpEncoding()) {
+    throw webpError();
+  }
   const opaque = format === 'jpeg';
 
   // 1. Supersampled transparent render.
@@ -101,11 +103,16 @@ export async function renderImage(
   releaseCanvas(out);
   if (blob.type && blob.type !== mime) {
     // Engines fall back to PNG silently for unsupported types (Safari + WebP).
-    if (format === 'webp') throw webpError();
+    if (format === 'webp') {
+      throw webpError();
+    }
     throw new UserError(`The image could not be encoded as ${format.toUpperCase()}. Choose another format.`);
   }
-  if (format === 'png') blob = await setPngDpi(blob, RENDER_DPI);
-  else if (format === 'jpeg') blob = await setJpegDpi(blob, RENDER_DPI);
+  if (format === 'png') {
+    blob = await setPngDpi(blob, RENDER_DPI);
+  } else if (format === 'jpeg') {
+    blob = await setJpegDpi(blob, RENDER_DPI);
+  }
   return blob;
 }
 
@@ -122,7 +129,9 @@ export const WEBP_IMAGE_UNSUPPORTED = 'This system cannot encode WebP images. Ch
  */
 export async function setPngDpi(blob: Blob, dpi: number): Promise<Blob> {
   const bytes = new Uint8Array(await blob.arrayBuffer());
-  if (!isPng(bytes)) return blob;
+  if (!isPng(bytes)) {
+    return blob;
+  }
   try {
     return new Blob([setPngPhys(bytes, dpi)], { type: 'image/png' });
   } catch (e) {
@@ -134,7 +143,9 @@ export async function setPngDpi(blob: Blob, dpi: number): Promise<Blob> {
 /** Return a JPEG blob whose JFIF density is `dpi`. Non-JPEG input is returned unchanged. */
 async function setJpegDpi(blob: Blob, dpi: number): Promise<Blob> {
   const bytes = new Uint8Array(await blob.arrayBuffer());
-  if (!isJpeg(bytes)) return blob;
+  if (!isJpeg(bytes)) {
+    return blob;
+  }
   return new Blob([setJpegDensity(bytes, dpi)], { type: 'image/jpeg' });
 }
 
@@ -153,7 +164,9 @@ export function paintBackground(
   { opaque = false }: { opaque?: boolean } = {},
 ): void {
   if (bg.mode === 'transparent') {
-    if (!opaque) return;
+    if (!opaque) {
+      return;
+    }
     g.fillStyle = '#ffffff';
     g.fillRect(0, 0, width, height);
     return;
@@ -186,7 +199,9 @@ function webpError(): UserError {
 
 function measureContent(src: HTMLCanvasElement): PixelRect | null {
   const g = src.getContext('2d');
-  if (!g) return null;
+  if (!g) {
+    return null;
+  }
   const data = g.getImageData(0, 0, src.width, src.height).data;
   return findAlphaBounds(data, src.width, src.height, ALPHA_THRESHOLD);
 }
@@ -206,13 +221,17 @@ function resampleRegion(src: CanvasImageSource, rect: PixelRect, dw: number, dh:
   while (cw >= dw * 2 || ch >= dh * 2) {
     const nw = Math.max(dw, Math.ceil(cw / 2));
     const nh = Math.max(dh, Math.ceil(ch / 2));
-    if (nw === cw && nh === ch) break;
+    if (nw === cw && nh === ch) {
+      break;
+    }
     const c = createCanvas(nw, nh);
     const g = get2d(c);
     g.imageSmoothingEnabled = true;
     g.imageSmoothingQuality = 'high';
     g.drawImage(cur, sx, sy, cw, ch, 0, 0, nw, nh);
-    if (prev) releaseCanvas(prev);
+    if (prev) {
+      releaseCanvas(prev);
+    }
     prev = c;
     cur = c;
     sx = 0;
@@ -225,7 +244,9 @@ function resampleRegion(src: CanvasImageSource, rect: PixelRect, dw: number, dh:
   g.imageSmoothingEnabled = true;
   g.imageSmoothingQuality = 'high';
   g.drawImage(cur, sx, sy, cw, ch, 0, 0, dw, dh);
-  if (prev) releaseCanvas(prev);
+  if (prev) {
+    releaseCanvas(prev);
+  }
   return out;
 }
 
@@ -233,8 +254,9 @@ function canvasToBlob(c: HTMLCanvasElement, mime: string, quality?: number): Pro
   return new Promise((resolve, reject) => {
     c.toBlob(
       (b) => {
-        if (b) resolve(b);
-        else {
+        if (b) {
+          resolve(b);
+        } else {
           reject(
             new UserError('The image could not be encoded: there may not be enough memory. Choose a smaller size.'),
           );

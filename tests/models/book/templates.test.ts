@@ -87,9 +87,10 @@ describe('noteTemplate', () => {
   it('marks the hole zone along the top of both covers for a top binding', () => {
     const g = noteGeom({ binding: 'top' });
     const width = g.hd + g.holeAcross / 2 + 1.5;
-    for (const face of ['front', 'back'] as const)
+    for (const face of ['front', 'back'] as const) {
       expect(zone(noteTemplate({ binding: 'top' }, face))).toEqual([
         { orientation: 'h', posMm: 3 + width, label: 'Hole zone' },
       ]);
+    }
   });
 });

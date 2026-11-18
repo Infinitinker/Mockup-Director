@@ -12,7 +12,9 @@ const FLUSH_TIMEOUT_MS = 2000;
 /** Sets the title of the document and, in the desktop app, of the native window. */
 export function setWindowTitle(title: string): void {
   document.title = title;
-  if (!inDesktopApp()) return;
+  if (!inDesktopApp()) {
+    return;
+  }
   getCurrentWindow()
     .setTitle(title)
     .catch((e: unknown) => log.error('Cannot set the window title', e));
@@ -38,7 +40,9 @@ export function onWindowClose(flush: () => Promise<void>): void {
   const flushNow = () => void settle(flush);
   window.addEventListener('pagehide', flushNow);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') flushNow();
+    if (document.visibilityState === 'hidden') {
+      flushNow();
+    }
   });
 }
 

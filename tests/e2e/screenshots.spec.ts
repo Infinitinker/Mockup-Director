@@ -59,7 +59,9 @@ async function dropArtwork(slot: string, file: string): Promise<void> {
   await browser.execute(
     (selector, name, svg) => {
       const target = document.querySelector(selector);
-      if (!target) throw new Error(`No card matches ${selector}.`);
+      if (!target) {
+        throw new Error(`No card matches ${selector}.`);
+      }
       const data = new DataTransfer();
       data.items.add(new File([svg], name, { type: 'image/svg+xml' }));
       target.dispatchEvent(new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true }));
@@ -79,7 +81,9 @@ async function choose(label: string, value: string): Promise<void> {
         (el) => el.querySelector('.ctl-label')?.textContent === text,
       );
       const select = field?.querySelector('select');
-      if (!select) throw new Error(`No select is labeled ${text}.`);
+      if (!select) {
+        throw new Error(`No select is labeled ${text}.`);
+      }
       select.value = option;
       select.dispatchEvent(new Event('change', { bubbles: true }));
     },
@@ -93,9 +97,13 @@ async function clearToasts(): Promise<void> {
   const errors = await browser.execute(() =>
     Array.from(document.querySelectorAll('.toasts .toast-error'), (el) => el.textContent ?? ''),
   );
-  if (errors.length) throw new Error(`The app showed an error: ${errors.join('; ')}`);
+  if (errors.length) {
+    throw new Error(`The app showed an error: ${errors.join('; ')}`);
+  }
   await browser.execute(() => {
-    for (const button of document.querySelectorAll<HTMLButtonElement>('.toasts .toast-close')) button.click();
+    for (const button of document.querySelectorAll<HTMLButtonElement>('.toasts .toast-close')) {
+      button.click();
+    }
   });
 }
 
@@ -111,10 +119,14 @@ describe('README screenshots', () => {
         timeoutMsg: `the model ${shot.model} was not selected`,
       });
       await $('#tab-artwork').click();
-      for (const [slot, file] of Object.entries(shot.artwork)) await dropArtwork(slot, file);
+      for (const [slot, file] of Object.entries(shot.artwork)) {
+        await dropArtwork(slot, file);
+      }
       if (shot.selects) {
         await $('#tab-model').click();
-        for (const [label, value] of Object.entries(shot.selects)) await choose(label, value);
+        for (const [label, value] of Object.entries(shot.selects)) {
+          await choose(label, value);
+        }
       }
       await $(`#tab-${shot.tab}`).click();
       await pause(SETTLE_MS);

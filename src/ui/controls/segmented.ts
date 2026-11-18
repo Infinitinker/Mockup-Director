@@ -45,7 +45,9 @@ export function segmentedControl<T extends string>(o: SegmentedOpts<T>): Control
         on: {
           click: () => {
             // Re-clicking the active option must not record a no-op undo step.
-            if (opt.disabled || opt.value === o.get()) return;
+            if (opt.disabled || opt.value === o.get()) {
+              return;
+            }
             o.set(opt.value);
             sync();
           },
@@ -59,7 +61,9 @@ export function segmentedControl<T extends string>(o: SegmentedOpts<T>): Control
   });
   // Arrow keys move the selection, like native radio groups.
   group.addEventListener('keydown', (e) => {
-    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+      return;
+    }
     e.preventDefault();
     const enabled = o.options.filter((x) => !x.disabled);
     const idx = enabled.findIndex((x) => x.value === o.get());

@@ -11,11 +11,15 @@ import { log } from '../platform/log.ts';
  * detail. Written to follow the title of an error toast.
  */
 export function errorMessage(e: unknown): string {
-  if (e instanceof UserError) return e.message;
+  if (e instanceof UserError) {
+    return e.message;
+  }
   let raw: string;
-  if (e instanceof Error) raw = e.message || e.name;
-  else if (typeof e === 'string') raw = e;
-  else {
+  if (e instanceof Error) {
+    raw = e.message || e.name;
+  } else if (typeof e === 'string') {
+    raw = e;
+  } else {
     try {
       raw = JSON.stringify(e) ?? String(e);
     } catch {
@@ -31,6 +35,9 @@ export function errorMessage(e: unknown): string {
  * shown with): a UserError as a warning (the user was told what to do), anything else as an error.
  */
 export function logShownError(title: string, e: unknown): void {
-  if (e instanceof UserError) log.warn(title, e);
-  else log.error(title, e);
+  if (e instanceof UserError) {
+    log.warn(title, e);
+  } else {
+    log.error(title, e);
+  }
 }

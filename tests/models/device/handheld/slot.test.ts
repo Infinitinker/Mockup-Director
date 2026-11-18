@@ -9,7 +9,9 @@ import { phoneModel } from '../../../../src/models/device/handheld/phone.ts';
 import { tabletModel } from '../../../../src/models/device/handheld/tablet.ts';
 
 function template(slot: SlotDef, params: ParamValues): PrintTemplate {
-  if (typeof slot.template !== 'function') throw new Error('The screen slot has no template function.');
+  if (typeof slot.template !== 'function') {
+    throw new Error('The screen slot has no template function.');
+  }
   return slot.template(params);
 }
 

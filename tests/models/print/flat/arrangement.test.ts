@@ -75,7 +75,9 @@ describe('arrange', () => {
     const root = arrange(card, 'pair', { w: W, h: H, t: T }, { count: 1 });
     const [left, right] = root.children.map(boxOf);
     expect(left.max.x).toBeLessThan(right.min.x);
-    for (const b of [left, right]) expect(b.min.y).toBeCloseTo(0, 6);
+    for (const b of [left, right]) {
+      expect(b.min.y).toBeCloseTo(0, 6);
+    }
     const flip = root.children[1].children[0].children[0];
     expect(flip.rotation.y).toBe(Math.PI);
   });

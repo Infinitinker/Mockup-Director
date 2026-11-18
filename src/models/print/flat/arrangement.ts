@@ -88,7 +88,9 @@ export function arrange(
   const lay = ({ flipped = false }: { flipped?: boolean } = {}) => {
     const flip = new THREE.Group();
     flip.add(make());
-    if (flipped) flip.rotation.y = Math.PI;
+    if (flipped) {
+      flip.rotation.y = Math.PI;
+    }
     const flat = new THREE.Group();
     flat.rotation.x = -Math.PI / 2; // front (+Z) -> up (+Y), artwork top (+Y) -> away (-Z)
     flat.add(flip);
@@ -98,7 +100,9 @@ export function arrange(
     // higher), so grounding only the whole group would leave the other item floating in the air.
     place.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(place, true);
-    if (!box.isEmpty()) flat.position.y = -box.min.y;
+    if (!box.isEmpty()) {
+      flat.position.y = -box.min.y;
+    }
     return place;
   };
   switch (arrangement) {

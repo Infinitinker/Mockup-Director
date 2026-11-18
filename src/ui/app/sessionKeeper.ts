@@ -52,7 +52,9 @@ function renderEnded(renderBusy: Signal<boolean>): Promise<void> {
       return;
     }
     const stop = renderBusy.subscribe((busy) => {
-      if (busy) return;
+      if (busy) {
+        return;
+      }
       stop();
       resolve();
     });
@@ -87,18 +89,24 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
 
   const autosaveNow = (): Promise<void> => {
     clearTimeout(autosaveTimer);
-    if (!autosaveDirty || reopening || !sessionReadable) return saving;
+    if (!autosaveDirty || reopening || !sessionReadable) {
+      return saving;
+    }
     autosaveDirty = false;
     saving = session.save(tabs.snapshot(), tabs.activeId).then(
       () => {
-        if (autosaveFailure === null) return;
+        if (autosaveFailure === null) {
+          return;
+        }
         autosaveFailure = null;
         log.info('Autosave works again');
       },
       (e: unknown) => {
         // A lasting failure is logged once, not at every pause in editing; a different one again.
         const message = errorMessage(e);
-        if (message !== autosaveFailure) logShownError('Autosave failed', e);
+        if (message !== autosaveFailure) {
+          logShownError('Autosave failed', e);
+        }
         autosaveFailure = message;
         // Once per run: the work is still open, but would not come back after a restart.
         if (!autosaveFailureShown) {
@@ -116,7 +124,9 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
     autosaveDirty = true;
     // While the session is being reopened, only remember that there is unsaved work; the reopening
     // flushes it when done (writing now could overwrite the records we are still reading).
-    if (reopening) return;
+    if (reopening) {
+      return;
+    }
     clearTimeout(autosaveTimer);
     autosaveTimer = window.setTimeout(() => void autosaveNow(), AUTOSAVE_MS);
   };
@@ -167,9 +177,13 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
       });
       // Only now, in the same run as the tab was added: no save comes in between, and a failed add keeps the entry.
       session.reopen(copy.id);
-      if (replaceInitial) tabs.close(initial);
+      if (replaceInitial) {
+        tabs.close(initial);
+      }
       const warning = projectWarning(copy.project.report, failed, 'session');
-      if (warning) notify.warning(warning);
+      if (warning) {
+        notify.warning(warning);
+      }
     } catch (e) {
       marker.finish([copy.id]);
       throw e;
@@ -226,7 +240,9 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
       kept = loaded.kept;
       // Nothing else may change: mark the session for the save that runs right after the reopening, so the
       // index is rewritten without the dropped entries and with every record it should list.
-      if (repair) autosaveDirty = true;
+      if (repair) {
+        autosaveDirty = true;
+      }
       // Reopened without an error: autosave may write from now on.
       sessionReadable = true;
       if (replaceInitial) {
@@ -239,13 +255,21 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
     }
     // The rest of the start does not wait for the drawing.
     void activeTabDrawn().then(() => marker.finish(reopeningIds));
-    if (indexDamaged && reopened.length) notify.warning(SESSION_DAMAGED);
-    else if (recovered)
+    if (indexDamaged && reopened.length) {
+      notify.warning(SESSION_DAMAGED);
+    } else if (recovered) {
       notify.warning(`Projects reopened from their stored copies: ${recovered}. Check them and save them to files.`);
-    if (reopened.length) notify.info(`Reopened the projects that were open: ${reopened.length}`);
-    if (missing) notify.warning(`Projects that could not be reopened: ${missing}. Open them again from their files.`);
+    }
+    if (reopened.length) {
+      notify.info(`Reopened the projects that were open: ${reopened.length}`);
+    }
+    if (missing) {
+      notify.warning(`Projects that could not be reopened: ${missing}. Open them again from their files.`);
+    }
     const warning = projectWarning(leftOut, failedArtwork, 'session');
-    if (warning) notify.warning(warning);
+    if (warning) {
+      notify.warning(warning);
+    }
   }
 
   return {
@@ -263,9 +287,12 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
           reopening = false;
           // The reopening marked the session for a save (to repair the index), or edits made meanwhile
           // were only marked dirty: save them now.
-          if (autosaveDirty) void autosaveNow();
-          if (kept.length)
+          if (autosaveDirty) {
+            void autosaveNow();
+          }
+          if (kept.length) {
             void openRecoveryDialog(kept, { forget: forgetKept, open: openInterrupted, refuse: refuseHeld });
+          }
           kept = [];
           whenDone();
         });

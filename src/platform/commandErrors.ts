@@ -43,7 +43,9 @@ const KINDS: ReadonlySet<string> = new Set<CommandErrorKind>([
 
 /** True for a value shaped like the error a file command rejects with. */
 export function isCommandError(value: unknown): value is CommandError {
-  if (typeof value !== 'object' || value === null) return false;
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
   const { kind, path, detail } = value as Record<string, unknown>;
   return (
     typeof kind === 'string' &&
@@ -99,7 +101,9 @@ export function commandErrorMessage(error: CommandError, action: FileAction): st
  * else unchanged (the command could not be called at all).
  */
 export function fromCommandError(e: unknown, action: FileAction): unknown {
-  if (!isCommandError(e)) return e;
+  if (!isCommandError(e)) {
+    return e;
+  }
   if (e.kind === 'invalid-request') {
     return new Error('The desktop shell refused the request', { cause: e });
   }

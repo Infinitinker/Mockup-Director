@@ -68,7 +68,9 @@ export async function saveBlobAs(
   filters: FileFilter[],
   opts: SaveOptions = {},
 ): Promise<SavedFile | null> {
-  if (inDesktopApp()) return saveInDesktopApp(blob, suggestedName, filters, opts);
+  if (inDesktopApp()) {
+    return saveInDesktopApp(blob, suggestedName, filters, opts);
+  }
   const name = await saveInBrowser(blob, suggestedName, filters, opts);
   return name === null ? null : { name, path: null };
 }
@@ -117,7 +119,9 @@ export function pickFiles(accept: string, { multiple = false }: { multiple?: boo
     let settled = false;
     let focusTimer = 0;
     const finish = (files: File[]) => {
-      if (settled) return;
+      if (settled) {
+        return;
+      }
       settled = true;
       window.clearTimeout(focusTimer);
       window.removeEventListener('focus', onFocus);
@@ -139,7 +143,9 @@ export function pickFiles(accept: string, { multiple = false }: { multiple?: boo
     document.body.appendChild(input);
     // Register the focus fallback only after the panel had a chance to take focus.
     window.setTimeout(() => {
-      if (!settled) window.addEventListener('focus', onFocus);
+      if (!settled) {
+        window.addEventListener('focus', onFocus);
+      }
     }, 100);
     input.click();
   });
@@ -154,7 +160,9 @@ const SAVE_ID_HEADER = 'x-save-id';
 /** The `[start, end)` byte ranges that split a file of `size` bytes into chunks, in order; none for an empty file. */
 export function chunkRanges(size: number, chunkBytes = SAVE_CHUNK_BYTES): [number, number][] {
   const ranges: [number, number][] = [];
-  for (let start = 0; start < size; start += chunkBytes) ranges.push([start, Math.min(start + chunkBytes, size)]);
+  for (let start = 0; start < size; start += chunkBytes) {
+    ranges.push([start, Math.min(start + chunkBytes, size)]);
+  }
   return ranges;
 }
 
@@ -175,12 +183,16 @@ async function saveInDesktopApp(
   let defaultPath = suggestedName;
   for (;;) {
     const picked = await save({ defaultPath, filters: dialogFilters });
-    if (!picked) return null; // canceled
+    if (!picked) {
+      return null; // canceled
+    }
     const path = ensureExtension(picked, filters, suggestedName);
     const replace = path === picked;
     const name = fileNameOf(path) || suggestedName;
     const refused = opts.refuse?.(path, name);
-    if (refused) throw new UserError(refused);
+    if (refused) {
+      throw new UserError(refused);
+    }
     try {
       await writeInDesktopApp(blob, { path, name }, { replace });
       return { name, path };
@@ -240,11 +252,15 @@ async function readChunk(blob: Blob, start: number, end: number, name: string): 
  */
 function ensureExtension(path: string, filters: FileFilter[], suggestedName: string): string {
   const exts = filters.flatMap((f) => f.extensions.map((e) => stripDot(e).toLowerCase()));
-  if (exts.length === 0 || exts.includes('*')) return path;
+  if (exts.length === 0 || exts.includes('*')) {
+    return path;
+  }
   const base = path.split(/[\\/]/).pop() ?? path;
   const dot = base.lastIndexOf('.');
   const ext = dot > 0 ? base.slice(dot + 1).toLowerCase() : '';
-  if (ext && exts.includes(ext)) return path;
+  if (ext && exts.includes(ext)) {
+    return path;
+  }
   const sugExt = suggestedName.includes('.')
     ? suggestedName.slice(suggestedName.lastIndexOf('.') + 1).toLowerCase()
     : '';
@@ -286,7 +302,9 @@ async function saveInBrowser(
   opts: SaveOptions,
 ): Promise<string | null> {
   const w = window as unknown as SavePickerWindow;
-  if (typeof w.showSaveFilePicker !== 'function' && opts.confirmed) throw new UserError(UNCONFIRMED_SAVE);
+  if (typeof w.showSaveFilePicker !== 'function' && opts.confirmed) {
+    throw new UserError(UNCONFIRMED_SAVE);
+  }
   if (typeof w.showSaveFilePicker === 'function') {
     try {
       const types = filters
@@ -302,8 +320,12 @@ async function saveInBrowser(
       await writable.close();
       return handle.name;
     } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') return null; // user canceled
-      if (opts.confirmed) throw new UserError(UNCONFIRMED_SAVE, { cause: err });
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        return null; // user canceled
+      }
+      if (opts.confirmed) {
+        throw new UserError(UNCONFIRMED_SAVE, { cause: err });
+      }
       // NotAllowedError/SecurityError (e.g. user activation expired after a long render),
       // unsupported types… → fall through to a classic download.
       log.warn('The save dialog could not save the file, so it is downloaded instead', err);

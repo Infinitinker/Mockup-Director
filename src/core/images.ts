@@ -46,7 +46,9 @@ export const MAX_ARTWORK_PIXELS = 100_000_000;
 
 /** Throws a UserError when the artwork file `name`, `bytes` long, is larger than MAX_ARTWORK_BYTES. */
 export function checkArtworkBytes(name: string, bytes: number): void {
-  if (bytes <= MAX_ARTWORK_BYTES) return;
+  if (bytes <= MAX_ARTWORK_BYTES) {
+    return;
+  }
   throw new UserError(
     `The file “${name}” is ${megabytes(bytes)}, more than Mockup Director can use (${megabytes(MAX_ARTWORK_BYTES)}). Save it as a smaller file, for example with fewer pixels, then choose it again.`,
   );
@@ -54,7 +56,9 @@ export function checkArtworkBytes(name: string, bytes: number): void {
 
 /** Throws a UserError when the image `name` has more pixels than MAX_ARTWORK_PIXELS. */
 export function checkArtworkPixels(name: string, { width, height }: PixelSize): void {
-  if (width * height <= MAX_ARTWORK_PIXELS) return;
+  if (width * height <= MAX_ARTWORK_PIXELS) {
+    return;
+  }
   const pixels = (n: number) => n.toLocaleString('en-US');
   throw new UserError(
     `The artwork file “${name}” is ${pixels(width)} × ${pixels(height)} pixels, more than Mockup Director can use (${MAX_ARTWORK_PIXELS / 1_000_000} megapixels). Scale it down, then choose it again.`,
@@ -128,7 +132,9 @@ function oneAtATime<T>(load: () => Promise<T>): Promise<T> {
 /** Refuses an image whose header says it is over the pixel limit, before anything decodes it. */
 function checkHeaderSize(bytes: Uint8Array, name: string): void {
   const size = imageSize(bytes);
-  if (size) checkArtworkPixels(name, size);
+  if (size) {
+    checkArtworkPixels(name, size);
+  }
 }
 
 /** The cropped copies of each artwork's texture, by aspect ratio; freed with the artwork. */
@@ -177,7 +183,9 @@ export function disposeArtworks(assets: Iterable<Artwork>): void {
 
 export function disposeArtwork(asset: Artwork): void {
   const img = asset.texture.image as unknown;
-  for (const copy of croppedCopies.get(asset)?.values() ?? []) copy.dispose();
+  for (const copy of croppedCopies.get(asset)?.values() ?? []) {
+    copy.dispose();
+  }
   croppedCopies.delete(asset);
   asset.texture.dispose();
   // WebKit has a global canvas-memory budget; shrinking the canvas frees its backing store now.
@@ -190,10 +198,15 @@ export function disposeArtwork(asset: Artwork): void {
 async function decodeToAsset(blob: Blob, mime: string, dataUrl: string, name: string): Promise<Artwork> {
   let canvas: HTMLCanvasElement;
   try {
-    if (mime === 'image/svg+xml') canvas = await rasterizeSvg(blob);
-    else canvas = await decodeRaster(blob, mime, name);
+    if (mime === 'image/svg+xml') {
+      canvas = await rasterizeSvg(blob);
+    } else {
+      canvas = await decodeRaster(blob, mime, name);
+    }
   } catch (err) {
-    if (err instanceof UserError) throw err;
+    if (err instanceof UserError) {
+      throw err;
+    }
     throw new UserError(`The file “${name}” could not be read as artwork. Choose a PNG, JPEG, WebP, GIF or SVG file.`, {
       cause: err,
     });
@@ -234,7 +247,9 @@ async function decodeRaster(blob: Blob, mime: string, name: string): Promise<HTM
   const img = await loadHtmlImage(blob);
   const w = img.naturalWidth;
   const h = img.naturalHeight;
-  if (!w || !h) throw new Error('Image has no size');
+  if (!w || !h) {
+    throw new Error('Image has no size');
+  }
   checkArtworkPixels(name, { width: w, height: h });
   return drawToCanvas(img, w, h);
 }

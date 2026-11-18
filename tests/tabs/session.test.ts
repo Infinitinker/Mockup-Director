@@ -24,14 +24,20 @@ class FakeStore implements SessionStore {
 
   write(index: IndexRecord, puts: readonly TabPut[], deletes: readonly string[]): Promise<void> {
     this.writes.push({ index, puts: puts.map((p) => p.id), deletes: [...deletes] });
-    if (this.fail) return Promise.reject(new Error('write failed'));
-    if (!this.hold) return Promise.resolve();
+    if (this.fail) {
+      return Promise.reject(new Error('write failed'));
+    }
+    if (!this.hold) {
+      return Promise.resolve();
+    }
     return new Promise((resolve) => this.held.push(resolve));
   }
 
   release(): void {
     this.hold = false;
-    for (const resolve of this.held.splice(0)) resolve();
+    for (const resolve of this.held.splice(0)) {
+      resolve();
+    }
   }
 }
 

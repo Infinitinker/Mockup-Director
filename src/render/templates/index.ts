@@ -32,7 +32,9 @@ export async function renderTemplateDetailed(
   params: ParamValues,
 ): Promise<TemplateRenderResult | null> {
   const tpl = resolveTemplate(slot, params);
-  if (!tpl) return null;
+  if (!tpl) {
+    return null;
+  }
   const requested = Math.max(10, Math.min(2400, Number.isFinite(dpi) ? dpi : 300));
   let eff = Math.floor(effectiveDpi(tpl, requested));
 
@@ -77,7 +79,10 @@ function drawTemplate(
   const d = new Draw(g, resolution.dpi / 25.4);
   g.fillStyle = '#ffffff';
   g.fillRect(0, 0, resolution.widthPx, resolution.heightPx);
-  if (tpl.circle) drawCircleTemplate(d, tpl, tpl.circle, slot);
-  else drawRectTemplate(d, tpl, slot);
+  if (tpl.circle) {
+    drawCircleTemplate(d, tpl, tpl.circle, slot);
+  } else {
+    drawRectTemplate(d, tpl, slot);
+  }
   drawLegend(d, tpl, slot, resolution);
 }

@@ -57,7 +57,9 @@ export function screenPoint(
  */
 export function zoomCameraAt(cam: CameraSettings, sx: number, sy: number, factor: number): boolean {
   const z2 = THREE.MathUtils.clamp(cam.zoom * factor, ZOOM_MIN, ZOOM_MAX);
-  if (z2 === cam.zoom) return false;
+  if (z2 === cam.zoom) {
+    return false;
+  }
   // Screen position = zoom * p + pan  ->  keep the cursor's p fixed.
   const r = z2 / cam.zoom;
   cam.panX = THREE.MathUtils.clamp(sx - r * (sx - cam.panX), -1, 1);
@@ -72,8 +74,11 @@ export function wheelZoomFactor(
   pageHeight: number,
 ): number {
   let dy = deltaY;
-  if (deltaMode === 1) dy *= 16;
-  else if (deltaMode === 2) dy *= pageHeight;
+  if (deltaMode === 1) {
+    dy *= 16;
+  } else if (deltaMode === 2) {
+    dy *= pageHeight;
+  }
   // ctrlKey = trackpad pinch in Chromium/Firefox – deltas are small, so use a stronger factor.
   const k = ctrlKey ? 0.01 : 0.0015;
   return Math.exp(-THREE.MathUtils.clamp(dy, -200, 200) * k);
@@ -81,7 +86,9 @@ export function wheelZoomFactor(
 
 /** Reset zoom and pan (not the angle). Returns false when they already are. */
 export function resetZoomPan(cam: CameraSettings): boolean {
-  if (cam.zoom === 1 && cam.panX === 0 && cam.panY === 0) return false;
+  if (cam.zoom === 1 && cam.panX === 0 && cam.panY === 0) {
+    return false;
+  }
   cam.zoom = 1;
   cam.panX = 0;
   cam.panY = 0;
@@ -130,7 +137,9 @@ export function attachOrbit(canvas: HTMLCanvasElement, options: OrbitOptions): O
   // while the pointer stays over the view.
   let captureFailed = false;
   const captureFailure = (action: string, e: unknown) => {
-    if (captureFailed) return;
+    if (captureFailed) {
+      return;
+    }
     captureFailed = true;
     log.warn(`Cannot ${action} the pointer of the 3D preview`, e);
   };
@@ -140,7 +149,9 @@ export function attachOrbit(canvas: HTMLCanvasElement, options: OrbitOptions): O
   /** Zoom by `factor` keeping the point under the cursor fixed (as far as the pan range allows). */
   function zoomAt(clientX: number, clientY: number, factor: number): void {
     const { x, y } = screenPoint(clientX, clientY, canvas.getBoundingClientRect());
-    if (zoomCameraAt(options.camera(), x, y, factor)) options.changed();
+    if (zoomCameraAt(options.camera(), x, y, factor)) {
+      options.changed();
+    }
   }
 
   function pinchState(): PinchState {
@@ -149,7 +160,9 @@ export function attachOrbit(canvas: HTMLCanvasElement, options: OrbitOptions): O
   }
 
   on(canvas, 'pointerdown', (e: PointerEvent) => {
-    if (e.pointerType === 'mouse' && e.button > 2) return;
+    if (e.pointerType === 'mouse' && e.button > 2) {
+      return;
+    }
     e.preventDefault();
     try {
       canvas.setPointerCapture(e.pointerId);
@@ -157,18 +170,24 @@ export function attachOrbit(canvas: HTMLCanvasElement, options: OrbitOptions): O
       captureFailure('capture', err);
     }
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pointers.size === 2) pinch = pinchState();
+    if (pointers.size === 2) {
+      pinch = pinchState();
+    }
     canvas.style.cursor = 'grabbing';
   });
 
   on(canvas, 'pointermove', (e: PointerEvent) => {
     const prev = pointers.get(e.pointerId);
-    if (!prev) return;
+    if (!prev) {
+      return;
+    }
     const dx = e.clientX - prev.x;
     const dy = e.clientY - prev.y;
     prev.x = e.clientX;
     prev.y = e.clientY;
-    if (dx === 0 && dy === 0) return;
+    if (dx === 0 && dy === 0) {
+      return;
+    }
     const cam = options.camera();
     const { w, h } = options.viewSize();
 
@@ -186,13 +205,18 @@ export function attachOrbit(canvas: HTMLCanvasElement, options: OrbitOptions): O
     }
 
     const panMode = e.pointerType === 'mouse' && ((e.buttons & 6) !== 0 || e.shiftKey);
-    if (panMode) panCamera(cam, dx, dy, w, h);
-    else orbitCamera(cam, dx, dy);
+    if (panMode) {
+      panCamera(cam, dx, dy, w, h);
+    } else {
+      orbitCamera(cam, dx, dy);
+    }
     options.changed();
   });
 
   const endPointer = (e: PointerEvent) => {
-    if (!pointers.has(e.pointerId)) return;
+    if (!pointers.has(e.pointerId)) {
+      return;
+    }
     pointers.delete(e.pointerId);
     try {
       canvas.releasePointerCapture(e.pointerId);
@@ -200,7 +224,9 @@ export function attachOrbit(canvas: HTMLCanvasElement, options: OrbitOptions): O
       captureFailure('release', err);
     }
     pinch = pointers.size >= 2 ? pinchState() : null;
-    if (pointers.size === 0) canvas.style.cursor = 'grab';
+    if (pointers.size === 0) {
+      canvas.style.cursor = 'grab';
+    }
   };
   on(canvas, 'pointerup', endPointer);
   on(canvas, 'pointercancel', endPointer);
@@ -212,7 +238,9 @@ export function attachOrbit(canvas: HTMLCanvasElement, options: OrbitOptions): O
     'wheel',
     (e: WheelEvent) => {
       e.preventDefault(); // also blocks browser pinch-zoom (ctrl+wheel)
-      if (gestureActive) return;
+      if (gestureActive) {
+        return;
+      }
       const pageHeight = e.deltaMode === 2 ? options.viewSize().h : 0;
       zoomAt(e.clientX, e.clientY, wheelZoomFactor(e, pageHeight));
     },
@@ -228,7 +256,9 @@ export function attachOrbit(canvas: HTMLCanvasElement, options: OrbitOptions): O
   on(canvas, 'gesturechange', (e: Event) => {
     e.preventDefault();
     const g = e as GestureLikeEvent;
-    if (!(g.scale > 0)) return;
+    if (!(g.scale > 0)) {
+      return;
+    }
     zoomAt(g.clientX, g.clientY, g.scale / gestureLastScale);
     gestureLastScale = g.scale;
   });
@@ -239,7 +269,9 @@ export function attachOrbit(canvas: HTMLCanvasElement, options: OrbitOptions): O
 
   on(canvas, 'dblclick', (e: MouseEvent) => {
     e.preventDefault();
-    if (resetZoomPan(options.camera())) options.changed();
+    if (resetZoomPan(options.camera())) {
+      options.changed();
+    }
   });
 
   return {

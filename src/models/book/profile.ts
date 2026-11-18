@@ -37,8 +37,11 @@ export class Profile {
   lineTo(x: number, z: number): this {
     const p = this.nodes[this.nodes.length - 1];
     const len = Math.hypot(x - p.x, z - p.z);
-    if (len < 1e-9) this.push(x, z, p.nx, p.nz);
-    else this.push(x, z, -(z - p.z) / len, (x - p.x) / len);
+    if (len < 1e-9) {
+      this.push(x, z, p.nx, p.nz);
+    } else {
+      this.push(x, z, -(z - p.z) / len, (x - p.x) / len);
+    }
     return this;
   }
 
@@ -75,8 +78,11 @@ export class Profile {
       const s = Math.sin(t);
       const x = corner ? corner[0] : cx + r * c;
       const z = corner ? corner[1] : cz + r * s;
-      if (this.nodes.length === 0) this.nodes.push({ x, z, nx: c * sign, nz: s * sign, s: 0 });
-      else this.push(x, z, c * sign, s * sign);
+      if (this.nodes.length === 0) {
+        this.nodes.push({ x, z, nx: c * sign, nz: s * sign, s: 0 });
+      } else {
+        this.push(x, z, c * sign, s * sign);
+      }
     }
     return first;
   }
@@ -111,8 +117,11 @@ export class MeshBuilder {
     const rx = N[a * 3] + N[b * 3] + N[c * 3];
     const ry = N[a * 3 + 1] + N[b * 3 + 1] + N[c * 3 + 1];
     const rz = N[a * 3 + 2] + N[b * 3 + 2] + N[c * 3 + 2];
-    if (fx * rx + fy * ry + fz * rz < 0) this.idx.push(a, c, b);
-    else this.idx.push(a, b, c);
+    if (fx * rx + fy * ry + fz * rz < 0) {
+      this.idx.push(a, c, b);
+    } else {
+      this.idx.push(a, b, c);
+    }
   }
 
   quad(a: number, b: number, c: number, d: number): void {
@@ -153,7 +162,9 @@ export function addRibbon(
     const u = uAt(i);
     const a = mb.vert(n.x, y0, n.z, n.nx * sign, 0, n.nz * sign, u, v(y0));
     mb.vert(n.x, y1, n.z, n.nx * sign, 0, n.nz * sign, u, v(y1));
-    if (prev >= 0) mb.quad(prev, a, a + 1, prev + 1);
+    if (prev >= 0) {
+      mb.quad(prev, a, a + 1, prev + 1);
+    }
     prev = a;
   }
 }

@@ -27,12 +27,16 @@ const G_ART = 'Artwork';
  */
 function outerLidOnly(geo: THREE.BufferGeometry, depth: number, side: 'front' | 'back'): void {
   const outerAtTop = side === 'front';
-  if (geo.index) return;
+  if (geo.index) {
+    return;
+  }
   const pos = geo.getAttribute('position') as THREE.BufferAttribute;
   const old = geo.groups.map((gr) => ({ ...gr }));
   const matOf = (vert: number): number => {
     const gr = old.find((x) => vert >= x.start && vert < x.start + x.count);
-    if (!gr || (gr.materialIndex ?? 0) !== 0) return 1;
+    if (!gr || (gr.materialIndex ?? 0) !== 0) {
+      return 1;
+    }
     const top = pos.getZ(vert) > depth / 2;
     return top === outerAtTop ? 0 : 1;
   };
@@ -42,12 +46,16 @@ function outerLidOnly(geo: THREE.BufferGeometry, depth: number, side: 'front' | 
   for (let v = 0; v < pos.count; v += 3) {
     const m = matOf(v);
     if (m !== runMat) {
-      if (runMat >= 0) geo.addGroup(runStart, v - runStart, runMat);
+      if (runMat >= 0) {
+        geo.addGroup(runStart, v - runStart, runMat);
+      }
       runStart = v;
       runMat = m;
     }
   }
-  if (runMat >= 0) geo.addGroup(runStart, pos.count - runStart, runMat);
+  if (runMat >= 0) {
+    geo.addGroup(runStart, pos.count - runStart, runMat);
+  }
 }
 
 function buildNotebook(ctx: ModelContext): THREE.Object3D {
@@ -153,12 +161,16 @@ function buildNotebook(ctx: ModelContext): THREE.Object3D {
 
   // Coil.
   const wire = buildCoil(g, coilMaterial(str(p, 'coilColor', 'silver')));
-  if (wire) root.add(wire);
+  if (wire) {
+    root.add(wire);
+  }
 
   castShadows(root);
   // The hole decals lie 0.03 mm above the covers – as shadow casters they would only add acne.
   const holeDecals = root.getObjectByName('holes');
-  if (holeDecals) holeDecals.castShadow = false;
+  if (holeDecals) {
+    holeDecals.castShadow = false;
+  }
   placeOnGround(root);
   return root;
 }

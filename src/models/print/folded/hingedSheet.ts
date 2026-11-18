@@ -50,7 +50,9 @@ class MeshBuilder {
    * front side faces along the columns' normal (checked on the first quad).
    */
   strip(cols: StripCol[]): void {
-    if (cols.length < 2) return;
+    if (cols.length < 2) {
+      return;
+    }
     const base = this.pos.length / 3;
     for (const c of cols) {
       this.pos.push(c.a.x, c.a.y, c.a.z, c.b.x, c.b.y, c.b.z);
@@ -67,13 +69,18 @@ class MeshBuilder {
       const b = a + 1;
       const c = a + 2;
       const d = a + 3;
-      if (!flip) this.idx.push(a, c, b, c, d, b);
-      else this.idx.push(a, b, c, c, b, d);
+      if (!flip) {
+        this.idx.push(a, c, b, c, d, b);
+      } else {
+        this.idx.push(a, b, c, c, b, d);
+      }
     }
   }
 
   build(): THREE.BufferGeometry | null {
-    if (!this.idx.length) return null;
+    if (!this.idx.length) {
+      return null;
+    }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
     geo.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
@@ -170,7 +177,9 @@ export function buildSheet(spec: SheetSpec): Sheet {
     frames[child] = frame;
     origin[child] = hingeX;
 
-    if (Math.abs(rot) < 1e-5) return;
+    if (Math.abs(rot) < 1e-5) {
+      return;
+    }
     // Crease bend: both paper surfaces swept around the axis (radius = distance to the axis).
     // Its UVs repeat the artwork at the fold line (u const), so the crease shows that color.
     const dzOut = 0 - zc;
@@ -178,7 +187,9 @@ export function buildSheet(spec: SheetSpec): Sheet {
     const at = (dz: number, phi: number, y: number) =>
       new THREE.Vector3(hx + dz * Math.sin(phi), y, zc + dz * Math.cos(phi));
     const bend = (dz: number, nz: number, face: FaceSpec, builder: MeshBuilder) => {
-      if (Math.abs(dz) < 1e-5) return;
+      if (Math.abs(dz) < 1e-5) {
+        return;
+      }
       const uvA = face.uv(hingeX, 0);
       const uvB = face.uv(hingeX, H);
       const cols: StripCol[] = [];
@@ -215,8 +226,12 @@ export function buildSheet(spec: SheetSpec): Sheet {
       edgeB[parent].strip(cols);
     }
   };
-  for (let i = base + 1; i < n; i++) attach(i - 1, i);
-  for (let i = base - 1; i >= 0; i--) attach(i + 1, i);
+  for (let i = base + 1; i < n; i++) {
+    attach(i - 1, i);
+  }
+  for (let i = base - 1; i >= 0; i--) {
+    attach(i + 1, i);
+  }
 
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   for (let i = 0; i < n; i++) {
@@ -251,8 +266,12 @@ export function buildSheet(spec: SheetSpec): Sheet {
         { a: V(x, 0, -t), b: V(x, 0, 0), n: V(nx, 0, 0), uvA: [0, 0], uvB: [0, 0] },
         { a: V(x, H, -t), b: V(x, H, 0), n: V(nx, 0, 0), uvA: [0, 0], uvB: [0, 0] },
       ]);
-    if (i === 0) freeEdge(lx0, -1);
-    if (i === n - 1) freeEdge(lx1, 1);
+    if (i === 0) {
+      freeEdge(lx0, -1);
+    }
+    if (i === n - 1) {
+      freeEdge(lx1, 1);
+    }
 
     const parts: [MeshBuilder, THREE.Material, string][] = [
       [outB[i], fo.mat, 'outside'],
@@ -261,7 +280,9 @@ export function buildSheet(spec: SheetSpec): Sheet {
     ];
     for (const [b, mat, name] of parts) {
       const geo = b.build();
-      if (!geo) continue;
+      if (!geo) {
+        continue;
+      }
       const mesh = new THREE.Mesh(geo, mat);
       mesh.name = `panel${i + 1}-${name}`;
       frames[i].add(mesh);

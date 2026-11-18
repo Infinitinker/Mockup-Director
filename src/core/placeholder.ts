@@ -17,7 +17,9 @@ export function getPlaceholderTexture(slot: SlotDef): THREE.Texture {
   const circle = isCircularTemplate(slot);
   const key = `${slot.id}|${slot.aspect.toFixed(3)}|${circle ? 'c' : 'r'}`;
   const hit = cache.get(key);
-  if (hit) return hit;
+  if (hit) {
+    return hit;
+  }
 
   const longSide = 1024;
   const aspect = Math.max(0.05, Math.min(20, slot.aspect));
@@ -27,8 +29,9 @@ export function getPlaceholderTexture(slot: SlotDef): THREE.Texture {
   canvas.width = Math.max(8, w);
   canvas.height = Math.max(8, h);
   const g = canvas.getContext('2d');
-  if (!g)
+  if (!g) {
     throw new UserError('Not enough memory to draw the placeholder of an empty slot. Close other tabs and try again.');
+  }
 
   const grad = g.createLinearGradient(0, 0, canvas.width, canvas.height);
   grad.addColorStop(0, '#eef0f4');
@@ -74,7 +77,9 @@ export function getPlaceholderTexture(slot: SlotDef): THREE.Texture {
  */
 function isCircularTemplate(slot: SlotDef): boolean {
   const t = slot.template;
-  if (!t) return false;
+  if (!t) {
+    return false;
+  }
   try {
     return !!(typeof t === 'function' ? t({}) : t).circle;
   } catch (e) {

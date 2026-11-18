@@ -103,11 +103,15 @@ export const NOT_A_LOOKS_FILE =
 
 /** Validate one untrusted look. */
 export function sanitizeLook(raw: unknown): Look | null {
-  if (!isPlain(raw) || typeof raw.name !== 'string' || !raw.name.trim() || !isPlain(raw.scene)) return null;
+  if (!isPlain(raw) || typeof raw.name !== 'string' || !raw.name.trim() || !isPlain(raw.scene)) {
+    return null;
+  }
   const full = sanitizeScene(raw.scene);
   const { camera, ...rest } = full;
   const look: Look = { name: raw.name.trim().slice(0, MAX_LOOK_NAME).trimEnd(), scene: { ...rest } };
-  if (isPlain(raw.scene.camera)) look.scene.camera = camera;
+  if (isPlain(raw.scene.camera)) {
+    look.scene.camera = camera;
+  }
   return look;
 }
 
@@ -116,14 +120,20 @@ export function sanitizeLook(raw: unknown): Look | null {
  * skipped. Throws LooksError when the value is not a looks file or comes from a newer version.
  */
 export function parseLooksFile(json: unknown): Look[] {
-  if (!isPlain(json) || json.app !== 'mockup-director' || json.kind !== 'looks') throw new LooksError(NOT_A_LOOKS_FILE);
+  if (!isPlain(json) || json.app !== 'mockup-director' || json.kind !== 'looks') {
+    throw new LooksError(NOT_A_LOOKS_FILE);
+  }
   // The version comes before the shape: a newer version may store its looks in another shape.
   const { version } = json;
-  if (typeof version !== 'number' || !Number.isInteger(version) || version < 1)
+  if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
     throw new LooksError('The looks file could not be read: it is damaged. Choose another looks file.');
-  if (version > LOOKS_VERSION)
+  }
+  if (version > LOOKS_VERSION) {
     throw new NewerLooksError('The looks come from a newer Mockup Director. Update Mockup Director to use them.');
-  if (!Array.isArray(json.looks)) throw new LooksError(NOT_A_LOOKS_FILE);
+  }
+  if (!Array.isArray(json.looks)) {
+    throw new LooksError(NOT_A_LOOKS_FILE);
+  }
   return json.looks.map(sanitizeLook).filter((l): l is Look => !!l);
 }
 
@@ -149,7 +159,9 @@ export interface UserLooks {
 
 /** What the stored value `raw` means: the looks it holds, and whether it could be read. */
 export function readStoredLooks(raw: string | null): UserLooks {
-  if (!raw) return { looks: [], stored: 'ok' };
+  if (!raw) {
+    return { looks: [], stored: 'ok' };
+  }
   let json: unknown;
   try {
     json = JSON.parse(raw);
@@ -159,7 +171,9 @@ export function readStoredLooks(raw: string | null): UserLooks {
   try {
     return { looks: parseLooksFile(json), stored: 'ok' };
   } catch (e) {
-    if (!(e instanceof LooksError)) throw e;
+    if (!(e instanceof LooksError)) {
+      throw e;
+    }
     return { looks: [], stored: e instanceof NewerLooksError ? 'newer' : 'damaged' };
   }
 }
@@ -174,7 +188,9 @@ export type SaveLooksResult = 'saved' | 'kept' | 'failed';
 
 /** Write the user's looks to storage, unless the stored looks could not be read. */
 export function saveLooks(user: UserLooks, storage: KeyValueStorage): SaveLooksResult {
-  if (user.stored !== 'ok') return 'kept';
+  if (user.stored !== 'ok') {
+    return 'kept';
+  }
   return storage.set(LOOKS_KEY, JSON.stringify(toLooksFile(user.looks))) ? 'saved' : 'failed';
 }
 
@@ -183,10 +199,14 @@ export function saveLooks(user: UserLooks, storage: KeyValueStorage): SaveLooksR
  * When the write fails, the damaged looks stay and are still kept.
  */
 export function replaceDamagedLooks(user: UserLooks, storage: KeyValueStorage): SaveLooksResult {
-  if (user.stored !== 'damaged') throw new Error('Only damaged stored looks can be replaced.');
+  if (user.stored !== 'damaged') {
+    throw new Error('Only damaged stored looks can be replaced.');
+  }
   user.stored = 'ok';
   const result = saveLooks(user, storage);
-  if (result === 'failed') user.stored = 'damaged';
+  if (result === 'failed') {
+    user.stored = 'damaged';
+  }
   return result;
 }
 
@@ -214,7 +234,9 @@ export function createLooksSaver(user: UserLooks, storage: KeyValueStorage): Loo
     save() {
       const result = saveLooks(user, storage);
       const warn = result === 'failed' && !failing;
-      if (result !== 'kept') failing = result === 'failed';
+      if (result !== 'kept') {
+        failing = result === 'failed';
+      }
       return { result, warn };
     },
     replaceDamaged() {
@@ -229,7 +251,9 @@ export function createLooksSaver(user: UserLooks, storage: KeyValueStorage): Loo
 export function lookFromScene(name: string, scene: SceneSettings, { includeCamera }: { includeCamera: boolean }): Look {
   const { camera, ...rest } = cloneScene(scene);
   const look: Look = { name, scene: rest };
-  if (includeCamera) look.scene.camera = { ...camera };
+  if (includeCamera) {
+    look.scene.camera = { ...camera };
+  }
   return look;
 }
 
@@ -243,12 +267,16 @@ export function applyLook(current: SceneSettings, look: Look['scene']): SceneSet
 export function uniqueName(name: string, list: Look[], skipIndex = -1): string {
   const taken = new Set(list.filter((_, i) => i !== skipIndex).map((l) => l.name.toLowerCase()));
   const base = name.slice(0, MAX_LOOK_NAME).trimEnd();
-  if (!taken.has(base.toLowerCase())) return base;
+  if (!taken.has(base.toLowerCase())) {
+    return base;
+  }
   // The number replaces the end of a long name, so the result stays within MAX_LOOK_NAME.
   const withSuffix = (suffix: string) => `${base.slice(0, MAX_LOOK_NAME - suffix.length - 1).trimEnd()} ${suffix}`;
   for (let i = 2; i < 1000; i++) {
     const n = withSuffix(String(i));
-    if (!taken.has(n.toLowerCase())) return n;
+    if (!taken.has(n.toLowerCase())) {
+      return n;
+    }
   }
   return withSuffix(String(Date.now()));
 }

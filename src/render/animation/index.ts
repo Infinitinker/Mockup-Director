@@ -72,7 +72,9 @@ export async function renderAnimation(
   }
   const signal = opts.signal;
   const checkAbort = () => {
-    if (signal?.aborted) throw new AnimationCanceled();
+    if (signal?.aborted) {
+      throw new AnimationCanceled();
+    }
   };
   const progress = (phase: AnimationPhase, done: number, total: number) => opts.onProgress?.({ phase, done, total });
 
@@ -116,7 +118,9 @@ export async function renderAnimation(
         g.fillStyle = '#ffffff';
         g.fillRect(0, 0, W, H);
       }
-      if (wantScene) paintBackground(g, opts.background, { width: W, height: H }, { opaque });
+      if (wantScene) {
+        paintBackground(g, opts.background, { width: W, height: H }, { opaque });
+      }
     }
     const transparentOut = !bg;
 
@@ -138,7 +142,9 @@ export async function renderAnimation(
       } catch (e) {
         throw new UserError(MP4_SIZE_UNSUPPORTED, { cause: e });
       }
-      if (!mp4) throw new UserError(MP4_SIZE_UNSUPPORTED);
+      if (!mp4) {
+        throw new UserError(MP4_SIZE_UNSUPPORTED);
+      }
     }
 
     const renderCanvas = createCanvas(rw, rh);
@@ -152,7 +158,9 @@ export async function renderAnimation(
     const frame = (i: number) => {
       activeSession.renderFrame(i, renderCanvas);
       og.clearRect(0, 0, W, H);
-      if (bg) og.drawImage(bg, 0, 0);
+      if (bg) {
+        og.drawImage(bg, 0, 0);
+      }
       og.imageSmoothingEnabled = true;
       og.imageSmoothingQuality = 'high';
       og.drawImage(renderCanvas, 0, 0, rw, rh, margin, margin, cw, ch);
@@ -177,7 +185,9 @@ export async function renderAnimation(
         gif.addFrame(og.getImageData(0, 0, W, H).data, delaysCs[i]);
       } else if (webp) {
         const blob = await canvasToBlob(outCanvas, 'image/webp', QUALITY_WEBP[s.quality]);
-        if (blob.type && blob.type !== 'image/webp') throw new UserError(WEBP_ANIMATION_UNSUPPORTED);
+        if (blob.type && blob.type !== 'image/webp') {
+          throw new UserError(WEBP_ANIMATION_UNSUPPORTED);
+        }
         webp.addFrame(new Uint8Array(await blob.arrayBuffer()), delaysMs[i]);
       } else if (mp4) {
         await mp4.addFrame(outCanvas);
@@ -193,22 +203,37 @@ export async function renderAnimation(
     progress('finalize', 0, 1);
     await yieldToUi();
     let blob: Blob;
-    if (gif) blob = gif.finish();
-    else if (webp) blob = webp.finish();
-    else if (mp4) blob = await mp4.finish();
-    else throw new Error('The animation has no encoder.');
+    if (gif) {
+      blob = gif.finish();
+    } else if (webp) {
+      blob = webp.finish();
+    } else if (mp4) {
+      blob = await mp4.finish();
+    } else {
+      throw new Error('The animation has no encoder.');
+    }
     finished = true;
     // Cancel pressed while the file was being finished: do not hand the file to the save dialog.
     checkAbort();
     progress('finalize', 1, 1);
-    if (!blob.size) throw encodeFailed();
+    if (!blob.size) {
+      throw encodeFailed();
+    }
     return { blob, format: s.format, width: W, height: H, frames: n };
   } finally {
     session?.end();
-    if (mp4 && !finished) void mp4.cancel();
-    if (render) release(render);
-    if (out) release(out);
-    if (bg) release(bg);
+    if (mp4 && !finished) {
+      void mp4.cancel();
+    }
+    if (render) {
+      release(render);
+    }
+    if (out) {
+      release(out);
+    }
+    if (bg) {
+      release(bg);
+    }
   }
 }
 
@@ -230,11 +255,15 @@ function yieldToUi(): Promise<void> {
     }
     let done = false;
     const go = () => {
-      if (done) return;
+      if (done) {
+        return;
+      }
       done = true;
       resolve();
     };
-    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(go);
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(go);
+    }
     setTimeout(go, 34);
   });
 }

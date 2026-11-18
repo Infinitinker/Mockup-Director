@@ -56,7 +56,9 @@ function fakeStorage(): KeyValueStorage & { items: Map<string, string>; full: bo
     },
     set(key, value) {
       this.writes++;
-      if (this.full) return false;
+      if (this.full) {
+        return false;
+      }
       items.set(key, value);
       return true;
     },
@@ -427,7 +429,9 @@ describe('createLooksSaver', () => {
   /** A saver of the looks in a fake storage that holds `stored`, when given. */
   const setup = (stored?: string) => {
     const storage = fakeStorage();
-    if (stored !== undefined) storage.items.set(LOOKS_KEY, stored);
+    if (stored !== undefined) {
+      storage.items.set(LOOKS_KEY, stored);
+    }
     const user = loadLooks(storage);
     const saver = createLooksSaver(user, storage);
     return { storage, user, saver };

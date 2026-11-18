@@ -34,9 +34,13 @@ export function toProjectFile(s: ProjectState): ProjectFile {
   const artwork: ProjectFile['artwork'] = {};
   for (const [modelId, slots] of Object.entries(s.artwork)) {
     const entries = Object.entries(slots).filter(([, a]) => !!a);
-    if (!entries.length) continue;
+    if (!entries.length) {
+      continue;
+    }
     artwork[modelId] = {};
-    for (const [slotId, a] of entries) artwork[modelId][slotId] = { name: a.name, dataUrl: a.dataUrl };
+    for (const [slotId, a] of entries) {
+      artwork[modelId][slotId] = { name: a.name, dataUrl: a.dataUrl };
+    }
   }
   return {
     app: 'mockup-director',
@@ -77,12 +81,17 @@ const pieceSize = (art: { name: string; dataUrl: string }): number => art.name.l
  */
 export function artworkSize(artwork: unknown): number {
   let size = 0;
-  if (!isPlain(artwork)) return size;
+  if (!isPlain(artwork)) {
+    return size;
+  }
   for (const slots of Object.values(artwork)) {
-    if (!isPlain(slots)) continue;
+    if (!isPlain(slots)) {
+      continue;
+    }
     for (const art of Object.values(slots)) {
-      if (isPlain(art) && typeof art.name === 'string' && typeof art.dataUrl === 'string')
+      if (isPlain(art) && typeof art.name === 'string' && typeof art.dataUrl === 'string') {
         size += pieceSize({ name: art.name, dataUrl: art.dataUrl });
+      }
     }
   }
   return size;
@@ -101,7 +110,9 @@ export function checkArtworkFits(
 ): void {
   const replaced = artwork[modelId]?.[slotId];
   const size = artworkSize(artwork) - (replaced ? pieceSize(replaced) : 0) + pieceSize(art);
-  if (size <= MAX_PROJECT_SIZE) return;
+  if (size <= MAX_PROJECT_SIZE) {
+    return;
+  }
   throw new UserError(
     `“${art.name}” would make the project ${overProjectLimit(size)}. Remove artwork from this or another model, or choose a smaller file.`,
   );
@@ -113,16 +124,22 @@ export function checkArtworkFits(
  */
 export function projectFileText(file: ProjectFile): string {
   const size = artworkSize(file.artwork);
-  if (size > MAX_PROJECT_SIZE) throw new UserError(tooLarge(size));
+  if (size > MAX_PROJECT_SIZE) {
+    throw new UserError(tooLarge(size));
+  }
   let text: string;
   try {
     text = JSON.stringify(file);
   } catch (e) {
     // The engine's string limit: the text would be longer than any string it can make.
-    if (e instanceof RangeError) throw new UserError(tooLarge(), { cause: e });
+    if (e instanceof RangeError) {
+      throw new UserError(tooLarge(), { cause: e });
+    }
     throw e;
   }
-  if (text.length > MAX_PROJECT_SIZE) throw new UserError(tooLarge(text.length));
+  if (text.length > MAX_PROJECT_SIZE) {
+    throw new UserError(tooLarge(text.length));
+  }
   return text;
 }
 
@@ -174,12 +191,22 @@ export interface ParsedProject {
  * Throws a UserError when the project cannot be opened: a NewerProjectError when a newer version may open it.
  */
 export function parseProjectFile(json: unknown): ParsedProject {
-  if (!isPlain(json) || json.app !== 'mockup-director') throw new UserError(NOT_A_PROJECT);
+  if (!isPlain(json) || json.app !== 'mockup-director') {
+    throw new UserError(NOT_A_PROJECT);
+  }
   const { version, modelId } = json;
-  if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) throw new UserError(DAMAGED);
-  if (version > PROJECT_VERSION) throw new NewerProjectError(NEWER);
-  if (typeof modelId !== 'string') throw new UserError(DAMAGED);
-  if (!MODELS.some((m) => m.id === modelId)) throw new NewerProjectError(UNKNOWN_MODEL);
+  if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
+    throw new UserError(DAMAGED);
+  }
+  if (version > PROJECT_VERSION) {
+    throw new NewerProjectError(NEWER);
+  }
+  if (typeof modelId !== 'string') {
+    throw new UserError(DAMAGED);
+  }
+  if (!MODELS.some((m) => m.id === modelId)) {
+    throw new NewerProjectError(UNKNOWN_MODEL);
+  }
 
   const { params, dropped: droppedParams } = readParams(json.params);
   const { artwork, dropped: droppedArtwork } = readArtwork(json.artwork);
@@ -228,20 +255,29 @@ export async function readProjectFile(file: Blob): Promise<ParsedProject> {
  */
 export function projectWarning(report: ProjectReport, failed: number, from: 'file' | 'session'): string | null {
   const artwork = report.artwork + failed;
-  if (!report.settings && !artwork) return null;
+  if (!report.settings && !artwork) {
+    return null;
+  }
   const texts = [
     from === 'file'
       ? 'Parts of the project could not be read and were left out.'
       : 'Parts of the projects that were open could not be read and were left out.',
   ];
-  if (report.settings) texts.push(`Settings: ${report.settings}.`);
-  if (artwork) texts.push(`Artwork: ${artwork}.`);
-  if (!report.settings && !report.artwork) texts.push('Add the artwork again.');
-  else if (from === 'file')
+  if (report.settings) {
+    texts.push(`Settings: ${report.settings}.`);
+  }
+  if (artwork) {
+    texts.push(`Artwork: ${artwork}.`);
+  }
+  if (!report.settings && !report.artwork) {
+    texts.push('Add the artwork again.');
+  } else if (from === 'file') {
     texts.push(
       'The project may come from a newer Mockup Director: update Mockup Director, or set what is missing again.',
     );
-  else texts.push('Set what is missing again.');
+  } else {
+    texts.push('Set what is missing again.');
+  }
   return texts.join(' ');
 }
 

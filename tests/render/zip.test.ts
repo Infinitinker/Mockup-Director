@@ -103,7 +103,9 @@ describe('ZipWriter', () => {
       ['café/żółw 日本.jpg', Uint8Array.from({ length: 1000 }, (_, i) => (i * 7) & 0xff)],
     ];
     const zip = new ZipWriter();
-    for (const [name, data] of files) await zip.add(name, data.slice(), DATE);
+    for (const [name, data] of files) {
+      await zip.add(name, data.slice(), DATE);
+    }
     expect(zip.count).toBe(3);
     const bytes = await bytesOf(zip);
     expect(bytes.length).toBe(zip.byteLength);
@@ -178,7 +180,9 @@ describe('ZipWriter', () => {
         files.push([`dir${i % 3}/${i}-${stem}.bin`, randomBytes(random, randomInt(random, 0, 400))]);
       }
       const zip = new ZipWriter();
-      for (const [name, data] of files) await zip.add(name, data, DATE);
+      for (const [name, data] of files) {
+        await zip.add(name, data, DATE);
+      }
       const bytes = await bytesOf(zip);
       expect(bytes.length).toBe(zip.byteLength);
       expectArchive(readZip(bytes), files, bytes.length);
@@ -230,7 +234,9 @@ describe('ZipWriter limits', () => {
   it('stops at 65534 entries, below the ZIP64 sentinel, and the archive stays valid', async () => {
     const zip = new ZipWriter();
     const empty = new Uint8Array(0);
-    for (let i = 0; i < 0xfffe; i++) await zip.add(`${i}`, empty, DATE);
+    for (let i = 0; i < 0xfffe; i++) {
+      await zip.add(`${i}`, empty, DATE);
+    }
     await expect(zip.add('one-more', empty, DATE)).rejects.toBeInstanceOf(ZipLimitError);
     expect(zip.count).toBe(0xfffe);
     const bytes = await bytesOf(zip);

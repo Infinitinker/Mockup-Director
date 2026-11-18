@@ -44,8 +44,12 @@ export function bookWrapTemplate(p: ParamValues, kind: BookKind): PrintTemplate 
     { orientation: 'h', posMm: b, label: TRIM },
     { orientation: 'h', posMm: b + hc, label: TRIM },
   ];
-  if (w.sgB >= 0) guides.push({ orientation: 'v', posMm: b + w.sgB, label: GROOVE });
-  if (w.sgF >= 0) guides.push({ orientation: 'v', posMm: b + w.sgF, label: GROOVE });
+  if (w.sgB >= 0) {
+    guides.push({ orientation: 'v', posMm: b + w.sgB, label: GROOVE });
+  }
+  if (w.sgF >= 0) {
+    guides.push({ orientation: 'v', posMm: b + w.sgF, label: GROOVE });
+  }
   return {
     widthMm: w.L + 2 * b,
     heightMm: hc + 2 * b,
@@ -62,7 +66,9 @@ export function bookWrapTemplate(p: ParamValues, kind: BookKind): PrintTemplate 
 export function bookPanelTemplate(p: ParamValues, kind: BookKind, panel: 'front' | 'spine' | 'back'): PrintTemplate {
   const w = wrapLayout(p, kind);
   const hc = w.g.Hc;
-  if (panel === 'spine') return panelTemplate(w.s1 - w.s0, hc, 'Spine');
+  if (panel === 'spine') {
+    return panelTemplate(w.s1 - w.s0, hc, 'Spine');
+  }
   if (panel === 'front') {
     const extra: TemplateGuide[] = w.sgF >= 0 ? [{ orientation: 'v', posMm: BLEED + w.sgF - w.s1, label: GROOVE }] : [];
     return panelTemplate(w.L - w.s1, hc, 'Front', extra);
@@ -78,8 +84,12 @@ export function noteTemplate(p: ParamValues, face: 'front' | 'back'): PrintTempl
   const zone = g.hd + g.holeAcross / 2 + 1.5;
   const zoneLabel = 'Hole zone';
   let extra: TemplateGuide;
-  if (g.binding === 'top') extra = { orientation: 'h', posMm: b + zone, label: zoneLabel };
+  if (g.binding === 'top') {
+    extra = { orientation: 'h', posMm: b + zone, label: zoneLabel };
+  }
   // Left binding: seen from behind the binding edge is on the RIGHT of the back cover.
-  else extra = { orientation: 'v', posMm: face === 'front' ? b + zone : b + g.W - zone, label: zoneLabel };
+  else {
+    extra = { orientation: 'v', posMm: face === 'front' ? b + zone : b + g.W - zone, label: zoneLabel };
+  }
   return panelTemplate(g.W, g.H, face === 'front' ? 'Front' : 'Back', [extra]);
 }

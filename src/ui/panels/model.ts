@@ -168,11 +168,13 @@ export function createModelPanel(ctx: AppContext): { el: HTMLElement } {
   };
 
   ctx.store.subscribe((e) => {
-    if (e.kinds.has('model')) refresh();
-    else if (e.kinds.has('params'))
+    if (e.kinds.has('model')) {
+      refresh();
+    } else if (e.kinds.has('params')) {
       controls.forEach((c) => {
         c.sync();
       });
+    }
   });
   refresh();
   return { el };

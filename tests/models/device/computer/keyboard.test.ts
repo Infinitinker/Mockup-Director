@@ -41,7 +41,9 @@ describe('keyboardGeometry', () => {
       let maxX = -Infinity;
       for (let i = 0; i < pos.count; i++) {
         const z = pos.getZ(i);
-        if (z <= rowEdges[row] || z >= rowEdges[row + 1]) continue;
+        if (z <= rowEdges[row] || z >= rowEdges[row + 1]) {
+          continue;
+        }
         minX = Math.min(minX, pos.getX(i));
         maxX = Math.max(maxX, pos.getX(i));
       }

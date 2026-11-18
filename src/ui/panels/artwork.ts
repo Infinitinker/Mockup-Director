@@ -19,7 +19,9 @@ const THUMB = 240;
 
 function thumbnailFor(a: Artwork): string {
   const hit = thumbCache.get(a);
-  if (hit) return hit;
+  if (hit) {
+    return hit;
+  }
   let url = a.dataUrl;
   try {
     const img = a.texture.image as unknown;
@@ -59,10 +61,14 @@ export function createArtworkPanel(ctx: AppContext): { el: HTMLElement } {
     const asset = s.artwork[modelId]?.[slot.id];
     const loading = ctx.loadingSlots.value.has(`${modelId}/${slot.id}`);
     const thumb = h('div', { class: 'slot-thumb checkerboard' });
-    if (asset)
+    if (asset) {
       thumb.appendChild(h('img', { attrs: { src: thumbnailFor(asset), alt: asset.name, draggable: 'false' } }));
-    else thumb.appendChild(h('span', { class: 'slot-empty-icon', html: ICONS.image }));
-    if (loading) thumb.appendChild(h('span', { class: 'spinner', attrs: { 'aria-label': 'Loading…' } }));
+    } else {
+      thumb.appendChild(h('span', { class: 'slot-empty-icon', html: ICONS.image }));
+    }
+    if (loading) {
+      thumb.appendChild(h('span', { class: 'spinner', attrs: { 'aria-label': 'Loading…' } }));
+    }
 
     const badge = h('span', { class: 'warn-badge', html: ICONS.warn, attrs: { hidden: true } });
     badge.appendChild(h('span', { text: 'Aspect' }));
@@ -131,7 +137,9 @@ export function createArtworkPanel(ctx: AppContext): { el: HTMLElement } {
 
     // Aspect-ratio warning.
     const updateWarn = () => {
-      if (!asset) return;
+      if (!asset) {
+        return;
+      }
       const model = getModel(modelId);
       const params = completeParams(model, ctx.store.state.params[modelId]);
       const expected = expectedAspects(slot, params);
@@ -154,18 +162,24 @@ export function createArtworkPanel(ctx: AppContext): { el: HTMLElement } {
     // Drag & drop directly onto the card.
     let depth = 0;
     el.addEventListener('dragenter', (e) => {
-      if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes('Files')) return;
+      if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes('Files')) {
+        return;
+      }
       e.preventDefault();
       depth += 1;
       el.classList.add('drop-target');
     });
     el.addEventListener('dragover', (e) => {
       e.preventDefault();
-      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      if (e.dataTransfer) {
+        e.dataTransfer.dropEffect = 'copy';
+      }
     });
     el.addEventListener('dragleave', () => {
       depth = Math.max(0, depth - 1);
-      if (!depth) el.classList.remove('drop-target');
+      if (!depth) {
+        el.classList.remove('drop-target');
+      }
     });
     el.addEventListener('drop', (e) => {
       e.preventDefault();
@@ -202,15 +216,19 @@ export function createArtworkPanel(ctx: AppContext): { el: HTMLElement } {
           : 'Drop a file on a card or on the preview.',
       }),
     );
-    for (const slot of model.slots) el.appendChild(card(slot, model.id));
+    for (const slot of model.slots) {
+      el.appendChild(card(slot, model.id));
+    }
   };
 
   ctx.store.subscribe((e) => {
-    if (hasAny(e, 'model', 'artwork')) refresh();
-    else if (e.kinds.has('params'))
+    if (hasAny(e, 'model', 'artwork')) {
+      refresh();
+    } else if (e.kinds.has('params')) {
       warnUpdaters.forEach((u) => {
         u();
       });
+    }
   });
   ctx.loadingSlots.subscribe(() => refresh());
   refresh();

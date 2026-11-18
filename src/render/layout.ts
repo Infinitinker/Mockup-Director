@@ -26,7 +26,9 @@ export function findAlphaBounds(
   height: number,
   minAlpha = 1,
 ): PixelRect | null {
-  if (width <= 0 || height <= 0 || data.length < width * height * 4) return null;
+  if (width <= 0 || height <= 0 || data.length < width * height * 4) {
+    return null;
+  }
   const aligned = data.byteOffset % 4 === 0;
   const words = aligned ? new Uint32Array(data.buffer, data.byteOffset, width * height) : null;
   const shift = HOST_LITTLE_ENDIAN ? 24 : 0;
@@ -34,15 +36,25 @@ export function findAlphaBounds(
 
   const rowHasContent = (y: number): boolean => {
     const base = y * width;
-    for (let x = 0; x < width; x++) if (alphaAt(base + x) > minAlpha) return true;
+    for (let x = 0; x < width; x++) {
+      if (alphaAt(base + x) > minAlpha) {
+        return true;
+      }
+    }
     return false;
   };
 
   let top = 0;
-  while (top < height && !rowHasContent(top)) top++;
-  if (top === height) return null;
+  while (top < height && !rowHasContent(top)) {
+    top++;
+  }
+  if (top === height) {
+    return null;
+  }
   let bottom = height - 1;
-  while (bottom > top && !rowHasContent(bottom)) bottom--;
+  while (bottom > top && !rowHasContent(bottom)) {
+    bottom--;
+  }
 
   let left = width;
   let right = -1;
@@ -63,7 +75,9 @@ export function findAlphaBounds(
       }
     }
   }
-  if (right < left) return null;
+  if (right < left) {
+    return null;
+  }
   return { x: left, y: top, w: right - left + 1, h: bottom - top + 1 };
 }
 

@@ -62,11 +62,25 @@ describe('the stored mode', () => {
 describe('the files it takes', () => {
   it('takes artwork by its type or its extension', () => {
     expect(isArtworkFile(file('scan.txt', 0, 1, 'image/png'))).toBe(true);
-    for (const name of ['a.png', 'a.JPG', 'a.jpeg', 'a.webp', 'a.gif', 'a.svg', 'a.avif', 'a.heic', 'a.heif', 'a.bmp'])
+    for (const name of [
+      'a.png',
+      'a.JPG',
+      'a.jpeg',
+      'a.webp',
+      'a.gif',
+      'a.svg',
+      'a.avif',
+      'a.heic',
+      'a.heif',
+      'a.bmp',
+    ]) {
       expect(isArtworkFile(file(name)), name).toBe(true);
+    }
     expect(isArtworkFile(file('a.tif'))).toBe(true);
     expect(isArtworkFile(file('a.TIFF'))).toBe(true);
-    for (const name of ['a.txt', 'a.pdf', 'a.png.txt', 'png']) expect(isArtworkFile(file(name)), name).toBe(false);
+    for (const name of ['a.txt', 'a.pdf', 'a.png.txt', 'png']) {
+      expect(isArtworkFile(file(name)), name).toBe(false);
+    }
   });
 
   it('takes project files by their extension', () => {
@@ -121,7 +135,9 @@ describe('batchRequest', () => {
     selection.views[2] = false;
     const request = batchRequest('views', 'front');
     expect(request).toEqual({ mode: 'views', views: selection.views });
-    if (request.mode === 'views') expect(request.views).not.toBe(selection.views);
+    if (request.mode === 'views') {
+      expect(request.views).not.toBe(selection.views);
+    }
   });
 
   it('asks for the project files, with or without their own render settings', () => {

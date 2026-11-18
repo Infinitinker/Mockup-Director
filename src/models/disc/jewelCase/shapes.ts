@@ -33,13 +33,21 @@ export function cornerShape(
   const s = new THREE.Shape();
   s.moveTo(x0 + bl, y0);
   s.lineTo(x1 - br, y0);
-  if (br > 0) s.quadraticCurveTo(x1, y0, x1, y0 + br);
+  if (br > 0) {
+    s.quadraticCurveTo(x1, y0, x1, y0 + br);
+  }
   s.lineTo(x1, y1 - tr);
-  if (tr > 0) s.quadraticCurveTo(x1, y1, x1 - tr, y1);
+  if (tr > 0) {
+    s.quadraticCurveTo(x1, y1, x1 - tr, y1);
+  }
   s.lineTo(x0 + tl, y1);
-  if (tl > 0) s.quadraticCurveTo(x0, y1, x0, y1 - tl);
+  if (tl > 0) {
+    s.quadraticCurveTo(x0, y1, x0, y1 - tl);
+  }
   s.lineTo(x0, y0 + bl);
-  if (bl > 0) s.quadraticCurveTo(x0, y0, x0 + bl, y0);
+  if (bl > 0) {
+    s.quadraticCurveTo(x0, y0, x0 + bl, y0);
+  }
   return s;
 }
 
@@ -72,12 +80,18 @@ export function facingPlane(
   rect: [number, number, number, number] = [0, 0, 1, 1],
 ): THREE.PlaneGeometry {
   const g = new THREE.PlaneGeometry(w, h);
-  if (facing === '-z') g.rotateY(Math.PI);
-  else if (facing === '+x') g.rotateY(Math.PI / 2);
-  else if (facing === '-x') g.rotateY(-Math.PI / 2);
+  if (facing === '-z') {
+    g.rotateY(Math.PI);
+  } else if (facing === '+x') {
+    g.rotateY(Math.PI / 2);
+  } else if (facing === '-x') {
+    g.rotateY(-Math.PI / 2);
+  }
   const uv = g.getAttribute('uv') as THREE.BufferAttribute;
   const [u0, v0, u1, v1] = rect;
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0));
+  for (let i = 0; i < uv.count; i++) {
+    uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0));
+  }
   uv.needsUpdate = true;
   return g;
 }

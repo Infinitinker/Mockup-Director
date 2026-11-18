@@ -14,7 +14,9 @@ export const PITCH_LIMIT = 89;
 /** Wrap an angle to (-180, 180]. */
 export function wrapDeg(a: number): number {
   let x = ((((a + 180) % 360) + 360) % 360) - 180;
-  if (x === -180) x = 180;
+  if (x === -180) {
+    x = 180;
+  }
   return x;
 }
 

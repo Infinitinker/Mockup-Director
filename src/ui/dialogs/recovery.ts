@@ -41,7 +41,9 @@ const REASON_TEXT: Record<KeptCopy['reason'], string> = {
 /** Why the copy was not reopened, and when it was stored if its record says. */
 function detailText(copy: KeptCopy): string {
   const reason = REASON_TEXT[copy.reason];
-  if (copy.savedAt === null) return reason;
+  if (copy.savedAt === null) {
+    return reason;
+  }
   const when = new Date(copy.savedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
   return `${reason} – autosaved ${when}`;
 }
@@ -92,7 +94,9 @@ function copyRow(copy: KeptCopy, { forget, open, refuse }: CopyCommands): HTMLLI
     append(status, h('div', { text }), detail ? h('div', { class: 'recovery-status-detail', text: detail }) : null);
   };
   const setBusy = (busy: boolean) => {
-    for (const b of actions.querySelectorAll('button')) b.disabled = busy;
+    for (const b of actions.querySelectorAll('button')) {
+      b.disabled = busy;
+    }
   };
   /** Leaves the row without buttons; focus moves to the dialog's own button. */
   const finish = (text: string) => {
@@ -107,7 +111,9 @@ function copyRow(copy: KeptCopy, { forget, open, refuse }: CopyCommands): HTMLLI
     const del = rowButton('Delete…', describedBy, showConfirm);
     clear(actions);
     append(actions, openButton, save, del);
-    if (focus) (focus === 'open' ? (openButton ?? save) : del).focus();
+    if (focus) {
+      (focus === 'open' ? (openButton ?? save) : del).focus();
+    }
   };
   const showConfirm = () => {
     clear(status);

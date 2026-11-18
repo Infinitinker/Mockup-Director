@@ -42,11 +42,17 @@ export function lightSection(ctx: AppContext, add: AddControl): HTMLElement {
         get: () => LIGHT_PRESETS.find((p) => lightEquals(p.light, sceneOf(ctx).light))?.id ?? CUSTOM,
         set: (id) => {
           const p = LIGHT_PRESETS.find((x) => x.id === id);
-          if (!p) return;
+          if (!p) {
+            return;
+          }
           updateScene(ctx, (s) => {
             s.light = { ...p.light };
-            if (p.shadow) s.shadow = { ...s.shadow, ...p.shadow };
-            if (p.reflection) s.reflection = { ...s.reflection, ...p.reflection };
+            if (p.shadow) {
+              s.shadow = { ...s.shadow, ...p.shadow };
+            }
+            if (p.reflection) {
+              s.reflection = { ...s.reflection, ...p.reflection };
+            }
           });
         },
       }),

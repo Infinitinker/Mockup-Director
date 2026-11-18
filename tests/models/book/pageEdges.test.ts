@@ -40,7 +40,9 @@ function stubPaintingDocument(): void {
 /** FNV-1a hash of the bytes, to pin the drawn pixels. */
 function fnv1a(bytes: Uint8ClampedArray): number {
   let h = 0x811c9dc5;
-  for (const b of bytes) h = Math.imul(h ^ b, 0x01000193) >>> 0;
+  for (const b of bytes) {
+    h = Math.imul(h ^ b, 0x01000193) >>> 0;
+  }
   return h;
 }
 

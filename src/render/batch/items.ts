@@ -64,10 +64,13 @@ function buildModel(
 async function renderItemImage(stage: StageAPI, settings: RenderSettings, scene: SceneSettings): Promise<RenderedItem> {
   stage.applySettings(scene);
   const s: RenderSettings = { ...settings };
-  if (s.format === 'webp' && !supportsWebpEncoding()) s.format = 'png';
+  if (s.format === 'webp' && !supportsWebpEncoding()) {
+    s.format = 'png';
+  }
   const blob = await renderImage(stage, s, { ...scene.background });
-  if (!blob || blob.size === 0)
+  if (!blob || blob.size === 0) {
     throw new UserError('The rendered image is empty. Render it again, or choose a smaller size.');
+  }
   return { blob, format: s.format };
 }
 
@@ -95,7 +98,9 @@ export function buildBatchItems(s: ProjectState, request: BatchRequest, readProj
   switch (request.mode) {
     case 'artwork': {
       const model = getModel(s.modelId);
-      if (!model.slots.some((x) => x.id === request.slotId)) return [];
+      if (!model.slots.some((x) => x.id === request.slotId)) {
+        return [];
+      }
       const params = completeParams(model, s.params[model.id]);
       // The project's assets stay owned by the store (alive while the dialog blocks the interface).
       const baseArtwork: Record<string, Artwork> = { ...(s.artwork[model.id] ?? {}) };
@@ -127,7 +132,9 @@ export function buildBatchItems(s: ProjectState, request: BatchRequest, readProj
         });
       }
       VIEW_PRESETS.forEach((v, i) => {
-        if (!request.views[i + 1]) return;
+        if (!request.views[i + 1]) {
+          return;
+        }
         const label = v.label;
         // Same camera change as the preset-view command (keeps fov, zoom and projection).
         const viewScene: SceneSettings = {
@@ -154,7 +161,9 @@ export function buildBatchItems(s: ProjectState, request: BatchRequest, readProj
           }
           r.showModel(object, () => disposeArtworkMap(state.artwork));
           const out = await renderItemImage(r.stage, ownSettings ? state.render : settings, state.scene);
-          if (warning) out.warning = warning;
+          if (warning) {
+            out.warning = warning;
+          }
           return out;
         },
       }));

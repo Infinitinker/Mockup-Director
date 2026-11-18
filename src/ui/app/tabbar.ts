@@ -22,7 +22,9 @@ interface TabBarOptions {
 
 /** The name shown for a tab. */
 export function tabLabel(tab: TabInfo): string {
-  if (tab.name) return tab.name;
+  if (tab.name) {
+    return tab.name;
+  }
   return tab.untitledNumber > 1 ? `Untitled ${tab.untitledNumber}` : 'Untitled';
 }
 
@@ -85,7 +87,9 @@ export function createTabBar(tabs: Tabs, opts: TabBarOptions): { el: HTMLElement
         },
         on: {
           click: () => {
-            if (!tab.active && !opts.busy.value) opts.onActivate(tab.id);
+            if (!tab.active && !opts.busy.value) {
+              opts.onActivate(tab.id);
+            }
           },
           keydown: (e) => onTabKey(e, tab, ids),
         },
@@ -108,16 +112,22 @@ export function createTabBar(tabs: Tabs, opts: TabBarOptions): { el: HTMLElement
         attrs: { role: 'presentation', 'data-tab': tab.id },
         on: {
           mousedown: (e) => {
-            if (e.button !== 1) return;
+            if (e.button !== 1) {
+              return;
+            }
             // No auto-scroll cursor on the middle button.
             e.preventDefault();
             middlePressed = tab.id;
           },
           mouseup: (e) => {
-            if (e.button !== 1) return;
+            if (e.button !== 1) {
+              return;
+            }
             const pressed = middlePressed;
             middlePressed = null;
-            if (pressed === tab.id && !opts.busy.value) opts.onClose(tab.id);
+            if (pressed === tab.id && !opts.busy.value) {
+              opts.onClose(tab.id);
+            }
           },
         },
       },
@@ -136,12 +146,17 @@ export function createTabBar(tabs: Tabs, opts: TabBarOptions): { el: HTMLElement
   /** Scrolls the strip (and only the strip) so the active tab is fully visible. */
   const revealActive = () => {
     const item = tabEls.get(tabs.activeId)?.parentElement;
-    if (!item) return;
+    if (!item) {
+      return;
+    }
     // A little room on both sides keeps the focus ring visible.
     const left = item.offsetLeft - 4;
     const right = item.offsetLeft + item.offsetWidth + 4;
-    if (left < list.scrollLeft) list.scrollLeft = left;
-    else if (right > list.scrollLeft + list.clientWidth) list.scrollLeft = right - list.clientWidth;
+    if (left < list.scrollLeft) {
+      list.scrollLeft = left;
+    } else if (right > list.scrollLeft + list.clientWidth) {
+      list.scrollLeft = right - list.clientWidth;
+    }
   };
 
   const refresh = () => {
@@ -152,14 +167,18 @@ export function createTabBar(tabs: Tabs, opts: TabBarOptions): { el: HTMLElement
     tabEls = new Map();
     clear(list);
     list.setAttribute('aria-label', 'Open projects');
-    for (const tab of shown) list.appendChild(tabItem(tab, ids, { busy }));
+    for (const tab of shown) {
+      list.appendChild(tabItem(tab, ids, { busy }));
+    }
     el.classList.toggle('busy', busy);
     newBtn.disabled = busy;
     newBtn.title = `New tab (${shortcutLabel('T')})`;
     newBtn.setAttribute('aria-label', 'New tab');
     // Keep the keyboard focus in the strip across refreshes: on the same tab, or on the active
     // one when the focused tab was closed.
-    if (focusedId) focusTab(tabEls.has(focusedId) ? focusedId : tabs.activeId);
+    if (focusedId) {
+      focusTab(tabEls.has(focusedId) ? focusedId : tabs.activeId);
+    }
     revealActive();
   };
 
@@ -167,7 +186,9 @@ export function createTabBar(tabs: Tabs, opts: TabBarOptions): { el: HTMLElement
   list.addEventListener(
     'wheel',
     (e) => {
-      if (list.scrollWidth <= list.clientWidth || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      if (list.scrollWidth <= list.clientWidth || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) {
+        return;
+      }
       e.preventDefault();
       list.scrollLeft += e.deltaY;
     },

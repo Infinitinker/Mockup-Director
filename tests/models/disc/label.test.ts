@@ -7,7 +7,9 @@ import type { PrintTemplate } from '../../../src/core/types/model.ts';
 import { DISC_DIAMETER, discParams, discPrintArea, discSlot } from '../../../src/models/disc/label.ts';
 
 function template(params: Record<string, number | boolean>): PrintTemplate {
-  if (typeof discSlot.template !== 'function') throw new Error('The disc slot template is not a function.');
+  if (typeof discSlot.template !== 'function') {
+    throw new Error('The disc slot template is not a function.');
+  }
   return discSlot.template(params);
 }
 
@@ -56,6 +58,8 @@ describe('discSlot', () => {
 
 describe('discParams', () => {
   it('all start with "disc", so composites can add them to their base model’s params', () => {
-    for (const p of discParams) expect(p.id.startsWith('disc'), p.id).toBe(true);
+    for (const p of discParams) {
+      expect(p.id.startsWith('disc'), p.id).toBe(true);
+    }
   });
 });

@@ -62,7 +62,9 @@ const ascii = (bytes: Uint8Array, start: number, length: number) =>
 export function readGif(bytes: Uint8Array): GifFile {
   let o = 0;
   const need = (count: number) => {
-    if (o + count > bytes.length) throw new Error(`GIF ends at ${bytes.length}, needed ${count} bytes at ${o}`);
+    if (o + count > bytes.length) {
+      throw new Error(`GIF ends at ${bytes.length}, needed ${count} bytes at ${o}`);
+    }
   };
   const u8 = () => {
     need(1);
@@ -99,8 +101,12 @@ export function readGif(bytes: Uint8Array): GifFile {
   for (;;) {
     const introducer = u8();
     if (introducer === 0x3b) {
-      if (o !== bytes.length) throw new Error(`${bytes.length - o} bytes follow the trailer`);
-      if (control) throw new Error('graphic control extension without an image');
+      if (o !== bytes.length) {
+        throw new Error(`${bytes.length - o} bytes follow the trailer`);
+      }
+      if (control) {
+        throw new Error('graphic control extension without an image');
+      }
       return {
         signature,
         width,
@@ -117,12 +123,18 @@ export function readGif(bytes: Uint8Array): GifFile {
     if (introducer === 0x21) {
       const label = u8();
       if (label === 0xf9) {
-        if (control) throw new Error('two graphic control extensions before one image');
-        if (u8() !== 4) throw new Error('graphic control extension size is not 4');
+        if (control) {
+          throw new Error('two graphic control extensions before one image');
+        }
+        if (u8() !== 4) {
+          throw new Error('graphic control extension size is not 4');
+        }
         const flags = u8();
         const delayCs = u16();
         const transparentIndex = u8();
-        if (u8() !== 0) throw new Error('graphic control extension has no terminator');
+        if (u8() !== 0) {
+          throw new Error('graphic control extension has no terminator');
+        }
         control = {
           disposal: (flags >> 2) & 7,
           userInput: (flags & 2) !== 0,
@@ -132,7 +144,9 @@ export function readGif(bytes: Uint8Array): GifFile {
           reserved: flags >> 5,
         };
       } else if (label === 0xff) {
-        if (u8() !== 11) throw new Error('application extension header size is not 11');
+        if (u8() !== 11) {
+          throw new Error('application extension header size is not 11');
+        }
         need(11);
         const identifier = ascii(bytes, o, 11);
         const sub = readSubBlocks(bytes, o + 11);

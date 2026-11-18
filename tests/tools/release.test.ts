@@ -42,8 +42,9 @@ describe('checkVersion', () => {
   });
 
   it('accepts a release and the pre-releases the tags allow', () => {
-    for (const version of ['0.1.0', '1.20.3', '0.1.0-beta.1', '1.0.0-alpha.0', '1.0.0-rc.10'])
+    for (const version of ['0.1.0', '1.20.3', '0.1.0-beta.1', '1.0.0-alpha.0', '1.0.0-rc.10']) {
       expect(checkVersion({ version, tag: undefined }).errors, version).toEqual([]);
+    }
   });
 
   it('refuses a version that is not semantic, or a pre-release the tags do not allow', () => {
@@ -105,7 +106,9 @@ describe('renderNotes', () => {
     for (const name of releaseFiles('0.2.0')) {
       expect(notes).toContain(`(https://github.com/Infinitinker/Mockup-Director/releases/download/v0.2.0/${name})`);
     }
-    for (const { name, sha256 } of values.checksums) expect(notes).toContain(`${sha256}  ${name}`);
+    for (const { name, sha256 } of values.checksums) {
+      expect(notes).toContain(`${sha256}  ${name}`);
+    }
     expect(notes).not.toMatch(/\{\w+\}/);
   });
 

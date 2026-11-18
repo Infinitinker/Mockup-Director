@@ -70,7 +70,9 @@ export function createSetup(d: SetupHost): { refresh(): void } {
   };
 
   const fileList = (files: File[], onRemove: (i: number) => void): HTMLElement => {
-    if (!files.length) return h('p', { class: 'ctl-note batch-empty', text: 'No files chosen yet.' });
+    if (!files.length) {
+      return h('p', { class: 'ctl-note batch-empty', text: 'No files chosen yet.' });
+    }
     const list = h('ul', { class: 'batch-list' });
     files.forEach((f, i) => {
       list.appendChild(
@@ -98,9 +100,14 @@ export function createSetup(d: SetupHost): { refresh(): void } {
         which === 'artwork'
           ? (await pickFiles(ARTWORK_ACCEPT, { multiple: true })).filter(isArtworkFile)
           : (await pickFiles(`.${PROJECT_EXT}`, { multiple: true })).filter(isProjectFile);
-      if (!files.length) return;
-      if (which === 'artwork') selection.artworkFiles = addUnique(selection.artworkFiles, files);
-      else selection.projectFiles = addUnique(selection.projectFiles, files);
+      if (!files.length) {
+        return;
+      }
+      if (which === 'artwork') {
+        selection.artworkFiles = addUnique(selection.artworkFiles, files);
+      } else {
+        selection.projectFiles = addUnique(selection.projectFiles, files);
+      }
       d.refresh();
     } catch (e) {
       logShownError('Could not pick the file', e);
@@ -116,7 +123,9 @@ export function createSetup(d: SetupHost): { refresh(): void } {
       out.push(h('p', { class: 'ctl-note warn-note', text: 'This model has no artwork slots.' }));
       return out;
     }
-    if (!model.slots.some((x) => x.id === choice.slotId)) choice.slotId = defaultSlot(model.id);
+    if (!model.slots.some((x) => x.id === choice.slotId)) {
+      choice.slotId = defaultSlot(model.id);
+    }
     const slotCtl = selectControl({
       label: 'Slot to vary',
       options: model.slots.map((x) => ({ value: x.id, label: x.label })),
@@ -227,7 +236,9 @@ export function createSetup(d: SetupHost): { refresh(): void } {
         ? 'each project’s render settings'
         : settingsSummary(ctx.store.state.render);
     outputSummary.textContent = `Images: ${n} · ${settings} → one ZIP file`;
-    if (renderBtn) renderBtn.disabled = n === 0;
+    if (renderBtn) {
+      renderBtn.disabled = n === 0;
+    }
   };
 
   const refresh = () => {

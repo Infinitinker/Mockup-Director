@@ -40,7 +40,9 @@ const ISCC_FOLDERS = [
 export function dataFolder(config) {
   const root = config.app?.appDirectoriesOverride;
   const name = typeof root === 'string' ? /^\$LOCALDATA\/(?!\.\.?$)([^/\\]+)$/.exec(root)?.[1] : undefined;
-  if (!name) throw new Error('tauri.conf.json sets no app.appDirectoriesOverride of the form $LOCALDATA/<name>.');
+  if (!name) {
+    throw new Error('tauri.conf.json sets no app.appDirectoriesOverride of the form $LOCALDATA/<name>.');
+  }
   return name;
 }
 
@@ -50,7 +52,9 @@ export function dataFolder(config) {
  */
 export function numericVersion(version) {
   const match = /^(\d+)\.(\d+)\.(\d+)(?:-|$)/.exec(version);
-  if (!match) throw new Error(`The version ${version} is not of the form 1.2.3 or 1.2.3-beta.1.`);
+  if (!match) {
+    throw new Error(`The version ${version} is not of the form 1.2.3 or 1.2.3-beta.1.`);
+  }
   return `${match[1]}.${match[2]}.${match[3]}.0`;
 }
 
@@ -61,10 +65,14 @@ export function numericVersion(version) {
  * @returns {string | null}
  */
 export function findCompiler(env, exists) {
-  if (env.ISCC) return env.ISCC;
+  if (env.ISCC) {
+    return env.ISCC;
+  }
   for (const [variable, below] of ISCC_FOLDERS) {
     const compiler = env[variable] && join(env[variable], below, 'Inno Setup 7', 'ISCC.exe');
-    if (compiler && exists(compiler)) return compiler;
+    if (compiler && exists(compiler)) {
+      return compiler;
+    }
   }
   return null;
 }
@@ -81,10 +89,13 @@ function fail(message) {
 
 function main() {
   const compiler = findCompiler(process.env, existsSync);
-  if (!compiler) fail('Install Inno Setup 7 (https://jrsoftware.org/isdl.php), or set ISCC to its ISCC.exe.');
+  if (!compiler) {
+    fail('Install Inno Setup 7 (https://jrsoftware.org/isdl.php), or set ISCC to its ISCC.exe.');
+  }
   const missing = BUILT.filter((file) => !existsSync(join(BUILD, file)));
-  if (missing.length)
+  if (missing.length) {
     fail(`Build the app first with npm run tauri build: src-tauri/target/release has no ${missing.join(', ')}.`);
+  }
 
   const { version } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
   const tauri = JSON.parse(readFileSync(join(ROOT, 'src-tauri', 'tauri.conf.json'), 'utf8'));
@@ -101,10 +112,16 @@ function main() {
   };
   const args = ['/Q', ...Object.entries(defines).map(([key, value]) => `/D${key}=${value}`)];
   const result = spawnSync(compiler, [...args, join(ROOT, 'tools', 'installer.iss')], { stdio: 'inherit' });
-  if (result.error) fail(`Could not start ${compiler}: ${result.error.message}`);
-  if (result.status !== 0) fail(`Inno Setup could not build the installer (exit code ${result.status}).`);
+  if (result.error) {
+    fail(`Could not start ${compiler}: ${result.error.message}`);
+  }
+  if (result.status !== 0) {
+    fail(`Inno Setup could not build the installer (exit code ${result.status}).`);
+  }
   console.log(`installer written to ${join(OUTPUT, `MockupDirector-${version}-windows-x64-setup.exe`)}`);
 }
 
 // Run as a script, not imported (by the tests); see tools/release.mjs.
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main();
+}

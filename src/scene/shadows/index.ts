@@ -202,7 +202,9 @@ export class GroundShadow {
     const u = this.mesh.material.uniforms;
     u.uContact.value = layout.contact.weight;
     u.uKey.value = layout.key.weight;
-    if (key === this.lastKey) return;
+    if (key === this.lastKey) {
+      return;
+    }
     this.lastKey = key;
 
     const r = this.renderer;
@@ -218,7 +220,9 @@ export class GroundShadow {
     if (model) {
       let anyCaster = false;
       model.traverse((o) => {
-        if ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).castShadow) anyCaster = true;
+        if ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).castShadow) {
+          anyCaster = true;
+        }
       });
       model.traverse((o) => {
         const mesh = o as THREE.Mesh;
@@ -254,7 +258,9 @@ export class GroundShadow {
     } finally {
       for (const it of restore) {
         it.o.visible = it.visible;
-        if (it.material) (it.o as THREE.Mesh).material = it.material;
+        if (it.material) {
+          (it.o as THREE.Mesh).material = it.material;
+        }
       }
       r.setRenderTarget(prevTarget);
       r.setClearColor(prevClear, prevAlpha);
@@ -280,7 +286,9 @@ export class GroundShadow {
 
     r.setRenderTarget(rts.a);
     r.clear(true, false, false);
-    if (!model) return;
+    if (!model) {
+      return;
+    }
 
     // Sheared orthographic "camera" looking up from below:
     //   view.x = x - kx*y,  view.y = z - kz*y,  view.z = -y   (depth = height above the floor)
@@ -319,7 +327,9 @@ export class GroundShadow {
   }
 
   dispose(): void {
-    for (const t of [this.contactRT.a, this.contactRT.b, this.keyRT.a, this.keyRT.b]) t.dispose();
+    for (const t of [this.contactRT.a, this.contactRT.b, this.keyRT.a, this.keyRT.b]) {
+      t.dispose();
+    }
     this.strongMat.dispose();
     this.weakMat.dispose();
     this.blurMat.dispose();

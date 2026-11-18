@@ -75,7 +75,9 @@ export function fitCamera(
 
   // Project the points into the camera frame once (scratch buffers are reused between calls –
   // this runs every frame while the user orbits).
-  if (scratch.length < n * 3) scratch = new Float64Array(Math.max(n * 3, scratch.length * 2));
+  if (scratch.length < n * 3) {
+    scratch = new Float64Array(Math.max(n * 3, scratch.length * 2));
+  }
   const qx = scratch.subarray(0, n);
   const qy = scratch.subarray(n, n * 2);
   const qz = scratch.subarray(n * 2, n * 3);
@@ -95,12 +97,24 @@ export function fitCamera(
     qx[i] = x;
     qy[i] = y;
     qz[i] = z;
-    if (x < minX) minX = x;
-    if (x > maxX) maxX = x;
-    if (y < minY) minY = y;
-    if (y > maxY) maxY = y;
-    if (z < minZ) minZ = z;
-    if (z > maxZ) maxZ = z;
+    if (x < minX) {
+      minX = x;
+    }
+    if (x > maxX) {
+      maxX = x;
+    }
+    if (y < minY) {
+      minY = y;
+    }
+    if (y > maxY) {
+      maxY = y;
+    }
+    if (z < minZ) {
+      minZ = z;
+    }
+    if (z > maxZ) {
+      maxZ = z;
+    }
   }
   if (n === 0) {
     minX = minY = minZ = -50;
@@ -160,14 +174,20 @@ export function fitCamera(
   }
   const ox = n ? (loX + hiX) / 2 : 0;
   const oy = n ? (loY + hiY) / 2 : 0;
-  if (!Number.isFinite(d)) d = extent * 3;
+  if (!Number.isFinite(d)) {
+    d = extent * 3;
+  }
 
   let minDepth = Infinity,
     maxDepth = 0;
   for (let i = 0; i < n; i++) {
     const depth = d - qz[i];
-    if (depth < minDepth) minDepth = depth;
-    if (depth > maxDepth) maxDepth = depth;
+    if (depth < minDepth) {
+      minDepth = depth;
+    }
+    if (depth > maxDepth) {
+      maxDepth = depth;
+    }
   }
   if (n === 0) {
     minDepth = d * 0.5;
@@ -254,24 +274,52 @@ export class UnionFit {
       const x = px * right.x + py * right.y + pz * right.z;
       const y = px * up.x + py * up.y + pz * up.z;
       const z = px * back.x + py * back.y + pz * back.z;
-      if (x < this.minX) this.minX = x;
-      if (x > this.maxX) this.maxX = x;
-      if (y < this.minY) this.minY = y;
-      if (y > this.maxY) this.maxY = y;
-      if (z < this.minZ) this.minZ = z;
-      if (z > this.maxZ) this.maxZ = z;
+      if (x < this.minX) {
+        this.minX = x;
+      }
+      if (x > this.maxX) {
+        this.maxX = x;
+      }
+      if (y < this.minY) {
+        this.minY = y;
+      }
+      if (y > this.maxY) {
+        this.maxY = y;
+      }
+      if (z < this.minZ) {
+        this.minZ = z;
+      }
+      if (z > this.maxZ) {
+        this.maxZ = z;
+      }
       const zx = x / tx,
         zy = y / ty;
-      if (z + zx > this.ax) this.ax = z + zx;
-      if (z - zx > this.bx) this.bx = z - zx;
-      if (z + zy > this.ay) this.ay = z + zy;
-      if (z - zy > this.by) this.by = z - zy;
+      if (z + zx > this.ax) {
+        this.ax = z + zx;
+      }
+      if (z - zx > this.bx) {
+        this.bx = z - zx;
+      }
+      if (z + zy > this.ay) {
+        this.ay = z + zy;
+      }
+      if (z - zy > this.by) {
+        this.by = z - zy;
+      }
       const xz = tx * z,
         yz = ty * z;
-      if (x + xz > this.lx) this.lx = x + xz;
-      if (x - xz < this.hx) this.hx = x - xz;
-      if (y + yz > this.ly) this.ly = y + yz;
-      if (y - yz < this.hy) this.hy = y - yz;
+      if (x + xz > this.lx) {
+        this.lx = x + xz;
+      }
+      if (x - xz < this.hx) {
+        this.hx = x - xz;
+      }
+      if (y + yz > this.ly) {
+        this.ly = y + yz;
+      }
+      if (y - yz < this.hy) {
+        this.hy = y - yz;
+      }
     }
     this.n += Math.max(0, count);
   }
@@ -303,7 +351,9 @@ export class UnionFit {
     }
 
     let d = n ? Math.max((this.ax + this.bx) / 2, (this.ay + this.by) / 2, maxZ + extent * 0.05) : 100;
-    if (!Number.isFinite(d)) d = extent * 3;
+    if (!Number.isFinite(d)) {
+      d = extent * 3;
+    }
     // Center of the feasible interval [lx - tx*d, hx + tx*d] – the d terms cancel.
     const ox = n ? (this.lx + this.hx) / 2 : 0;
     const oy = n ? (this.ly + this.hy) / 2 : 0;

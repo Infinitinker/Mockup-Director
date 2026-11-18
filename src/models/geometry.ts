@@ -49,7 +49,9 @@ export function remapUVs(
   v1: number,
 ): THREE.BufferGeometry {
   const uv = geo.getAttribute('uv') as THREE.BufferAttribute | undefined;
-  if (!uv) return geo;
+  if (!uv) {
+    return geo;
+  }
   for (let i = 0; i < uv.count; i++) {
     uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0));
   }
@@ -84,7 +86,9 @@ export function planarUVs(
 /** Mark every mesh in the tree as shadow-casting. */
 export function castShadows(root: THREE.Object3D): THREE.Object3D {
   root.traverse((o) => {
-    if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).castShadow = true;
+    if ((o as THREE.Mesh).isMesh) {
+      (o as THREE.Mesh).castShadow = true;
+    }
   });
   return root;
 }
@@ -97,7 +101,9 @@ export function castShadows(root: THREE.Object3D): THREE.Object3D {
 export function placeOnGround(root: THREE.Object3D): THREE.Object3D {
   root.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(root, true);
-  if (box.isEmpty()) return root;
+  if (box.isEmpty()) {
+    return root;
+  }
   const c = box.getCenter(new THREE.Vector3());
   root.position.x -= c.x;
   root.position.z -= c.z;

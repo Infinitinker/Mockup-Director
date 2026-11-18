@@ -63,8 +63,11 @@ function placeholderUV(sheetUV: UVFn, X0: number, X1: number, H: number, imgAspe
     const [u, v] = sheetUV(X, Y);
     let su = (u - u0) / (u1 - u0 || 1);
     let sv = (v - v0) / (v1 - v0 || 1);
-    if (pa < ia) sv = 0.5 + (sv - 0.5) * (ia / pa);
-    else su = 0.5 + (su - 0.5) * (pa / ia);
+    if (pa < ia) {
+      sv = 0.5 + (sv - 0.5) * (ia / pa);
+    } else {
+      su = 0.5 + (su - 0.5) * (pa / ia);
+    }
     return [su, sv];
   };
 }
@@ -87,16 +90,22 @@ export function buildFolded(ctx: ModelContext, cfg: FoldedConfig, name: string):
   const outside: FaceSpec[] = [];
   if (ctx.hasArtwork('outside')) {
     const mat = printedMat(ctx.getTexture('outside'), f);
-    for (let i = 0; i < n; i++) outside.push({ mat, uv: cfg.outUV });
+    for (let i = 0; i < n; i++) {
+      outside.push({ mat, uv: cfg.outUV });
+    }
   } else {
     const fr = cfg.pose.front;
     const ph = printedMat(ctx.getTexture('outside'), f);
     const phUV = placeholderUV(cfg.outUV, x0[fr], x0[fr] + cfg.widths[fr], cfg.height, cfg.outsideAspect);
-    for (let i = 0; i < n; i++) outside.push(i === fr ? { mat: ph, uv: phUV } : { mat: solid, uv: cfg.outUV });
+    for (let i = 0; i < n; i++) {
+      outside.push(i === fr ? { mat: ph, uv: phUV } : { mat: solid, uv: cfg.outUV });
+    }
   }
   const inside: FaceSpec[] = [];
   const inMat = ctx.hasArtwork('inside') ? printedMat(ctx.getTexture('inside'), f) : solid;
-  for (let i = 0; i < n; i++) inside.push({ mat: inMat, uv: cfg.inUV });
+  for (let i = 0; i < n; i++) {
+    inside.push({ mat: inMat, uv: cfg.inUV });
+  }
 
   const sheet = buildSheet({
     widths: cfg.widths,

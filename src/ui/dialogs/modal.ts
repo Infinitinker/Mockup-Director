@@ -39,7 +39,9 @@ function openDialog<T>(
         text: b.label,
         attrs: { type: b === defaultButton ? 'submit' : 'button' },
       });
-      if (b !== defaultButton) el.addEventListener('click', () => close(b.result()));
+      if (b !== defaultButton) {
+        el.addEventListener('click', () => close(b.result()));
+      }
       return el;
     });
     const form = h(
@@ -78,7 +80,9 @@ function openDialog<T>(
         const focusables = Array.from(form.querySelectorAll<HTMLElement>('button, input, select, textarea')).filter(
           (x) => !x.hasAttribute('disabled'),
         );
-        if (focusables.length === 0) return;
+        if (focusables.length === 0) {
+          return;
+        }
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
         // Focus falls back to <body> when the body replaces the focused element: pull it back in.
@@ -98,10 +102,14 @@ function openDialog<T>(
     };
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (defaultButton) close(defaultButton.result());
+      if (defaultButton) {
+        close(defaultButton.result());
+      }
     });
     backdrop.addEventListener('mousedown', (e) => {
-      if (e.target === backdrop) close(cancelResult);
+      if (e.target === backdrop) {
+        close(cancelResult);
+      }
     });
     document.addEventListener('keydown', onKey, { capture: true });
     document.body.appendChild(backdrop);
@@ -110,7 +118,9 @@ function openDialog<T>(
     if (input) {
       input.focus();
       input.select();
-    } else (buttonEls[defaultButton ? buttons.indexOf(defaultButton) : buttonEls.length - 1] ?? form).focus();
+    } else {
+      (buttonEls[defaultButton ? buttons.indexOf(defaultButton) : buttonEls.length - 1] ?? form).focus();
+    }
   });
 }
 

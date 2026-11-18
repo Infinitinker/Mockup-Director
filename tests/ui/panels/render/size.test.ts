@@ -14,7 +14,9 @@ import {
 
 const preset = (w: number, h: number): AspectPreset => {
   const found = ASPECT_PRESETS.find((p) => p.w === w && p.h === h);
-  if (!found) throw new Error(`No aspect preset ${w}:${h}.`);
+  if (!found) {
+    throw new Error(`No aspect preset ${w}:${h}.`);
+  }
   return found;
 };
 

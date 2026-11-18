@@ -22,9 +22,13 @@ export function slotFor(model: ModelDefinition, slotId: string): SlotDef {
  */
 export function resolveTemplate(slot: SlotDef, params: ParamValues): PrintTemplate | null {
   const t = slot.template;
-  if (!t) return null;
+  if (!t) {
+    return null;
+  }
   const r = typeof t === 'function' ? t(params) : t;
-  if (!r || !(r.widthMm > 0) || !(r.heightMm > 0)) return null;
+  if (!r || !(r.widthMm > 0) || !(r.heightMm > 0)) {
+    return null;
+  }
   return r;
 }
 
@@ -33,15 +37,21 @@ export function resolveTemplate(slot: SlotDef, params: ParamValues): PrintTempla
  * They only feed a hint, so a template that throws is logged and the slot counts as having none.
  */
 export function expectedAspects(slot: SlotDef, params: ParamValues): number[] {
-  if (slot.anyAspect) return [];
+  if (slot.anyAspect) {
+    return [];
+  }
   const list: number[] = [];
-  if (slot.aspect > 0 && Number.isFinite(slot.aspect)) list.push(slot.aspect);
+  if (slot.aspect > 0 && Number.isFinite(slot.aspect)) {
+    list.push(slot.aspect);
+  }
   const t = templateOrNull(slot, params);
   if (t) {
     list.push(t.widthMm / t.heightMm);
     // Template without bleed (artwork delivered trimmed) is also fine.
     const b = t.bleedMm ?? 0;
-    if (b > 0 && t.widthMm > 2 * b && t.heightMm > 2 * b) list.push((t.widthMm - 2 * b) / (t.heightMm - 2 * b));
+    if (b > 0 && t.widthMm > 2 * b && t.heightMm > 2 * b) {
+      list.push((t.widthMm - 2 * b) / (t.heightMm - 2 * b));
+    }
   }
   return list;
 }
@@ -60,7 +70,9 @@ export const ASPECT_TOLERANCE = 0.03;
 
 /** True when the image's aspect differs from every acceptable aspect by more than 3 %. */
 export function aspectMismatch(width: number, height: number, expected: number[]): boolean {
-  if (!(width > 0 && height > 0) || expected.length === 0) return false;
+  if (!(width > 0 && height > 0) || expected.length === 0) {
+    return false;
+  }
   const a = width / height;
   return expected.every((e) => Math.abs(a / e - 1) > ASPECT_TOLERANCE);
 }
@@ -71,8 +83,12 @@ export function aspectMismatch(width: number, height: number, expected: number[]
  * is the full print template at `params`, with its bleed, or else the slot's aspect.
  */
 export function cropAspect(slot: SlotDef, params: ParamValues, width: number, height: number): number | null {
-  if (slot.anyAspect || slot.fitsArtwork) return null;
-  if (!aspectMismatch(width, height, expectedAspects(slot, params))) return null;
+  if (slot.anyAspect || slot.fitsArtwork) {
+    return null;
+  }
+  if (!aspectMismatch(width, height, expectedAspects(slot, params))) {
+    return null;
+  }
   const t = templateOrNull(slot, params);
   const aspect = t ? t.widthMm / t.heightMm : slot.aspect;
   return aspect > 0 && Number.isFinite(aspect) ? aspect : null;
@@ -90,7 +106,9 @@ export function slotTexture(
 ): THREE.Texture {
   const slot = slotFor(model, slotId);
   const art = artwork[slotId];
-  if (!art) return getPlaceholderTexture(slot);
+  if (!art) {
+    return getPlaceholderTexture(slot);
+  }
   const aspect = cropAspect(slot, params, art.width, art.height);
   return aspect === null ? art.texture : croppedTexture(art, aspect);
 }

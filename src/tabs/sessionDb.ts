@@ -32,7 +32,9 @@ function openDb(onLost: () => void): Promise<IDBDatabase> {
     const req = indexedDB.open(DB_NAME, 1);
     req.onupgradeneeded = () => {
       const db = req.result;
-      if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
+      if (!db.objectStoreNames.contains(DB_STORE)) {
+        db.createObjectStore(DB_STORE);
+      }
     };
     req.onsuccess = () => {
       const d = req.result;
@@ -53,7 +55,9 @@ let dbPromise: Promise<IDBDatabase> | null = null;
 function db(): Promise<IDBDatabase> {
   if (!dbPromise) {
     const forget = () => {
-      if (dbPromise === opening) dbPromise = null;
+      if (dbPromise === opening) {
+        dbPromise = null;
+      }
     };
     const opening: Promise<IDBDatabase> = openDb(forget).catch((e) => {
       forget();
@@ -103,11 +107,16 @@ export async function loadSession(marked: ReadonlySet<string>): Promise<LoadedSe
   const cursorReq = store.openCursor();
   cursorReq.onsuccess = () => {
     const cursor = cursorReq.result;
-    if (!cursor) return;
-    if (cursor.key === INDEX_KEY) read.index = cursor.value;
-    else {
+    if (!cursor) {
+      return;
+    }
+    if (cursor.key === INDEX_KEY) {
+      read.index = cursor.value;
+    } else {
       const id = tabIdOf(cursor.key);
-      if (id !== null) records.set(id, cursor.value);
+      if (id !== null) {
+        records.set(id, cursor.value);
+      }
     }
     cursor.continue();
   };
@@ -132,9 +141,13 @@ export const indexedDbSessionStore: SessionStore = {
         return;
       }
       const savedAt = Date.now();
-      for (const p of puts) store.put({ savedAt, file: p.file }, tabKey(p.id));
+      for (const p of puts) {
+        store.put({ savedAt, file: p.file }, tabKey(p.id));
+      }
       store.put(index, INDEX_KEY);
-      for (const id of deletes) store.delete(tabKey(id));
+      for (const id of deletes) {
+        store.delete(tabKey(id));
+      }
     };
     try {
       await finish(tx, 'session save');

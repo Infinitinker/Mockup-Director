@@ -86,9 +86,15 @@ function numberParams(model: ModelDefinition): NumberParamDef[] {
 
 function paramValues(model: ModelDefinition, set: ParamSet): ParamValues {
   const out: ParamValues = {};
-  for (const p of model.params) out[p.id] = p.default;
-  if (set === 'defaults') return out;
-  for (const p of numberParams(model)) out[p.id] = set === 'all at min' ? p.min : p.max;
+  for (const p of model.params) {
+    out[p.id] = p.default;
+  }
+  if (set === 'defaults') {
+    return out;
+  }
+  for (const p of numberParams(model)) {
+    out[p.id] = set === 'all at min' ? p.min : p.max;
+  }
   return out;
 }
 
@@ -144,9 +150,13 @@ function hasNaNPosition(root: THREE.Object3D): boolean {
   let found = false;
   root.traverse((o) => {
     const position = (o as THREE.Mesh).geometry?.getAttribute('position');
-    if (!position) return;
+    if (!position) {
+      return;
+    }
     for (let i = 0; i < position.count * position.itemSize; i++) {
-      if (Number.isNaN(position.array[i])) found = true;
+      if (Number.isNaN(position.array[i])) {
+        found = true;
+      }
     }
   });
   return found;
@@ -169,7 +179,9 @@ function maxFacing(root: THREE.Object3D, texture: THREE.Texture, axis: 'y' | 'z'
   root.updateMatrixWorld(true);
   root.traverse((o) => {
     const mesh = o as THREE.Mesh;
-    if (!mesh.isMesh) return;
+    if (!mesh.isMesh) {
+      return;
+    }
     const geometry = mesh.geometry;
     const position = geometry.getAttribute('position');
     const index = geometry.getIndex();
@@ -179,13 +191,17 @@ function maxFacing(root: THREE.Object3D, texture: THREE.Texture, axis: 'y' | 'z'
     const groups = grouped ? geometry.groups : [{ start: 0, count, materialIndex: 0 }];
     const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     for (const group of groups) {
-      if ((materials[group.materialIndex ?? 0] as THREE.MeshStandardMaterial | undefined)?.map !== texture) continue;
+      if ((materials[group.materialIndex ?? 0] as THREE.MeshStandardMaterial | undefined)?.map !== texture) {
+        continue;
+      }
       const end = Math.min(count, group.start + group.count);
       for (let i = group.start; i + 2 < end; i += 3) {
         a.fromBufferAttribute(position, vertex(i)).applyMatrix4(mesh.matrixWorld);
         b.fromBufferAttribute(position, vertex(i + 1)).applyMatrix4(mesh.matrixWorld);
         c.fromBufferAttribute(position, vertex(i + 2)).applyMatrix4(mesh.matrixWorld);
-        if (triangle.set(a, b, c).getArea() < 1e-9) continue;
+        if (triangle.set(a, b, c).getArea() < 1e-9) {
+          continue;
+        }
         triangle.getNormal(normal);
         best = Math.max(best, normal[axis]);
       }
@@ -213,7 +229,9 @@ function expectPlaced(model: ModelDefinition, params: ParamValues, withArtwork: 
   ];
   for (const [axis, offset, what] of offsets) {
     const fraction = exception?.tolerance[axis];
-    if (fraction === null) continue;
+    if (fraction === null) {
+      continue;
+    }
     const tolerance = Math.max(PLACEMENT_TOLERANCE_MM, (fraction ?? 0) * largest);
     expect(Math.abs(offset), `${label}: ${what}`).toBeLessThanOrEqual(tolerance);
   }
@@ -247,10 +265,16 @@ function shownSlots(model: ModelDefinition, withArtwork: boolean): string[] {
   const shown = new Set<string>();
   root.traverse((o) => {
     const material = (o as THREE.Mesh).material;
-    if (!material) return;
+    if (!material) {
+      return;
+    }
     for (const m of Array.isArray(material) ? material : [material]) {
       const values = new Set<unknown>(Object.values(m));
-      for (const [id, t] of textures) if (values.has(t)) shown.add(id);
+      for (const [id, t] of textures) {
+        if (values.has(t)) {
+          shown.add(id);
+        }
+      }
     }
   });
   disposeObject(root);
@@ -269,11 +293,15 @@ describe('the registry', () => {
   it('lists every model once, under a unique kebab-case id', () => {
     const ids = MODELS.map((m) => m.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const id of ids) expect(id).toMatch(KEBAB);
+    for (const id of ids) {
+      expect(id).toMatch(KEBAB);
+    }
   });
 
   it('finds models by id and falls back to the first one', () => {
-    for (const m of MODELS) expect(getModel(m.id)).toBe(m);
+    for (const m of MODELS) {
+      expect(getModel(m.id)).toBe(m);
+    }
     expect(getModel('no-such-model')).toBe(MODELS[0]);
   });
 
@@ -295,7 +323,9 @@ describe.each(MODELS.map((m) => [m.id, m] as const))('%s', (_id, model) => {
   it('has unique camelCase parameter ids', () => {
     const ids = model.params.map((p) => p.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const id of ids) expect(id).toMatch(CAMEL);
+    for (const id of ids) {
+      expect(id).toMatch(CAMEL);
+    }
   });
 
   it.each(model.params.map((p) => [p.id, p] as const))('parameter %s has a valid default', (_paramId, p: ParamDef) => {
@@ -385,13 +415,17 @@ describe.each(MODELS.map((m) => [m.id, m] as const))('%s', (_id, model) => {
     it.each([true, false])(
       'leaves the shared textures unchanged with each select option (artwork: %s)',
       (withArtwork) => {
-        for (const [label, params] of choices) expectTexturesUntouched(model, params, withArtwork, label);
+        for (const [label, params] of choices) {
+          expectTexturesUntouched(model, params, withArtwork, label);
+        }
       },
     );
   }
 
   it('stands on the floor with each number parameter at its min and at its max', () => {
-    for (const [label, params] of singleLimits(model)) expectPlaced(model, params, true, label);
+    for (const [label, params] of singleLimits(model)) {
+      expectPlaced(model, params, true, label);
+    }
   });
 
   it('stands on the floor with seeded random parameters', () => {

@@ -10,9 +10,15 @@ import { randomBytes, randomInt, seededRandom } from '../random.ts';
 function bytes(...parts: (number | string | number[])[]): Uint8Array {
   const out: number[] = [];
   for (const p of parts) {
-    if (typeof p === 'number') out.push(p);
-    else if (Array.isArray(p)) out.push(...p);
-    else for (const c of p) out.push(c.charCodeAt(0));
+    if (typeof p === 'number') {
+      out.push(p);
+    } else if (Array.isArray(p)) {
+      out.push(...p);
+    } else {
+      for (const c of p) {
+        out.push(c.charCodeAt(0));
+      }
+    }
   }
   return new Uint8Array(out);
 }
@@ -264,7 +270,9 @@ describe('imageSize', () => {
     ];
     for (const header of headers) {
       expect(imageSize(header), 'the whole header').not.toBeNull();
-      for (let n = 0; n < header.length; n++) expect(imageSize(header.subarray(0, n)), `${n} bytes`).toBeNull();
+      for (let n = 0; n < header.length; n++) {
+        expect(imageSize(header.subarray(0, n)), `${n} bytes`).toBeNull();
+      }
     }
   });
 

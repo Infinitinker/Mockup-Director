@@ -39,9 +39,13 @@ function coverRect(tex: THREE.Texture, targetAspect: number): [number, number, n
   const img = tex.image as { width?: number; height?: number } | null | undefined;
   const iw = img?.width ?? 0;
   const ih = img?.height ?? 0;
-  if (!iw || !ih) return [0, 0, 1, 1];
+  if (!iw || !ih) {
+    return [0, 0, 1, 1];
+  }
   const ia = iw / ih;
-  if (Math.abs(ia / targetAspect - 1) < 0.005) return [0, 0, 1, 1];
+  if (Math.abs(ia / targetAspect - 1) < 0.005) {
+    return [0, 0, 1, 1];
+  }
   if (ia > targetAspect) {
     const k = targetAspect / ia;
     return [0.5 - k / 2, 0, 0.5 + k / 2, 1];
@@ -148,9 +152,13 @@ export function buildDevice(ctx: ModelContext, spec: DeviceSpec): THREE.Object3D
   // the right, v upwards as seen from the front (+Z), so the image is upright and not mirrored.
   // For landscape the geometry is temporarily rotated like the device group (+90° about Z),
   // projected, and rotated back (rotation does not touch the UV attribute).
-  if (d.landscape) screenGeo.rotateZ(Math.PI / 2);
+  if (d.landscape) {
+    screenGeo.rotateZ(Math.PI / 2);
+  }
   planarUVs(screenGeo, { u: 'x', v: 'y' }, { u: [-ow / 2, ow / 2], v: [-oh / 2, oh / 2] }, coverRect(tex, ow / oh));
-  if (d.landscape) screenGeo.rotateZ(-Math.PI / 2);
+  if (d.landscape) {
+    screenGeo.rotateZ(-Math.PI / 2);
+  }
   screenGeo.translate(0, 0, T / 2 + SCREEN_LIFT);
   const matte = str(p, 'screenFinish', 'glossy') === 'matte';
   const screenMat = new THREE.MeshPhysicalMaterial({
@@ -326,7 +334,9 @@ export function buildDevice(ctx: ModelContext, spec: DeviceSpec): THREE.Object3D
     );
   }
 
-  if (d.landscape) device.rotation.z = Math.PI / 2;
+  if (d.landscape) {
+    device.rotation.z = Math.PI / 2;
+  }
   placeOnGround(device);
 
   // Stylus (tablet).

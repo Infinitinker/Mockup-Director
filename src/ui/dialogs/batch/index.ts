@@ -36,7 +36,9 @@ type Phase = 'setup' | 'running' | 'writing' | 'result';
 
 /** Open the batch render dialog (no-op while it is already open). */
 export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: BatchHost): void {
-  if (dialogOpen) return;
+  if (dialogOpen) {
+    return;
+  }
   dialogOpen = true;
 
   const choice: SetupChoice = { mode: storedMode(), slotId: defaultSlot(ctx.store.state.modelId) };
@@ -91,16 +93,21 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
   };
 
   const noteList = (title: string, notes: ItemNote[], cls: string): HTMLElement | null => {
-    if (!notes.length) return null;
+    if (!notes.length) {
+      return null;
+    }
     const list = h('ul', { class: `batch-notes ${cls}` });
-    for (const n of notes)
+    for (const n of notes) {
       list.appendChild(h('li', {}, h('strong', { text: n.label }), h('span', { text: `: ${n.message}` })));
+    }
     return h('div', { class: 'batch-notes-wrap' }, h('div', { class: 'ctl-label', text: title }), list);
   };
 
   const showResult = () => {
     const r = result;
-    if (!r) return;
+    if (!r) {
+      return;
+    }
     const outcome = batchOutcome(r, write);
     content.replaceChildren();
     append(
@@ -111,25 +118,36 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
       noteList(`Errors: ${r.errors.length}`, r.errors, 'is-error'),
       noteList(`Warnings: ${r.warnings.length}`, r.warnings, 'is-warning'),
     );
-    if (phase === 'writing') actions.replaceChildren();
-    else if (outcome.retry) {
+    if (phase === 'writing') {
+      actions.replaceChildren();
+    } else if (outcome.retry) {
       actions.replaceChildren(
         textButton('Close', '', close),
         textButton('Try again…', 'btn-primary', () => void writeZip()),
       );
-    } else actions.replaceChildren(textButton('Close', 'btn-primary', close));
+    } else {
+      actions.replaceChildren(textButton('Close', 'btn-primary', close));
+    }
   };
 
   const refresh = () => {
-    if (phase === 'setup') setup.refresh();
-    else if (phase === 'running') showRunning();
-    else showResult();
+    if (phase === 'setup') {
+      setup.refresh();
+    } else if (phase === 'running') {
+      showRunning();
+    } else {
+      showResult();
+    }
   };
 
   const start = async () => {
-    if (phase !== 'setup') return;
+    if (phase !== 'setup') {
+      return;
+    }
     const items = buildBatchItems(ctx.store.state, batchRequest(choice.mode, choice.slotId), readProjectToRender);
-    if (!items.length) return;
+    if (!items.length) {
+      return;
+    }
     if (!host.begin()) {
       notify.warning('Another render is running. Wait for it to finish.');
       return;
@@ -176,19 +194,25 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
    */
   const writeZip = async () => {
     const images = zip;
-    if (!images || phase !== 'result') return;
+    if (!images || phase !== 'result') {
+      return;
+    }
     phase = 'writing';
     refresh();
     try {
       const name = await saveBlob(images.finish(), zipFileName(), [{ name: 'ZIP', extensions: ['zip'] }]);
       write = name ? { kind: 'written', name } : { kind: 'canceled' };
-      if (name) notify.success('ZIP file written', name);
+      if (name) {
+        notify.success('ZIP file written', name);
+      }
     } catch (e) {
       logShownError('Could not write the ZIP file', e);
       notify.error('Could not write the ZIP file', errorMessage(e));
       write = { kind: 'failed' };
     }
-    if (write.kind !== 'failed') zip = null;
+    if (write.kind !== 'failed') {
+      zip = null;
+    }
     phase = 'result';
     refresh();
     actions.querySelector<HTMLButtonElement>('.btn-primary')?.focus();
@@ -196,17 +220,23 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
 
   // Drop files onto the dialog.
   dialog.addEventListener('dragover', (e) => {
-    if (phase !== 'setup') return;
+    if (phase !== 'setup') {
+      return;
+    }
     e.preventDefault();
     dialog.classList.add('is-drop-target');
   });
   dialog.addEventListener('dragleave', (e) => {
-    if (e.target === dialog) dialog.classList.remove('is-drop-target');
+    if (e.target === dialog) {
+      dialog.classList.remove('is-drop-target');
+    }
   });
   dialog.addEventListener('drop', (e) => {
     e.preventDefault();
     dialog.classList.remove('is-drop-target');
-    if (phase !== 'setup') return;
+    if (phase !== 'setup') {
+      return;
+    }
     const files = Array.from(e.dataTransfer?.files ?? []);
     const projects = files.filter(isProjectFile);
     const artwork = files.filter((f) => !isProjectFile(f) && isArtworkFile(f));
@@ -216,11 +246,19 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
     }
     // Switch to the mode the dropped files belong to. When both kinds are dropped, a file mode that is
     // already shown stays; from "many views" the projects win.
-    if (projects.length) selection.projectFiles = addUnique(selection.projectFiles, projects);
-    if (artwork.length) selection.artworkFiles = addUnique(selection.artworkFiles, artwork);
-    if (!artwork.length) choice.mode = 'projects';
-    else if (!projects.length) choice.mode = 'artwork';
-    else if (choice.mode === 'views') choice.mode = 'projects';
+    if (projects.length) {
+      selection.projectFiles = addUnique(selection.projectFiles, projects);
+    }
+    if (artwork.length) {
+      selection.artworkFiles = addUnique(selection.artworkFiles, artwork);
+    }
+    if (!artwork.length) {
+      choice.mode = 'projects';
+    } else if (!projects.length) {
+      choice.mode = 'artwork';
+    } else if (choice.mode === 'views') {
+      choice.mode = 'projects';
+    }
     storeMode(choice.mode);
     refresh();
   });
@@ -230,9 +268,11 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
-      if (phase === 'setup') close();
-      else if (phase === 'result' && result && batchOutcome(result, write).escapeCloses) close();
-      else if (phase === 'running' && !cancelRequested) {
+      if (phase === 'setup') {
+        close();
+      } else if (phase === 'result' && result && batchOutcome(result, write).escapeCloses) {
+        close();
+      } else if (phase === 'running' && !cancelRequested) {
         cancelRequested = true;
         showRunning();
       }
@@ -242,7 +282,9 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
       const focusables = Array.from(dialog.querySelectorAll<HTMLElement>('button, input, select, textarea')).filter(
         (x) => !x.hasAttribute('disabled') && x.tabIndex !== -1,
       );
-      if (!focusables.length) return;
+      if (!focusables.length) {
+        return;
+      }
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
       // Focus can fall back to <body> when a refresh removes the focused element – pull it back in.
@@ -260,7 +302,9 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
   };
 
   function close(): void {
-    if (phase === 'running' || phase === 'writing') return;
+    if (phase === 'running' || phase === 'writing') {
+      return;
+    }
     document.removeEventListener('keydown', onKey);
     backdrop.classList.remove('show');
     backdrop.classList.add('closing');
@@ -279,7 +323,9 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
   // Global shortcuts ignore keys while a .modal-backdrop is present (see app/shortcuts.ts).
   document.addEventListener('keydown', onKey);
   backdrop.addEventListener('mousedown', (e) => {
-    if (e.target === backdrop && phase === 'setup') close();
+    if (e.target === backdrop && phase === 'setup') {
+      close();
+    }
   });
   refresh();
   document.body.appendChild(backdrop);

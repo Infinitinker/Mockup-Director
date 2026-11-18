@@ -96,9 +96,13 @@ export const BUILD_ONLY_EXCEPTIONS = new Map([
  * @returns {boolean}
  */
 export function satisfies(expr, accepts) {
-  if (!expr || typeof expr !== 'string') return false;
+  if (!expr || typeof expr !== 'string') {
+    return false;
+  }
   const clean = expr.replace(/[()]/g, ' ').trim();
-  if (/\bAND\b/.test(clean)) return clean.split(/\s+AND\s+/).every((p) => satisfies(p, accepts));
+  if (/\bAND\b/.test(clean)) {
+    return clean.split(/\s+AND\s+/).every((p) => satisfies(p, accepts));
+  }
   return clean.split(/\s+OR\s+/).some((id) => accepts(id.trim()));
 }
 
@@ -140,9 +144,15 @@ function manifestOf(path) {
  * @returns {string | null}
  */
 function licenseOf(entry, manifest) {
-  if (typeof entry.license === 'string') return entry.license;
-  if (typeof manifest?.license === 'string') return manifest.license;
-  if (typeof manifest?.license?.type === 'string') return manifest.license.type;
+  if (typeof entry.license === 'string') {
+    return entry.license;
+  }
+  if (typeof manifest?.license === 'string') {
+    return manifest.license;
+  }
+  if (typeof manifest?.license?.type === 'string') {
+    return manifest.license.type;
+  }
   return null;
 }
 
@@ -167,7 +177,9 @@ export function npmPackages(lock = /** @type {PackageLock} */ (readJson('package
   /** @type {NpmPackage[]} */
   const packages = [];
   for (const [path, entry] of Object.entries(lock.packages ?? {})) {
-    if (!path) continue; // the root project itself
+    if (!path) {
+      continue; // the root project itself
+    }
     const manifest = manifestOf(path);
     packages.push({
       path,
@@ -215,25 +227,34 @@ function main() {
   const packages = npmPackages();
   const shipped = packages.filter((p) => p.shipped);
   console.log(`npm packages checked: ${packages.length} (${shipped.length} shipped in the app)`);
-  for (const p of shipped) console.log(`  ${p.name}@${p.version}  ${p.license}`);
+  for (const p of shipped) {
+    console.log(`  ${p.name}@${p.version}  ${p.license}`);
+  }
 
   const { bad, excepted, stale } = checkLicenses(packages);
   if (excepted.length) {
     console.log(`\nBuild-only exceptions (${excepted.length}):`);
-    for (const p of excepted) console.log(`  ${keyOf(p)}  ${BUILD_ONLY_EXCEPTIONS.get(keyOf(p))}`);
+    for (const p of excepted) {
+      console.log(`  ${keyOf(p)}  ${BUILD_ONLY_EXCEPTIONS.get(keyOf(p))}`);
+    }
   }
   if (bad.length) {
     console.error(`\nDisallowed or missing licenses (${bad.length}):`);
-    for (const p of bad)
+    for (const p of bad) {
       console.error(`  ${p.name}@${p.version}  ${p.license ?? '(none)'}${p.shipped ? '  [shipped]' : ''}`);
+    }
   }
   if (stale.length) {
     console.error(
       `\nExceptions that match no installed package, to remove from BUILD_ONLY_EXCEPTIONS (${stale.length}):`,
     );
-    for (const key of stale) console.error(`  ${key}`);
+    for (const key of stale) {
+      console.error(`  ${key}`);
+    }
   }
-  if (bad.length || stale.length) process.exit(1);
+  if (bad.length || stale.length) {
+    process.exit(1);
+  }
   console.log(
     excepted.length
       ? `All npm licenses are allowed, apart from ${excepted.length} build-only exceptions.`
@@ -242,4 +263,6 @@ function main() {
 }
 
 // Run as a script, not imported (by tools/notices.mjs, tools/sources.mjs and the tests).
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main();
+}

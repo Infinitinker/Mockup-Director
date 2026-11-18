@@ -39,7 +39,9 @@ describe('noteGeom', () => {
     expect(g.positions.length).toBeGreaterThanOrEqual(2);
     const { positions } = g;
     expect(positions[0]).toBeCloseTo(-positions[positions.length - 1], 9);
-    for (let i = 1; i < positions.length; i++) expect(positions[i] - positions[i - 1]).toBeCloseTo(g.pitch, 9);
+    for (let i = 1; i < positions.length; i++) {
+      expect(positions[i] - positions[i - 1]).toBeCloseTo(g.pitch, 9);
+    }
   });
 
   it('runs the holes along the binding edge, leaving a margin at both ends', () => {

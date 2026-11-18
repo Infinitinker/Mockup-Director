@@ -162,8 +162,12 @@ export function isNewerIndex(raw: unknown): boolean {
  * 'damaged' for an index that cannot be read; throws a UserError for one from a newer version.
  */
 export function readIndex(raw: unknown): ReadIndex | 'damaged' {
-  if (isNewerIndex(raw)) throw new UserError(SESSION_NEWER);
-  if (!isPlain(raw) || typeof raw.version !== 'number' || !Array.isArray(raw.tabs)) return 'damaged';
+  if (isNewerIndex(raw)) {
+    throw new UserError(SESSION_NEWER);
+  }
+  if (!isPlain(raw) || typeof raw.version !== 'number' || !Array.isArray(raw.tabs)) {
+    return 'damaged';
+  }
   const tabs: IndexTab[] = [];
   const seen = new Set<string>();
   let malformed = 0;
@@ -189,11 +193,15 @@ export function readIndex(raw: unknown): ReadIndex | 'damaged' {
  * app may open it, 'damaged' when no version can.
  */
 export function readTabRecord(raw: unknown): TabRecord {
-  if (!isPlain(raw)) return { skipped: 'damaged' };
+  if (!isPlain(raw)) {
+    return { skipped: 'damaged' };
+  }
   try {
     return { project: parseProjectFile(raw.file) };
   } catch (e) {
-    if (!(e instanceof UserError)) throw e;
+    if (!(e instanceof UserError)) {
+      throw e;
+    }
     log.warn('An autosaved tab cannot be opened', e);
     return { skipped: e instanceof NewerProjectError ? 'newer' : 'damaged' };
   }
@@ -220,7 +228,9 @@ export function readSession(
   records: ReadonlyMap<string, unknown>,
   marked: ReadonlySet<string> = new Set(),
 ): LoadedSession | null {
-  if (rawIndex === undefined && records.size === 0) return null;
+  if (rawIndex === undefined && records.size === 0) {
+    return null;
+  }
   const read = rawIndex === undefined ? null : readIndex(rawIndex);
   const indexed = read && read !== 'damaged' ? read.index : null;
   const tabs: SessionTab[] = [];
@@ -228,24 +238,33 @@ export function readSession(
   const add = (entry: IndexTab, raw: unknown): void => {
     const tabRecord = readTabRecord(raw);
     const copy = { ...entry, savedAt: savedAtOf(raw), record: raw };
-    if (!('project' in tabRecord)) kept.push({ ...copy, reason: tabRecord.skipped });
-    else if (marked.has(entry.id)) kept.push({ ...copy, reason: 'interrupted', project: tabRecord.project });
-    else tabs.push({ ...entry, ...tabRecord.project });
+    if (!('project' in tabRecord)) {
+      kept.push({ ...copy, reason: tabRecord.skipped });
+    } else if (marked.has(entry.id)) {
+      kept.push({ ...copy, reason: 'interrupted', project: tabRecord.project });
+    } else {
+      tabs.push({ ...entry, ...tabRecord.project });
+    }
   };
 
   let missing = 0;
   const listed = new Set<string>();
   for (const entry of indexed?.tabs ?? []) {
     listed.add(entry.id);
-    if (records.has(entry.id)) add(entry, records.get(entry.id));
-    else missing += 1;
+    if (records.has(entry.id)) {
+      add(entry, records.get(entry.id));
+    } else {
+      missing += 1;
+    }
   }
   const reopenedFromIndex = tabs.length;
   const orphans = oldestFirst(
     [...records.keys()].filter((id) => !listed.has(id)),
     records,
   );
-  for (const id of orphans) add({ id, name: '', path: null, dirty: true }, records.get(id));
+  for (const id of orphans) {
+    add({ id, name: '', path: null, dirty: true }, records.get(id));
+  }
 
   const storedActive = indexed?.activeId ?? '';
   const activeId = tabs.some((t) => t.id === storedActive) ? storedActive : (tabs[0]?.id ?? '');
@@ -264,7 +283,11 @@ export function readSession(
 export function buildIndex(open: readonly IndexTab[], activeId: string, kept: readonly IndexTab[]): IndexRecord {
   const tabs = open.map(({ id, name, path, dirty }) => ({ id, name, path, dirty }));
   const openIds = new Set(tabs.map((t) => t.id));
-  for (const { id, name, path, dirty } of kept) if (!openIds.has(id)) tabs.push({ id, name, path, dirty });
+  for (const { id, name, path, dirty } of kept) {
+    if (!openIds.has(id)) {
+      tabs.push({ id, name, path, dirty });
+    }
+  }
   return { version: SESSION_VERSION, activeId, tabs };
 }
 
@@ -277,16 +300,22 @@ export function buildIndex(open: readonly IndexTab[], activeId: string, kept: re
 export function keptCopyFileText(record: unknown): string {
   const value = isPlain(record) && isPlain(record.file) ? record.file : record;
   const size = isPlain(value) ? artworkSize(value.artwork) : 0;
-  if (size > MAX_PROJECT_SIZE) throw new UserError(copyTooLarge(size));
+  if (size > MAX_PROJECT_SIZE) {
+    throw new UserError(copyTooLarge(size));
+  }
   let text: string | undefined;
   try {
     text = JSON.stringify(value);
   } catch (e) {
     // The engine's string limit: the text would be longer than any string it can make.
-    if (e instanceof RangeError) throw new UserError(copyTooLarge(), { cause: e });
+    if (e instanceof RangeError) {
+      throw new UserError(copyTooLarge(), { cause: e });
+    }
     throw new UserError(COPY_UNWRITABLE, { cause: e });
   }
-  if (text !== undefined && text.length > MAX_PROJECT_SIZE) throw new UserError(copyTooLarge(text.length));
+  if (text !== undefined && text.length > MAX_PROJECT_SIZE) {
+    throw new UserError(copyTooLarge(text.length));
+  }
   return text ?? 'null';
 }
 

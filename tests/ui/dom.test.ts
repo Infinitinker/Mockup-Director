@@ -48,7 +48,9 @@ describe('frameCoalescer', () => {
     coalescer.schedule();
     coalescer.schedule();
     expect(fn).not.toHaveBeenCalled();
-    for (const frame of frames) frame();
+    for (const frame of frames) {
+      frame();
+    }
     expect(fn).toHaveBeenCalledTimes(1);
     vi.runAllTimers();
     expect(fn).toHaveBeenCalledTimes(1);
@@ -69,7 +71,9 @@ describe('frameCoalescer', () => {
     coalescer.schedule();
     coalescer.flush();
     expect(fn).toHaveBeenCalledTimes(1);
-    for (const frame of frames) frame();
+    for (const frame of frames) {
+      frame();
+    }
     expect(fn).toHaveBeenCalledTimes(1);
   });
 });

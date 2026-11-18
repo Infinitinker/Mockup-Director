@@ -58,7 +58,9 @@ export function mmParam(
 export function sanitizeParam(def: ParamDef, v: unknown): ParamValue | undefined {
   switch (def.type) {
     case 'number': {
-      if (typeof v !== 'number' || !Number.isFinite(v)) return undefined;
+      if (typeof v !== 'number' || !Number.isFinite(v)) {
+        return undefined;
+      }
       return Math.min(def.max, Math.max(def.min, v));
     }
     case 'boolean':
@@ -73,10 +75,14 @@ export function sanitizeParam(def: ParamDef, v: unknown): ParamValue | undefined
 /** Defaults overlaid with every valid stored value – always complete. */
 export function completeParams(model: ModelDefinition, stored: ParamValues | undefined): ParamValues {
   const out = defaultParams(model);
-  if (!stored) return out;
+  if (!stored) {
+    return out;
+  }
   for (const def of model.params) {
     const v = sanitizeParam(def, stored[def.id]);
-    if (v !== undefined) out[def.id] = v;
+    if (v !== undefined) {
+      out[def.id] = v;
+    }
   }
   return out;
 }
@@ -88,19 +94,27 @@ export function completeParams(model: ModelDefinition, stored: ParamValues | und
 export function inheritedParams(model: ModelDefinition, prev: ParamValues): ParamValues {
   const out: ParamValues = {};
   for (const p of model.params) {
-    if (!(p.id in prev)) continue;
+    if (!(p.id in prev)) {
+      continue;
+    }
     const v = sanitizeParam(p, prev[p.id]);
-    if (v !== undefined) out[p.id] = v;
+    if (v !== undefined) {
+      out[p.id] = v;
+    }
   }
   return out;
 }
 
 /** Snap to the step grid without floating point noise (0.1 + 0.2 ...). */
 export function snapToStep(v: number, step: number, min: number, max: number): number {
-  if (!(step > 0)) return Math.min(max, Math.max(min, v));
+  if (!(step > 0)) {
+    return Math.min(max, Math.max(min, v));
+  }
   const dec = (n: number) => {
     const str = String(n);
-    if (str.includes('e-')) return 6;
+    if (str.includes('e-')) {
+      return 6;
+    }
     return (str.split('.')[1] ?? '').length;
   };
   const decimals = Math.min(6, Math.max(dec(step), dec(min)));

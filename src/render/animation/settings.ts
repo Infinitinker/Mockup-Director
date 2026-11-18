@@ -42,7 +42,9 @@ export function switchAnimationFormat(a: AnimationSettings, format: AnimationFor
   const prev = a.format;
   a.format = format;
   // Switch to the new format's default fps when the old default was in use.
-  if (a.fps === defaultFpsFor(prev)) a.fps = defaultFpsFor(format);
+  if (a.fps === defaultFpsFor(prev)) {
+    a.fps = defaultFpsFor(format);
+  }
   a.fps = Math.min(a.fps, maxFpsFor(format));
   // Fit the size into the new limit, keeping the aspect ratio.
   const max = maxSizeFor(format);
@@ -64,7 +66,9 @@ export function outputSizeOf(s: Pick<AnimationSettings, 'format' | 'width' | 'he
   width: number;
   height: number;
 } {
-  if (s.format !== 'mp4') return { width: s.width, height: s.height };
+  if (s.format !== 'mp4') {
+    return { width: s.width, height: s.height };
+  }
   return { width: Math.max(2, s.width & ~1), height: Math.max(2, s.height & ~1) };
 }
 
@@ -87,7 +91,9 @@ export function normalizeAnimationSettings(
   const src = (typeof raw === 'object' && raw !== null ? raw : {}) as Partial<Record<keyof AnimationSettings, unknown>>;
   const d = DEFAULT_ANIMATION;
   let format = pick(src.format, FORMATS, d.format);
-  if (available[format] === false) format = 'gif';
+  if (available[format] === false) {
+    format = 'gif';
+  }
   const maxSide = maxSizeFor(format);
   let width = Math.round(num(src.width, d.width));
   let height = Math.round(num(src.height, d.height));

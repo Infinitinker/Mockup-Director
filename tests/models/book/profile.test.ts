@@ -96,7 +96,9 @@ describe('MeshBuilder', () => {
       mb.quad(a, b, c, d);
       const normals = faceNormals(mb.geometry());
       expect(normals).toHaveLength(2);
-      for (const n of normals) expect(Math.sign(n.z)).toBe(nz);
+      for (const n of normals) {
+        expect(Math.sign(n.z)).toBe(nz);
+      }
     }
   });
 
@@ -132,7 +134,9 @@ describe('addRibbon', () => {
     for (const inward of [false, true]) {
       const mb = new MeshBuilder();
       addRibbon(mb, nodes.slice(0, 2), { y0: 0, y1: 10 }, { u: () => 0, v: () => 0, inward });
-      for (const n of faceNormals(mb.geometry())) expect(Math.sign(n.z)).toBe(inward ? 1 : -1);
+      for (const n of faceNormals(mb.geometry())) {
+        expect(Math.sign(n.z)).toBe(inward ? 1 : -1);
+      }
     }
   });
 });

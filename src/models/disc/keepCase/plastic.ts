@@ -18,13 +18,21 @@ export function roundedRect(
   const s = new THREE.Shape();
   s.moveTo(x0 + rb, y0);
   s.lineTo(x1 - rb, y0);
-  if (rb > 0) s.absarc(x1 - rb, y0 + rb, rb, -Math.PI / 2, 0, false);
+  if (rb > 0) {
+    s.absarc(x1 - rb, y0 + rb, rb, -Math.PI / 2, 0, false);
+  }
   s.lineTo(x1, y1 - rt);
-  if (rt > 0) s.absarc(x1 - rt, y1 - rt, rt, 0, Math.PI / 2, false);
+  if (rt > 0) {
+    s.absarc(x1 - rt, y1 - rt, rt, 0, Math.PI / 2, false);
+  }
   s.lineTo(x0 + rt, y1);
-  if (rt > 0) s.absarc(x0 + rt, y1 - rt, rt, Math.PI / 2, Math.PI, false);
+  if (rt > 0) {
+    s.absarc(x0 + rt, y1 - rt, rt, Math.PI / 2, Math.PI, false);
+  }
   s.lineTo(x0, y0 + rb);
-  if (rb > 0) s.absarc(x0 + rb, y0 + rb, rb, Math.PI, Math.PI * 1.5, false);
+  if (rb > 0) {
+    s.absarc(x0 + rb, y0 + rb, rb, Math.PI, Math.PI * 1.5, false);
+  }
   return s;
 }
 

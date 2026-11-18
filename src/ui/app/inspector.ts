@@ -74,7 +74,9 @@ export function createInspector(ctx: AppContext): { el: HTMLElement; show(tab: T
   };
 
   tabBar.addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') {
+      return;
+    }
     e.preventDefault();
     const i = TABS.findIndex((x) => x.id === active);
     const next = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
@@ -103,7 +105,9 @@ export function createInspector(ctx: AppContext): { el: HTMLElement; show(tab: T
   };
 
   ctx.store.subscribe((e) => {
-    if (hasAny(e, 'model', 'artwork')) refreshTabs();
+    if (hasAny(e, 'model', 'artwork')) {
+      refreshTabs();
+    }
   });
   refreshTabs();
   return { el, show };

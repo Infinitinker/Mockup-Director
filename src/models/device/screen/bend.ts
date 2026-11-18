@@ -21,14 +21,18 @@ const DEG = Math.PI / 180;
 /** Bend radius + subdivision count from the curvature param (-100..100 %). */
 export function bendOf(W: number, curvaturePct: number): { rho: number; midSegs: number } {
   const c = clamp(curvaturePct, -100, 100) / 100;
-  if (Math.abs(c) < 1e-3) return { rho: Infinity, midSegs: 1 };
+  if (Math.abs(c) < 1e-3) {
+    return { rho: Infinity, midSegs: 1 };
+  }
   const theta = Math.abs(c) * MAX_BEND;
   return { rho: Math.sign(c) * (W / theta), midSegs: clamp(Math.ceil(theta / DEG / 1.5), 4, 120) };
 }
 
 /** Bend a flat-built geometry onto the cylinder of signed radius rho (no-op when flat). */
 export function bendGeometry(geo: THREE.BufferGeometry, rho: number): void {
-  if (!Number.isFinite(rho)) return;
+  if (!Number.isFinite(rho)) {
+    return;
+  }
   const pos = geo.getAttribute('position') as THREE.BufferAttribute;
   const nor = geo.getAttribute('normal') as THREE.BufferAttribute | undefined;
   for (let i = 0; i < pos.count; i++) {
@@ -46,7 +50,9 @@ export function bendGeometry(geo: THREE.BufferGeometry, rho: number): void {
     }
   }
   pos.needsUpdate = true;
-  if (nor) nor.needsUpdate = true;
+  if (nor) {
+    nor.needsUpdate = true;
+  }
   geo.computeBoundingBox();
   geo.computeBoundingSphere();
 }

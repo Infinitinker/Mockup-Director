@@ -16,7 +16,9 @@ const POSE_TILT: Record<string, number> = { tilted: 72, upright: 90, flat: 0, le
 function placeOnGroundPrecise(obj: THREE.Object3D): void {
   obj.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(obj, true);
-  if (box.isEmpty()) return;
+  if (box.isEmpty()) {
+    return;
+  }
   const c = box.getCenter(new THREE.Vector3());
   obj.position.x -= c.x;
   obj.position.z -= c.z;

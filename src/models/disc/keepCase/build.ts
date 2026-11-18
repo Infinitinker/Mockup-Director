@@ -216,7 +216,9 @@ export function buildKeepCase(ctx: ModelContext, variant: KeepCaseVariant): THRE
     ribbon(slicePath(weldPath, wTotal - weldW, wTotal), 'xz', { width: [fy0, fy1] }),
     ribbon(slicePath(weldPath, 0, weldW), 'xz', { width: [fy0, fy1] }),
   ];
-  if (!spec.band) weldGeos.push(ribbon(weldPath, 'xz', { width: [fy1 - weldW, fy1] }));
+  if (!spec.band) {
+    weldGeos.push(ribbon(weldPath, 'xz', { width: [fy1 - weldW, fy1] }));
+  }
   const weldMat = new THREE.MeshStandardMaterial({
     color: '#ffffff',
     roughness: 0.5,

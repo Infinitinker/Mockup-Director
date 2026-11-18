@@ -12,9 +12,13 @@ import { VIEW_PRESETS } from '../../scene/views.ts';
 
 export function installShortcuts(ctx: AppContext): () => void {
   const onKey = (e: KeyboardEvent) => {
-    if (e.defaultPrevented || e.isComposing) return;
+    if (e.defaultPrevented || e.isComposing) {
+      return;
+    }
     // Ignore while a modal dialog is open.
-    if (document.querySelector('.modal-backdrop:not(.closing)')) return;
+    if (document.querySelector('.modal-backdrop:not(.closing)')) {
+      return;
+    }
     const mod = isMac ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey;
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     const a = ctx.commands;
@@ -55,13 +59,20 @@ export function installShortcuts(ctx: AppContext): () => void {
           return;
         case 'z':
           // Inside text fields keep the native text undo.
-          if (isTextEditing(e.target)) return;
+          if (isTextEditing(e.target)) {
+            return;
+          }
           e.preventDefault();
-          if (e.shiftKey) a.redo();
-          else a.undo();
+          if (e.shiftKey) {
+            a.redo();
+          } else {
+            a.undo();
+          }
           return;
         case 'y':
-          if (isMac || isTextEditing(e.target)) return;
+          if (isMac || isTextEditing(e.target)) {
+            return;
+          }
           e.preventDefault();
           a.redo();
           return;

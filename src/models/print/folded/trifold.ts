@@ -41,7 +41,9 @@ function trifoldLayout(p: ParamValues): TrifoldLayout {
   const type: TriFoldType = str(p, 'foldType', 'z') === 'roll' ? 'roll' : 'z';
   const pw = clamp(num(p, 'panelWidth', 99), 50, 200);
   const height = clamp(num(p, 'height', 210), 50, 400);
-  if (type === 'z') return { type, widths: [pw, pw, pw], height };
+  if (type === 'z') {
+    return { type, widths: [pw, pw, pw], height };
+  }
   const inset = clamp(num(p, 'flapInset', 3), 0, pw * 0.3);
   return { type, widths: [pw - (2 * inset) / 3, pw + inset / 3, pw + inset / 3], height };
 }
@@ -76,9 +78,13 @@ function trifoldTemplate(p: ParamValues, side: 'outside' | 'inside'): PrintTempl
  */
 function rollFlapOpen(coverOpen: number, wFlap: number, wBack: number, clearance: number): number {
   const desired = coverOpen <= 76 ? 0 : Math.min(180, ((coverOpen - 76) * 180) / 104);
-  if (desired <= 0 || coverOpen >= 90) return desired;
+  if (desired <= 0 || coverOpen >= 90) {
+    return desired;
+  }
   const k = (wBack * Math.sin(deg(coverOpen)) - clearance) / wFlap;
-  if (k >= 1) return desired;
+  if (k >= 1) {
+    return desired;
+  }
   const limit = THREE.MathUtils.radToDeg(Math.asin(clamp(k, -1, 1))) - coverOpen;
   return clamp(Math.min(desired, limit), 0, 180);
 }

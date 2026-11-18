@@ -46,7 +46,9 @@ export const PARTS = {
  */
 export function releaseFiles(version, part) {
   const suffixes = part === undefined ? Object.values(PARTS).flat() : PARTS[part];
-  if (!suffixes) throw new Error(`${part} is not a part of the release: ${Object.keys(PARTS).join(', ')}.`);
+  if (!suffixes) {
+    throw new Error(`${part} is not a part of the release: ${Object.keys(PARTS).join(', ')}.`);
+  }
   return suffixes.map((suffix) => `MockupDirector-${version}-${suffix}`);
 }
 
@@ -83,13 +85,19 @@ export function releaseFiles(version, part) {
  * @returns {VersionCheck}
  */
 export function checkVersion({ version, tag }) {
-  if (!version) return { errors: ['package.json has no version.'] };
+  if (!version) {
+    return { errors: ['package.json has no version.'] };
+  }
   const errors = [];
-  if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-(alpha|beta|rc)\.(0|[1-9]\d*))?$/.test(version))
+  if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-(alpha|beta|rc)\.(0|[1-9]\d*))?$/.test(version)) {
     errors.push(`The version ${version} is not of the form 1.2.3 or 1.2.3-beta.1.`);
-  if (tag !== undefined && tag !== `v${version}`)
+  }
+  if (tag !== undefined && tag !== `v${version}`) {
     errors.push(`The tag is ${tag}, but the version in package.json is ${version}: the tag must be v${version}.`);
-  if (errors.length) return { errors };
+  }
+  if (errors.length) {
+    return { errors };
+  }
   return { errors, version, tag: `v${version}`, prerelease: version.includes('-') };
 }
 
@@ -104,7 +112,11 @@ export function checkFiles(names, version, part) {
   const expected = releaseFiles(version, part);
   const errors = expected.filter((f) => !names.includes(f)).map((f) => `${f} is missing.`);
   const of = part === undefined ? 'the release' : `the ${part} build`;
-  for (const f of names) if (!expected.includes(f)) errors.push(`${f} is not a file of ${of}.`);
+  for (const f of names) {
+    if (!expected.includes(f)) {
+      errors.push(`${f} is not a file of ${of}.`);
+    }
+  }
   return errors;
 }
 
@@ -124,8 +136,9 @@ export function renderNotes(template, { version, tag, repository, checksums }) {
     checksums: checksums.map(({ name, sha256 }) => `${sha256}  ${name}`).join('\n'),
   };
   return template.replace(/\{(\w+)\}/g, (_whole, key) => {
-    if (!Object.hasOwn(values, key))
+    if (!Object.hasOwn(values, key)) {
       throw new Error(`tools/release-notes.md uses {${key}}, which is not a known value.`);
+    }
     return values[key];
   });
 }
@@ -145,7 +158,9 @@ function sha256(path) {
  * @returns {never}
  */
 function fail(errors) {
-  for (const e of errors) console.error(process.env.GITHUB_ACTIONS ? `::error::${e}` : `error: ${e}`);
+  for (const e of errors) {
+    console.error(process.env.GITHUB_ACTIONS ? `::error::${e}` : `error: ${e}`);
+  }
   process.exit(1);
 }
 
@@ -167,7 +182,9 @@ function readVersion(tag) {
  * @returns {string[]}
  */
 function listFolder(folder) {
-  if (!existsSync(folder)) fail([`${folder} does not exist: download the release files into it first.`]);
+  if (!existsSync(folder)) {
+    fail([`${folder} does not exist: download the release files into it first.`]);
+  }
   return readdirSync(folder);
 }
 
@@ -178,27 +195,41 @@ function listFolder(folder) {
 function main([command, ...args]) {
   if (command === 'check') {
     const result = readVersion(args[0]);
-    if (result.errors.length) fail(result.errors);
+    if (result.errors.length) {
+      fail(result.errors);
+    }
     console.log(`version ${result.version}${result.prerelease ? ' (pre-release)' : ''}`);
-    if (process.env.GITHUB_OUTPUT)
+    if (process.env.GITHUB_OUTPUT) {
       appendFileSync(process.env.GITHUB_OUTPUT, `version=${result.version}\nprerelease=${result.prerelease}\n`);
+    }
   } else if (command === 'files' && args.length === 2 && Object.hasOwn(PARTS, args[0])) {
     const [part, folder] = args;
     const result = readVersion(undefined);
-    if (result.errors.length) fail(result.errors);
+    if (result.errors.length) {
+      fail(result.errors);
+    }
     const names = listFolder(folder);
     const errors = checkFiles(names, /** @type {string} */ (result.version), part);
-    for (const name of names)
-      if (!statSync(join(folder, name)).isFile()) errors.push(`${name} did not arrive as a file.`);
-    if (errors.length) fail(errors);
+    for (const name of names) {
+      if (!statSync(join(folder, name)).isFile()) {
+        errors.push(`${name} did not arrive as a file.`);
+      }
+    }
+    if (errors.length) {
+      fail(errors);
+    }
     console.log(`the ${part} files of ${result.version} are complete: ${names.join(', ')}`);
   } else if (command === 'notes' && args.length === 2) {
     const [folder, out] = args;
     const result = readVersion(undefined);
-    if (result.errors.length) fail(result.errors);
+    if (result.errors.length) {
+      fail(result.errors);
+    }
     const names = listFolder(folder);
     const errors = checkFiles(names, /** @type {string} */ (result.version));
-    if (errors.length) fail(errors);
+    if (errors.length) {
+      fail(errors);
+    }
     const checksums = releaseFiles(/** @type {string} */ (result.version)).map((name) => ({
       name,
       sha256: sha256(join(folder, name)),
@@ -224,4 +255,6 @@ function main([command, ...args]) {
 
 // Run as a script, not imported (by the tests). Node resolves links (symlinks, junctions, short names) in
 // the URL of the script it runs, so the path it was started with is resolved the same way.
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2));
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main(process.argv.slice(2));
+}

@@ -32,8 +32,11 @@ export function createArtworkCommands({
   const countLoading = (keys: string[], step: 1 | -1) => {
     for (const k of keys) {
       const count = (loadingCounts.get(k) ?? 0) + step;
-      if (count > 0) loadingCounts.set(k, count);
-      else loadingCounts.delete(k);
+      if (count > 0) {
+        loadingCounts.set(k, count);
+      } else {
+        loadingCounts.delete(k);
+      }
     }
     loadingSlots.set(new Set(loadingCounts.keys()));
   };
@@ -67,8 +70,9 @@ export function createArtworkCommands({
         const filled = model.slots.filter((s) => !!imgs[s.id]).map((s) => s.id);
         targets = [...empty, ...filled].slice(0, files.length);
       }
-      if (files.length > targets.length)
+      if (files.length > targets.length) {
         notify.info(`Skipped files: ${files.length - targets.length}. The model has no more slots for them.`);
+      }
       // What each slot holds now: one that holds something else once the files are decoded is left as it is then.
       const before = store.state.artwork[model.id] ?? {};
       const pairs = targets.map((slotId, i) => ({ slotId, file: files[i], was: before[slotId] }));
@@ -86,11 +90,15 @@ export function createArtworkCommands({
             showFailure(`Could not load “${pair.file.name}”`, e);
           }
         }
-        if (!loaded.length) return;
+        if (!loaded.length) {
+          return;
+        }
         const target = tabs.state(tabId);
         if (!target) {
           // The tab was closed meanwhile.
-          for (const { art } of loaded) disposeArtwork(art);
+          for (const { art } of loaded) {
+            disposeArtwork(art);
+          }
           return;
         }
         // Decided on the tab's state as it is, so that the tab is shown only when artwork goes in.
@@ -112,14 +120,18 @@ export function createArtworkCommands({
           own[slotId] = art;
           added[slotId] = art;
         }
-        if (!Object.keys(added).length) return;
+        if (!Object.keys(added).length) {
+          return;
+        }
         tabs.activate(tabId);
         store.endBurst();
         store.update(['artwork'], (s) => {
           s.artwork[model.id] = { ...(s.artwork[model.id] ?? {}), ...added };
         });
         store.endBurst();
-        if (model.id !== store.state.modelId) notify.info(`Artwork assigned to “${model.name}”`);
+        if (model.id !== store.state.modelId) {
+          notify.info(`Artwork assigned to “${model.name}”`);
+        }
       } finally {
         endLoading(keys);
       }
@@ -128,7 +140,9 @@ export function createArtworkCommands({
     async pickArtworkFor(slotId) {
       try {
         const files = await pickFiles('image/*');
-        if (files.length) await commands.assignArtwork(files.slice(0, 1), [slotId]);
+        if (files.length) {
+          await commands.assignArtwork(files.slice(0, 1), [slotId]);
+        }
       } catch (e) {
         logShownError('Could not pick the file', e);
         notify.error('Could not pick the file', errorMessage(e));
@@ -151,7 +165,9 @@ export function createArtworkCommands({
         const s = store.state;
         const model = getModel(s.modelId);
         const slot = model.slots.find((x) => x.id === slotId);
-        if (!slot) return;
+        if (!slot) {
+          return;
+        }
         const params = completeParams(model, s.params[model.id]);
         const res = await renderTemplateDetailed(slot, 300, params);
         if (!res) {
@@ -161,7 +177,9 @@ export function createArtworkCommands({
         // The name carries the dpi the template was rendered at: very large templates get less.
         const name = templateFileName(model.id, slot, res.dpi, params);
         const saved = await saveBlob(res.blob, name, [{ name: 'PNG', extensions: ['png'] }]);
-        if (saved) notify.success('Print template rendered', saved);
+        if (saved) {
+          notify.success('Print template rendered', saved);
+        }
       } catch (e) {
         logShownError('The print template could not be rendered', e);
         notify.error('The print template could not be rendered', errorMessage(e));

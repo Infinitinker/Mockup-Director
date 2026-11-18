@@ -146,13 +146,19 @@ export function renderNotices({ bundled, npm, rust }) {
     'This file is written by `npm run notices` (tools/notices.mjs) from the dependencies; do not edit it by hand.',
     '## Windows app',
   ];
-  for (const b of bundled) parts.push(`### ${b.title}`, b.about, `Source: ${b.source}`, fenced(normalize(b.text)));
+  for (const b of bundled) {
+    parts.push(`### ${b.title}`, b.about, `Source: ${b.source}`, fenced(normalize(b.text)));
+  }
   parts.push('## JavaScript packages');
   for (const p of npm) {
     parts.push(`### ${p.name} ${p.version} (${p.license})`);
-    if (p.repository) parts.push(`Source: ${p.repository}`);
+    if (p.repository) {
+      parts.push(`Source: ${p.repository}`);
+    }
     for (const t of p.texts) {
-      if (p.texts.length > 1) parts.push(`${t.file}:`);
+      if (p.texts.length > 1) {
+        parts.push(`${t.file}:`);
+      }
       parts.push(fenced(normalize(t.text)));
     }
   }
@@ -181,10 +187,16 @@ export function tomlStrings(text, section, key) {
       continue;
     }
     const start = inSection ? line.match(new RegExp(`^${key}\\s*=\\s*\\[(.*)$`)) : null;
-    if (!start) continue;
+    if (!start) {
+      continue;
+    }
     let body = /** @type {string} */ (start[1]);
-    while (!body.includes(']') && i + 1 < lines.length) body += ` ${lines[++i]}`;
-    if (!body.includes(']')) throw new Error(`The array ${where} is not closed with ].`);
+    while (!body.includes(']') && i + 1 < lines.length) {
+      body += ` ${lines[++i]}`;
+    }
+    if (!body.includes(']')) {
+      throw new Error(`The array ${where} is not closed with ].`);
+    }
     const items = body
       .slice(0, body.indexOf(']'))
       .split(',')
@@ -192,10 +204,14 @@ export function tomlStrings(text, section, key) {
       .filter(Boolean);
     const values = items.map((item) => {
       const value = item.match(/^"([^"\\]*)"$/);
-      if (!value) throw new Error(`${where} holds ${item}, not a plain string in double quotes.`);
+      if (!value) {
+        throw new Error(`${where} holds ${item}, not a plain string in double quotes.`);
+      }
       return /** @type {string} */ (value[1]);
     });
-    if (!values.length) throw new Error(`${where} is empty.`);
+    if (!values.length) {
+      throw new Error(`${where} is empty.`);
+    }
     return values;
   }
   throw new Error(`${DENY} has no ${name}: the notices take cargo-about's configuration from it.`);
@@ -229,7 +245,9 @@ export function aboutConfig(deny) {
  * @returns {LicenseText[]}
  */
 function licenseFiles(path) {
-  if (!existsSync(path)) return [];
+  if (!existsSync(path)) {
+    return [];
+  }
   return readdirSync(path)
     .filter((f) => /^(licen[cs]e|copying)([-._][\w.-]*)?$/i.test(f) && !/\.spdx$/i.test(f))
     .sort()
@@ -247,7 +265,9 @@ function cargoAbout(args) {
     maxBuffer: 256 * 1024 * 1024,
     stdio: ['ignore', 'pipe', 'pipe'],
   });
-  if (run.error || run.status !== 0) return { ok: false, out: run.stdout ?? '', err: run.stderr || String(run.error) };
+  if (run.error || run.status !== 0) {
+    return { ok: false, out: run.stdout ?? '', err: run.stderr || String(run.error) };
+  }
   return { ok: true, out: run.stdout, err: run.stderr };
 }
 
@@ -261,11 +281,14 @@ function cargoAbout(args) {
 export function aboutGenerate(output) {
   const install = `Install it with: cargo install cargo-about@${CARGO_ABOUT} --locked --features cli`;
   const version = cargoAbout(['--version']);
-  if (!version.ok) throw new Error(`cargo-about ${CARGO_ABOUT} is needed for the Rust crates. ${install}`);
-  if (version.out.trim() !== `cargo-about ${CARGO_ABOUT}`)
+  if (!version.ok) {
+    throw new Error(`cargo-about ${CARGO_ABOUT} is needed for the Rust crates. ${install}`);
+  }
+  if (version.out.trim() !== `cargo-about ${CARGO_ABOUT}`) {
     throw new Error(
       `The Rust crates are listed with cargo-about ${CARGO_ABOUT}, not ${version.out.trim()}. ${install}`,
     );
+  }
   // Into a file: on Windows, cargo-about refuses to write to a pipe when PowerShell started it.
   const folder = mkdtempSync(join(tmpdir(), 'mockup-director-about-'));
   try {
@@ -283,7 +306,9 @@ export function aboutGenerate(output) {
       file,
       ...output,
     ]);
-    if (!generated.ok) throw new Error(`cargo-about could not list the Rust crates:\n${generated.err}`);
+    if (!generated.ok) {
+      throw new Error(`cargo-about could not list the Rust crates:\n${generated.err}`);
+    }
     return readFileSync(file, 'utf8');
   } finally {
     rmSync(folder, { recursive: true, force: true });
@@ -299,7 +324,9 @@ function build() {
   /** @type {string[]} */
   const errors = [];
   const bundled = BUNDLED.map((b) => {
-    if (!kept.has(b.file)) errors.push(`${KEPT}/${b.file} is missing: it holds the license of ${b.title}.`);
+    if (!kept.has(b.file)) {
+      errors.push(`${KEPT}/${b.file} is missing: it holds the license of ${b.title}.`);
+    }
     return { ...b, text: kept.get(b.file) ?? '' };
   });
   const shipped = npmPackages()
@@ -308,9 +335,14 @@ function build() {
   const npm = npmEntries(shipped, kept);
   errors.push(...npm.errors);
   const used = new Set([...BUNDLED.map((b) => b.file), ...npm.used]);
-  for (const file of kept.keys())
-    if (!used.has(file)) errors.push(`${KEPT}/${file} is not needed by anything the app ships: delete it.`);
-  if (errors.length) throw new Error(errors.join('\n'));
+  for (const file of kept.keys()) {
+    if (!used.has(file)) {
+      errors.push(`${KEPT}/${file} is not needed by anything the app ships: delete it.`);
+    }
+  }
+  if (errors.length) {
+    throw new Error(errors.join('\n'));
+  }
   return renderNotices({ bundled, npm: npm.entries, rust: aboutGenerate(['src-tauri/about.hbs']) });
 }
 
@@ -331,7 +363,9 @@ function main(args) {
       const now = notices.split('\n');
       const was = current.split('\n');
       let line = 0;
-      while (now[line] === was[line]) line++;
+      while (now[line] === was[line]) {
+        line++;
+      }
       console.error(
         `${NOTICES} does not match the dependencies (first difference in line ${line + 1}). Run npm run notices and commit the file.`,
       );
@@ -345,4 +379,6 @@ function main(args) {
 }
 
 // Run as a script, not imported (by the tests).
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2));
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main(process.argv.slice(2));
+}

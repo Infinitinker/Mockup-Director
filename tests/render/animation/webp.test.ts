@@ -17,7 +17,9 @@ function riff(chunks: readonly ChunkSpec[], padding = 0): Uint8Array {
   const parts: number[] = [...ascii('WEBP')];
   for (const [id, payload] of chunks) {
     parts.push(...ascii(id), ...le(payload.length, 4), ...payload);
-    if (payload.length & 1) parts.push(padding);
+    if (payload.length & 1) {
+      parts.push(padding);
+    }
   }
   return Uint8Array.from([...ascii('RIFF'), ...le(parts.length, 4), ...parts]);
 }

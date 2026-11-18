@@ -30,8 +30,14 @@ export interface SheetMaterials {
 /** Side wall of a closed 2D outline extruded from z = -t/2 to +t/2 (flat-shaded per segment). */
 function edgeFromOutline(outline: THREE.Vector2[], t: number): THREE.BufferGeometry {
   const pts: THREE.Vector2[] = [];
-  for (const p of outline) if (!pts.length || pts[pts.length - 1].distanceTo(p) > 1e-6) pts.push(p);
-  if (pts.length > 1 && pts[0].distanceTo(pts[pts.length - 1]) < 1e-6) pts.pop();
+  for (const p of outline) {
+    if (!pts.length || pts[pts.length - 1].distanceTo(p) > 1e-6) {
+      pts.push(p);
+    }
+  }
+  if (pts.length > 1 && pts[0].distanceTo(pts[pts.length - 1]) < 1e-6) {
+    pts.pop();
+  }
   let area = 0;
   for (let i = 0; i < pts.length; i++) {
     const a = pts[i];

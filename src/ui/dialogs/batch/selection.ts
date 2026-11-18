@@ -42,7 +42,9 @@ export function addUnique(list: File[], files: File[]): File[] {
   const out = [...list];
   for (const f of files) {
     const k = fileKey(f);
-    if (seen.has(k)) continue;
+    if (seen.has(k)) {
+      continue;
+    }
     seen.add(k);
     out.push(f);
   }
@@ -53,7 +55,9 @@ export function addUnique(list: File[], files: File[]): File[] {
 export function defaultSlot(modelId: string): string {
   const model = getModel(modelId);
   const remembered = selection.slots.get(model.id);
-  if (remembered && model.slots.some((s) => s.id === remembered)) return remembered;
+  if (remembered && model.slots.some((s) => s.id === remembered)) {
+    return remembered;
+  }
   return model.slots.find((s) => s.id === 'front')?.id ?? model.slots[0]?.id ?? '';
 }
 

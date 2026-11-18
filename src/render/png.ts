@@ -14,11 +14,15 @@ const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 let crcTable: Uint32Array | null = null;
 
 function getCrcTable(): Uint32Array {
-  if (crcTable) return crcTable;
+  if (crcTable) {
+    return crcTable;
+  }
   const t = new Uint32Array(256);
   for (let n = 0; n < 256; n++) {
     let c = n;
-    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    for (let k = 0; k < 8; k++) {
+      c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    }
     t[n] = c >>> 0;
   }
   crcTable = t;
@@ -29,7 +33,9 @@ function getCrcTable(): Uint32Array {
 export function crc32(bytes: Uint8Array, start = 0, end = bytes.length): number {
   const t = getCrcTable();
   let c = 0xffffffff;
-  for (let i = start; i < end; i++) c = t[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  for (let i = start; i < end; i++) {
+    c = t[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  }
   return (c ^ 0xffffffff) >>> 0;
 }
 
@@ -39,8 +45,14 @@ export function dpiToPixelsPerMeter(dpi: number): number {
 }
 
 export function isPng(bytes: Uint8Array): boolean {
-  if (bytes.length < 8) return false;
-  for (let i = 0; i < 8; i++) if (bytes[i] !== PNG_SIGNATURE[i]) return false;
+  if (bytes.length < 8) {
+    return false;
+  }
+  for (let i = 0; i < 8; i++) {
+    if (bytes[i] !== PNG_SIGNATURE[i]) {
+      return false;
+    }
+  }
   return true;
 }
 
@@ -84,7 +96,9 @@ export function buildPhysChunk(dpi: number): Uint8Array<ArrayBuffer> {
  * Throws if the data is not a structurally valid PNG.
  */
 export function setPngPhys(png: Uint8Array, dpi: number): Uint8Array<ArrayBuffer> {
-  if (!isPng(png)) throw new Error('Not a PNG file');
+  if (!isPng(png)) {
+    throw new Error('Not a PNG file');
+  }
   // Walk the chunk list; remember IHDR end and any pHYs chunks to drop.
   let o = 8;
   let ihdrEnd = -1;
@@ -93,13 +107,22 @@ export function setPngPhys(png: Uint8Array, dpi: number): Uint8Array<ArrayBuffer
     const len = readU32(png, o);
     const type = chunkType(png, o);
     const end = o + 12 + len;
-    if (end > png.length) throw new Error(`Truncated PNG chunk ${type}`);
-    if (type === 'IHDR') ihdrEnd = end;
-    else if (type === 'pHYs') drop.push([o, end]);
+    if (end > png.length) {
+      throw new Error(`Truncated PNG chunk ${type}`);
+    }
+    if (type === 'IHDR') {
+      ihdrEnd = end;
+    } else if (type === 'pHYs') {
+      drop.push([o, end]);
+    }
     o = end;
-    if (type === 'IEND') break;
+    if (type === 'IEND') {
+      break;
+    }
   }
-  if (ihdrEnd < 0) throw new Error('PNG without IHDR');
+  if (ihdrEnd < 0) {
+    throw new Error('PNG without IHDR');
+  }
 
   const phys = buildPhysChunk(dpi);
   const dropped = drop.reduce((s, [a, b]) => s + (b - a), 0);
@@ -116,7 +139,9 @@ export function setPngPhys(png: Uint8Array, dpi: number): Uint8Array<ArrayBuffer
   w += phys.length;
   r = ihdrEnd;
   for (const [a, b] of drop) {
-    if (a > r) copy(r, a);
+    if (a > r) {
+      copy(r, a);
+    }
     r = Math.max(r, b);
   }
   copy(r, png.length);
@@ -128,7 +153,9 @@ export function setPngPhys(png: Uint8Array, dpi: number): Uint8Array<ArrayBuffer
  * If the file has no JFIF APP0 segment as its first segment, one is inserted after SOI.
  */
 export function setJpegDensity(jpeg: Uint8Array, dpi: number): Uint8Array<ArrayBuffer> {
-  if (!isJpeg(jpeg)) throw new Error('Not a JPEG file');
+  if (!isJpeg(jpeg)) {
+    throw new Error('Not a JPEG file');
+  }
   const d = Math.max(1, Math.min(65535, Math.round(dpi)));
   const hasJfif =
     jpeg.length > 18 &&

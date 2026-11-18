@@ -81,8 +81,12 @@ describe('saveBlob in the desktop app', () => {
     });
     let writes = 0;
     shell.invoke.mockImplementation(async (command) => {
-      if (command === 'save_open') return 3;
-      if (command === 'save_write' && writes++ === 0) await firstWrite;
+      if (command === 'save_open') {
+        return 3;
+      }
+      if (command === 'save_write' && writes++ === 0) {
+        await firstWrite;
+      }
       return undefined;
     });
 
@@ -111,9 +115,15 @@ describe('saveBlob in the desktop app', () => {
 
   it('aborts a save whose chunk cannot be written and reports the error for its kind', async () => {
     shell.invoke.mockImplementation(async (command) => {
-      if (command === 'save_open') return 3;
-      if (command === 'save_write') throw { kind: 'disk-full', path: PATH };
-      if (command === 'save_abort') throw { kind: 'invalid-request', path: '' };
+      if (command === 'save_open') {
+        return 3;
+      }
+      if (command === 'save_write') {
+        throw { kind: 'disk-full', path: PATH };
+      }
+      if (command === 'save_abort') {
+        throw { kind: 'invalid-request', path: '' };
+      }
       return undefined;
     });
 
@@ -141,8 +151,12 @@ describe('saveBlob in the desktop app', () => {
 
   it('does not abort a save whose commit failed: the commit ended it', async () => {
     shell.invoke.mockImplementation(async (command) => {
-      if (command === 'save_open') return 3;
-      if (command === 'save_commit') throw { kind: 'permission-denied', path: PATH };
+      if (command === 'save_open') {
+        return 3;
+      }
+      if (command === 'save_commit') {
+        throw { kind: 'permission-denied', path: PATH };
+      }
       return undefined;
     });
 
@@ -160,7 +174,9 @@ describe('saveBlob in the desktop app', () => {
 
   it('reports a save that cannot be opened without sending anything', async () => {
     shell.invoke.mockImplementation(async (command) => {
-      if (command === 'save_open') throw { kind: 'not-found', path: PATH };
+      if (command === 'save_open') {
+        throw { kind: 'not-found', path: PATH };
+      }
       return undefined;
     });
 
@@ -177,9 +193,13 @@ describe('saveBlob in the desktop app, for a name without its extension', () => 
   /** The shell refuses CORRECTED when it is not to be replaced, as when a file of that name is there. */
   function existingCorrectedFile(): void {
     shell.invoke.mockImplementation(async (command, args) => {
-      if (command !== 'save_open') return undefined;
+      if (command !== 'save_open') {
+        return undefined;
+      }
       const { path, replace } = args as { path: string; replace: boolean };
-      if (path === CORRECTED && !replace) throw { kind: 'already-exists', path };
+      if (path === CORRECTED && !replace) {
+        throw { kind: 'already-exists', path };
+      }
       return 3;
     });
   }

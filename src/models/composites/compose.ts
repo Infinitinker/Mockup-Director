@@ -88,7 +88,9 @@ export function compositeParams(base: ParamDef[], turnDefault: number): ParamDef
     angleParam(turnDefault),
     ...discParams,
   ]) {
-    if (seen.has(p.id)) continue;
+    if (seen.has(p.id)) {
+      continue;
+    }
     seen.add(p.id);
     out.push(p);
   }
@@ -130,10 +132,15 @@ function preciseBounds(obj: THREE.Object3D): THREE.Box3 {
 function orderDiscTransparents(holder: THREE.Object3D, placement: DiscPlacement): void {
   const behind = placement === 'behind';
   holder.traverse((o) => {
-    if (!(o as THREE.Mesh).isMesh) return;
+    if (!(o as THREE.Mesh).isMesh) {
+      return;
+    }
     const isLabel = o.renderOrder >= 2;
-    if (behind) o.renderOrder = isLabel ? -0.25 : -0.5;
-    else o.renderOrder = isLabel ? 12 : 11;
+    if (behind) {
+      o.renderOrder = isLabel ? -0.25 : -0.5;
+    } else {
+      o.renderOrder = isLabel ? 12 : 11;
+    }
   });
 }
 

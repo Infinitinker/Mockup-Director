@@ -51,7 +51,9 @@ export function createProjectCommands({
   let waitingFiles: OpenedProject[] = [];
 
   const openProjectFiles = async (projects: OpenedProject[]): Promise<void> => {
-    if (!projects.length) return;
+    if (!projects.length) {
+      return;
+    }
     if (renderBusy.value) {
       waitingFiles.push(...projects);
       notify.info(`Projects to open: ${projects.length}. They open when the render ends.`);
@@ -63,7 +65,9 @@ export function createProjectCommands({
         // A file that a tab holds is not read again: that tab is shown instead.
         const holder = path === null ? undefined : tabHolding(tabs, path);
         if (holder) {
-          if (!renderBusy.value) tabs.activate(holder.id);
+          if (!renderBusy.value) {
+            tabs.activate(holder.id);
+          }
           continue;
         }
         try {
@@ -81,7 +85,9 @@ export function createProjectCommands({
           }
           notify.success('Project opened', f.name);
           const warning = projectWarning(report, failed, 'file');
-          if (warning) notify.warning(warning, f.name);
+          if (warning) {
+            notify.warning(warning, f.name);
+          }
         } catch (e) {
           reportOpenFailure(e, f.name);
         }
@@ -92,7 +98,9 @@ export function createProjectCommands({
   };
 
   renderBusy.subscribe((busy) => {
-    if (busy || !waitingFiles.length) return;
+    if (busy || !waitingFiles.length) {
+      return;
+    }
     const files = waitingFiles;
     waitingFiles = [];
     void openProjectFiles(files);
@@ -107,7 +115,9 @@ export function createProjectCommands({
       // Everything is taken from the tab now: other tabs may become active while the save dialog
       // is open (a project opened from the system), and edits may continue while it writes.
       const tab = tabs.tab(tabId);
-      if (!tab) return false;
+      if (!tab) {
+        return false;
+      }
       tabs.activate(tabId);
       const revision = store.revision;
       const blob = new Blob([projectFileText(toProjectFile(store.state))], { type: 'application/json' });
@@ -122,7 +132,9 @@ export function createProjectCommands({
           refuse: (path, name) => (tabHolding(tabs, path, tabId) ? heldByAnotherTab(name) : null),
         });
       }
-      if (!saved) return false;
+      if (!saved) {
+        return false;
+      }
       tabs.markSaved(tabId, revision, projectNameOf(saved.name), saved.path);
       notify.success('Project saved', saved.name);
       return true;
@@ -137,15 +149,21 @@ export function createProjectCommands({
     openProjectFiles,
 
     async newProject() {
-      if (renderBusy.value) return;
+      if (renderBusy.value) {
+        return;
+      }
       tabs.add(freshProject(store.state.modelId));
     },
 
     async openProject(file?: File) {
       try {
-        if (file) return await openProjectFiles([{ file, path: null }]);
+        if (file) {
+          return await openProjectFiles([{ file, path: null }]);
+        }
         const { projects, errors } = await pickProjectFiles(`.${PROJECT_EXT}`);
-        for (const error of errors) reportOpenFailure(error);
+        for (const error of errors) {
+          reportOpenFailure(error);
+        }
         await openProjectFiles(projects);
       } catch (e) {
         reportOpenFailure(e);
@@ -157,9 +175,13 @@ export function createProjectCommands({
     saveProjectAs: () => save(tabs.activeId, { ask: true }),
 
     async closeProject(tabId = tabs.activeId) {
-      if (renderBusy.value) return;
+      if (renderBusy.value) {
+        return;
+      }
       const tab = tabs.tab(tabId);
-      if (!tab) return;
+      if (!tab) {
+        return;
+      }
       if (tab.dirty) {
         // Show the project the question is about.
         tabs.activate(tabId);
@@ -174,9 +196,13 @@ export function createProjectCommands({
           ],
         });
         // The tab may have been closed meanwhile; save exactly this tab, whatever is active now.
-        if (!tabs.tab(tabId)) return;
+        if (!tabs.tab(tabId)) {
+          return;
+        }
         if (choice === 'save') {
-          if (!(await commands.saveProject(tabId))) return;
+          if (!(await commands.saveProject(tabId))) {
+            return;
+          }
         } else if (choice !== 'discard') {
           return;
         }
@@ -185,7 +211,9 @@ export function createProjectCommands({
     },
 
     switchProject(step) {
-      if (renderBusy.value) return;
+      if (renderBusy.value) {
+        return;
+      }
       tabs.cycle(step);
     },
   };

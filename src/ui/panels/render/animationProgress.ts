@@ -42,7 +42,9 @@ export function createAnimationProgress(ctx: AppContext): {
     el,
     update(p) {
       el.hidden = !p;
-      if (!p) return;
+      if (!p) {
+        return;
+      }
       const { text, fraction } = describeProgress(p);
       progress.set(fraction, text);
     },

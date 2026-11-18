@@ -94,8 +94,9 @@ describe('colorOf', () => {
   });
 
   it('gives the fallback for a missing value, another type or a color that is not #rrggbb', () => {
-    for (const tint of [undefined, 12, true, 'red', '#fff', '#12345g', '#1234567', ' #123456', '123456'])
+    for (const tint of [undefined, 12, true, 'red', '#fff', '#12345g', '#1234567', ' #123456', '123456']) {
       expect(colorOf(tint === undefined ? {} : { tint }, 'tint', '#000000'), String(tint)).toBe('#000000');
+    }
   });
 });
 
@@ -145,12 +146,16 @@ describe('sanitizeParam', () => {
   it('accepts only booleans for a switch', () => {
     expect(sanitizeParam(BOOLEAN, false)).toBe(false);
     expect(sanitizeParam(BOOLEAN, true)).toBe(true);
-    for (const v of [0, 1, 'true', null, undefined]) expect(sanitizeParam(BOOLEAN, v)).toBeUndefined();
+    for (const v of [0, 1, 'true', null, undefined]) {
+      expect(sanitizeParam(BOOLEAN, v)).toBeUndefined();
+    }
   });
 
   it('accepts only the values of the options for a select', () => {
     expect(sanitizeParam(SELECT, 'glossy')).toBe('glossy');
-    for (const v of ['Glossy', 'satin', '', 1, null]) expect(sanitizeParam(SELECT, v)).toBeUndefined();
+    for (const v of ['Glossy', 'satin', '', 1, null]) {
+      expect(sanitizeParam(SELECT, v)).toBeUndefined();
+    }
   });
 
   it('accepts six-digit hex colors and makes them lowercase', () => {
@@ -163,15 +168,21 @@ describe('sanitizeParam', () => {
   it('either rejects a value or gives a valid one, for every parameter type', () => {
     const random = seededRandom(1);
     const values = [...JUNK, 'matte', 'glossy', 'Glossy', '#A1B2C3', '#a1b2c3', '#ABCDEF'];
-    for (let i = 0; i < 200; i++) values.push((random() - 0.5) * 10 ** Math.floor(random() * 6));
+    for (let i = 0; i < 200; i++) {
+      values.push((random() - 0.5) * 10 ** Math.floor(random() * 6));
+    }
     for (const def of [NUMBER, BOOLEAN, SELECT, COLOR]) {
       let accepted = 0;
       for (const v of values) {
         const result = sanitizeParam(def, v);
-        if (result === undefined) continue;
+        if (result === undefined) {
+          continue;
+        }
         accepted++;
         expect(sanitizeParam(def, result)).toBe(result);
-        if (def.type === 'color') expect(result).toBe(String(v).toLowerCase());
+        if (def.type === 'color') {
+          expect(result).toBe(String(v).toLowerCase());
+        }
         if (def.type === 'number' && typeof result === 'number') {
           expect(result).toBeGreaterThanOrEqual(def.min);
           expect(result).toBeLessThanOrEqual(def.max);
@@ -186,7 +197,9 @@ describe('completeParams', () => {
   it('gives the defaults when nothing is stored, and every default is valid', () => {
     for (const model of MODELS) {
       expect(completeParams(model, undefined)).toEqual(defaultParams(model));
-      for (const def of model.params) expect(sanitizeParam(def, def.default)).toBe(def.default);
+      for (const def of model.params) {
+        expect(sanitizeParam(def, def.default)).toBe(def.default);
+      }
     }
   });
 
@@ -261,7 +274,9 @@ describe('snapToStep', () => {
       expect(snapped).toBeLessThanOrEqual(max);
       const stepsFromMin = (snapped - min) / step;
       expect(Math.abs(stepsFromMin - Math.round(stepsFromMin))).toBeLessThan(1e-6);
-      if (v >= min && v <= max) expect(Math.abs(snapped - v)).toBeLessThanOrEqual(step / 2 + 1e-9);
+      if (v >= min && v <= max) {
+        expect(Math.abs(snapped - v)).toBeLessThanOrEqual(step / 2 + 1e-9);
+      }
     }
   });
 });

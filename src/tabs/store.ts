@@ -58,7 +58,13 @@ const nextRevision = () => ++lastRevision;
 const ALL_KINDS: ChangeKind[] = ['model', 'params', 'artwork', 'scene', 'camera', 'render'];
 
 function collectArtwork(m: ArtworkMap, into: Set<Artwork>): void {
-  for (const slots of Object.values(m)) for (const a of Object.values(slots)) if (a) into.add(a);
+  for (const slots of Object.values(m)) {
+    for (const a of Object.values(slots)) {
+      if (a) {
+        into.add(a);
+      }
+    }
+  }
 }
 
 const HISTORY_LIMIT = 80;
@@ -68,7 +74,9 @@ const jsonClone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
 function cloneArtwork(m: ArtworkMap): ArtworkMap {
   const out: ArtworkMap = {};
-  for (const [modelId, slots] of Object.entries(m)) out[modelId] = { ...slots };
+  for (const [modelId, slots] of Object.entries(m)) {
+    out[modelId] = { ...slots };
+  }
   return out;
 }
 
@@ -78,7 +86,11 @@ function sameArtwork(a: ArtworkMap, b: ArtworkMap): boolean {
     const sa = a[k] ?? {};
     const sb = b[k] ?? {};
     const slots = new Set([...Object.keys(sa), ...Object.keys(sb)]);
-    for (const s of slots) if (sa[s] !== sb[s]) return false;
+    for (const s of slots) {
+      if (sa[s] !== sb[s]) {
+        return false;
+      }
+    }
   }
   return true;
 }
@@ -187,7 +199,9 @@ export class Store {
   undo(): void {
     this.endBurst();
     const snap = this.undoStack.pop();
-    if (!snap) return;
+    if (!snap) {
+      return;
+    }
     this.redoStack.push(this.snapshot());
     this.restore(snap);
   }
@@ -195,7 +209,9 @@ export class Store {
   redo(): void {
     this.endBurst();
     const snap = this.redoStack.pop();
-    if (!snap) return;
+    if (!snap) {
+      return;
+    }
     this.undoStack.push(this.snapshot());
     this.restore(snap);
   }
@@ -211,7 +227,9 @@ export class Store {
   private checkpoint(): void {
     if (this.burstTimer === null) {
       this.undoStack.push(this.snapshot());
-      if (this.undoStack.length > HISTORY_LIMIT) this.undoStack.shift();
+      if (this.undoStack.length > HISTORY_LIMIT) {
+        this.undoStack.shift();
+      }
       this.redoStack = [];
       this.gc();
       this.emitHistory();
@@ -237,16 +255,28 @@ export class Store {
   private restore(snap: Snapshot): void {
     const cur = this.s;
     const kinds = new Set<ChangeKind>();
-    if (snap.modelId !== cur.modelId) kinds.add('model');
-    if (JSON.stringify(snap.params) !== JSON.stringify(cur.params)) kinds.add('params');
-    if (!sameArtwork(snap.artwork, cur.artwork)) kinds.add('artwork');
-    if (JSON.stringify(snap.scene.camera) !== JSON.stringify(cur.scene.camera)) kinds.add('camera');
+    if (snap.modelId !== cur.modelId) {
+      kinds.add('model');
+    }
+    if (JSON.stringify(snap.params) !== JSON.stringify(cur.params)) {
+      kinds.add('params');
+    }
+    if (!sameArtwork(snap.artwork, cur.artwork)) {
+      kinds.add('artwork');
+    }
+    if (JSON.stringify(snap.scene.camera) !== JSON.stringify(cur.scene.camera)) {
+      kinds.add('camera');
+    }
     const { camera: _a, ...restA } = snap.scene;
     const { camera: _b, ...restB } = cur.scene;
     void _a;
     void _b;
-    if (JSON.stringify(restA) !== JSON.stringify(restB)) kinds.add('scene');
-    if (JSON.stringify(snap.render) !== JSON.stringify(cur.render)) kinds.add('render');
+    if (JSON.stringify(restA) !== JSON.stringify(restB)) {
+      kinds.add('scene');
+    }
+    if (JSON.stringify(snap.render) !== JSON.stringify(cur.render)) {
+      kinds.add('render');
+    }
     this.s = {
       modelId: snap.modelId,
       params: snap.params,
@@ -263,7 +293,11 @@ export class Store {
 
   private track(): void {
     for (const slots of Object.values(this.s.artwork)) {
-      for (const a of Object.values(slots)) if (a) this.tracked.add(a);
+      for (const a of Object.values(slots)) {
+        if (a) {
+          this.tracked.add(a);
+        }
+      }
     }
   }
 
@@ -285,7 +319,9 @@ export class Store {
   }
 
   private emit(kinds: ReadonlySet<ChangeKind>, source: ChangeSource): void {
-    if (kinds.size === 0) return;
+    if (kinds.size === 0) {
+      return;
+    }
     const ev: ChangeEvent = { kinds, source };
     for (const l of [...this.listeners]) {
       try {

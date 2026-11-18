@@ -12,7 +12,9 @@ function fakeLocalStorage(): { items: Map<string, string>; full: boolean } {
     localStorage: {
       getItem: (key: string) => fake.items.get(key) ?? null,
       setItem: (key: string, value: string) => {
-        if (fake.full) throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+        if (fake.full) {
+          throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+        }
         fake.items.set(key, value);
       },
       removeItem: (key: string) => {

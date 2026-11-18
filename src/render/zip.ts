@@ -107,10 +107,16 @@ export class ZipWriter {
    */
   async add(name: string, data: Blob | Uint8Array<ArrayBuffer>, date: Date = new Date()): Promise<void> {
     const clean = sanitizeZipName(name);
-    if (this.names.has(clean)) throw new Error(`Duplicate ZIP entry name: ${clean}`);
+    if (this.names.has(clean)) {
+      throw new Error(`Duplicate ZIP entry name: ${clean}`);
+    }
     const nameBytes = this.encoder.encode(clean);
-    if (nameBytes.length > MAX_NAME_BYTES) throw new Error('ZIP entry name too long');
-    if (this.entries.length >= MAX_ENTRIES) throw new ZipLimitError();
+    if (nameBytes.length > MAX_NAME_BYTES) {
+      throw new Error('ZIP entry name too long');
+    }
+    if (this.entries.length >= MAX_ENTRIES) {
+      throw new ZipLimitError();
+    }
 
     const blob = data instanceof Blob ? data : new Blob([data]);
     const size = blob.size;
@@ -124,7 +130,9 @@ export class ZipWriter {
       nameBytes.length +
       END_RECORD;
     // Every offset / size field is 32-bit; keep the WHOLE archive below the limit.
-    if (size >= MAX_U32 || after >= MAX_U32) throw new ZipLimitError();
+    if (size >= MAX_U32 || after >= MAX_U32) {
+      throw new ZipLimitError();
+    }
 
     const bytes = data instanceof Uint8Array ? data : new Uint8Array(await blob.arrayBuffer());
     const crc = crc32(bytes);

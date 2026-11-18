@@ -51,8 +51,12 @@ function bannerLines(text: string): number[] {
 function hasHeader(path: string, text: string): boolean {
   const body = text.replace(/^\uFEFF/, '');
   const start = (path.endsWith('.mjs') ? body.replace(/^#!.*\r?\n/, '') : body).trimStart();
-  if (path.endsWith('.rs')) return start.startsWith('//!');
-  if (path.endsWith('.css')) return start.startsWith('/*');
+  if (path.endsWith('.rs')) {
+    return start.startsWith('//!');
+  }
+  if (path.endsWith('.css')) {
+    return start.startsWith('/*');
+  }
   return /^\/\*\*(?!\/)/.test(start);
 }
 
@@ -84,8 +88,11 @@ const RELATIVE_IMPORT = /\b(?:from|import)\s*\(?\s*['"](\.{1,2}\/[^'"]+)['"]/g;
 function resolveImport(from: string, specifier: string): string {
   const parts = from.split('/').slice(0, -1);
   for (const part of specifier.split('/')) {
-    if (part === '..') parts.pop();
-    else if (part !== '.') parts.push(part);
+    if (part === '..') {
+      parts.pop();
+    } else if (part !== '.') {
+      parts.push(part);
+    }
   }
   return parts.join('/').replace(/\.ts$/, '');
 }
@@ -104,14 +111,20 @@ function uiPartOf(path: string): string {
 
 /** Whether `from` importing the module at `to` (as resolveImport gives it) runs against the layer order. */
 function breaksLayers(from: string, to: string): boolean {
-  if (!to.startsWith('src/')) return false;
+  if (!to.startsWith('src/')) {
+    return false;
+  }
   const [source, target] = [layerOf(from), layerOf(to)];
   if (source === 'ui' && target === 'ui') {
     const [sourcePart, targetPart] = [uiPartOf(from), uiPartOf(to)];
     return sourcePart !== targetPart && UI_PARTS[targetPart] >= UI_PARTS[sourcePart];
   }
-  if (source === target || to === LOG_MODULE) return false;
-  if (target === 'platform') return !PLATFORM_USERS.includes(source);
+  if (source === target || to === LOG_MODULE) {
+    return false;
+  }
+  if (target === 'platform') {
+    return !PLATFORM_USERS.includes(source);
+  }
   return LAYERS[target] >= LAYERS[source];
 }
 
@@ -124,8 +137,9 @@ function layerBreaches(path: string, text: string): string[] {
 
 describe('the scan', () => {
   it('reads files from every scanned folder, with paths relative to the repository root', () => {
-    for (const folder of ['src/', 'tests/', 'tools/', 'src-tauri/src/', 'src-tauri/tests/'])
+    for (const folder of ['src/', 'tests/', 'tools/', 'src-tauri/src/', 'src-tauri/tests/']) {
       expect([...SOURCES.keys()].some((path) => path.startsWith(folder))).toBe(true);
+    }
     expect(SOURCES.has('tests/layout.test.ts')).toBe(true);
     expect(SOURCES.has('src/styles/index.css')).toBe(true);
     expect(SOURCES.has('src-tauri/src/main.rs')).toBe(true);
@@ -146,7 +160,9 @@ describe('the scan', () => {
       '/// ====== Section',
       ' *      front fore-edge; s = arc length ---- */',
     ];
-    for (const line of banners) expect(bannerLines(`const a = 1;\n${line}\nconst b = 2;\n`), line).toEqual([2]);
+    for (const line of banners) {
+      expect(bannerLines(`const a = 1;\n${line}\nconst b = 2;\n`), line).toEqual([2]);
+    }
   });
 
   it('leaves ordinary comments, diagrams and code alone', () => {

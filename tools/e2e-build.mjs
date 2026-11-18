@@ -33,8 +33,12 @@ const ARGS = ['build', '--debug', '--no-bundle', '--features', 'e2e', '--config'
  */
 export function tauriArguments(extra) {
   const dashes = extra.indexOf('--');
-  if (dashes === -1) return [...ARGS, ...extra, '--', '--locked'];
-  if (extra.slice(dashes + 1).includes('--locked')) return [...ARGS, ...extra];
+  if (dashes === -1) {
+    return [...ARGS, ...extra, '--', '--locked'];
+  }
+  if (extra.slice(dashes + 1).includes('--locked')) {
+    return [...ARGS, ...extra];
+  }
   return [...ARGS, ...extra.slice(0, dashes + 1), '--locked', ...extra.slice(dashes + 1)];
 }
 
@@ -48,7 +52,9 @@ function main() {
     console.error(`Could not start the Tauri CLI: ${result.error.message}. Run npm install, then try again.`);
     process.exit(1);
   }
-  if (result.status !== 0) process.exit(result.status ?? 1);
+  if (result.status !== 0) {
+    process.exit(result.status ?? 1);
+  }
   try {
     // A new file, not one written over in place: macOS caches the code signature of a file, and kills a
     // binary rewritten under it at launch.
@@ -62,4 +68,6 @@ function main() {
 }
 
 // Run as a script, not imported (by the tests); see tools/release.mjs.
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main();
+}

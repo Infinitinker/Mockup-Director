@@ -90,7 +90,9 @@ export class Tabs {
     this.entries = [this.active];
     this.lastDirty = false;
     store.subscribe(() => {
-      if (this.switching) return;
+      if (this.switching) {
+        return;
+      }
       // Edits only matter to the tabs when they change whether the active tab is dirty.
       const dirty = this.isDirty(this.active);
       if (dirty !== this.lastDirty) {
@@ -128,7 +130,9 @@ export class Tabs {
   /** The state of the tab `id`, whether it is active or not; undefined when there is no such tab. */
   state(id: string): ProjectState | undefined {
     const entry = this.entries.find((e) => e.id === id);
-    if (!entry) return undefined;
+    if (!entry) {
+      return undefined;
+    }
     return entry === this.active ? this.store.state : this.parkedProject(entry).state;
   }
 
@@ -150,15 +154,20 @@ export class Tabs {
     };
     const at = opts.position === 'end' ? this.entries.length : this.entries.indexOf(this.active) + 1;
     this.entries.splice(at, 0, entry);
-    if (opts.activate ?? true) this.activate(entry.id);
-    else this.emit();
+    if (opts.activate ?? true) {
+      this.activate(entry.id);
+    } else {
+      this.emit();
+    }
     return entry.id;
   }
 
   /** Puts the tab's project into the store. */
   activate(id: string): void {
     const next = this.entries.find((e) => e.id === id);
-    if (!next || next === this.active || !next.project) return;
+    if (!next || next === this.active || !next.project) {
+      return;
+    }
     const incoming = next.project;
     this.switching = true;
     try {
@@ -182,15 +191,21 @@ export class Tabs {
   /** Closes a tab and frees its project. Closing the last tab leaves a new empty project. */
   close(id: string): void {
     const entry = this.entries.find((e) => e.id === id);
-    if (!entry) return;
-    if (this.entries.length === 1) this.add(this.fresh());
+    if (!entry) {
+      return;
+    }
+    if (this.entries.length === 1) {
+      this.add(this.fresh());
+    }
     if (entry === this.active) {
       const i = this.entries.indexOf(entry);
       const neighbor = this.entries[i + 1] ?? this.entries[i - 1];
       this.activate(neighbor.id);
     }
     this.entries = this.entries.filter((e) => e !== entry);
-    if (entry.project) Store.disposeOpenProject(entry.project);
+    if (entry.project) {
+      Store.disposeOpenProject(entry.project);
+    }
     this.emit();
   }
 
@@ -201,12 +216,16 @@ export class Tabs {
    */
   markSaved(id: string, revision: number, name: string, path: string | null): void {
     const entry = this.entries.find((e) => e.id === id);
-    if (!entry) return;
+    if (!entry) {
+      return;
+    }
     entry.name = name;
     entry.path = path;
     entry.untitledNumber = 0;
     entry.savedRevision = revision;
-    if (entry === this.active) this.lastDirty = this.isDirty(entry);
+    if (entry === this.active) {
+      this.lastDirty = this.isDirty(entry);
+    }
     this.emit();
   }
 
@@ -235,14 +254,18 @@ export class Tabs {
 
   /** The project of a tab that is not active (the active tab's project is in the store). */
   private parkedProject(e: Entry): OpenProject {
-    if (!e.project) throw new Error(`The inactive tab ${e.id} has no project.`);
+    if (!e.project) {
+      throw new Error(`The inactive tab ${e.id} has no project.`);
+    }
     return e.project;
   }
 
   private freeUntitledNumber(): number {
     const used = new Set(this.entries.map((e) => e.untitledNumber));
     let n = 1;
-    while (used.has(n)) n++;
+    while (used.has(n)) {
+      n++;
+    }
     return n;
   }
 
@@ -263,6 +286,8 @@ export function freshProject(modelId: string): ProjectState {
   const scene = cloneScene(DEFAULT_SCENE);
   scene.camera = { ...scene.camera, ...(model.defaultCamera ?? {}) };
   const render = { ...DEFAULT_RENDER };
-  if (render.format === 'webp' && !supportsWebpEncoding()) render.format = 'png';
+  if (render.format === 'webp' && !supportsWebpEncoding()) {
+    render.format = 'png';
+  }
   return { modelId: model.id, params: {}, artwork: {}, scene, render };
 }

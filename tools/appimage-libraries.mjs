@@ -80,7 +80,9 @@ export function parseSearch(output) {
   const owners = new Map();
   for (const line of output.split('\n')) {
     const at = line.indexOf(': /');
-    if (at < 0 || line.startsWith('diversion by ')) continue;
+    if (at < 0 || line.startsWith('diversion by ')) {
+      continue;
+    }
     const path = line.slice(at + 2);
     const packages = line.slice(0, at).split(', ');
     owners.set(path, [...new Set([...(owners.get(path) ?? []), ...packages])]);
@@ -101,7 +103,9 @@ export function groupByPackage(files, owners) {
   for (const [path, packages] of owners) {
     const name = basename(path);
     const set = byName.get(name) ?? new Set();
-    for (const p of packages) set.add(p);
+    for (const p of packages) {
+      set.add(p);
+    }
     byName.set(name, set);
   }
   /** @type {Map<string, string[]>} */
@@ -113,7 +117,9 @@ export function groupByPackage(files, owners) {
       unowned.push(file);
       continue;
     }
-    for (const p of packages) byPackage.set(p, [...(byPackage.get(p) ?? []), file]);
+    for (const p of packages) {
+      byPackage.set(p, [...(byPackage.get(p) ?? []), file]);
+    }
   }
   return { byPackage, unowned };
 }
@@ -128,7 +134,9 @@ export function parseQuery(output) {
   const found = new Map();
   for (const line of output.split('\n')) {
     const [asked, name, version, source, sourceVersion] = line.split('\t');
-    if (asked && name && version && source && sourceVersion) found.set(asked, { name, version, source, sourceVersion });
+    if (asked && name && version && source && sourceVersion) {
+      found.set(asked, { name, version, source, sourceVersion });
+    }
   }
   return found;
 }
@@ -215,7 +223,9 @@ export function renderList({ version, runtime, packages }) {
  * @returns {never}
  */
 function fail(errors) {
-  for (const e of errors) console.error(process.env.GITHUB_ACTIONS ? `::error::${e}` : `error: ${e}`);
+  for (const e of errors) {
+    console.error(process.env.GITHUB_ACTIONS ? `::error::${e}` : `error: ${e}`);
+  }
   process.exit(1);
 }
 
@@ -228,7 +238,9 @@ function fail(errors) {
  */
 function run(program, args, cwd) {
   const result = spawnSync(program, args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  if (result.error) fail([`${program} could not be started: ${result.error.message}`]);
+  if (result.error) {
+    fail([`${program} could not be started: ${result.error.message}`]);
+  }
   return result;
 }
 
@@ -242,7 +254,9 @@ function run(program, args, cwd) {
 function listFiles(folder, prefix = '') {
   return readdirSync(join(folder, prefix), { withFileTypes: true }).flatMap((entry) => {
     const path = prefix ? `${prefix}/${entry.name}` : entry.name;
-    if (entry.isDirectory()) return listFiles(folder, path);
+    if (entry.isDirectory()) {
+      return listFiles(folder, path);
+    }
     return entry.isFile() ? [path] : [];
   });
 }
@@ -254,18 +268,24 @@ function listFiles(folder, prefix = '') {
  */
 function main(appImage, out) {
   const path = resolve(appImage);
-  if (!existsSync(path) || !lstatSync(path).isFile()) fail([`${appImage} is not a file.`]);
+  if (!existsSync(path) || !lstatSync(path).isFile()) {
+    fail([`${appImage} is not a file.`]);
+  }
   const { version } = /** @type {{ version: string }} */ (JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')));
 
   // The runtime names its version as the address of its source: "...: https://github.com/AppImage/type2-runtime/commit/<id>".
   const said = run(path, ['--appimage-version']);
   const runtime = `${said.stdout}${said.stderr}`.match(/https:\/\/\S+/)?.[0];
-  if (!runtime) fail([`${appImage} --appimage-version did not name the runtime's source: ${said.stderr.trim()}`]);
+  if (!runtime) {
+    fail([`${appImage} --appimage-version did not name the runtime's source: ${said.stderr.trim()}`]);
+  }
 
   const work = mkdtempSync(join(tmpdir(), 'appimage-libraries-'));
   try {
     const extracted = run(path, ['--appimage-extract'], work);
-    if (extracted.status !== 0) fail([`${appImage} could not be extracted: ${extracted.stderr.trim()}`]);
+    if (extracted.status !== 0) {
+      fail([`${appImage} could not be extracted: ${extracted.stderr.trim()}`]);
+    }
     const files = listFiles(join(work, 'squashfs-root')).filter(fromPackage);
 
     // dpkg's patterns match across folders: */name finds the name in any folder (on Ubuntu 22.04
@@ -299,7 +319,9 @@ function main(appImage, out) {
       const files = [...(packages.get(info.name)?.files ?? []), ...(byPackage.get(name) ?? [])];
       packages.set(info.name, { ...info, files, copyright: readFileSync(copyright, 'utf8') });
     }
-    if (errors.length) fail(errors);
+    if (errors.length) {
+      fail(errors);
+    }
     writeFileSync(out, renderList({ version, runtime, packages: [...packages.values()] }));
     console.log(`${out}: ${packages.size} packages, ${files.length} files`);
   } finally {
@@ -311,6 +333,8 @@ function main(appImage, out) {
 // the URL of the script it runs, so the path it was started with is resolved the same way.
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
-  if (args.length !== 2) fail(['Usage: node tools/appimage-libraries.mjs <AppImage> <list.md>']);
+  if (args.length !== 2) {
+    fail(['Usage: node tools/appimage-libraries.mjs <AppImage> <list.md>']);
+  }
   main(args[0], args[1]);
 }

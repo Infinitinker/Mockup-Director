@@ -119,8 +119,11 @@ export function surfaceMaterial(
         ? { roughness: 0.45, clearcoat: 1, clearcoatRoughness: 0.05 }
         : { roughness: 0.58, clearcoat: 0.35, clearcoatRoughness: 0.28 };
   const mat = new THREE.MeshPhysicalMaterial({ ...look, metalness: 0 });
-  if ('map' in src) mat.map = src.map;
-  else mat.color.set(src.color);
+  if ('map' in src) {
+    mat.map = src.map;
+  } else {
+    mat.color.set(src.color);
+  }
   return mat;
 }
 
@@ -145,7 +148,9 @@ export function bandTemplate(panels: { w: number; label: string }[], h: number, 
   const guides: TemplateGuide[] = [];
   let x = b;
   panels.forEach((p, i) => {
-    if (i > 0) guides.push({ orientation: 'v', posMm: x, label: FOLD });
+    if (i > 0) {
+      guides.push({ orientation: 'v', posMm: x, label: FOLD });
+    }
     regions.push({ xMm: x, yMm: b, wMm: p.w, hMm: h, label: p.label });
     x += p.w;
   });
@@ -158,7 +163,9 @@ export function bandTemplate(panels: { w: number; label: string }[], h: number, 
  */
 export function regionMapper(tpl: PrintTemplate, index: number): FaceUVMapper {
   const region = tpl.regions?.[index];
-  if (!region) throw new Error(`The print template has no region ${index}.`);
+  if (!region) {
+    throw new Error(`The print template has no region ${index}.`);
+  }
   const u0 = region.xMm / tpl.widthMm;
   const u1 = (region.xMm + region.wMm) / tpl.widthMm;
   const v1 = 1 - region.yMm / tpl.heightMm; // image top = v 1

@@ -90,7 +90,9 @@ export interface BatchCallbacks {
 /** Unique entry name `<stem>.<ext>`, adding -2, -3 … on (unlikely) collisions. */
 function uniqueName(zip: ZipWriter, stem: string, ext: string): string {
   let name = `${stem}.${ext}`;
-  for (let n = 2; zip.has(name); n++) name = `${stem}-${n}.${ext}`;
+  for (let n = 2; zip.has(name); n++) {
+    name = `${stem}-${n}.${ext}`;
+  }
   return name;
 }
 
@@ -151,7 +153,9 @@ export async function runBatch(
         );
         await res.zip.add(name, out.blob);
         res.done += 1;
-        if (out.warning) res.warnings.push({ label: item.label, message: out.warning });
+        if (out.warning) {
+          res.warnings.push({ label: item.label, message: out.warning });
+        }
       } catch (e) {
         const message = callbacks.describeError(item.label, e);
         if (e instanceof ZipLimitError) {

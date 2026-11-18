@@ -40,7 +40,9 @@ describe('wrapDeg', () => {
       [359.5, -0.5],
       [720 + 45, 45],
     ];
-    for (const [a, wrapped] of cases) expect(wrapDeg(a), String(a)).toBeCloseTo(wrapped, 12);
+    for (const [a, wrapped] of cases) {
+      expect(wrapDeg(a), String(a)).toBeCloseTo(wrapped, 12);
+    }
   });
 });
 
@@ -54,8 +56,9 @@ describe('normalizeCamera', () => {
   });
 
   it('gives the yaw wrapDeg gives', () => {
-    for (const yaw of [-725, -180, -0.5, 0, 179.999, 180, 181, 1000])
+    for (const yaw of [-725, -180, -0.5, 0, 179.999, 180, 181, 1000]) {
       expect(normalizeCamera({ ...CAMERA, yaw }).yaw).toBe(wrapDeg(yaw));
+    }
   });
 });
 

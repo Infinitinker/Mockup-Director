@@ -88,11 +88,15 @@ export class SessionSaver {
    */
   reopen(id: string): void {
     const entry = this.kept.find((t) => t.id === id);
-    if (!entry) return;
+    if (!entry) {
+      return;
+    }
     this.kept = this.kept.filter((t) => t.id !== id);
     this.owned.add(id);
     // The queued save read the tabs before this one was added: without it, it would delete its record as closed.
-    if (this.queued && !this.queued.open.some((t) => t.id === id)) this.queued.open.push(entry);
+    if (this.queued && !this.queued.open.some((t) => t.id === id)) {
+      this.queued.open.push(entry);
+    }
   }
 
   save(tabs: readonly TabSnapshot[], activeId: string): Promise<void> {
@@ -119,9 +123,13 @@ export class SessionSaver {
    * When that write fails, the entry and its record stay, as if nothing had been asked.
    */
   forget(id: string, tabs: readonly TabSnapshot[], activeId: string): Promise<void> {
-    if (!this.kept.some((t) => t.id === id)) return Promise.resolve();
+    if (!this.kept.some((t) => t.id === id)) {
+      return Promise.resolve();
+    }
     const pending = this.forgetting.get(id);
-    if (pending) return pending;
+    if (pending) {
+      return pending;
+    }
     const done = this.save(tabs, activeId);
     // The write starts later, after the running one (a `then` never runs at once), and takes the id then.
     this.forgetting.set(id, done);
@@ -132,7 +140,9 @@ export class SessionSaver {
     const request = this.queued;
     this.queued = null;
     this.queuedDone = null;
-    if (!request) return;
+    if (!request) {
+      return;
+    }
     // The save that ran before this one may have written some of them already.
     const changed = request.changed.filter((p) => this.written.get(p.id) !== p.revision);
     const forgotten = [...this.forgetting.keys()];
@@ -146,7 +156,9 @@ export class SessionSaver {
     const closedIds = [...this.owned].filter((id) => !listed.has(id));
 
     // Before the first await, so that a save requested during the write sees it.
-    for (const p of changed) this.writing.set(p.id, p.revision);
+    for (const p of changed) {
+      this.writing.set(p.id, p.revision);
+    }
     try {
       await this.store.write(
         index,
@@ -156,16 +168,22 @@ export class SessionSaver {
     } finally {
       this.writing.clear();
       // Written or not, these are settled: a failed write kept their records, so they stay kept copies.
-      for (const id of forgotten) this.forgetting.delete(id);
+      for (const id of forgotten) {
+        this.forgetting.delete(id);
+      }
     }
 
     this.kept = this.kept.filter((t) => !forgotten.includes(t.id));
     const next = new Map<string, number>();
     for (const t of index.tabs) {
       const revision = this.written.get(t.id);
-      if (revision !== undefined) next.set(t.id, revision);
+      if (revision !== undefined) {
+        next.set(t.id, revision);
+      }
     }
-    for (const p of changed) next.set(p.id, p.revision);
+    for (const p of changed) {
+      next.set(p.id, p.revision);
+    }
     this.written = next;
     changed.forEach((p) => {
       this.owned.add(p.id);

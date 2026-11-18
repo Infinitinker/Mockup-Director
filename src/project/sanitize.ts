@@ -29,28 +29,43 @@ const sameType = (base: unknown, v: unknown): boolean =>
  * damaged or older file can never put garbage into the state.
  */
 function mergeKnown<T>(base: T, src: unknown): T {
-  if (!isPlain(base) || !isPlain(src)) return base;
+  if (!isPlain(base) || !isPlain(src)) {
+    return base;
+  }
   const out: Plain = { ...base };
   for (const [k, bv] of Object.entries(base)) {
     const sv = src[k];
-    if (sv === undefined) continue;
-    if (isPlain(bv)) out[k] = mergeKnown(bv, sv);
-    else if (sameType(bv, sv)) out[k] = sv;
+    if (sv === undefined) {
+      continue;
+    }
+    if (isPlain(bv)) {
+      out[k] = mergeKnown(bv, sv);
+    } else if (sameType(bv, sv)) {
+      out[k] = sv;
+    }
   }
   return out as T;
 }
 
 /** How many values of `src` mergeKnown leaves out: unknown keys and values of the wrong type. */
 function countUnread(base: unknown, src: unknown): number {
-  if (src === undefined || !isPlain(base)) return 0;
-  if (!isPlain(src)) return 1;
+  if (src === undefined || !isPlain(base)) {
+    return 0;
+  }
+  if (!isPlain(src)) {
+    return 1;
+  }
   // Not Object.hasOwn: Safari 15.0–15.3 lack it.
   const known = Object.keys(base);
   let n = 0;
   for (const [k, sv] of Object.entries(src)) {
-    if (!known.includes(k)) n += 1;
-    else if (isPlain(base[k])) n += countUnread(base[k], sv);
-    else if (!sameType(base[k], sv)) n += 1;
+    if (!known.includes(k)) {
+      n += 1;
+    } else if (isPlain(base[k])) {
+      n += countUnread(base[k], sv);
+    } else if (!sameType(base[k], sv)) {
+      n += 1;
+    }
   }
   return n;
 }
@@ -60,7 +75,9 @@ function allowedCounter(): { allowed: (ok: boolean) => boolean; count: () => num
   let n = 0;
   return {
     allowed: (ok) => {
-      if (!ok) n += 1;
+      if (!ok) {
+        n += 1;
+      }
       return ok;
     },
     count: () => n,
@@ -81,23 +98,32 @@ export function readScene(raw: unknown): { scene: SceneSettings; dropped: number
   c.zoom = clamp(c.zoom, 0.05, 20);
   c.panX = clamp(c.panX, -2, 2);
   c.panY = clamp(c.panY, -2, 2);
-  if (!allowed(c.projection === 'perspective' || c.projection === 'orthographic'))
+  if (!allowed(c.projection === 'perspective' || c.projection === 'orthographic')) {
     c.projection = DEFAULT_SCENE.camera.projection;
+  }
   const l = s.light;
   l.intensity = clamp(l.intensity, 0, 3);
   l.ambient = clamp(l.ambient, 0, 2);
   l.environment = clamp(l.environment, 0, 2);
   l.elevation = clamp(l.elevation, -90, 90);
-  if (!allowed(HEX.test(l.color))) l.color = DEFAULT_SCENE.light.color;
+  if (!allowed(HEX.test(l.color))) {
+    l.color = DEFAULT_SCENE.light.color;
+  }
   s.shadow.opacity = clamp(s.shadow.opacity, 0, 1);
   s.shadow.softness = clamp(s.shadow.softness, 0, 1);
   s.reflection.opacity = clamp(s.reflection.opacity, 0, 1);
   s.reflection.falloff = clamp(s.reflection.falloff, 0, 1);
   s.reflection.gap = clamp(s.reflection.gap, 0, 100);
   const b = s.background;
-  if (!allowed(['transparent', 'color', 'gradient'].includes(b.mode))) b.mode = DEFAULT_SCENE.background.mode;
-  if (!allowed(HEX.test(b.color))) b.color = DEFAULT_SCENE.background.color;
-  if (!allowed(HEX.test(b.color2))) b.color2 = DEFAULT_SCENE.background.color2;
+  if (!allowed(['transparent', 'color', 'gradient'].includes(b.mode))) {
+    b.mode = DEFAULT_SCENE.background.mode;
+  }
+  if (!allowed(HEX.test(b.color))) {
+    b.color = DEFAULT_SCENE.background.color;
+  }
+  if (!allowed(HEX.test(b.color2))) {
+    b.color2 = DEFAULT_SCENE.background.color2;
+  }
   return { scene: s, dropped: countUnread(DEFAULT_SCENE, raw) + count() };
 }
 
@@ -114,17 +140,28 @@ export function readRenderSettings(raw: unknown): { settings: RenderSettings; dr
   e.height = Math.round(clamp(e.height, 16, MAX_RENDER_SIZE));
   e.margin = Math.round(clamp(e.margin, 0, Math.floor(Math.min(e.width, e.height) / 2) - 1));
   e.quality = clamp(e.quality, 0.1, 1);
-  if (!allowed(['png', 'jpeg', 'webp'].includes(e.format))) e.format = DEFAULT_RENDER.format;
+  if (!allowed(['png', 'jpeg', 'webp'].includes(e.format))) {
+    e.format = DEFAULT_RENDER.format;
+  }
   // A project saved in a browser that can encode WebP, opened where it cannot (Safari / WKWebView).
-  if (e.format === 'webp' && !supportsWebpEncoding()) e.format = 'png';
-  if (!allowed(e.sizing === 'canvas' || e.sizing === 'trim')) e.sizing = DEFAULT_RENDER.sizing;
-  if (!allowed(e.background === 'transparent' || e.background === 'scene')) e.background = DEFAULT_RENDER.background;
+  if (e.format === 'webp' && !supportsWebpEncoding()) {
+    e.format = 'png';
+  }
+  if (!allowed(e.sizing === 'canvas' || e.sizing === 'trim')) {
+    e.sizing = DEFAULT_RENDER.sizing;
+  }
+  if (!allowed(e.background === 'transparent' || e.background === 'scene')) {
+    e.background = DEFAULT_RENDER.background;
+  }
   // Animation settings are optional (older projects have none); mergeKnown() skips the key because
   // DEFAULT_RENDER has no animation – validate it separately (formats this engine cannot encode fall
   // back to GIF).
   const anim = isPlain(raw) ? raw.animation : undefined;
-  if (isPlain(anim)) e.animation = normalizeAnimationSettings(anim, animationFormatSupport());
-  else delete e.animation;
+  if (isPlain(anim)) {
+    e.animation = normalizeAnimationSettings(anim, animationFormatSupport());
+  } else {
+    delete e.animation;
+  }
   // Unknown keys and wrong types of the animation settings are counted too; values that
   // normalizeAnimationSettings replaces are not.
   const unread = countUnread({ ...DEFAULT_RENDER, animation: DEFAULT_ANIMATION }, raw);
@@ -137,8 +174,12 @@ const entriesIn = (v: unknown): number => (isPlain(v) ? Object.keys(v).length : 
 /** The parameters of the known models, each checked against its definition, and how many were left out. */
 export function readParams(raw: unknown): { params: Record<string, ParamValues>; dropped: number } {
   const params: Record<string, ParamValues> = {};
-  if (raw === undefined) return { params, dropped: 0 };
-  if (!isPlain(raw)) return { params, dropped: 1 };
+  if (raw === undefined) {
+    return { params, dropped: 0 };
+  }
+  if (!isPlain(raw)) {
+    return { params, dropped: 1 };
+  }
   let dropped = 0;
   for (const [mid, values] of Object.entries(raw)) {
     const model = MODELS.find((m) => m.id === mid);
@@ -150,8 +191,11 @@ export function readParams(raw: unknown): { params: Record<string, ParamValues>;
     const clean: ParamValues = {};
     for (const def of model.params) {
       const v = sanitizeParam(def, values[def.id]);
-      if (v !== undefined) clean[def.id] = v;
-      else if (values[def.id] !== undefined) dropped += 1;
+      if (v !== undefined) {
+        clean[def.id] = v;
+      } else if (values[def.id] !== undefined) {
+        dropped += 1;
+      }
     }
     params[mid] = clean;
   }
@@ -161,8 +205,12 @@ export function readParams(raw: unknown): { params: Record<string, ParamValues>;
 /** The artwork of known models and slots, and how many pieces were left out. */
 export function readArtwork(raw: unknown): { artwork: ProjectFile['artwork']; dropped: number } {
   const artwork: ProjectFile['artwork'] = {};
-  if (raw === undefined) return { artwork, dropped: 0 };
-  if (!isPlain(raw)) return { artwork, dropped: 1 };
+  if (raw === undefined) {
+    return { artwork, dropped: 0 };
+  }
+  if (!isPlain(raw)) {
+    return { artwork, dropped: 1 };
+  }
   let dropped = 0;
   for (const [mid, slots] of Object.entries(raw)) {
     const model = MODELS.find((m) => m.id === mid);

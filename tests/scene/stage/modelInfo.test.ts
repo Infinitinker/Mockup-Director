@@ -33,8 +33,9 @@ describe('computeModelInfo', () => {
     const position = mesh.geometry.getAttribute('position');
     expect(info.samples.length).toBe(position.count * 3);
     const expected: number[] = [];
-    for (let i = 0; i < position.count; i++)
+    for (let i = 0; i < position.count; i++) {
       expected.push(position.getX(i) + 100, position.getY(i) + 5, position.getZ(i) - 50);
+    }
     expect(Array.from(info.samples)).toEqual(expected);
   });
 
@@ -50,7 +51,9 @@ describe('computeModelInfo', () => {
     const geometry = new THREE.BufferGeometry();
     const count = 50000;
     const values = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) values.set([i % 100, Math.floor(i / 100) % 50, i % 7], i * 3);
+    for (let i = 0; i < count; i++) {
+      values.set([i % 100, Math.floor(i / 100) % 50, i % 7], i * 3);
+    }
     geometry.setAttribute('position', new THREE.BufferAttribute(values, 3));
     const info = computeModelInfo(new THREE.Mesh(geometry));
     const stride = Math.ceil(count / 24000);
@@ -61,7 +64,9 @@ describe('computeModelInfo', () => {
 
   it('samples every instance of an instanced mesh at its matrix', () => {
     const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(2, 2, 2), new THREE.MeshBasicMaterial(), 3);
-    for (let k = 0; k < 3; k++) mesh.setMatrixAt(k, new THREE.Matrix4().makeTranslation(k * 10, 1, 0));
+    for (let k = 0; k < 3; k++) {
+      mesh.setMatrixAt(k, new THREE.Matrix4().makeTranslation(k * 10, 1, 0));
+    }
     const vertices = mesh.geometry.getAttribute('position').count;
 
     const info = computeModelInfo(mesh);

@@ -34,7 +34,9 @@ export function createRenderCommands({
     // A new / opened / reopened project disposes the old project's artwork textures, which the
     // (locked) model of a running animation render still renders – stop the render before its next
     // frame instead of encoding frames with blank artwork.
-    if (preview.modelLocked && (e.source === 'project' || e.source === 'tab')) animationAbort?.abort();
+    if (preview.modelLocked && (e.source === 'project' || e.source === 'tab')) {
+      animationAbort?.abort();
+    }
   });
 
   /**
@@ -44,7 +46,9 @@ export function createRenderCommands({
    */
   const batchHost: BatchHost = {
     begin() {
-      if (renderBusy.value || preview.batchActive) return false;
+      if (renderBusy.value || preview.batchActive) {
+        return false;
+      }
       // Make sure the stage shows the latest project before it is frozen.
       preview.rebuild.flush();
       preview.applyScene.flush();
@@ -53,7 +57,9 @@ export function createRenderCommands({
       return true;
     },
     end() {
-      if (!preview.batchActive) return;
+      if (!preview.batchActive) {
+        return;
+      }
       preview.endBatch();
       renderBusy.set(false);
     },
@@ -61,7 +67,9 @@ export function createRenderCommands({
 
   return {
     async renderImage() {
-      if (renderBusy.value) return;
+      if (renderBusy.value) {
+        return;
+      }
       renderBusy.set(true);
       try {
         // Make sure the stage shows the latest model/scene, then let the busy state paint.
@@ -71,13 +79,18 @@ export function createRenderCommands({
         await nextFrame();
         const s = store.state;
         const settings = { ...s.render };
-        if (settings.format === 'webp' && !supportsWebpEncoding()) settings.format = 'png';
+        if (settings.format === 'webp' && !supportsWebpEncoding()) {
+          settings.format = 'png';
+        }
         const blob = await renderImage(stage, settings, { ...s.scene.background });
-        if (!blob || blob.size === 0)
+        if (!blob || blob.size === 0) {
           throw new UserError('The rendered image is empty. Render it again, or choose a smaller size.');
+        }
         const name = suggestFileName(s.modelId, settings.format);
         const saved = await saveBlob(blob, name, [imageFileFilter(settings.format)]);
-        if (saved) notify.success('Image rendered', saved);
+        if (saved) {
+          notify.success('Image rendered', saved);
+        }
       } catch (e) {
         logShownError('The image could not be rendered', e);
         notify.error('The image could not be rendered', errorMessage(e));
@@ -87,7 +100,9 @@ export function createRenderCommands({
     },
 
     async renderAnimation() {
-      if (renderBusy.value) return;
+      if (renderBusy.value) {
+        return;
+      }
       renderBusy.set(true);
       const abort = new AbortController();
       animationAbort = abort;
@@ -114,7 +129,9 @@ export function createRenderCommands({
         animationProgress.set(null);
         const name = animationFileName(modelId, result.format);
         const saved = await saveBlob(result.blob, name, [animationFileFilter(result.format)]);
-        if (saved) notify.success('Animation rendered', saved);
+        if (saved) {
+          notify.success('Animation rendered', saved);
+        }
       } catch (e) {
         if (isAnimationCanceled(e)) {
           notify.info('Animation rendering canceled');

@@ -26,7 +26,9 @@ const CLEAR: Rgba = [0, 0, 0, 0];
 function frame(width: number, height: number, pixel: (x: number, y: number) => Rgba): Uint8ClampedArray {
   const out = new Uint8ClampedArray(width * height * 4);
   for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) out.set(pixel(x, y), (y * width + x) * 4);
+    for (let x = 0; x < width; x++) {
+      out.set(pixel(x, y), (y * width + x) * 4);
+    }
   }
   return out;
 }
@@ -39,9 +41,13 @@ function expected(rgba: Uint8ClampedArray, matte: Rgb, threshold = 128): Uint8Cl
   const out = new Uint8ClampedArray(rgba.length);
   for (let p = 0; p < rgba.length; p += 4) {
     const a = rgba[p + 3];
-    if (a < threshold) continue;
+    if (a < threshold) {
+      continue;
+    }
     const k = a / 255;
-    for (let c = 0; c < 3; c++) out[p + c] = a === 255 ? rgba[p + c] : Math.round(rgba[p + c] * k + matte[c] * (1 - k));
+    for (let c = 0; c < 3; c++) {
+      out[p + c] = a === 255 ? rgba[p + c] : Math.round(rgba[p + c] * k + matte[c] * (1 - k));
+    }
     out[p + 3] = 255;
   }
   return out;
@@ -53,13 +59,19 @@ function compose(gif: GifFile): Uint8ClampedArray[] {
   const shown: Uint8ClampedArray[] = [];
   for (const image of gif.images) {
     const table = image.localColorTable ?? gif.globalColorTable;
-    if (!table) throw new Error('image without a color table');
+    if (!table) {
+      throw new Error('image without a color table');
+    }
     const control = image.control;
     for (let y = 0; y < image.height; y++) {
       for (let x = 0; x < image.width; x++) {
         const index = image.indices[y * image.width + x];
-        if (control?.hasTransparency && index === control.transparentIndex) continue;
-        if (index * 3 >= table.length) throw new Error(`index ${index} is past the color table`);
+        if (control?.hasTransparency && index === control.transparentIndex) {
+          continue;
+        }
+        if (index * 3 >= table.length) {
+          throw new Error(`index ${index} is past the color table`);
+        }
         const p = ((image.top + y) * gif.width + image.left + x) * 4;
         canvas.set([table[index * 3], table[index * 3 + 1], table[index * 3 + 2], 255], p);
       }
@@ -80,8 +92,12 @@ function meanError(a: Uint8ClampedArray, b: Uint8ClampedArray): number {
   let sum = 0;
   let count = 0;
   for (let p = 0; p < a.length; p += 4) {
-    if (!a[p + 3]) continue;
-    for (let c = 0; c < 3; c++) sum += Math.abs(a[p + c] - b[p + c]);
+    if (!a[p + 3]) {
+      continue;
+    }
+    for (let c = 0; c < 3; c++) {
+      sum += Math.abs(a[p + c] - b[p + c]);
+    }
     count += 3;
   }
   return sum / count;
@@ -94,7 +110,9 @@ async function encode(
   samples: readonly Uint8ClampedArray[] = [],
 ): Promise<{ bytes: Uint8Array; blob: Blob }> {
   const encoder = new GifAnimationEncoder(options);
-  for (const s of samples) encoder.addPaletteSample(s);
+  for (const s of samples) {
+    encoder.addPaletteSample(s);
+  }
   frames.forEach((f, i) => {
     encoder.addFrame(f, delays[i]);
   });
@@ -117,7 +135,9 @@ describe('GifAnimationEncoder with an opaque global palette', () => {
   const H = 12;
   const square = (left: number, top: number, color: Rgb, tweak?: [number, number, Rgb]) =>
     frame(W, H, (x, y) => {
-      if (tweak && x === tweak[0] && y === tweak[1]) return opaque(tweak[2]);
+      if (tweak && x === tweak[0] && y === tweak[1]) {
+        return opaque(tweak[2]);
+      }
       return opaque(inside(x, y, left, top, 4) ? color : LIGHT);
     });
   const f0 = square(2, 3, RED);
@@ -226,9 +246,15 @@ describe('GifAnimationEncoder with transparency', () => {
   const H = 10;
   const sprite = (left: number) =>
     frame(W, H, (x, y) => {
-      if (inside(x, y, left, 1, 4)) return opaque(RED);
-      if (y === 7) return [GREEN[0], GREEN[1], GREEN[2], 200];
-      if (y === 8) return x < 6 ? [BLUE[0], BLUE[1], BLUE[2], 127] : [BLUE[0], BLUE[1], BLUE[2], 128];
+      if (inside(x, y, left, 1, 4)) {
+        return opaque(RED);
+      }
+      if (y === 7) {
+        return [GREEN[0], GREEN[1], GREEN[2], 200];
+      }
+      if (y === 8) {
+        return x < 6 ? [BLUE[0], BLUE[1], BLUE[2], 127] : [BLUE[0], BLUE[1], BLUE[2], 128];
+      }
       return CLEAR;
     });
   const frames = [sprite(1), sprite(6)];

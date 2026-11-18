@@ -33,7 +33,9 @@ function errorOf(fn: () => unknown): UserError {
   try {
     fn();
   } catch (e) {
-    if (e instanceof UserError) return e;
+    if (e instanceof UserError) {
+      return e;
+    }
     throw e;
   }
   throw new Error('nothing was thrown');
@@ -153,7 +155,9 @@ describe('readTabRecord', () => {
 describe('tabIdOf', () => {
   it('reads the tab id of a record key and nothing else', () => {
     expect(tabIdOf('tab:a1')).toBe('a1');
-    for (const key of ['session', 'tab:', 'other:a', 7, ['tab:a']]) expect(tabIdOf(key)).toBeNull();
+    for (const key of ['session', 'tab:', 'other:a', 7, ['tab:a']]) {
+      expect(tabIdOf(key)).toBeNull();
+    }
   });
 });
 
@@ -167,7 +171,9 @@ describe('readSession', () => {
   /** Reads a session that must not be null. */
   function read(rawIndex: unknown, records: [string, unknown][]): LoadedSession {
     const loaded = readSession(rawIndex, new Map(records));
-    if (!loaded) throw new Error('nothing was read');
+    if (!loaded) {
+      throw new Error('nothing was read');
+    }
     return loaded;
   }
   const ids = (loaded: LoadedSession) => loaded.session.tabs.map((t) => t.id);
@@ -291,7 +297,9 @@ describe('readSession', () => {
       ]),
       marked,
     );
-    if (!loaded) throw new Error('nothing was read');
+    if (!loaded) {
+      throw new Error('nothing was read');
+    }
     expect(loaded.session.tabs.map((t) => [t.id, t.name, t.dirty])).toEqual([
       ['a', 'A', false],
       ['early', '', true],
@@ -388,8 +396,9 @@ describe('keptCopyFileText', () => {
   });
 
   it('never advises deleting a copy that is too large', () => {
-    for (const message of [copyTooLarge(), copyTooLarge(MAX_PROJECT_SIZE + 1)])
+    for (const message of [copyTooLarge(), copyTooLarge(MAX_PROJECT_SIZE + 1)]) {
       expect(message).not.toMatch(/[Dd]elete/);
+    }
   });
 });
 

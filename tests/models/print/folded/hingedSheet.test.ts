@@ -32,7 +32,9 @@ function worldBox(o: THREE.Object3D): THREE.Box3 {
 /** The world box of one panel's outside face. */
 function outsideOf(root: THREE.Object3D, panel: number): THREE.Box3 {
   const mesh = root.getObjectByName(`panel${panel}-outside`);
-  if (!mesh) throw new Error(`No outside face for panel ${panel}.`);
+  if (!mesh) {
+    throw new Error(`No outside face for panel ${panel}.`);
+  }
   root.updateMatrixWorld(true);
   return new THREE.Box3().setFromObject(mesh);
 }
@@ -40,7 +42,9 @@ function outsideOf(root: THREE.Object3D, panel: number): THREE.Box3 {
 /** The number of vertices of one panel's mesh ('outside', 'inside' or 'edge'). */
 function vertexCount(root: THREE.Object3D, panel: number, face: string): number {
   const mesh = root.getObjectByName(`panel${panel}-${face}`);
-  if (!(mesh instanceof THREE.Mesh)) throw new Error(`No ${face} mesh for panel ${panel}.`);
+  if (!(mesh instanceof THREE.Mesh)) {
+    throw new Error(`No ${face} mesh for panel ${panel}.`);
+  }
   return (mesh.geometry as THREE.BufferGeometry).getAttribute('position').count;
 }
 
@@ -48,7 +52,9 @@ describe('buildSheet', () => {
   it('names the meshes by panel and face', () => {
     const names: string[] = [];
     sheet(90).root.traverse((o) => {
-      if (o instanceof THREE.Mesh) names.push(o.name);
+      if (o instanceof THREE.Mesh) {
+        names.push(o.name);
+      }
     });
     expect(names.sort()).toEqual([
       'panel1-edge',

@@ -393,7 +393,9 @@ const pngs = {
   '128x128.png': 128,
   '128x128@2x.png': 256,
 };
-for (const [name, size] of Object.entries(pngs)) write(join(OUT_DIR, name), round(size));
+for (const [name, size] of Object.entries(pngs)) {
+  write(join(OUT_DIR, name), round(size));
+}
 
 // The icon at the top of README.md.
 write(README_ICON, round(256));

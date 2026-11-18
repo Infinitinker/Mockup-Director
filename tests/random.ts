@@ -20,6 +20,8 @@ export function randomInt(random: () => number, min: number, max: number): numbe
 /** `length` random bytes. */
 export function randomBytes(random: () => number, length: number): Uint8Array<ArrayBuffer> {
   const bytes = new Uint8Array(length);
-  for (let i = 0; i < length; i++) bytes[i] = randomInt(random, 0, 255);
+  for (let i = 0; i < length; i++) {
+    bytes[i] = randomInt(random, 0, 255);
+  }
   return bytes;
 }

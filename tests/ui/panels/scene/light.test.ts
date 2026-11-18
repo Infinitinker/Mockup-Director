@@ -28,10 +28,11 @@ describe('lightEquals', () => {
   });
 
   it('tells every light preset apart, so the select can show each one', () => {
-    for (const preset of LIGHT_PRESETS)
+    for (const preset of LIGHT_PRESETS) {
       expect(
         LIGHT_PRESETS.filter((other) => lightEquals(preset.light, other.light)).map((p) => p.id),
         preset.id,
       ).toEqual([preset.id]);
+    }
   });
 });

@@ -18,9 +18,13 @@ const HEX3 = /^#?([0-9a-f])([0-9a-f])([0-9a-f])$/i;
 export function normalizeHex(v: string): string | null {
   const s = v.trim();
   const m6 = HEX6.exec(s);
-  if (m6) return `#${m6[1].toLowerCase()}`;
+  if (m6) {
+    return `#${m6[1].toLowerCase()}`;
+  }
   const m3 = HEX3.exec(s);
-  if (m3) return `#${m3[1]}${m3[1]}${m3[2]}${m3[2]}${m3[3]}${m3[3]}`.toLowerCase();
+  if (m3) {
+    return `#${m3[1]}${m3[1]}${m3[2]}${m3[2]}${m3[3]}${m3[3]}`.toLowerCase();
+  }
   return null;
 }
 
@@ -59,7 +63,9 @@ export function colorControl(o: ColorOpts): Control {
   const sync = () => {
     const v = normalizeHex(o.get()) ?? '#000000';
     picker.value = v;
-    if (document.activeElement !== hex) hex.value = v;
+    if (document.activeElement !== hex) {
+      hex.value = v;
+    }
     const dis = o.disabled?.() ?? false;
     picker.disabled = dis;
     hex.disabled = dis;

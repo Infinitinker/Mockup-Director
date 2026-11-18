@@ -47,14 +47,18 @@ export function createViewportShell(): ViewportShell {
   let controls: Control[] = [];
 
   const setCamera = (patch: Partial<CameraSettings>) => {
-    if (!ctx) return;
+    if (!ctx) {
+      return;
+    }
     ctx.store.update(['camera'], (s) => {
       s.scene.camera = { ...s.scene.camera, ...patch };
     });
   };
 
   const refreshBar = () => {
-    if (!ctx) return;
+    if (!ctx) {
+      return;
+    }
     const c = ctx;
     bar.setAttribute('aria-label', 'View');
     const views = h('div', { class: 'vb-group' });
@@ -128,7 +132,9 @@ export function createViewportShell(): ViewportShell {
   };
 
   const sync = () => {
-    if (!ctx) return;
+    if (!ctx) {
+      return;
+    }
     controls.forEach((c) => {
       c.sync();
     });
@@ -139,25 +145,35 @@ export function createViewportShell(): ViewportShell {
   let dragDepth = 0;
   const hasFiles = (e: DragEvent) => !!e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
   el.addEventListener('dragenter', (e) => {
-    if (!hasFiles(e)) return;
+    if (!hasFiles(e)) {
+      return;
+    }
     e.preventDefault();
     dragDepth += 1;
     el.classList.add('dragging');
   });
   el.addEventListener('dragover', (e) => {
-    if (!hasFiles(e)) return;
+    if (!hasFiles(e)) {
+      return;
+    }
     e.preventDefault();
-    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    if (e.dataTransfer) {
+      e.dataTransfer.dropEffect = 'copy';
+    }
   });
   el.addEventListener('dragleave', () => {
     dragDepth = Math.max(0, dragDepth - 1);
-    if (dragDepth === 0) el.classList.remove('dragging');
+    if (dragDepth === 0) {
+      el.classList.remove('dragging');
+    }
   });
   el.addEventListener('drop', (e) => {
     e.preventDefault();
     dragDepth = 0;
     el.classList.remove('dragging');
-    if (!ctx) return;
+    if (!ctx) {
+      return;
+    }
     const files = Array.from(e.dataTransfer?.files ?? []);
     const project = files.find(isProjectFile);
     if (project) {
@@ -165,7 +181,9 @@ export function createViewportShell(): ViewportShell {
       return;
     }
     const artwork = files.filter(isImageFile);
-    if (artwork.length) void ctx.commands.assignArtwork(artwork);
+    if (artwork.length) {
+      void ctx.commands.assignArtwork(artwork);
+    }
   });
 
   return {
@@ -176,7 +194,9 @@ export function createViewportShell(): ViewportShell {
       refreshBar();
       sync();
       c.store.subscribe((e) => {
-        if (hasAny(e, 'scene', 'camera')) sync();
+        if (hasAny(e, 'scene', 'camera')) {
+          sync();
+        }
       });
     },
     showError(message: string) {

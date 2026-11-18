@@ -18,8 +18,12 @@ describe('roundedBoxGeometry', () => {
   it('is exactly width × height × depth, centered on the origin, sharp or rounded', () => {
     for (const radius of [0, 2, 50]) {
       const { min, max } = bounds(roundedBoxGeometry({ ...SIZE, radius }));
-      for (const [i, v] of [-30, -20, -10].entries()) expect(min[i]).toBeCloseTo(v, 4);
-      for (const [i, v] of [30, 20, 10].entries()) expect(max[i]).toBeCloseTo(v, 4);
+      for (const [i, v] of [-30, -20, -10].entries()) {
+        expect(min[i]).toBeCloseTo(v, 4);
+      }
+      for (const [i, v] of [30, 20, 10].entries()) {
+        expect(max[i]).toBeCloseTo(v, 4);
+      }
     }
   });
 
@@ -38,8 +42,9 @@ describe('roundedBoxGeometry', () => {
   it('has unit normals', () => {
     for (const radius of [0, 3]) {
       const normals = roundedBoxGeometry({ ...SIZE, radius }).getAttribute('normal');
-      for (let i = 0; i < normals.count; i++)
+      for (let i = 0; i < normals.count; i++) {
         expect(Math.hypot(normals.getX(i), normals.getY(i), normals.getZ(i))).toBeCloseTo(1, 5);
+      }
     }
   });
 
@@ -48,7 +53,9 @@ describe('roundedBoxGeometry', () => {
     const front = geo.groups[FACE_INDEX.pz];
     const index = geo.getIndex();
     const uv = geo.getAttribute('uv');
-    if (!index) throw new Error('The geometry has no index.');
+    if (!index) {
+      throw new Error('The geometry has no index.');
+    }
     const us: number[] = [];
     const vs: number[] = [];
     for (let i = front.start; i < front.start + front.count; i++) {

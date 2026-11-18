@@ -26,13 +26,21 @@ export function rrShape(
   const s = new THREE.Shape();
   s.moveTo(x0 + rb, y0);
   s.lineTo(x1 - rb, y0);
-  if (rb > 0) s.absarc(x1 - rb, y0 + rb, rb, -Math.PI / 2, 0, false);
+  if (rb > 0) {
+    s.absarc(x1 - rb, y0 + rb, rb, -Math.PI / 2, 0, false);
+  }
   s.lineTo(x1, y1 - rr);
-  if (rr > 0) s.absarc(x1 - rr, y1 - rr, rr, 0, Math.PI / 2, false);
+  if (rr > 0) {
+    s.absarc(x1 - rr, y1 - rr, rr, 0, Math.PI / 2, false);
+  }
   s.lineTo(x0 + rr, y1);
-  if (rr > 0) s.absarc(x0 + rr, y1 - rr, rr, Math.PI / 2, Math.PI, false);
+  if (rr > 0) {
+    s.absarc(x0 + rr, y1 - rr, rr, Math.PI / 2, Math.PI, false);
+  }
   s.lineTo(x0, y0 + rb);
-  if (rb > 0) s.absarc(x0 + rb, y0 + rb, rb, Math.PI, Math.PI * 1.5, false);
+  if (rb > 0) {
+    s.absarc(x0 + rb, y0 + rb, rb, Math.PI, Math.PI * 1.5, false);
+  }
   return s;
 }
 
@@ -53,9 +61,11 @@ function finishSlab(ext: THREE.ExtrudeGeometry, zLo: number, zHi: number, b: num
   const eps = 1e-3;
   for (let i = 0; i < pos.count; i++) {
     const z = pos.getZ(i);
-    if (Math.abs(z - zLo) < eps) nor.setXYZ(i, 0, 0, -1);
-    else if (Math.abs(z - zHi) < eps) nor.setXYZ(i, 0, 0, 1);
-    else if (Math.abs(z - (zLo + b)) < eps || Math.abs(z - (zHi - b)) < eps) {
+    if (Math.abs(z - zLo) < eps) {
+      nor.setXYZ(i, 0, 0, -1);
+    } else if (Math.abs(z - zHi) < eps) {
+      nor.setXYZ(i, 0, 0, 1);
+    } else if (Math.abs(z - (zLo + b)) < eps || Math.abs(z - (zHi - b)) < eps) {
       const nx = nor.getX(i);
       const ny = nor.getY(i);
       const l = Math.hypot(nx, ny) || 1;
@@ -122,7 +132,9 @@ function rrOutline(
   const y1 = cy + h / 2;
   const out: [number, number][] = [];
   const line = (ax: number, ay: number, bx: number, by: number, n: number) => {
-    for (let i = 0; i < n; i++) out.push([ax + ((bx - ax) * i) / n, ay + ((by - ay) * i) / n]);
+    for (let i = 0; i < n; i++) {
+      out.push([ax + ((bx - ax) * i) / n, ay + ((by - ay) * i) / n]);
+    }
   };
   const arc = (cx: number, cy: number, a0: number) => {
     for (let i = 0; i < arcSegs; i++) {

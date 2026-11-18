@@ -68,8 +68,12 @@ export function drawCircleTemplate(
 
   // Safe areas: 3 mm inside the outer edge, and the hub limit toward the center.
   d.stroke(COLORS.safe, 0.2, [1.6, 1.0]);
-  if (R - SAFE_MARGIN_MM > hubR) d.circle(cx, cy, R - SAFE_MARGIN_MM);
-  if (hubR > r) d.circle(cx, cy, hubR);
+  if (R - SAFE_MARGIN_MM > hubR) {
+    d.circle(cx, cy, R - SAFE_MARGIN_MM);
+  }
+  if (hubR > r) {
+    d.circle(cx, cy, hubR);
+  }
 
   // Cut line.
   d.stroke(COLORS.trim, 0.25, [3, 1.5]);
@@ -119,12 +123,13 @@ export function drawCircleTemplate(
     );
   }
   const hubFs = Math.min(2.2, (hubR - r) * 0.22);
-  if (hubR > r && hubFs >= 0.8)
+  if (hubR > r && hubFs >= 0.8) {
     d.text(
       TEXTS.hub,
       { x: cx, y: cy + hubR + hubFs * 1.1 },
       { size: hubFs, color: COLORS.safe, align: 'center', baseline: 'middle', weight: 500 },
     );
+  }
   if (R - SAFE_MARGIN_MM > hubR) {
     d.text(
       TEXTS.safe,

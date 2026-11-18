@@ -22,15 +22,21 @@ export interface ChunkSpec {
 
 /** Splits a PNG into its chunks; throws when the signature is wrong or a chunk runs past the end. */
 export function readPngChunks(png: Uint8Array): PngChunk[] {
-  if (png.length < 8 || PNG_SIGNATURE.some((b, i) => png[i] !== b)) throw new Error('no PNG signature');
+  if (png.length < 8 || PNG_SIGNATURE.some((b, i) => png[i] !== b)) {
+    throw new Error('no PNG signature');
+  }
   const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
   const chunks: PngChunk[] = [];
   let offset = 8;
   while (offset < png.length) {
-    if (offset + 12 > png.length) throw new Error(`chunk header at ${offset} runs past the end`);
+    if (offset + 12 > png.length) {
+      throw new Error(`chunk header at ${offset} runs past the end`);
+    }
     const length = view.getUint32(offset);
     const end = offset + 12 + length;
-    if (end > png.length) throw new Error(`chunk at ${offset} runs past the end`);
+    if (end > png.length) {
+      throw new Error(`chunk at ${offset} runs past the end`);
+    }
     chunks.push({
       type: String.fromCharCode(...png.subarray(offset + 4, offset + 8)),
       data: png.slice(offset + 8, offset + 8 + length),
@@ -44,7 +50,9 @@ export function readPngChunks(png: Uint8Array): PngChunk[] {
 /** The type and data bytes of a chunk, the bytes its CRC covers. */
 export function crcInput(chunk: ChunkSpec): Uint8Array<ArrayBuffer> {
   const bytes = new Uint8Array(4 + chunk.data.length);
-  for (let i = 0; i < 4; i++) bytes[i] = chunk.type.charCodeAt(i);
+  for (let i = 0; i < 4; i++) {
+    bytes[i] = chunk.type.charCodeAt(i);
+  }
   bytes.set(chunk.data, 4);
   return bytes;
 }

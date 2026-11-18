@@ -27,7 +27,9 @@ describe('flatSheetGeometries', () => {
 
   it('puts the front at z = +t/2 and maps its corners onto the trim rectangle', () => {
     const front = vertices(geos.front);
-    for (const p of front) expect(p.z).toBeCloseTo(0.2, 6);
+    for (const p of front) {
+      expect(p.z).toBeCloseTo(0.2, 6);
+    }
     const left = front.find((p) => p.x === -45 && p.y === -25);
     const right = front.find((p) => p.x === 45 && p.y === 25);
     expect(left?.u).toBeCloseTo(0.1, 6);
@@ -38,7 +40,9 @@ describe('flatSheetGeometries', () => {
 
   it('turns the back like a page: at z = -t/2, u grows toward -x, v toward +y', () => {
     const back = vertices(geos.back);
-    for (const p of back) expect(p.z).toBeCloseTo(-0.2, 6);
+    for (const p of back) {
+      expect(p.z).toBeCloseTo(-0.2, 6);
+    }
     const atRight = back.find((p) => Math.abs(p.x - 45) < 1e-6 && Math.abs(p.y + 25) < 1e-6);
     const atLeft = back.find((p) => Math.abs(p.x + 45) < 1e-6 && Math.abs(p.y - 25) < 1e-6);
     expect(atRight?.u).toBeCloseTo(0.1, 6);
@@ -59,7 +63,9 @@ describe('flatSheetGeometries', () => {
 describe('bentSheetGeometries', () => {
   it('is flat without a bend', () => {
     const geos = bentSheetGeometries({ w: 148, h: 210, t: 0.12, bend: 0 }, { front: RECT, back: RECT });
-    for (const p of vertices(geos.front)) expect(p.z).toBeCloseTo(0.06, 6);
+    for (const p of vertices(geos.front)) {
+      expect(p.z).toBeCloseTo(0.06, 6);
+    }
   });
 
   it('bends along the long edge, keeping its length and lifting the ends toward +Z', () => {

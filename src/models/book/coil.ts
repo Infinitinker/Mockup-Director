@@ -11,7 +11,7 @@ const PI = Math.PI;
 
 /** Wire colors: bare metal or powder-coated. */
 export function coilMaterial(color: string): THREE.MeshPhysicalMaterial {
-  if (color === 'black')
+  if (color === 'black') {
     return new THREE.MeshPhysicalMaterial({
       color: '#1b1b1e',
       metalness: 0.45,
@@ -19,7 +19,8 @@ export function coilMaterial(color: string): THREE.MeshPhysicalMaterial {
       clearcoat: 0.6,
       clearcoatRoughness: 0.2,
     });
-  if (color === 'white')
+  }
+  if (color === 'white') {
     return new THREE.MeshPhysicalMaterial({
       color: '#f1f1ef',
       metalness: 0.05,
@@ -27,6 +28,7 @@ export function coilMaterial(color: string): THREE.MeshPhysicalMaterial {
       clearcoat: 0.6,
       clearcoatRoughness: 0.2,
     });
+  }
   return new THREE.MeshPhysicalMaterial({ color: '#d5d8dd', metalness: 1, roughness: 0.26 });
 }
 
@@ -84,7 +86,9 @@ export function buildCoil(g: NoteGeom, material: THREE.Material): THREE.Mesh | n
       l.dispose();
     });
     ring.dispose();
-    if (!wire) return null;
+    if (!wire) {
+      return null;
+    }
     const m = new THREE.Mesh(wire, material);
     m.name = 'double-loop-wire';
     return m;
@@ -104,9 +108,13 @@ export function buildCoil(g: NoteGeom, material: THREE.Material): THREE.Mesh | n
       const k = clamp(Math.floor(phi / (2 * PI)), 0, turns - 1);
       const psi = phi - k * 2 * PI;
       let f: number;
-      if (psi <= phiF) f = 0;
-      else if (psi >= 2 * PI - phiF) f = 1;
-      else f = (psi - phiF) / (2 * PI - 2 * phiF);
+      if (psi <= phiF) {
+        f = 0;
+      } else if (psi >= 2 * PI - phiF) {
+        f = 1;
+      } else {
+        f = (psi - phiF) / (2 * PI - 2 * phiF);
+      }
       const a = a0 + (k + f) * g.pitch;
       return out
         .copy(base)

@@ -57,7 +57,9 @@ function errorOf(read: () => unknown): UserError {
   try {
     read();
   } catch (e) {
-    if (e instanceof UserError) return e;
+    if (e instanceof UserError) {
+      return e;
+    }
     throw e;
   }
   throw new Error('nothing was thrown');
@@ -148,7 +150,9 @@ describe('projectFileText', () => {
   function withArtwork(count: number, dataUrl: string): ProjectFile {
     const file = toProjectFile(projectState('box'));
     file.artwork = { box: {} };
-    for (let i = 0; i < count; i++) file.artwork.box[`slot${i}`] = { name: 'a.png', dataUrl };
+    for (let i = 0; i < count; i++) {
+      file.artwork.box[`slot${i}`] = { name: 'a.png', dataUrl };
+    }
     return file;
   }
 
@@ -408,7 +412,9 @@ describe('hydrateProject', () => {
       most = Math.max(most, decoding);
       await new Promise((resolve) => setTimeout(resolve, 1));
       decoding -= 1;
-      if (name === 'bad.png') throw new UserError('damaged');
+      if (name === 'bad.png') {
+        throw new UserError('damaged');
+      }
       return fakeImage(name).asset;
     });
     const file = toProjectFile(projectState('box'));

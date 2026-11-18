@@ -58,7 +58,9 @@ describe('finishPanel', () => {
   it('casts shadows from every mesh', () => {
     const root = finishPanel(panel(), 0);
     root.traverse((o) => {
-      if ((o as THREE.Mesh).isMesh) expect(o.castShadow).toBe(true);
+      if ((o as THREE.Mesh).isMesh) {
+        expect(o.castShadow).toBe(true);
+      }
     });
   });
 });
