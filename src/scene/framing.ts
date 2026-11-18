@@ -50,6 +50,210 @@ export interface FitResult {
   orthoHalfHeight: number;
 }
 
+/** The smallest and largest camera-frame coordinates of a point cloud. */
+interface FrameBounds {
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+  minZ: number;
+  maxZ: number;
+}
+
+/** Bounds that every point widens: a point cloud before its first point. */
+function openBounds(): FrameBounds {
+  return {
+    minX: Number.POSITIVE_INFINITY,
+    maxX: Number.NEGATIVE_INFINITY,
+    minY: Number.POSITIVE_INFINITY,
+    maxY: Number.NEGATIVE_INFINITY,
+    minZ: Number.POSITIVE_INFINITY,
+    maxZ: Number.NEGATIVE_INFINITY,
+  };
+}
+
+/** The 100 mm cube framed when there are no points at all. */
+const EMPTY_BOUNDS: FrameBounds = { minX: -50, maxX: 50, minY: -50, maxY: 50, minZ: -50, maxZ: 50 };
+
+/** Widens `b` to hold the camera-frame point (x, y, z). */
+function includePoint(b: FrameBounds, x: number, y: number, z: number): void {
+  if (x < b.minX) {
+    b.minX = x;
+  }
+  if (x > b.maxX) {
+    b.maxX = x;
+  }
+  if (y < b.minY) {
+    b.minY = y;
+  }
+  if (y > b.maxY) {
+    b.maxY = y;
+  }
+  if (z < b.minZ) {
+    b.minZ = z;
+  }
+  if (z > b.maxZ) {
+    b.maxZ = z;
+  }
+}
+
+/** The largest side of the bounds, never zero. */
+function boundsExtent(b: FrameBounds): number {
+  return Math.max(b.maxX - b.minX, b.maxY - b.minY, b.maxZ - b.minZ, 1e-3);
+}
+
+/** The world position of a camera offset by (ox, oy) from the pivot and `d` back from it. */
+function cameraPosition(pivot: THREE.Vector3, basis: CameraBasis, ox: number, oy: number, d: number): THREE.Vector3 {
+  return pivot.clone().addScaledVector(basis.right, ox).addScaledVector(basis.up, oy).addScaledVector(basis.back, d);
+}
+
+/** The frame a fit is solved in: the pivot, the camera basis, and the orientation the result carries. */
+interface FitFrame {
+  pivot: THREE.Vector3;
+  basis: CameraBasis;
+  quaternion: THREE.Quaternion;
+}
+
+/** An orthographic camera centered on the bounds, its frustum just holding them times `slack`. */
+function fitOrthographic(
+  b: FrameBounds,
+  { pivot, basis, quaternion }: FitFrame,
+  aspect: number,
+  slack: number,
+): FitResult {
+  const extent = boundsExtent(b);
+  const halfW = (b.maxX - b.minX) / 2;
+  const halfH = (b.maxY - b.minY) / 2;
+  const d = b.maxZ + extent + 10;
+  return {
+    position: cameraPosition(pivot, basis, (b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2, d),
+    quaternion,
+    near: Math.max(0.01, d - b.maxZ - extent * 0.5),
+    far: d - b.minZ + extent * 0.5,
+    orthoHalfHeight: Math.max(halfH, halfW / Math.max(aspect, 1e-6), extent * 1e-3) * slack,
+  };
+}
+
+/** Where a perspective camera sits and how deep the points lie in front of it. */
+interface PerspectivePlacement {
+  ox: number;
+  oy: number;
+  d: number;
+  minDepth: number;
+  maxDepth: number;
+}
+
+/** The perspective camera for a placement, with clipping planes around the points' depths. */
+function perspectiveResult(p: PerspectivePlacement, { pivot, basis, quaternion }: FitFrame, extent: number): FitResult {
+  return {
+    position: cameraPosition(pivot, basis, p.ox, p.oy, p.d),
+    quaternion,
+    // Generous margins: the shadow plane is a bit larger than the fitted points.
+    near: Math.max(p.maxDepth * 1e-4, p.minDepth * 0.25),
+    far: p.maxDepth * 1.6 + extent,
+    orthoHalfHeight: 0,
+  };
+}
+
+/** Points in the camera frame: coordinates along right (qx), up (qy) and back (qz) from the pivot. */
+interface FramePoints {
+  n: number;
+  qx: Float64Array;
+  qy: Float64Array;
+  qz: Float64Array;
+  bounds: FrameBounds;
+}
+
+/**
+ * Projects world-space points into the camera frame once (the scratch buffers are reused between
+ * calls: this runs every frame while the user orbits).
+ */
+function toCameraFrame(points: Float32Array | number[], pivot: THREE.Vector3, basis: CameraBasis): FramePoints {
+  const { right, up, back } = basis;
+  const n = Math.floor(points.length / 3);
+  if (scratch.length < n * 3) {
+    scratch = new Float64Array(Math.max(n * 3, scratch.length * 2));
+  }
+  const qx = scratch.subarray(0, n);
+  const qy = scratch.subarray(n, n * 2);
+  const qz = scratch.subarray(n * 2, n * 3);
+  const bounds = openBounds();
+  for (let i = 0; i < n; i++) {
+    const px = points[i * 3] - pivot.x;
+    const py = points[i * 3 + 1] - pivot.y;
+    const pz = points[i * 3 + 2] - pivot.z;
+    qx[i] = px * right.x + py * right.y + pz * right.z;
+    qy[i] = px * up.x + py * up.y + pz * up.z;
+    qz[i] = px * back.x + py * back.y + pz * back.z;
+    includePoint(bounds, qx[i], qy[i], qz[i]);
+  }
+  return { n, qx, qy, qz, bounds: n === 0 ? { ...EMPTY_BOUNDS } : bounds };
+}
+
+/** The smallest camera distance at which every point fits the half-angle tangents tx and ty. */
+function fitDistance(q: FramePoints, tx: number, ty: number, extent: number): number {
+  let ax = Number.NEGATIVE_INFINITY;
+  let bx = Number.NEGATIVE_INFINITY;
+  let ay = Number.NEGATIVE_INFINITY;
+  let by = Number.NEGATIVE_INFINITY;
+  for (let i = 0; i < q.n; i++) {
+    ax = Math.max(ax, q.qz[i] + q.qx[i] / tx);
+    bx = Math.max(bx, q.qz[i] - q.qx[i] / tx);
+    ay = Math.max(ay, q.qz[i] + q.qy[i] / ty);
+    by = Math.max(by, q.qz[i] - q.qy[i] / ty);
+  }
+  if (q.n === 0) {
+    ax = 100;
+    bx = 100;
+    ay = 100;
+    by = 100;
+  }
+  // The camera must also stay clearly in front of every point.
+  return Math.max((ax + bx) / 2, (ay + by) / 2, q.bounds.maxZ + extent * 0.05);
+}
+
+/** The lateral offset at distance `d`: the centers of the feasible intervals. */
+function fitOffset(q: FramePoints, d: number, tx: number, ty: number): { ox: number; oy: number } {
+  let loX = Number.NEGATIVE_INFINITY;
+  let hiX = Number.POSITIVE_INFINITY;
+  let loY = Number.NEGATIVE_INFINITY;
+  let hiY = Number.POSITIVE_INFINITY;
+  for (let i = 0; i < q.n; i++) {
+    const depth = d - q.qz[i];
+    loX = Math.max(loX, q.qx[i] - tx * depth);
+    hiX = Math.min(hiX, q.qx[i] + tx * depth);
+    loY = Math.max(loY, q.qy[i] - ty * depth);
+    hiY = Math.min(hiY, q.qy[i] + ty * depth);
+  }
+  return { ox: q.n ? (loX + hiX) / 2 : 0, oy: q.n ? (loY + hiY) / 2 : 0 };
+}
+
+/** How near and how far the points lie in front of a camera at distance `d`. */
+function depthRange(q: FramePoints, d: number): { minDepth: number; maxDepth: number } {
+  if (q.n === 0) {
+    return { minDepth: d * 0.5, maxDepth: d * 1.5 };
+  }
+  let minDepth = Number.POSITIVE_INFINITY;
+  let maxDepth = 0;
+  for (let i = 0; i < q.n; i++) {
+    const depth = d - q.qz[i];
+    if (depth < minDepth) {
+      minDepth = depth;
+    }
+    if (depth > maxDepth) {
+      maxDepth = depth;
+    }
+  }
+  return { minDepth, maxDepth };
+}
+
+/** The half-angle tangents of a perspective camera's view, narrowed by `slack`. */
+function viewTangents(fovDeg: number, aspect: number, slack: number): { tx: number; ty: number } {
+  const fov = THREE.MathUtils.clamp(fovDeg, 1, 120) * DEG;
+  const ty = Math.tan(fov / 2) / slack;
+  return { tx: ty * aspect, ty };
+}
+
 /**
  * Solve the camera position for an exact fit of `points` (flat xyz array, world space).
  *
@@ -70,146 +274,19 @@ export function fitCamera(
   slack: number,
 ): FitResult {
   const basis = cameraBasis(cam);
-  const { right, up, back } = basis;
-  const n = Math.floor(points.length / 3);
-
-  // Project the points into the camera frame once (scratch buffers are reused between calls –
-  // this runs every frame while the user orbits).
-  if (scratch.length < n * 3) {
-    scratch = new Float64Array(Math.max(n * 3, scratch.length * 2));
-  }
-  const qx = scratch.subarray(0, n);
-  const qy = scratch.subarray(n, n * 2);
-  const qz = scratch.subarray(n * 2, n * 3);
-  let minX = Number.POSITIVE_INFINITY;
-  let maxX = Number.NEGATIVE_INFINITY;
-  let minY = Number.POSITIVE_INFINITY;
-  let maxY = Number.NEGATIVE_INFINITY;
-  let minZ = Number.POSITIVE_INFINITY;
-  let maxZ = Number.NEGATIVE_INFINITY;
-  for (let i = 0; i < n; i++) {
-    const px = points[i * 3] - pivot.x;
-    const py = points[i * 3 + 1] - pivot.y;
-    const pz = points[i * 3 + 2] - pivot.z;
-    const x = px * right.x + py * right.y + pz * right.z;
-    const y = px * up.x + py * up.y + pz * up.z;
-    const z = px * back.x + py * back.y + pz * back.z;
-    qx[i] = x;
-    qy[i] = y;
-    qz[i] = z;
-    if (x < minX) {
-      minX = x;
-    }
-    if (x > maxX) {
-      maxX = x;
-    }
-    if (y < minY) {
-      minY = y;
-    }
-    if (y > maxY) {
-      maxY = y;
-    }
-    if (z < minZ) {
-      minZ = z;
-    }
-    if (z > maxZ) {
-      maxZ = z;
-    }
-  }
-  if (n === 0) {
-    minX = -50;
-    minY = -50;
-    minZ = -50;
-    maxX = 50;
-    maxY = 50;
-    maxZ = 50;
-  }
-  const extent = Math.max(maxX - minX, maxY - minY, maxZ - minZ, 1e-3);
+  const q = toCameraFrame(points, pivot, basis);
   const s = Math.max(1, slack);
-
   if (cam.projection === 'orthographic') {
-    const ox = (minX + maxX) / 2;
-    const oy = (minY + maxY) / 2;
-    const halfW = (maxX - minX) / 2;
-    const halfH = (maxY - minY) / 2;
-    const half = Math.max(halfH, halfW / Math.max(aspect, 1e-6), extent * 1e-3) * s;
-    const d = maxZ + extent + 10;
-    const position = pivot.clone().addScaledVector(right, ox).addScaledVector(up, oy).addScaledVector(back, d);
-    return {
-      position,
-      quaternion: basis.quaternion,
-      near: Math.max(0.01, d - maxZ - extent * 0.5),
-      far: d - minZ + extent * 0.5,
-      orthoHalfHeight: half,
-    };
+    return fitOrthographic(q.bounds, { pivot, basis, quaternion: basis.quaternion }, aspect, s);
   }
-
-  const fov = THREE.MathUtils.clamp(cam.fov, 1, 120) * DEG;
-  const ty = Math.tan(fov / 2) / s;
-  const tx = ty * aspect;
-
-  let ax = Number.NEGATIVE_INFINITY;
-  let bx = Number.NEGATIVE_INFINITY;
-  let ay = Number.NEGATIVE_INFINITY;
-  let by = Number.NEGATIVE_INFINITY;
-  for (let i = 0; i < n; i++) {
-    ax = Math.max(ax, qz[i] + qx[i] / tx);
-    bx = Math.max(bx, qz[i] - qx[i] / tx);
-    ay = Math.max(ay, qz[i] + qy[i] / ty);
-    by = Math.max(by, qz[i] - qy[i] / ty);
-  }
-  if (n === 0) {
-    ax = 100;
-    bx = 100;
-    ay = 100;
-    by = 100;
-  }
-  // The camera must also stay clearly in front of every point.
-  let d = Math.max((ax + bx) / 2, (ay + by) / 2, maxZ + extent * 0.05);
-
-  // Feasible lateral offsets at this distance – take the interval centers.
-  let loX = Number.NEGATIVE_INFINITY;
-  let hiX = Number.POSITIVE_INFINITY;
-  let loY = Number.NEGATIVE_INFINITY;
-  let hiY = Number.POSITIVE_INFINITY;
-  for (let i = 0; i < n; i++) {
-    const depth = d - qz[i];
-    loX = Math.max(loX, qx[i] - tx * depth);
-    hiX = Math.min(hiX, qx[i] + tx * depth);
-    loY = Math.max(loY, qy[i] - ty * depth);
-    hiY = Math.min(hiY, qy[i] + ty * depth);
-  }
-  const ox = n ? (loX + hiX) / 2 : 0;
-  const oy = n ? (loY + hiY) / 2 : 0;
+  const extent = boundsExtent(q.bounds);
+  const { tx, ty } = viewTangents(cam.fov, aspect, s);
+  let d = fitDistance(q, tx, ty, extent);
+  const { ox, oy } = fitOffset(q, d, tx, ty);
   if (!Number.isFinite(d)) {
     d = extent * 3;
   }
-
-  let minDepth = Number.POSITIVE_INFINITY;
-  let maxDepth = 0;
-  for (let i = 0; i < n; i++) {
-    const depth = d - qz[i];
-    if (depth < minDepth) {
-      minDepth = depth;
-    }
-    if (depth > maxDepth) {
-      maxDepth = depth;
-    }
-  }
-  if (n === 0) {
-    minDepth = d * 0.5;
-    maxDepth = d * 1.5;
-  }
-
-  const position = pivot.clone().addScaledVector(right, ox).addScaledVector(up, oy).addScaledVector(back, d);
-  return {
-    position,
-    quaternion: basis.quaternion,
-    // Generous margins: the shadow plane is a bit larger than the fitted points.
-    near: Math.max(maxDepth * 1e-4, minDepth * 0.25),
-    far: maxDepth * 1.6 + extent,
-    orthoHalfHeight: 0,
-  };
+  return perspectiveResult({ ox, oy, d, ...depthRange(q, d) }, { pivot, basis, quaternion: basis.quaternion }, extent);
 }
 
 /**
@@ -232,12 +309,7 @@ export class UnionFit {
   private readonly slack: number;
   private readonly aspect: number;
   private n = 0;
-  private minX = Number.POSITIVE_INFINITY;
-  private maxX = Number.NEGATIVE_INFINITY;
-  private minY = Number.POSITIVE_INFINITY;
-  private maxY = Number.NEGATIVE_INFINITY;
-  private minZ = Number.POSITIVE_INFINITY;
-  private maxZ = Number.NEGATIVE_INFINITY;
+  private readonly bounds = openBounds();
   private ax = Number.NEGATIVE_INFINITY;
   private bx = Number.NEGATIVE_INFINITY;
   private ay = Number.NEGATIVE_INFINITY;
@@ -260,9 +332,9 @@ export class UnionFit {
     this.ortho = cam.projection === 'orthographic';
     this.slack = Math.max(1, slack);
     this.aspect = Math.max(aspect, 1e-6);
-    const fov = THREE.MathUtils.clamp(cam.fov, 1, 120) * DEG;
-    this.ty = Math.tan(fov / 2) / this.slack;
-    this.tx = this.ty * this.aspect;
+    const { tx, ty } = viewTangents(cam.fov, this.aspect, this.slack);
+    this.tx = tx;
+    this.ty = ty;
   }
 
   /**
@@ -271,7 +343,7 @@ export class UnionFit {
    */
   add(points: Float32Array | number[], angleDeg = 0, count = Math.floor(points.length / 3)): void {
     const { right, up, back } = this.basis;
-    const { pivot, tx, ty } = this;
+    const { pivot } = this;
     const c = Math.cos(angleDeg * DEG);
     const s = Math.sin(angleDeg * DEG);
     for (let i = 0; i < count; i++) {
@@ -284,100 +356,69 @@ export class UnionFit {
       const x = px * right.x + py * right.y + pz * right.z;
       const y = px * up.x + py * up.y + pz * up.z;
       const z = px * back.x + py * back.y + pz * back.z;
-      if (x < this.minX) {
-        this.minX = x;
-      }
-      if (x > this.maxX) {
-        this.maxX = x;
-      }
-      if (y < this.minY) {
-        this.minY = y;
-      }
-      if (y > this.maxY) {
-        this.maxY = y;
-      }
-      if (z < this.minZ) {
-        this.minZ = z;
-      }
-      if (z > this.maxZ) {
-        this.maxZ = z;
-      }
-      const zx = x / tx;
-      const zy = y / ty;
-      if (z + zx > this.ax) {
-        this.ax = z + zx;
-      }
-      if (z - zx > this.bx) {
-        this.bx = z - zx;
-      }
-      if (z + zy > this.ay) {
-        this.ay = z + zy;
-      }
-      if (z - zy > this.by) {
-        this.by = z - zy;
-      }
-      const xz = tx * z;
-      const yz = ty * z;
-      if (x + xz > this.lx) {
-        this.lx = x + xz;
-      }
-      if (x - xz < this.hx) {
-        this.hx = x - xz;
-      }
-      if (y + yz > this.ly) {
-        this.ly = y + yz;
-      }
-      if (y - yz < this.hy) {
-        this.hy = y - yz;
-      }
+      includePoint(this.bounds, x, y, z);
+      this.includeDistance(x, y, z);
+      this.includeOffset(x, y, z);
     }
     this.n += Math.max(0, count);
   }
 
+  /** Widens the maxima that give the camera distance. */
+  private includeDistance(x: number, y: number, z: number): void {
+    const zx = x / this.tx;
+    const zy = y / this.ty;
+    if (z + zx > this.ax) {
+      this.ax = z + zx;
+    }
+    if (z - zx > this.bx) {
+      this.bx = z - zx;
+    }
+    if (z + zy > this.ay) {
+      this.ay = z + zy;
+    }
+    if (z - zy > this.by) {
+      this.by = z - zy;
+    }
+  }
+
+  /** Narrows the feasible lateral offsets, without their distance terms. */
+  private includeOffset(x: number, y: number, z: number): void {
+    const xz = this.tx * z;
+    const yz = this.ty * z;
+    if (x + xz > this.lx) {
+      this.lx = x + xz;
+    }
+    if (x - xz < this.hx) {
+      this.hx = x - xz;
+    }
+    if (y + yz > this.ly) {
+      this.ly = y + yz;
+    }
+    if (y - yz < this.hy) {
+      this.hy = y - yz;
+    }
+  }
+
   /** The camera framing for the BASE camera (rotate it by the frame's camera yaw offset to use it). */
   result(): FitResult {
-    const { right, up, back, quaternion } = this.basis;
-    const { pivot, n } = this;
-    let { minX, maxX, minY, maxY, minZ, maxZ } = this;
-    if (n === 0) {
-      minX = -50;
-      minY = -50;
-      minZ = -50;
-      maxX = 50;
-      maxY = 50;
-      maxZ = 50;
-    }
-    const extent = Math.max(maxX - minX, maxY - minY, maxZ - minZ, 1e-3);
-
+    const { pivot, n, basis } = this;
+    const bounds = n === 0 ? EMPTY_BOUNDS : this.bounds;
     if (this.ortho) {
-      const ox = (minX + maxX) / 2;
-      const oy = (minY + maxY) / 2;
-      const half = Math.max((maxY - minY) / 2, (maxX - minX) / 2 / this.aspect, extent * 1e-3) * this.slack;
-      const d = maxZ + extent + 10;
-      return {
-        position: pivot.clone().addScaledVector(right, ox).addScaledVector(up, oy).addScaledVector(back, d),
-        quaternion: quaternion.clone(),
-        near: Math.max(0.01, d - maxZ - extent * 0.5),
-        far: d - minZ + extent * 0.5,
-        orthoHalfHeight: half,
-      };
+      return fitOrthographic(bounds, { pivot, basis, quaternion: basis.quaternion.clone() }, this.aspect, this.slack);
     }
-
-    let d = n ? Math.max((this.ax + this.bx) / 2, (this.ay + this.by) / 2, maxZ + extent * 0.05) : 100;
+    const extent = boundsExtent(bounds);
+    let d = n ? Math.max((this.ax + this.bx) / 2, (this.ay + this.by) / 2, bounds.maxZ + extent * 0.05) : 100;
     if (!Number.isFinite(d)) {
       d = extent * 3;
     }
     // Center of the feasible interval [lx - tx*d, hx + tx*d] – the d terms cancel.
-    const ox = n ? (this.lx + this.hx) / 2 : 0;
-    const oy = n ? (this.ly + this.hy) / 2 : 0;
-    const minDepth = n ? d - maxZ : d * 0.5;
-    const maxDepth = n ? d - minZ : d * 1.5;
-    return {
-      position: pivot.clone().addScaledVector(right, ox).addScaledVector(up, oy).addScaledVector(back, d),
-      quaternion: quaternion.clone(),
-      near: Math.max(maxDepth * 1e-4, minDepth * 0.25),
-      far: maxDepth * 1.6 + extent,
-      orthoHalfHeight: 0,
+    const placement: PerspectivePlacement = {
+      ox: n ? (this.lx + this.hx) / 2 : 0,
+      oy: n ? (this.ly + this.hy) / 2 : 0,
+      d,
+      minDepth: n ? d - bounds.maxZ : d * 0.5,
+      maxDepth: n ? d - bounds.minZ : d * 1.5,
     };
+    return perspectiveResult(placement, { pivot, basis, quaternion: basis.quaternion.clone() }, extent);
   }
 }

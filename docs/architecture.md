@@ -106,8 +106,10 @@ src/
                 (icon.ts); and the app's side of the
                 slots (slots.ts: slot lookup, print templates, expected aspect ratios, the texture a
                 model gets for a slot, cropped when the artwork does not fit)
-  scene/        the three.js scene: stage/, the stage (index.ts: the renderer, the scene, preview
-                framing, image rendering and the StageAPI), with the model's measurements and the
+  scene/        the three.js scene: stage/, the stage (index.ts: the StageAPI, put together from
+                the state its modules share (state.ts), laying it out for a view (layout.ts), the
+                preview's rendering on demand (loop.ts), rendering it into an image (image.ts) and
+                the camera changes it reports (cameraEvents.ts)), with the model's measurements and the
                 points a view must keep in sight (modelInfo.ts), the lights and the environment
                 (lighting.ts), the viewport gestures (orbit.ts), off-screen rendering in tiles
                 (tiles.ts) and the stage's half of an animation (animation.ts); the

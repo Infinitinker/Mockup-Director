@@ -122,163 +122,191 @@ interface GestureLikeEvent extends UIEvent {
   clientY: number;
 }
 
+/** The gestures' state on one canvas, shared by its event handlers. */
+interface GestureState {
+  readonly canvas: HTMLCanvasElement;
+  readonly options: OrbitOptions;
+  /** The pointers down, at their last client position. */
+  readonly pointers: Map<number, { x: number; y: number }>;
+  /** The two fingers at the last move, while two are down. */
+  pinch: PinchState | null;
+  /**
+   * Capturing runs on every press: only the first failure is logged. Without it a drag still works while the pointer
+   * stays over the view.
+   */
+  captureFailed: boolean;
+  /** Whether a Safari trackpad gesture runs, and its scale at the last change. */
+  gestureActive: boolean;
+  gestureLastScale: number;
+}
+
+function captureFailure(st: GestureState, action: string, e: unknown): void {
+  if (st.captureFailed) {
+    return;
+  }
+  st.captureFailed = true;
+  log.warn(`Cannot ${action} the pointer of the 3D preview`, e);
+}
+
+/** Zoom by `factor` keeping the point under the cursor fixed (as far as the pan range allows). */
+function zoomAt(st: GestureState, clientX: number, clientY: number, factor: number): void {
+  const { x, y } = screenPoint(clientX, clientY, st.canvas.getBoundingClientRect());
+  if (zoomCameraAt(st.options.camera(), x, y, factor)) {
+    st.options.changed();
+  }
+}
+
+/** The first two pointers down, as a pinch. */
+function pinchState(st: GestureState): PinchState {
+  const [a, b] = [...st.pointers.values()];
+  return { dist: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+}
+
+function pointerDown(st: GestureState, e: PointerEvent): void {
+  if (e.pointerType === 'mouse' && e.button > 2) {
+    return;
+  }
+  e.preventDefault();
+  try {
+    st.canvas.setPointerCapture(e.pointerId);
+  } catch (err) {
+    captureFailure(st, 'capture', err);
+  }
+  st.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (st.pointers.size === 2) {
+    st.pinch = pinchState(st);
+  }
+  st.canvas.style.cursor = 'grabbing';
+}
+
+/** Two fingers moved: pinch = zoom, move = pan. The first move only records where they are. */
+function moveTwoFingers(st: GestureState, w: number, h: number): void {
+  if (!st.pinch) {
+    st.pinch = pinchState(st);
+    return;
+  }
+  const now = pinchState(st);
+  pinchCamera(st.options.camera(), st.pinch, now, w, h);
+  st.pinch = now;
+  st.options.changed();
+}
+
+function pointerMove(st: GestureState, e: PointerEvent): void {
+  const prev = st.pointers.get(e.pointerId);
+  if (!prev) {
+    return;
+  }
+  const dx = e.clientX - prev.x;
+  const dy = e.clientY - prev.y;
+  prev.x = e.clientX;
+  prev.y = e.clientY;
+  if (dx === 0 && dy === 0) {
+    return;
+  }
+  const { w, h } = st.options.viewSize();
+  if (st.pointers.size >= 2) {
+    moveTwoFingers(st, w, h);
+    return;
+  }
+  const cam = st.options.camera();
+  const panMode = e.pointerType === 'mouse' && ((e.buttons & 6) !== 0 || e.shiftKey);
+  if (panMode) {
+    panCamera(cam, dx, dy, w, h);
+  } else {
+    orbitCamera(cam, dx, dy);
+  }
+  st.options.changed();
+}
+
+function pointerEnd(st: GestureState, e: PointerEvent): void {
+  if (!st.pointers.has(e.pointerId)) {
+    return;
+  }
+  st.pointers.delete(e.pointerId);
+  try {
+    st.canvas.releasePointerCapture(e.pointerId);
+  } catch (err) {
+    captureFailure(st, 'release', err);
+  }
+  st.pinch = st.pointers.size >= 2 ? pinchState(st) : null;
+  if (st.pointers.size === 0) {
+    st.canvas.style.cursor = 'grab';
+  }
+}
+
+function wheel(st: GestureState, e: WheelEvent): void {
+  e.preventDefault(); // also blocks browser pinch-zoom (ctrl+wheel)
+  if (st.gestureActive) {
+    return;
+  }
+  const pageHeight = e.deltaMode === 2 ? st.options.viewSize().h : 0;
+  zoomAt(st, e.clientX, e.clientY, wheelZoomFactor(e, pageHeight));
+}
+
+function gestureStart(st: GestureState, e: Event): void {
+  e.preventDefault();
+  st.gestureActive = true;
+  st.gestureLastScale = 1;
+}
+
+function gestureChange(st: GestureState, e: Event): void {
+  e.preventDefault();
+  const g = e as GestureLikeEvent;
+  if (!(g.scale > 0)) {
+    return;
+  }
+  zoomAt(st, g.clientX, g.clientY, g.scale / st.gestureLastScale);
+  st.gestureLastScale = g.scale;
+}
+
+function gestureEnd(st: GestureState, e: Event): void {
+  e.preventDefault();
+  st.gestureActive = false;
+}
+
+function doubleClick(st: GestureState, e: MouseEvent): void {
+  e.preventDefault();
+  if (resetZoomPan(st.options.camera())) {
+    st.options.changed();
+  }
+}
+
 /** Listen for the viewport gestures on `canvas` until `options.signal` aborts. */
 export function attachOrbit(canvas: HTMLCanvasElement, options: OrbitOptions): Orbit {
   const on = <K extends keyof HTMLElementEventMap>(
-    el: HTMLElement | Window,
     type: K | string,
     fn: (e: HTMLElementEventMap[K]) => void,
     opts: AddEventListenerOptions = {},
-  ) => el.addEventListener(type, fn as EventListener, { ...opts, signal: options.signal });
+  ) => canvas.addEventListener(type, fn as EventListener, { ...opts, signal: options.signal });
 
-  const pointers = new Map<number, { x: number; y: number }>();
-  let pinch: PinchState | null = null;
-  // Capturing runs on every press: only the first failure is logged. Without it a drag still works
-  // while the pointer stays over the view.
-  let captureFailed = false;
-  const captureFailure = (action: string, e: unknown) => {
-    if (captureFailed) {
-      return;
-    }
-    captureFailed = true;
-    log.warn(`Cannot ${action} the pointer of the 3D preview`, e);
-  };
-  let gestureActive = false;
-  let gestureLastScale = 1;
-
-  /** Zoom by `factor` keeping the point under the cursor fixed (as far as the pan range allows). */
-  function zoomAt(clientX: number, clientY: number, factor: number): void {
-    const { x, y } = screenPoint(clientX, clientY, canvas.getBoundingClientRect());
-    if (zoomCameraAt(options.camera(), x, y, factor)) {
-      options.changed();
-    }
-  }
-
-  function pinchState(): PinchState {
-    const [a, b] = [...pointers.values()];
-    return { dist: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
-  }
-
-  on(canvas, 'pointerdown', (e: PointerEvent) => {
-    if (e.pointerType === 'mouse' && e.button > 2) {
-      return;
-    }
-    e.preventDefault();
-    try {
-      canvas.setPointerCapture(e.pointerId);
-    } catch (err) {
-      captureFailure('capture', err);
-    }
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pointers.size === 2) {
-      pinch = pinchState();
-    }
-    canvas.style.cursor = 'grabbing';
-  });
-
-  on(canvas, 'pointermove', (e: PointerEvent) => {
-    const prev = pointers.get(e.pointerId);
-    if (!prev) {
-      return;
-    }
-    const dx = e.clientX - prev.x;
-    const dy = e.clientY - prev.y;
-    prev.x = e.clientX;
-    prev.y = e.clientY;
-    if (dx === 0 && dy === 0) {
-      return;
-    }
-    const cam = options.camera();
-    const { w, h } = options.viewSize();
-
-    if (pointers.size >= 2) {
-      // Two fingers: pinch = zoom, move = pan.
-      if (!pinch) {
-        pinch = pinchState();
-        return;
-      }
-      const now = pinchState();
-      pinchCamera(cam, pinch, now, w, h);
-      pinch = now;
-      options.changed();
-      return;
-    }
-
-    const panMode = e.pointerType === 'mouse' && ((e.buttons & 6) !== 0 || e.shiftKey);
-    if (panMode) {
-      panCamera(cam, dx, dy, w, h);
-    } else {
-      orbitCamera(cam, dx, dy);
-    }
-    options.changed();
-  });
-
-  const endPointer = (e: PointerEvent) => {
-    if (!pointers.has(e.pointerId)) {
-      return;
-    }
-    pointers.delete(e.pointerId);
-    try {
-      canvas.releasePointerCapture(e.pointerId);
-    } catch (err) {
-      captureFailure('release', err);
-    }
-    pinch = pointers.size >= 2 ? pinchState() : null;
-    if (pointers.size === 0) {
-      canvas.style.cursor = 'grab';
-    }
-  };
-  on(canvas, 'pointerup', endPointer);
-  on(canvas, 'pointercancel', endPointer);
-  on(canvas, 'lostpointercapture', endPointer);
-  on(canvas, 'contextmenu', (e: MouseEvent) => e.preventDefault());
-
-  on(
+  const st: GestureState = {
     canvas,
-    'wheel',
-    (e: WheelEvent) => {
-      e.preventDefault(); // also blocks browser pinch-zoom (ctrl+wheel)
-      if (gestureActive) {
-        return;
-      }
-      const pageHeight = e.deltaMode === 2 ? options.viewSize().h : 0;
-      zoomAt(e.clientX, e.clientY, wheelZoomFactor(e, pageHeight));
-    },
-    { passive: false },
-  );
-
+    options,
+    pointers: new Map(),
+    pinch: null,
+    captureFailed: false,
+    gestureActive: false,
+    gestureLastScale: 1,
+  };
+  on('pointerdown', (e: PointerEvent) => pointerDown(st, e));
+  on('pointermove', (e: PointerEvent) => pointerMove(st, e));
+  const end = (e: PointerEvent) => pointerEnd(st, e);
+  on('pointerup', end);
+  on('pointercancel', end);
+  on('lostpointercapture', end);
+  on('contextmenu', (e: MouseEvent) => e.preventDefault());
+  on('wheel', (e: WheelEvent) => wheel(st, e), { passive: false });
   // Safari / WKWebView trackpad pinch (non-standard GestureEvent). Harmless elsewhere.
-  on(canvas, 'gesturestart', (e: Event) => {
-    e.preventDefault();
-    gestureActive = true;
-    gestureLastScale = 1;
-  });
-  on(canvas, 'gesturechange', (e: Event) => {
-    e.preventDefault();
-    const g = e as GestureLikeEvent;
-    if (!(g.scale > 0)) {
-      return;
-    }
-    zoomAt(g.clientX, g.clientY, g.scale / gestureLastScale);
-    gestureLastScale = g.scale;
-  });
-  on(canvas, 'gestureend', (e: Event) => {
-    e.preventDefault();
-    gestureActive = false;
-  });
-
-  on(canvas, 'dblclick', (e: MouseEvent) => {
-    e.preventDefault();
-    if (resetZoomPan(options.camera())) {
-      options.changed();
-    }
-  });
+  on('gesturestart', (e: Event) => gestureStart(st, e));
+  on('gesturechange', (e: Event) => gestureChange(st, e));
+  on('gestureend', (e: Event) => gestureEnd(st, e));
+  on('dblclick', (e: MouseEvent) => doubleClick(st, e));
 
   return {
-    isActive: () => pointers.size > 0 || gestureActive,
+    isActive: () => st.pointers.size > 0 || st.gestureActive,
     cancel() {
-      pointers.clear();
-      pinch = null;
+      st.pointers.clear();
+      st.pinch = null;
       canvas.style.cursor = 'grab';
     },
   };

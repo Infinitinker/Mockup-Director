@@ -86,6 +86,79 @@ interface LayerTargets {
   b: THREE.WebGLRenderTarget;
 }
 
+/** What the capture pass changed on an object, to put back afterwards. */
+interface CaptureRestore {
+  o: THREE.Object3D;
+  visible: boolean;
+  material?: THREE.Material | THREE.Material[];
+}
+
+/** The capture materials: for parts that cast a full shadow, and for see-through parts. */
+interface CaptureMaterials {
+  strong: THREE.Material;
+  weak: THREE.Material;
+}
+
+/** Whether any mesh in the model is marked to cast a shadow. */
+function hasShadowCaster(model: THREE.Object3D): boolean {
+  let anyCaster = false;
+  model.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).castShadow) {
+      anyCaster = true;
+    }
+  });
+  return anyCaster;
+}
+
+/** Hides an object for the capture pass. */
+function hideForCapture(o: THREE.Object3D): CaptureRestore {
+  const restore = { o, visible: o.visible };
+  o.visible = false;
+  return restore;
+}
+
+/**
+ * Gives a mesh the capture material it casts with, or hides it when it casts none: when the model
+ * marks no caster, every mesh with a visible material casts.
+ */
+function captureMesh(mesh: THREE.Mesh, anyCaster: boolean, materials: CaptureMaterials): CaptureRestore {
+  const casts = anyCaster ? mesh.castShadow : true;
+  const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+  const visibleMats = mats.filter((m) => m?.visible);
+  if (!casts || visibleMats.length === 0) {
+    return hideForCapture(mesh);
+  }
+  // A mesh made only of see-through materials casts a weak shadow.
+  const allClear = visibleMats.every((m) => m.transparent && m.opacity < 0.6);
+  const restore = { o: mesh, visible: mesh.visible, material: mesh.material };
+  mesh.material = allClear ? materials.weak : materials.strong;
+  return restore;
+}
+
+/** Swaps the model's materials for the capture pass and hides lines, points and sprites. */
+function prepareCapture(model: THREE.Object3D, materials: CaptureMaterials): CaptureRestore[] {
+  const anyCaster = hasShadowCaster(model);
+  const restore: CaptureRestore[] = [];
+  model.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh) {
+      restore.push(captureMesh(o as THREE.Mesh, anyCaster, materials));
+    } else if ((o as THREE.Line).isLine || (o as THREE.Points).isPoints || (o as THREE.Sprite).isSprite) {
+      restore.push(hideForCapture(o));
+    }
+  });
+  return restore;
+}
+
+/** Puts back what prepareCapture() changed. */
+function endCapture(restore: CaptureRestore[]): void {
+  for (const it of restore) {
+    it.o.visible = it.visible;
+    if (it.material) {
+      (it.o as THREE.Mesh).material = it.material;
+    }
+  }
+}
+
 export class GroundShadow {
   /** Transparent plane at y = 0 – add it to the scene. */
   readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
@@ -216,35 +289,7 @@ export class GroundShadow {
     r.setClearColor(0x00_00_00, 0);
 
     // Swap materials for the capture pass; restore afterwards.
-    const restore: { o: THREE.Object3D; visible: boolean; material?: THREE.Material | THREE.Material[] }[] = [];
-    if (model) {
-      let anyCaster = false;
-      model.traverse((o) => {
-        if ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).castShadow) {
-          anyCaster = true;
-        }
-      });
-      model.traverse((o) => {
-        const mesh = o as THREE.Mesh;
-        if (mesh.isMesh) {
-          const casts = anyCaster ? mesh.castShadow : true;
-          const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-          const visibleMats = mats.filter((m) => m?.visible);
-          if (!casts || visibleMats.length === 0) {
-            restore.push({ o, visible: o.visible });
-            o.visible = false;
-            return;
-          }
-          // A mesh made only of see-through materials casts a weak shadow.
-          const allClear = visibleMats.every((m) => m.transparent && m.opacity < 0.6);
-          restore.push({ o, visible: o.visible, material: mesh.material });
-          mesh.material = allClear ? this.weakMat : this.strongMat;
-        } else if ((o as THREE.Line).isLine || (o as THREE.Points).isPoints || (o as THREE.Sprite).isSprite) {
-          restore.push({ o, visible: o.visible });
-          o.visible = false;
-        }
-      });
-    }
+    const restore = model ? prepareCapture(model, { strong: this.strongMat, weak: this.weakMat }) : [];
 
     try {
       const plane = { rect: p, width: W, depth: D };
@@ -256,12 +301,7 @@ export class GroundShadow {
         r.clear(true, false, false);
       }
     } finally {
-      for (const it of restore) {
-        it.o.visible = it.visible;
-        if (it.material) {
-          (it.o as THREE.Mesh).material = it.material;
-        }
-      }
+      endCapture(restore);
       r.setRenderTarget(prevTarget);
       r.setClearColor(prevClear, prevAlpha);
       r.autoClear = prevAutoClear;
