@@ -25,6 +25,19 @@ const TYPE_KEY = 'mockup-director.ui.renderType';
 /** The render type; its values are stored as `mockup-director.ui.renderType`. */
 type RenderType = 'image' | 'animation';
 
+/**
+ * Disables a render button while any render runs (`busy`), and shows it busy, saying Rendering…, while its own render
+ * runs; otherwise it says `idleText`.
+ */
+function showRendering(btn: HTMLButtonElement, busy: boolean, rendering: boolean, idleText: string): void {
+  btn.disabled = busy;
+  btn.classList.toggle('busy', rendering);
+  const text = btn.querySelector('.btn-text');
+  if (text) {
+    text.textContent = rendering ? 'Rendering…' : idleText;
+  }
+}
+
 export function createRenderPanel(ctx: AppContext): { el: HTMLElement } {
   const el = h('div', { class: 'panel panel-render' });
   let controls: Control[] = [];
@@ -85,23 +98,13 @@ export function createRenderPanel(ctx: AppContext): { el: HTMLElement } {
   const updateBusy = (busy: boolean) => {
     const animating = busy && ctx.animationProgress.value !== null;
     if (imageBtn) {
-      imageBtn.disabled = busy;
-      imageBtn.classList.toggle('busy', busy && !animating);
-      const text = imageBtn.querySelector('.btn-text');
-      if (text) {
-        text.textContent = busy && !animating ? 'Rendering…' : 'Render image…';
-      }
+      showRendering(imageBtn, busy, busy && !animating, 'Render image…');
     }
     if (batchBtn) {
       batchBtn.disabled = busy;
     }
     if (animBtn) {
-      animBtn.disabled = busy;
-      animBtn.classList.toggle('busy', animating);
-      const text = animBtn.querySelector('.btn-text');
-      if (text) {
-        text.textContent = animating ? 'Rendering…' : 'Render animation…';
-      }
+      showRendering(animBtn, busy, animating, 'Render animation…');
     }
   };
 

@@ -38,113 +38,101 @@ function isProjectFile(f: File): boolean {
   return isProjectFileName(f.name);
 }
 
-export function createViewportShell(): ViewportShell {
-  const host = h('div', { class: 'stage-host' });
-  const overlay = h('div', { class: 'drop-overlay', attrs: { 'aria-hidden': 'true' } });
-  const bar = h('div', { class: 'viewbar glass', attrs: { role: 'toolbar' } });
-  const hint = h('div', { class: 'viewport-hint' });
-  const errorBox = h('div', { class: 'viewport-error', attrs: { role: 'alert', hidden: true } });
-  const el = h('main', { class: 'viewport' }, host, hint, errorBox, bar, overlay);
-
-  let ctx: AppContext | null = null;
-  let controls: Control[] = [];
-
-  const setCamera = (patch: Partial<CameraSettings>) => {
-    if (!ctx) {
-      return;
-    }
-    ctx.store.update(['camera'], (s) => {
-      s.scene.camera = { ...s.scene.camera, ...patch };
-    });
-  };
-
-  const refreshBar = () => {
-    if (!ctx) {
-      return;
-    }
-    const c = ctx;
-    bar.setAttribute('aria-label', 'View');
-    const views = h('div', { class: 'vb-group' });
-    VIEW_PRESETS.forEach((v, i) => {
-      views.appendChild(
-        h('button', {
-          class: 'vb-btn',
-          text: v.label,
-          title: `${v.label} (${i + 1})`,
-          attrs: { type: 'button' },
-          on: { click: () => c.commands.setView(i) },
-        }),
-      );
-    });
-    const reset = h(
-      'button',
-      {
-        class: 'vb-btn vb-icon',
-        title: 'Reset view',
-        label: 'Reset view',
+/** The buttons of the preset views, numbered by their shortcut keys. */
+function viewButtons(c: AppContext): HTMLElement {
+  const views = h('div', { class: 'vb-group' });
+  VIEW_PRESETS.forEach((v, i) => {
+    views.appendChild(
+      h('button', {
+        class: 'vb-btn',
+        text: v.label,
+        title: `${v.label} (${i + 1})`,
         attrs: { type: 'button' },
-        on: { click: () => c.commands.resetView() },
-      },
-      h('span', { class: 'btn-icon', html: ICONS.reset }),
+        on: { click: () => c.commands.setView(i) },
+      }),
     );
-    const proj = segmentedControl<CameraSettings['projection']>({
-      compact: true,
-      ariaLabel: 'Projection',
-      options: [
-        { value: 'perspective', label: '', icon: ICONS.perspective, title: 'Perspective' },
-        { value: 'orthographic', label: '', icon: ICONS.ortho, title: 'Orthographic' },
-      ],
-      get: () => c.store.state.scene.camera.projection,
-      set: (v) => setCamera({ projection: v }),
-    });
-    const bg = segmentedControl<BackgroundSettings['mode']>({
-      compact: true,
-      ariaLabel: 'Preview background',
-      options: [
-        { value: 'transparent', label: '', icon: ICONS.checker, title: 'Transparent (checkerboard)' },
-        { value: 'color', label: '', icon: ICONS.fill, title: 'Color' },
-        { value: 'gradient', label: '', icon: ICONS.gradient, title: 'Gradient' },
-      ],
-      get: () => c.store.state.scene.background.mode,
-      set: (v) =>
-        c.store.update(['scene'], (s) => {
-          s.scene.background.mode = v;
-        }),
-    });
-    proj.el.title = 'Projection';
-    bg.el.title = 'Preview background';
-    controls = [proj, bg];
-    bar.append(
-      views,
-      h('div', { class: 'vb-sep' }),
-      reset,
-      h('div', { class: 'vb-sep' }),
-      proj.el,
-      h('div', { class: 'vb-sep' }),
-      bg.el,
-    );
-    hint.textContent = 'Drag to orbit, Shift-drag to pan, scroll or pinch to zoom, and double-click to reset the view.';
-    overlay.replaceChildren(
-      h(
-        'div',
-        { class: 'drop-card' },
-        h('span', { class: 'drop-icon', html: ICONS.image }),
-        h('div', { text: 'Drop artwork: it fills the empty slots of the model.' }),
-      ),
-    );
-  };
+  });
+  return views;
+}
 
-  const sync = () => {
-    if (!ctx) {
-      return;
-    }
-    for (const c of controls) {
-      c.sync();
-    }
-    applyPreviewBackground(host, ctx.store.state.scene.background);
-  };
+function resetButton(c: AppContext): HTMLElement {
+  return h(
+    'button',
+    {
+      class: 'vb-btn vb-icon',
+      title: 'Reset view',
+      label: 'Reset view',
+      attrs: { type: 'button' },
+      on: { click: () => c.commands.resetView() },
+    },
+    h('span', { class: 'btn-icon', html: ICONS.reset }),
+  );
+}
 
-  // Dropping artwork and project files on the viewport.
+/** The camera's projection: perspective or orthographic. */
+function projectionControl(c: AppContext): Control {
+  const proj = segmentedControl<CameraSettings['projection']>({
+    compact: true,
+    ariaLabel: 'Projection',
+    options: [
+      { value: 'perspective', label: '', icon: ICONS.perspective, title: 'Perspective' },
+      { value: 'orthographic', label: '', icon: ICONS.ortho, title: 'Orthographic' },
+    ],
+    get: () => c.store.state.scene.camera.projection,
+    set: (v) =>
+      c.store.update(['camera'], (s) => {
+        s.scene.camera = { ...s.scene.camera, projection: v };
+      }),
+  });
+  proj.el.title = 'Projection';
+  return proj;
+}
+
+/** The background's mode, which the preview shows. */
+function backgroundControl(c: AppContext): Control {
+  const bg = segmentedControl<BackgroundSettings['mode']>({
+    compact: true,
+    ariaLabel: 'Preview background',
+    options: [
+      { value: 'transparent', label: '', icon: ICONS.checker, title: 'Transparent (checkerboard)' },
+      { value: 'color', label: '', icon: ICONS.fill, title: 'Color' },
+      { value: 'gradient', label: '', icon: ICONS.gradient, title: 'Gradient' },
+    ],
+    get: () => c.store.state.scene.background.mode,
+    set: (v) =>
+      c.store.update(['scene'], (s) => {
+        s.scene.background.mode = v;
+      }),
+  });
+  bg.el.title = 'Preview background';
+  return bg;
+}
+
+/** What the drop overlay shows while files are dragged over the viewport. */
+function dropCard(): HTMLElement {
+  return h(
+    'div',
+    { class: 'drop-card' },
+    h('span', { class: 'drop-icon', html: ICONS.image }),
+    h('div', { text: 'Drop artwork: it fills the empty slots of the model.' }),
+  );
+}
+
+/** Opens a dropped project file, or else puts the dropped image files into the model's slots. */
+function openDropped(ctx: AppContext, files: File[]): void {
+  const project = files.find(isProjectFile);
+  if (project) {
+    void ctx.commands.openProject(project);
+    return;
+  }
+  const artwork = files.filter(isImageFile);
+  if (artwork.length > 0) {
+    void ctx.commands.assignArtwork(artwork);
+  }
+}
+
+/** Takes files dropped on `el`, which has the class `dragging` while files are dragged over it. */
+function acceptFileDrops(el: HTMLElement, onDrop: (files: File[]) => void): void {
   let dragDepth = 0;
   const hasFiles = (e: DragEvent) =>
     e.dataTransfer !== null && Array.from(e.dataTransfer.types || []).includes('Files');
@@ -175,18 +163,55 @@ export function createViewportShell(): ViewportShell {
     e.preventDefault();
     dragDepth = 0;
     el.classList.remove('dragging');
+    onDrop(Array.from(e.dataTransfer?.files ?? []));
+  });
+}
+
+export function createViewportShell(): ViewportShell {
+  const host = h('div', { class: 'stage-host' });
+  const overlay = h('div', { class: 'drop-overlay', attrs: { 'aria-hidden': 'true' } });
+  const bar = h('div', { class: 'viewbar glass', attrs: { role: 'toolbar' } });
+  const hint = h('div', { class: 'viewport-hint' });
+  const errorBox = h('div', { class: 'viewport-error', attrs: { role: 'alert', hidden: true } });
+  const el = h('main', { class: 'viewport' }, host, hint, errorBox, bar, overlay);
+
+  let ctx: AppContext | null = null;
+  let controls: Control[] = [];
+
+  const refreshBar = (c: AppContext) => {
+    bar.setAttribute('aria-label', 'View');
+    const views = viewButtons(c);
+    const reset = resetButton(c);
+    const proj = projectionControl(c);
+    const bg = backgroundControl(c);
+    controls = [proj, bg];
+    bar.append(
+      views,
+      h('div', { class: 'vb-sep' }),
+      reset,
+      h('div', { class: 'vb-sep' }),
+      proj.el,
+      h('div', { class: 'vb-sep' }),
+      bg.el,
+    );
+    hint.textContent = 'Drag to orbit, Shift-drag to pan, scroll or pinch to zoom, and double-click to reset the view.';
+    overlay.replaceChildren(dropCard());
+  };
+
+  const sync = () => {
     if (!ctx) {
       return;
     }
-    const files = Array.from(e.dataTransfer?.files ?? []);
-    const project = files.find(isProjectFile);
-    if (project) {
-      void ctx.commands.openProject(project);
-      return;
+    for (const c of controls) {
+      c.sync();
     }
-    const artwork = files.filter(isImageFile);
-    if (artwork.length > 0) {
-      void ctx.commands.assignArtwork(artwork);
+    applyPreviewBackground(host, ctx.store.state.scene.background);
+  };
+
+  // Dropping artwork and project files on the viewport.
+  acceptFileDrops(el, (files) => {
+    if (ctx) {
+      openDropped(ctx, files);
     }
   });
 
@@ -195,7 +220,7 @@ export function createViewportShell(): ViewportShell {
     host,
     mount(c: AppContext) {
       ctx = c;
-      refreshBar();
+      refreshBar(c);
       sync();
       c.store.subscribe((e) => {
         if (hasAny(e, 'scene', 'camera')) {

@@ -4,18 +4,37 @@
 import type { CameraSettings } from '../../../core/types/scene.ts';
 import type { AppContext } from '../../context.ts';
 import { h } from '../../dom.ts';
-import type { AddControl } from '../../controls/index.ts';
+import type { AddControl, Control } from '../../controls/index.ts';
 import { numberControl } from '../../controls/number.ts';
 import { section } from '../../controls/section.ts';
 import { segmentedControl } from '../../controls/segmented.ts';
 import { sceneOf } from './settings.ts';
 
+/** Sets one camera setting. */
+function setCamera<K extends keyof CameraSettings>(ctx: AppContext, k: K, v: CameraSettings[K]): void {
+  ctx.store.update(['camera'], (s) => {
+    s.scene.camera = { ...s.scene.camera, [k]: v };
+  });
+}
+
+/** The pan of the view along one axis, in percent. */
+function panControl(ctx: AppContext, label: string, key: 'panX' | 'panY'): Control {
+  return numberControl({
+    label,
+    min: -1,
+    max: 1,
+    step: 0.01,
+    factor: 100,
+    unit: '%',
+    decimals: 0,
+    get: () => sceneOf(ctx).camera[key],
+    set: (v) => setCamera(ctx, key, v),
+  });
+}
+
 /** The section; its controls are registered through `add`. */
 export function cameraSection(ctx: AppContext, add: AddControl): HTMLElement {
-  const cam = <K extends keyof CameraSettings>(k: K, v: CameraSettings[K]) =>
-    ctx.store.update(['camera'], (s) => {
-      s.scene.camera = { ...s.scene.camera, [k]: v };
-    });
+  const cam = <K extends keyof CameraSettings>(k: K, v: CameraSettings[K]) => setCamera(ctx, k, v);
   return section('scene.camera', 'Camera', [
     add(
       numberControl({
@@ -90,32 +109,8 @@ export function cameraSection(ctx: AppContext, add: AddControl): HTMLElement {
         set: (v) => cam('zoom', v),
       }),
     ).el,
-    add(
-      numberControl({
-        label: 'Horizontal pan',
-        min: -1,
-        max: 1,
-        step: 0.01,
-        factor: 100,
-        unit: '%',
-        decimals: 0,
-        get: () => sceneOf(ctx).camera.panX,
-        set: (v) => cam('panX', v),
-      }),
-    ).el,
-    add(
-      numberControl({
-        label: 'Vertical pan',
-        min: -1,
-        max: 1,
-        step: 0.01,
-        factor: 100,
-        unit: '%',
-        decimals: 0,
-        get: () => sceneOf(ctx).camera.panY,
-        set: (v) => cam('panY', v),
-      }),
-    ).el,
+    add(panControl(ctx, 'Horizontal pan', 'panX')).el,
+    add(panControl(ctx, 'Vertical pan', 'panY')).el,
     h(
       'div',
       { class: 'ctl-actions' },

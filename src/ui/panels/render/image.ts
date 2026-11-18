@@ -24,17 +24,10 @@ const SIZING_HINT: Record<RenderSettings['sizing'], string> = {
   trim: 'The image is cropped to the composition plus the margin: one side is usually smaller.',
 };
 
-/** The sections of the Image render type, and its two buttons (their busy state is the tab's). */
-export function imageSections(
-  ctx: AppContext,
-  dims: DimTarget,
-  lock: AspectLock,
-  add: AddControl,
-): { parts: HTMLElement[]; imageBtn: HTMLButtonElement; batchBtn: HTMLButtonElement } {
+/** The Size section: the size rows, the margin and the sizing mode with its note. */
+function sizeSection(ctx: AppContext, dims: DimTarget, lock: AspectLock, add: AddControl): HTMLElement {
   const ex = () => renderSettingsOf(ctx);
   const upd = (fn: (e: RenderSettings) => void) => updateRenderSettings(ctx, fn);
-
-  // Size
   const rows = sizeRows(SIZE_PRESETS, dims, lock, add);
   const margin = add(
     numberControl({
@@ -81,7 +74,7 @@ export function imageSections(
     },
   });
 
-  const sizeSection = section('render.size', 'Size', [
+  return section('render.size', 'Size', [
     rows.aspects,
     rows.sizes,
     rows.dims,
@@ -90,8 +83,12 @@ export function imageSections(
     sizing.el,
     sizingNote,
   ]);
+}
 
-  // Format
+/** The Format & background section: the format, its quality, the background, and their notes. */
+function formatSection(ctx: AppContext, add: AddControl): HTMLElement {
+  const ex = () => renderSettingsOf(ctx);
+  const upd = (fn: (e: RenderSettings) => void) => updateRenderSettings(ctx, fn);
   const webp = supportsWebpEncoding();
   const format = add(
     segmentedControl<ImageFormat>({
@@ -160,20 +157,25 @@ export function imageSections(
       jpegNote.hidden = !(ex().format === 'jpeg' && ex().background === 'transparent');
     },
   });
-  const formatSection = section('render.format', 'Format & background', [
+  return section('render.format', 'Format & background', [
     format.el,
     webp ? null : h('p', { class: 'ctl-note', text: WEBP_IMAGE_UNSUPPORTED }),
     quality.el,
     background.el,
     jpegNote,
   ]);
+}
 
-  // Summary and buttons
+/** The summary of the render settings, and the Render image… and Batch render… buttons. */
+function renderFooter(
+  ctx: AppContext,
+  add: AddControl,
+): { footer: HTMLElement; imageBtn: HTMLButtonElement; batchBtn: HTMLButtonElement } {
   const summary = h('div', { class: 'render-summary' });
   add({
     el: summary,
     sync: () => {
-      const e = ex();
+      const e = renderSettingsOf(ctx);
       const fmt = IMAGE_FORMAT_LABEL[e.format];
       const transparent = e.background === 'transparent' && e.format !== 'jpeg';
       const size = e.sizing === 'trim' ? `up to ${e.width} × ${e.height} px (trimmed)` : `${e.width} × ${e.height} px`;
@@ -204,5 +206,18 @@ export function imageSections(
     h('span', { class: 'btn-text', text: 'Batch render…' }),
   );
   const footer = h('div', { class: 'render-footer' }, summary, imageBtn, batchBtn);
-  return { parts: [sizeSection, formatSection, footer], imageBtn, batchBtn };
+  return { footer, imageBtn, batchBtn };
+}
+
+/** The sections of the Image render type, and its two buttons (their busy state is the tab's). */
+export function imageSections(
+  ctx: AppContext,
+  dims: DimTarget,
+  lock: AspectLock,
+  add: AddControl,
+): { parts: HTMLElement[]; imageBtn: HTMLButtonElement; batchBtn: HTMLButtonElement } {
+  const size = sizeSection(ctx, dims, lock, add);
+  const format = formatSection(ctx, add);
+  const { footer, imageBtn, batchBtn } = renderFooter(ctx, add);
+  return { parts: [size, format, footer], imageBtn, batchBtn };
 }

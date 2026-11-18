@@ -3,7 +3,8 @@
  * within the size a project file can hold), choosing a file for one slot, removing artwork, and rendering a slot's
  * print template.
  */
-import type { Artwork, ArtworkMap } from '../../../core/types/project.ts';
+import type { ModelDefinition } from '../../../core/types/model.ts';
+import type { Artwork, ArtworkMap, ProjectState } from '../../../core/types/project.ts';
 import { disposeArtwork, loadArtworkFile } from '../../../core/images.ts';
 import { getModel } from '../../../models/registry.ts';
 import { completeParams } from '../../../models/params.ts';
@@ -17,16 +18,33 @@ import { notify } from '../../toast.ts';
 
 type ArtworkCommands = Pick<Commands, 'assignArtwork' | 'pickArtworkFor' | 'removeArtwork' | 'renderTemplateFile'>;
 
+/** A file to decode for a slot, and what the slot held when the command started. */
+interface SlotFile {
+  slotId: string;
+  file: File;
+  was: Artwork | undefined;
+}
+
+/** A decoded file for a slot. */
+interface LoadedFile extends SlotFile {
+  art: Artwork;
+}
+
+/** Shows an error toast with the title `title` and the message of `e`, and logs it. */
+function showFailure(title: string, e: unknown): void {
+  logShownError(title, e);
+  notify.error(title, errorMessage(e));
+}
+
 /**
- * The artwork commands; the slots being decoded are marked in `loadingSlots`. A slot whose artwork changes while
- * a command decodes files for it (another drop or Choose… finished first) keeps that artwork.
+ * Marks slots (`modelId/slotId`) as loading in `loadingSlots` while commands decode files for them; a slot stays
+ * marked while any command counts it.
  */
-export function createArtworkCommands({
-  store,
-  tabs,
-  loadingSlots,
-}: Pick<CommandContext, 'store' | 'tabs' | 'loadingSlots'>): ArtworkCommands {
-  /** How many running commands mark each slot (`modelId/slotId`) as loading. */
+function slotLoading(loadingSlots: CommandContext['loadingSlots']): {
+  start: (keys: string[]) => void;
+  end: (keys: string[]) => void;
+} {
+  /** How many running commands mark each slot as loading. */
   const loadingCounts = new Map<string, number>();
   /** Adds `step` to the count of each slot and publishes the slots that are loading. */
   const countLoading = (keys: string[], step: 1 | -1) => {
@@ -40,56 +58,124 @@ export function createArtworkCommands({
     }
     loadingSlots.set(new Set(loadingCounts.keys()));
   };
-  const startLoading = (keys: string[]) => countLoading(keys, 1);
-  const endLoading = (keys: string[]) => countLoading(keys, -1);
+  return { start: (keys) => countLoading(keys, 1), end: (keys) => countLoading(keys, -1) };
+}
 
-  /** Shows an error toast with the title `title` and the message of `e`, and logs it. */
-  const showFailure = (title: string, e: unknown) => {
-    logShownError(title, e);
-    notify.error(title, errorMessage(e));
+/** False, with a warning, when there are no files or the model has no slots to put them in. */
+function canTakeFiles(model: ModelDefinition, files: File[]): boolean {
+  if (files.length === 0) {
+    notify.warning('This file type is not supported. Choose an artwork file, such as PNG, JPEG or WebP.');
+    return false;
+  }
+  if (model.slots.length === 0) {
+    notify.warning('This model has no artwork slots. Choose a model that takes artwork.');
+    return false;
+  }
+  return true;
+}
+
+/**
+ * The slots that `count` files go to: the given slots that the model has, or else the empty slots first (in slot
+ * order), then the filled ones from the primary slot on.
+ */
+function targetSlots(model: ModelDefinition, imgs: ArtworkMap[string], count: number, slotIds?: string[]): string[] {
+  if (slotIds) {
+    return slotIds.filter((id) => model.slots.some((s) => s.id === id)).slice(0, count);
+  }
+  const empty = model.slots.filter((s) => !imgs[s.id]).map((s) => s.id);
+  const filled = model.slots.filter((s) => Boolean(imgs[s.id])).map((s) => s.id);
+  return [...empty, ...filled].slice(0, count);
+}
+
+/**
+ * Pairs the files with the slots they go to, and with what each slot holds now: one that holds something else once
+ * the files are decoded is left as it is then. Files beyond the slots are skipped, with a note.
+ */
+function slotFiles(model: ModelDefinition, imgs: ArtworkMap[string], files: File[], slotIds?: string[]): SlotFile[] {
+  const targets = targetSlots(model, imgs, files.length, slotIds);
+  if (files.length > targets.length) {
+    notify.info(`Skipped files: ${files.length - targets.length}. The model has no more slots for them.`);
+  }
+  return targets.map((slotId, i) => ({ slotId, file: files[i], was: imgs[slotId] }));
+}
+
+/** Decodes the files one after another, so that only one full-size image is in memory at once; failures are shown. */
+async function decodeFiles(pairs: SlotFile[]): Promise<LoadedFile[]> {
+  const loaded: LoadedFile[] = [];
+  for (const pair of pairs) {
+    try {
+      loaded.push({ ...pair, art: await loadArtworkFile(pair.file) });
+    } catch (e) {
+      showFailure(`Could not load “${pair.file.name}”`, e);
+    }
+  }
+  return loaded;
+}
+
+/**
+ * The decoded artwork that goes into the tab's state `target`, by slot. Artwork for a slot that holds something else
+ * by now, or that would make the project too big (shown), is disposed.
+ */
+function fittingArtwork(target: ProjectState, modelId: string, loaded: LoadedFile[]): Record<string, Artwork> {
+  // Decided on the tab's state as it is, so that the tab is shown only when artwork goes in.
+  const own = { ...(target.artwork[modelId] ?? {}) };
+  const artwork: ArtworkMap = { ...target.artwork, [modelId]: own };
+  const added: Record<string, Artwork> = {};
+  for (const { slotId, file, was, art } of loaded) {
+    if (target.artwork[modelId]?.[slotId] !== was) {
+      disposeArtwork(art);
+      continue;
+    }
+    try {
+      checkArtworkFits(artwork, modelId, slotId, art);
+    } catch (e) {
+      disposeArtwork(art);
+      showFailure(`Could not add “${file.name}”`, e);
+      continue;
+    }
+    own[slotId] = art;
+    added[slotId] = art;
+  }
+  return added;
+}
+
+/**
+ * The artwork commands; the slots being decoded are marked in `loadingSlots`. A slot whose artwork changes while
+ * a command decodes files for it (another drop or Choose… finished first) keeps that artwork.
+ */
+export function createArtworkCommands({
+  store,
+  tabs,
+  loadingSlots,
+}: Pick<CommandContext, 'store' | 'tabs' | 'loadingSlots'>): ArtworkCommands {
+  const loading = slotLoading(loadingSlots);
+
+  /** Puts the artwork into the model's slots in the tab `tabId`, shown, as one undo step. */
+  const putArtwork = (tabId: string, model: ModelDefinition, added: Record<string, Artwork>) => {
+    tabs.activate(tabId);
+    store.endBurst();
+    store.update(['artwork'], (s) => {
+      s.artwork[model.id] = { ...(s.artwork[model.id] ?? {}), ...added };
+    });
+    store.endBurst();
+    if (model.id !== store.state.modelId) {
+      notify.info(`Artwork assigned to “${model.name}”`);
+    }
   };
 
   const commands: ArtworkCommands = {
     async assignArtwork(files, slotIds) {
       const model = getModel(store.state.modelId);
-      if (files.length === 0) {
-        notify.warning('This file type is not supported. Choose an artwork file, such as PNG, JPEG or WebP.');
+      if (!canTakeFiles(model, files)) {
         return;
       }
-      if (model.slots.length === 0) {
-        notify.warning('This model has no artwork slots. Choose a model that takes artwork.');
-        return;
-      }
-      let targets: string[];
-      if (slotIds) {
-        targets = slotIds.filter((id) => model.slots.some((s) => s.id === id)).slice(0, files.length);
-      } else {
-        // Empty slots first (in slot order), then overwrite filled ones from the primary slot on.
-        const imgs = store.state.artwork[model.id] ?? {};
-        const empty = model.slots.filter((s) => !imgs[s.id]).map((s) => s.id);
-        const filled = model.slots.filter((s) => Boolean(imgs[s.id])).map((s) => s.id);
-        targets = [...empty, ...filled].slice(0, files.length);
-      }
-      if (files.length > targets.length) {
-        notify.info(`Skipped files: ${files.length - targets.length}. The model has no more slots for them.`);
-      }
-      // What each slot holds now: one that holds something else once the files are decoded is left as it is then.
-      const before = store.state.artwork[model.id] ?? {};
-      const pairs = targets.map((slotId, i) => ({ slotId, file: files[i], was: before[slotId] }));
+      const pairs = slotFiles(model, store.state.artwork[model.id] ?? {}, files, slotIds);
       // Decoding takes a while: the artwork belongs to this tab, even if another one is shown by then.
       const tabId = tabs.activeId;
       const keys = pairs.map((p) => `${model.id}/${p.slotId}`);
-      startLoading(keys);
+      loading.start(keys);
       try {
-        // One file after another, so that only one full-size image is in memory at once.
-        const loaded: { slotId: string; file: File; was: Artwork | undefined; art: Artwork }[] = [];
-        for (const pair of pairs) {
-          try {
-            loaded.push({ ...pair, art: await loadArtworkFile(pair.file) });
-          } catch (e) {
-            showFailure(`Could not load “${pair.file.name}”`, e);
-          }
-        }
+        const loaded = await decodeFiles(pairs);
         if (loaded.length === 0) {
           return;
         }
@@ -101,39 +187,12 @@ export function createArtworkCommands({
           }
           return;
         }
-        // Decided on the tab's state as it is, so that the tab is shown only when artwork goes in.
-        const own = { ...(target.artwork[model.id] ?? {}) };
-        const artwork: ArtworkMap = { ...target.artwork, [model.id]: own };
-        const added: Record<string, Artwork> = {};
-        for (const { slotId, file, was, art } of loaded) {
-          if (target.artwork[model.id]?.[slotId] !== was) {
-            disposeArtwork(art);
-            continue;
-          }
-          try {
-            checkArtworkFits(artwork, model.id, slotId, art);
-          } catch (e) {
-            disposeArtwork(art);
-            showFailure(`Could not add “${file.name}”`, e);
-            continue;
-          }
-          own[slotId] = art;
-          added[slotId] = art;
-        }
-        if (Object.keys(added).length === 0) {
-          return;
-        }
-        tabs.activate(tabId);
-        store.endBurst();
-        store.update(['artwork'], (s) => {
-          s.artwork[model.id] = { ...(s.artwork[model.id] ?? {}), ...added };
-        });
-        store.endBurst();
-        if (model.id !== store.state.modelId) {
-          notify.info(`Artwork assigned to “${model.name}”`);
+        const added = fittingArtwork(target, model.id, loaded);
+        if (Object.keys(added).length > 0) {
+          putArtwork(tabId, model, added);
         }
       } finally {
-        endLoading(keys);
+        loading.end(keys);
       }
     },
 

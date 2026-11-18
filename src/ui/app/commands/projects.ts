@@ -2,7 +2,8 @@
  * The project commands: a new project, opening project files (each in its own tab, held back while a render runs),
  * saving to the tab's file or to one the user picks, closing with the unsaved-changes question, and switching tabs.
  */
-import { freshProject } from '../../../tabs/index.ts';
+import type { ProjectState } from '../../../core/types/project.ts';
+import { type TabInfo, type Tabs, freshProject } from '../../../tabs/index.ts';
 import { type SavedFile, saveBlobAs, writeBlob } from '../../../platform/files.ts';
 import { type OpenedProject, pickProjectFiles } from '../../../platform/opened.ts';
 import {
@@ -41,12 +42,98 @@ function reportOpenFailure(e: unknown, fileName?: string): void {
   notify.error('Could not open the project', fileName ? `${fileName}: ${errorMessage(e)}` : errorMessage(e));
 }
 
+type ProjectContext = Pick<CommandContext, 'store' | 'tabs' | 'renderBusy'>;
+
+/**
+ * Puts an opened project in a tab: in place of an untouched new tab, or in a new one. A render may have started while
+ * the file was read: then the stage must keep its project, and the new tab is not shown.
+ */
+function placeProject(
+  { store, tabs, renderBusy }: ProjectContext,
+  state: ProjectState,
+  name: string,
+  path: string | null,
+): void {
+  if (renderBusy.value) {
+    tabs.add(state, { name, path, activate: false });
+  } else if (tabs.activeIsPristine()) {
+    store.replace(state, 'project');
+    tabs.markActiveOpened(name, path);
+  } else {
+    tabs.add(state, { name, path });
+  }
+}
+
+/** Opens one project file in a tab, or shows the tab that holds it already; a failure is reported. */
+async function openProjectFile(ctx: ProjectContext, { file: f, path }: OpenedProject): Promise<void> {
+  // A file that a tab holds is not read again: that tab is shown instead.
+  const holder = path === null ? undefined : tabHolding(ctx.tabs, path);
+  if (holder) {
+    if (!ctx.renderBusy.value) {
+      ctx.tabs.activate(holder.id);
+    }
+    return;
+  }
+  try {
+    const { file, report } = await readProjectFile(f);
+    const { state, failed } = await hydrateProject(file);
+    placeProject(ctx, state, projectNameOf(f.name), path);
+    notify.success('Project opened', f.name);
+    const warning = projectWarning(report, failed, 'file');
+    if (warning) {
+      notify.warning(warning, f.name);
+    }
+  } catch (e) {
+    reportOpenFailure(e, f.name);
+  }
+}
+
+/**
+ * Writes the project file to the tab's file, or, with `ask` or when it has none, to a file the user picks. Resolves
+ * null when the user cancels.
+ */
+async function writeProjectFile(tabs: Tabs, tab: TabInfo, blob: Blob, ask: boolean): Promise<SavedFile | null> {
+  if (tab.path && !ask) {
+    return { name: await writeBlob(blob, tab.path), path: tab.path };
+  }
+  // The dialog starts in the folder of the tab's file, when it has one.
+  const suggested = tab.path ?? `${tab.name || 'project'}.${PROJECT_EXT}`;
+  // A file that another tab holds is refused: a project file is open in at most one tab.
+  return saveBlobAs(blob, suggested, [PROJECT_FILE_FILTER], {
+    refuse: (path, name) => (tabHolding(tabs, path, tab.id) ? heldByAnotherTab(name) : null),
+  });
+}
+
+/**
+ * Asks whether to save the changes of the dirty tab before it closes, showing it, and saves them when asked.
+ * Resolves true when the tab may close.
+ */
+async function confirmClose(tabs: Tabs, tab: TabInfo, save: (tabId: string) => Promise<boolean>): Promise<boolean> {
+  // Show the project the question is about.
+  tabs.activate(tab.id);
+  const choice = await choiceDialog({
+    title: `Save changes to “${tabLabel(tab)}”?`,
+    message: 'Your changes will be lost if you do not save them.',
+    choices: [
+      // Saving asks where only for a project without a file.
+      { id: 'save', label: tab.path ? 'Save' : 'Save…', primary: true },
+      { id: 'discard', label: 'Do not save', danger: true },
+      { id: 'cancel', label: 'Cancel' },
+    ],
+  });
+  // The tab may have been closed meanwhile; save exactly this tab, whatever is active now.
+  if (!tabs.tab(tab.id)) {
+    return false;
+  }
+  if (choice === 'save') {
+    return save(tab.id);
+  }
+  return choice === 'discard';
+}
+
 /** The project commands; project files that arrive during a render open when it ends. */
-export function createProjectCommands({
-  store,
-  tabs,
-  renderBusy,
-}: Pick<CommandContext, 'store' | 'tabs' | 'renderBusy'>): ProjectCommands {
+export function createProjectCommands(ctx: ProjectContext): ProjectCommands {
+  const { store, tabs, renderBusy } = ctx;
   /** Project files that arrived while a render ran; they open when it ends. */
   let waitingFiles: OpenedProject[] = [];
 
@@ -61,36 +148,8 @@ export function createProjectCommands({
     }
     document.body.classList.add('is-busy');
     try {
-      for (const { file: f, path } of projects) {
-        // A file that a tab holds is not read again: that tab is shown instead.
-        const holder = path === null ? undefined : tabHolding(tabs, path);
-        if (holder) {
-          if (!renderBusy.value) {
-            tabs.activate(holder.id);
-          }
-          continue;
-        }
-        try {
-          const { file, report } = await readProjectFile(f);
-          const { state, failed } = await hydrateProject(file);
-          const name = projectNameOf(f.name);
-          // A render may have started while the file was read: the stage must keep its project.
-          if (renderBusy.value) {
-            tabs.add(state, { name, path, activate: false });
-          } else if (tabs.activeIsPristine()) {
-            store.replace(state, 'project');
-            tabs.markActiveOpened(name, path);
-          } else {
-            tabs.add(state, { name, path });
-          }
-          notify.success('Project opened', f.name);
-          const warning = projectWarning(report, failed, 'file');
-          if (warning) {
-            notify.warning(warning, f.name);
-          }
-        } catch (e) {
-          reportOpenFailure(e, f.name);
-        }
+      for (const project of projects) {
+        await openProjectFile(ctx, project);
       }
     } finally {
       document.body.classList.remove('is-busy');
@@ -121,17 +180,7 @@ export function createProjectCommands({
       tabs.activate(tabId);
       const { revision } = store;
       const blob = new Blob([projectFileText(toProjectFile(store.state))], { type: 'application/json' });
-      let saved: SavedFile | null;
-      if (tab.path && !ask) {
-        saved = { name: await writeBlob(blob, tab.path), path: tab.path };
-      } else {
-        // The dialog starts in the folder of the tab's file, when it has one.
-        const suggested = tab.path ?? `${tab.name || 'project'}.${PROJECT_EXT}`;
-        // A file that another tab holds is refused: a project file is open in at most one tab.
-        saved = await saveBlobAs(blob, suggested, [PROJECT_FILE_FILTER], {
-          refuse: (path, name) => (tabHolding(tabs, path, tabId) ? heldByAnotherTab(name) : null),
-        });
-      }
+      const saved = await writeProjectFile(tabs, tab, blob, ask);
       if (!saved) {
         return false;
       }
@@ -179,33 +228,8 @@ export function createProjectCommands({
         return;
       }
       const tab = tabs.tab(tabId);
-      if (!tab) {
+      if (!tab || (tab.dirty && !(await confirmClose(tabs, tab, (id) => commands.saveProject(id))))) {
         return;
-      }
-      if (tab.dirty) {
-        // Show the project the question is about.
-        tabs.activate(tabId);
-        const choice = await choiceDialog({
-          title: `Save changes to “${tabLabel(tab)}”?`,
-          message: 'Your changes will be lost if you do not save them.',
-          choices: [
-            // Saving asks where only for a project without a file.
-            { id: 'save', label: tab.path ? 'Save' : 'Save…', primary: true },
-            { id: 'discard', label: 'Do not save', danger: true },
-            { id: 'cancel', label: 'Cancel' },
-          ],
-        });
-        // The tab may have been closed meanwhile; save exactly this tab, whatever is active now.
-        if (!tabs.tab(tabId)) {
-          return;
-        }
-        if (choice === 'save') {
-          if (!(await commands.saveProject(tabId))) {
-            return;
-          }
-        } else if (choice !== 'discard') {
-          return;
-        }
       }
       tabs.close(tabId);
     },

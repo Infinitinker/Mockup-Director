@@ -11,9 +11,16 @@ import type { ProjectState } from '../../core/types/project.ts';
 import { SessionSaver } from '../../tabs/session.ts';
 import { indexedDbSessionStore, loadSession } from '../../tabs/sessionDb.ts';
 import { ReopenMarker } from '../../tabs/reopenMarker.ts';
-import { type InterruptedKeptCopy, SESSION_DAMAGED, type KeptCopy } from '../../tabs/sessionRecords.ts';
+import {
+  type IndexTab,
+  type InterruptedKeptCopy,
+  type KeptCopy,
+  type LoadedSession,
+  SESSION_DAMAGED,
+  type SessionTab,
+} from '../../tabs/sessionRecords.ts';
 import type { Tabs } from '../../tabs/index.ts';
-import { hydrateProject, projectWarning } from '../../project/format.ts';
+import { type ProjectReport, hydrateProject, projectWarning } from '../../project/format.ts';
 import { onWindowClose } from '../../platform/window.ts';
 import { safeStorage } from '../../platform/storage.ts';
 import { openRecoveryDialog } from '../dialogs/recovery.ts';
@@ -62,6 +69,117 @@ function renderEnded(renderBusy: Signal<boolean>): Promise<void> {
 }
 
 /**
+ * Runs `work` with the tabs `ids` marked as being reopened, and unmarks them once the active tab has been drawn after
+ * it. A failure is no crash: it unmarks them at once, so the next start tries them as usual.
+ */
+async function whileMarked<T>(marker: ReopenMarker, ids: string[], work: () => Promise<T>): Promise<T> {
+  marker.begin(ids);
+  let result: T;
+  try {
+    result = await work();
+  } catch (e) {
+    marker.finish(ids);
+    throw e;
+  }
+  // The rest of the start does not wait for the drawing.
+  void activeTabDrawn().then(() => marker.finish(ids));
+  return result;
+}
+
+/** A stored tab to reopen, with its project's state. */
+interface ReopenedTab extends IndexTab {
+  state: ProjectState;
+}
+
+/** The stored tabs decoded, with what was left out of them all together. */
+interface HydratedTabs {
+  reopened: ReopenedTab[];
+  leftOut: ProjectReport;
+  failedArtwork: number;
+}
+
+/** Decodes the projects of the stored tabs, one after another. */
+async function hydrateTabs(stored: SessionTab[]): Promise<HydratedTabs> {
+  const reopened: ReopenedTab[] = [];
+  let failedArtwork = 0;
+  const leftOut = { settings: 0, artwork: 0 };
+  for (const tab of stored) {
+    const { state, failed } = await hydrateProject(tab.file);
+    failedArtwork += failed;
+    leftOut.settings += tab.report.settings;
+    leftOut.artwork += tab.report.artwork;
+    reopened.push({ id: tab.id, name: tab.name, path: tab.path, dirty: tab.dirty, state });
+  }
+  return { reopened, leftOut, failedArtwork };
+}
+
+/**
+ * Adds the reopened tabs at the end, not shown. Of two tabs that hold one file (possible in a session from before
+ * that was refused), the second opens without it.
+ */
+function addReopened(tabs: Tabs, reopened: ReopenedTab[]): void {
+  for (const r of reopened) {
+    const path = freePath(tabs, r.path);
+    tabs.add(r.state, { id: r.id, name: r.name, path, dirty: r.dirty, activate: false, position: 'end' });
+  }
+}
+
+/** Tells the user what the reopening did: the tabs it reopened, recovered or missed, and what it left out. */
+function reportReopening(loaded: LoadedSession, { reopened, leftOut, failedArtwork }: HydratedTabs): void {
+  const { indexDamaged, recovered, missing } = loaded;
+  if (indexDamaged && reopened.length > 0) {
+    notify.warning(SESSION_DAMAGED);
+  } else if (recovered) {
+    notify.warning(`Projects reopened from their stored copies: ${recovered}. Check them and save them to files.`);
+  }
+  if (reopened.length > 0) {
+    notify.info(`Reopened the projects that were open: ${reopened.length}`);
+  }
+  if (missing) {
+    notify.warning(`Projects that could not be reopened: ${missing}. Open them again from their files.`);
+  }
+  const warning = projectWarning(leftOut, failedArtwork, 'session');
+  if (warning) {
+    notify.warning(warning);
+  }
+}
+
+/**
+ * Reports how autosaves end: a lasting failure is logged once, not at every pause in editing, and a different one
+ * again; a failure is shown once per run; and the log tells when autosave works again.
+ */
+function autosaveReporter(): { saved: () => void; failed: (e: unknown) => void } {
+  /** Whether a failure was shown in this run. */
+  let failureShown = false;
+  /** The message of the failure last logged while autosave keeps failing; null while it works. */
+  let lastFailure: string | null = null;
+  return {
+    saved() {
+      if (lastFailure === null) {
+        return;
+      }
+      lastFailure = null;
+      log.info('Autosave works again');
+    },
+    failed(e) {
+      const message = errorMessage(e);
+      if (message !== lastFailure) {
+        logShownError('Autosave failed', e);
+      }
+      lastFailure = message;
+      // Once per run: the work is still open, but would not come back after a restart.
+      if (!failureShown) {
+        failureShown = true;
+        notify.error(
+          'Your open projects could not be saved for the next start. They are still open: save them to files to keep them.',
+          message,
+        );
+      }
+    },
+  };
+}
+
+/**
  * Keeps the session of `tabs`: autosaves when the tabs change and before the window closes. `renderBusy` is set
  * while a render runs, which a copy opened from the recovery dialog waits for.
  */
@@ -79,9 +197,7 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
   let sessionReadable = false;
   let autosaveTimer: ReturnType<typeof setTimeout> | undefined;
   let autosaveDirty = false;
-  let autosaveFailureShown = false;
-  /** The message of the failure last logged while autosave keeps failing; null while it works. */
-  let autosaveFailure: string | null = null;
+  const autosaveResult = autosaveReporter();
   /** The save in progress (or the last one); the close flush waits for it. Never rejects. */
   let saving: Promise<void> = Promise.resolve();
   /** The stored copies the reopening did not open: the recovery dialog offers them once it is done. */
@@ -93,31 +209,7 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
       return saving;
     }
     autosaveDirty = false;
-    saving = session.save(tabs.snapshot(), tabs.activeId).then(
-      () => {
-        if (autosaveFailure === null) {
-          return;
-        }
-        autosaveFailure = null;
-        log.info('Autosave works again');
-      },
-      (e: unknown) => {
-        // A lasting failure is logged once, not at every pause in editing; a different one again.
-        const message = errorMessage(e);
-        if (message !== autosaveFailure) {
-          logShownError('Autosave failed', e);
-        }
-        autosaveFailure = message;
-        // Once per run: the work is still open, but would not come back after a restart.
-        if (!autosaveFailureShown) {
-          autosaveFailureShown = true;
-          notify.error(
-            'Your open projects could not be saved for the next start. They are still open: save them to files to keep them.',
-            message,
-          );
-        }
-      },
-    );
+    saving = session.save(tabs.snapshot(), tabs.activeId).then(autosaveResult.saved, autosaveResult.failed);
     return saving;
   };
   const scheduleAutosave = () => {
@@ -157,9 +249,8 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
    * marked like a reopened tab, so a crash marks it again. Rejects only on an unexpected failure, and the copy
    * then stays a kept copy.
    */
-  async function openInterrupted(copy: InterruptedKeptCopy): Promise<void> {
-    marker.begin([copy.id]);
-    try {
+  function openInterrupted(copy: InterruptedKeptCopy): Promise<void> {
+    return whileMarked(marker, [copy.id], async () => {
       const { state, failed } = await hydrateProject(copy.project.file);
       if (renderBusy.value) {
         notify.info('The project opens when the render ends.');
@@ -184,16 +275,44 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
       if (warning) {
         notify.warning(warning);
       }
-    } catch (e) {
-      marker.finish([copy.id]);
-      throw e;
-    }
-    void activeTabDrawn().then(() => marker.finish([copy.id]));
+    });
   }
 
   /** Refuses to save a copy to a file that an open tab holds, which would write over it. */
   function refuseHeld(path: string, name: string): string | null {
     return tabHolding(tabs, path) ? heldByAnotherTab(name) : null;
+  }
+
+  /**
+   * Opens the stored tabs at the end of the tab strip and makes them the session's open tabs, with the kept copies,
+   * and lets autosave write. The stored active tab is shown in place of the first tab while that is untouched.
+   */
+  async function adoptSession(loaded: LoadedSession): Promise<HydratedTabs> {
+    const { session: stored } = loaded;
+    const hydrated = await hydrateTabs(stored.tabs);
+    const { reopened } = hydrated;
+    // The user may already have started working in the first tab while we were loading: keep it.
+    const initial = tabs.activeId;
+    const replaceInitial = tabs.activeIsPristine() && reopened.length > 0;
+    addReopened(tabs, reopened);
+    // The kept copies stay in the index, and their records are deleted only when the user chooses to.
+    session.adopt(
+      reopened.map((r) => r.id),
+      loaded.kept,
+    );
+    ({ kept } = loaded);
+    // Nothing else may change: mark the session for the save that runs right after the reopening, so the
+    // index is rewritten without the dropped entries and with every record it should list.
+    if (loaded.repair) {
+      autosaveDirty = true;
+    }
+    // Reopened without an error: autosave may write from now on.
+    sessionReadable = true;
+    if (replaceInitial) {
+      tabs.activate(reopened.some((r) => r.id === stored.activeId) ? stored.activeId : reopened[0].id);
+      tabs.close(initial);
+    }
+    return hydrated;
   }
 
   /** Reopens the tabs of the last session (their unsaved changes included). */
@@ -206,70 +325,10 @@ export function keepSession(tabs: Tabs, renderBusy: Signal<boolean>): SessionKee
       sessionReadable = true;
       return;
     }
-    const { session: stored, recovered, missing, indexDamaged, repair } = loaded;
-    const reopened: { id: string; name: string; path: string | null; dirty: boolean; state: ProjectState }[] = [];
-    let failedArtwork = 0;
-    const leftOut = { settings: 0, artwork: 0 };
     marker.keepOnly(loaded.kept.map((t) => t.id));
-    // Until the reopened tabs are added and drawn, a crash makes the next start keep them as kept copies. A
-    // failure that is no crash takes them out of the marker again: the next start tries them as usual.
-    const reopeningIds = stored.tabs.map((t) => t.id);
-    marker.begin(reopeningIds);
-    try {
-      for (const tab of stored.tabs) {
-        const { state, failed } = await hydrateProject(tab.file);
-        failedArtwork += failed;
-        leftOut.settings += tab.report.settings;
-        leftOut.artwork += tab.report.artwork;
-        reopened.push({ id: tab.id, name: tab.name, path: tab.path, dirty: tab.dirty, state });
-      }
-      // The user may already have started working in the first tab while we were loading: keep it.
-      const initial = tabs.activeId;
-      const replaceInitial = tabs.activeIsPristine() && reopened.length > 0;
-      // Of two tabs that hold one file (possible in a session from before that was refused), the second
-      // opens without it.
-      for (const r of reopened) {
-        const path = freePath(tabs, r.path);
-        tabs.add(r.state, { id: r.id, name: r.name, path, dirty: r.dirty, activate: false, position: 'end' });
-      }
-      // The kept copies stay in the index, and their records are deleted only when the user chooses to.
-      session.adopt(
-        reopened.map((r) => r.id),
-        loaded.kept,
-      );
-      ({ kept } = loaded);
-      // Nothing else may change: mark the session for the save that runs right after the reopening, so the
-      // index is rewritten without the dropped entries and with every record it should list.
-      if (repair) {
-        autosaveDirty = true;
-      }
-      // Reopened without an error: autosave may write from now on.
-      sessionReadable = true;
-      if (replaceInitial) {
-        tabs.activate(reopened.some((r) => r.id === stored.activeId) ? stored.activeId : reopened[0].id);
-        tabs.close(initial);
-      }
-    } catch (e) {
-      marker.finish(reopeningIds);
-      throw e;
-    }
-    // The rest of the start does not wait for the drawing.
-    void activeTabDrawn().then(() => marker.finish(reopeningIds));
-    if (indexDamaged && reopened.length > 0) {
-      notify.warning(SESSION_DAMAGED);
-    } else if (recovered) {
-      notify.warning(`Projects reopened from their stored copies: ${recovered}. Check them and save them to files.`);
-    }
-    if (reopened.length > 0) {
-      notify.info(`Reopened the projects that were open: ${reopened.length}`);
-    }
-    if (missing) {
-      notify.warning(`Projects that could not be reopened: ${missing}. Open them again from their files.`);
-    }
-    const warning = projectWarning(leftOut, failedArtwork, 'session');
-    if (warning) {
-      notify.warning(warning);
-    }
+    // Until the reopened tabs are added and drawn, a crash makes the next start keep them as kept copies.
+    const reopeningIds = loaded.session.tabs.map((t) => t.id);
+    reportReopening(loaded, await whileMarked(marker, reopeningIds, () => adoptSession(loaded)));
   }
 
   return {

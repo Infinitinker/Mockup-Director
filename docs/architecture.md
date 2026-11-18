@@ -152,9 +152,11 @@ src/
                 (number.ts), switch.ts, segmented.ts, select.ts, color.ts, the collapsible section
                 (section.ts), the icon and text buttons (buttons.ts) and the progress control of
                 the batch and the animation render (progress.ts);
-                dialogs/: the builders the modal dialogs share (modal.ts), the recovery dialog for
+                dialogs/: the builders the modal dialogs share (modal.ts) and their focus trap
+                (focusTrap.ts), the recovery dialog for
                 the session's kept copies (recovery.ts) and the batch render dialog (batch/: the
-                dialog in index.ts, its setup phase in setup.ts, what it remembers in
+                dialog in index.ts, its setup phase in setup.ts, its running phase in running.ts,
+                what it remembers in
                 selection.ts and what its result shows in outcome.ts);
                 panels/: the inspector's tabs: artwork.ts, model.ts, scene/: the Scene tab in
                 index.ts, one module per section (camera.ts, light.ts, shadow.ts, reflection.ts,

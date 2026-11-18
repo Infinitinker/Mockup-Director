@@ -27,6 +27,19 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   ...children: Child[]
 ): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag);
+  setBasics(el, props);
+  if (props.attrs) {
+    setAttrs(el, props.attrs);
+  }
+  if (props.on) {
+    addHandlers(el, props.on);
+  }
+  append(el, ...children);
+  return el;
+}
+
+/** Set the class, content, title, aria-label and style that `props` names, in that order. */
+function setBasics(el: HTMLElement, props: Props): void {
   if (props.class) {
     el.className = props.class;
   }
@@ -45,23 +58,24 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   if (props.style) {
     el.setAttribute('style', props.style);
   }
-  if (props.attrs) {
-    for (const [k, v] of Object.entries(props.attrs)) {
-      if (v === null || v === undefined || v === false) {
-        continue;
-      }
-      el.setAttribute(k, v === true ? '' : String(v));
+}
+
+/** Set attributes: `true` sets an empty one, and null, undefined or `false` leave it out. */
+function setAttrs(el: HTMLElement, attrs: NonNullable<Props['attrs']>): void {
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === null || v === undefined || v === false) {
+      continue;
+    }
+    el.setAttribute(k, v === true ? '' : String(v));
+  }
+}
+
+function addHandlers(el: HTMLElement, on: Handlers): void {
+  for (const [ev, fn] of Object.entries(on)) {
+    if (fn) {
+      el.addEventListener(ev, fn as EventListener);
     }
   }
-  if (props.on) {
-    for (const [ev, fn] of Object.entries(props.on)) {
-      if (fn) {
-        el.addEventListener(ev, fn as EventListener);
-      }
-    }
-  }
-  append(el, ...children);
-  return el;
 }
 
 export function append(parent: Node, ...children: Child[]): void {

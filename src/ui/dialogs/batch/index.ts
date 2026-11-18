@@ -3,17 +3,22 @@
  * follows its progress, then writes the ZIP file where the user chooses. While it runs the stage belongs to
  * the batch (BatchHost, src/render/batch/), and Escape cancels instead of closing.
  */
-import { runBatch, type BatchHost, type BatchResult, type ItemNote } from '../../../render/batch/index.ts';
+import {
+  runBatch,
+  type BatchHost,
+  type BatchItem,
+  type BatchResult,
+  type ItemNote,
+} from '../../../render/batch/index.ts';
 import { buildBatchItems } from '../../../render/batch/items.ts';
 import { zipFileName } from '../../../render/fileNames.ts';
 import type { ZipWriter } from '../../../render/zip.ts';
 import { PROJECT_EXT, readProjectToRender } from '../../../project/format.ts';
 import { saveBlob } from '../../../platform/files.ts';
 import type { AppContext } from '../../context.ts';
-import { append, h, nextFrame, nextId } from '../../dom.ts';
+import { append, type Child, h, nextFrame, nextId } from '../../dom.ts';
 import { errorMessage, logShownError } from '../../errors.ts';
 import { textButton } from '../../controls/buttons.ts';
-import { createProgress } from '../../controls/progress.ts';
 import { notify } from '../../toast.ts';
 import {
   addUnique,
@@ -26,7 +31,9 @@ import {
   storedMode,
 } from './selection.ts';
 import { createSetup, type SetupChoice } from './setup.ts';
-import { batchOutcome, type ZipWrite } from './outcome.ts';
+import { type BatchOutcome, batchOutcome, type ZipWrite } from './outcome.ts';
+import { createRunning, type RunningPhase } from './running.ts';
+import { trapFocus } from '../focusTrap.ts';
 import { log } from '../../../platform/log.ts';
 
 let dialogOpen = false;
@@ -34,23 +41,18 @@ let dialogOpen = false;
 /** `writing`: the file dialog for the ZIP file is open. */
 type Phase = 'setup' | 'running' | 'writing' | 'result';
 
-/** Open the batch render dialog (no-op while it is already open). */
-export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: BatchHost): void {
-  if (dialogOpen) {
-    return;
-  }
-  dialogOpen = true;
+/** The last run without its images. */
+type RunResult = Omit<BatchResult, 'zip'>;
 
-  const choice: SetupChoice = { mode: storedMode(), slotId: defaultSlot(ctx.store.state.modelId) };
-  let phase: Phase = 'setup';
-  let cancelRequested = false;
-  /** The last run without its images, which `zip` holds until they are written or dropped. */
-  let result: Omit<BatchResult, 'zip'> | null = null;
-  let zip: ZipWriter | null = null;
-  /** What became of the ZIP file; null until the file dialog has closed, and when nothing was rendered. */
-  let write: ZipWrite | null = null;
+/** The dialog's elements: the phases fill its content and actions. */
+interface DialogFrame {
+  backdrop: HTMLElement;
+  dialog: HTMLElement;
+  content: HTMLElement;
+  actions: HTMLElement;
+}
 
-  const prevFocus = document.activeElement as HTMLElement | null;
+function dialogFrame(): DialogFrame {
   const titleId = nextId('batch-title');
   const content = h('div', { class: 'batch-content' });
   const actions = h('div', { class: 'dialog-actions' });
@@ -62,13 +64,196 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
     actions,
   );
   const backdrop = h('div', { class: 'modal-backdrop' }, dialog);
+  return { backdrop, dialog, content, actions };
+}
 
-  // The progress, updated in place while running.
-  const progress = createProgress({ className: 'batch-progress', textClassName: 'batch-progress-text' });
-  const stoppingNote = h('p', { class: 'ctl-note', text: 'Stopping after the current item…', attrs: { hidden: true } });
+/** Shows the dialog, fading in, with the focus on its first enabled primary button, or else its first button. */
+function showDialog({ backdrop, dialog, actions }: DialogFrame): void {
+  document.body.appendChild(backdrop);
+  requestAnimationFrame(() => backdrop.classList.add('show'));
+  (
+    actions.querySelector<HTMLButtonElement>('.btn-primary:not(:disabled)') ??
+    dialog.querySelector<HTMLElement>('button')
+  )?.focus();
+}
 
-  const setProgress = (index: number, total: number, label: string) =>
-    progress.set(index / total, `${index + 1} / ${total}: ${label}`);
+/** Removes the dialog, fading out, and gives the focus back to `prevFocus`. */
+function removeDialog(backdrop: HTMLElement, prevFocus: HTMLElement | null): void {
+  backdrop.classList.remove('show');
+  backdrop.classList.add('closing');
+  setTimeout(() => backdrop.remove(), 160);
+  try {
+    prevFocus?.focus();
+  } catch (e) {
+    log.warn('Cannot give the focus back after the batch dialog closed', e);
+  }
+}
+
+/** The errors or warnings of a run, under `title`; null when there are none. */
+function noteList(title: string, notes: ItemNote[], cls: string): HTMLElement | null {
+  if (notes.length === 0) {
+    return null;
+  }
+  const list = h('ul', { class: `batch-notes ${cls}` });
+  for (const n of notes) {
+    list.appendChild(h('li', {}, h('strong', { text: n.label }), h('span', { text: `: ${n.message}` })));
+  }
+  return h('div', { class: 'batch-notes-wrap' }, h('div', { class: 'ctl-label', text: title }), list);
+}
+
+/** What the result shows: the count, what became of the ZIP file, and the errors and warnings. */
+function resultParts(r: RunResult, outcome: BatchOutcome): Child[] {
+  return [
+    h('p', { class: `batch-status${r.errors.length > 0 ? ' has-errors' : ''}`, text: outcome.count }),
+    outcome.zip ? h('p', { class: 'batch-status', text: outcome.zip }) : null,
+    r.done === 0 ? h('p', { class: 'ctl-note warn-note', text: 'No images were created.' }) : null,
+    noteList(`Errors: ${r.errors.length}`, r.errors, 'is-error'),
+    noteList(`Warnings: ${r.warnings.length}`, r.warnings, 'is-warning'),
+  ];
+}
+
+/**
+ * Fills the dialog's content with the result of the run `r`, whose ZIP file `write` became, and its actions with
+ * Close, and Try again… after a failed write; no actions while the file dialog is open (`writing`).
+ */
+function showResult(
+  { content, actions }: { content: HTMLElement; actions: HTMLElement },
+  r: RunResult,
+  write: ZipWrite | null,
+  { writing, close, retry }: { writing: boolean; close: () => void; retry: () => void },
+): void {
+  const outcome = batchOutcome(r, write);
+  content.replaceChildren();
+  append(content, ...resultParts(r, outcome));
+  if (writing) {
+    actions.replaceChildren();
+  } else if (outcome.retry) {
+    actions.replaceChildren(textButton('Close', '', close), textButton('Try again…', 'btn-primary', retry));
+  } else {
+    actions.replaceChildren(textButton('Close', 'btn-primary', close));
+  }
+}
+
+/**
+ * The items to render with the current choice, with the stage taken for the batch; none when there are none, or
+ * when another render runs (told).
+ */
+function beginItems(ctx: Pick<AppContext, 'store'>, choice: SetupChoice, host: BatchHost): BatchItem[] {
+  const items = buildBatchItems(ctx.store.state, batchRequest(choice.mode, choice.slotId), readProjectToRender);
+  if (items.length === 0) {
+    return [];
+  }
+  if (!host.begin()) {
+    notify.warning('Another render is running. Wait for it to finish.');
+    return [];
+  }
+  return items;
+}
+
+/** Renders the batch's items, showing its progress in `running`, which can stop it; item errors are logged. */
+function renderItems(
+  items: BatchItem[],
+  host: BatchHost,
+  stage: AppContext['stage'],
+  running: RunningPhase,
+): Promise<BatchResult> {
+  return runBatch(items, host, stage, {
+    onProgress: (i, label) => running.setProgress(i, items.length, label),
+    isCanceled: running.isCanceled,
+    nextFrame,
+    describeError: (label, e) => {
+      logShownError(`Could not render the batch item ${label}`, e);
+      return errorMessage(e);
+    },
+  });
+}
+
+/** Asks where to write the ZIP file, as Render image… does, and writes it; a failure is shown. */
+async function saveZip(images: ZipWriter): Promise<ZipWrite> {
+  try {
+    const name = await saveBlob(images.finish(), zipFileName(), [{ name: 'ZIP', extensions: ['zip'] }]);
+    if (name) {
+      notify.success('ZIP file written', name);
+    }
+    return name ? { kind: 'written', name } : { kind: 'canceled' };
+  } catch (e) {
+    logShownError('Could not write the ZIP file', e);
+    notify.error('Could not write the ZIP file', errorMessage(e));
+    return { kind: 'failed' };
+  }
+}
+
+/**
+ * Adds dropped files to the lists of their kind and switches to the mode they belong to. When both kinds are
+ * dropped, a file mode that is already shown stays; from "many views" the projects win. Returns false, with a
+ * warning, when none of the files is supported.
+ */
+function takeDroppedFiles(choice: SetupChoice, files: File[]): boolean {
+  const projects = files.filter(isProjectFile);
+  const artwork = files.filter((f) => !isProjectFile(f) && isArtworkFile(f));
+  if (projects.length === 0 && artwork.length === 0) {
+    notify.warning(`These files are not supported. Drop artwork files or project files (.${PROJECT_EXT}).`);
+    return false;
+  }
+  if (projects.length > 0) {
+    selection.projectFiles = addUnique(selection.projectFiles, projects);
+  }
+  if (artwork.length > 0) {
+    selection.artworkFiles = addUnique(selection.artworkFiles, artwork);
+  }
+  if (artwork.length === 0) {
+    choice.mode = 'projects';
+  } else if (projects.length === 0) {
+    choice.mode = 'artwork';
+  } else if (choice.mode === 'views') {
+    choice.mode = 'projects';
+  }
+  storeMode(choice.mode);
+  return true;
+}
+
+/** Takes files dropped onto the dialog while `accepts` is true, marking it as a drop target meanwhile. */
+function acceptDrops(dialog: HTMLElement, accepts: () => boolean, onDrop: (files: File[]) => void): void {
+  dialog.addEventListener('dragover', (e) => {
+    if (!accepts()) {
+      return;
+    }
+    e.preventDefault();
+    dialog.classList.add('is-drop-target');
+  });
+  dialog.addEventListener('dragleave', (e) => {
+    if (e.target === dialog) {
+      dialog.classList.remove('is-drop-target');
+    }
+  });
+  dialog.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dialog.classList.remove('is-drop-target');
+    if (accepts()) {
+      onDrop(Array.from(e.dataTransfer?.files ?? []));
+    }
+  });
+}
+
+/** Open the batch render dialog (no-op while it is already open). */
+export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: BatchHost): void {
+  if (dialogOpen) {
+    return;
+  }
+  dialogOpen = true;
+
+  const choice: SetupChoice = { mode: storedMode(), slotId: defaultSlot(ctx.store.state.modelId) };
+  let phase: Phase = 'setup';
+  /** The last run without its images, which `zip` holds until they are written or dropped. */
+  let result: RunResult | null = null;
+  let zip: ZipWriter | null = null;
+  /** What became of the ZIP file; null until the file dialog has closed, and when nothing was rendered. */
+  let write: ZipWrite | null = null;
+
+  const prevFocus = document.activeElement as HTMLElement | null;
+  const frame = dialogFrame();
+  const { backdrop, dialog, content, actions } = frame;
+  const running = createRunning(content, actions);
 
   const setup = createSetup({
     ctx,
@@ -80,63 +265,17 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
     start: () => void start(),
   });
 
-  const showRunning = () => {
-    stoppingNote.hidden = !cancelRequested;
-    content.replaceChildren(progress.el, stoppingNote);
-    const cancel = textButton('Cancel', '', () => {
-      cancelRequested = true;
-      cancel.disabled = true;
-      stoppingNote.hidden = false;
-    });
-    cancel.disabled = cancelRequested;
-    actions.replaceChildren(cancel);
-  };
-
-  const noteList = (title: string, notes: ItemNote[], cls: string): HTMLElement | null => {
-    if (notes.length === 0) {
-      return null;
-    }
-    const list = h('ul', { class: `batch-notes ${cls}` });
-    for (const n of notes) {
-      list.appendChild(h('li', {}, h('strong', { text: n.label }), h('span', { text: `: ${n.message}` })));
-    }
-    return h('div', { class: 'batch-notes-wrap' }, h('div', { class: 'ctl-label', text: title }), list);
-  };
-
-  const showResult = () => {
-    const r = result;
-    if (!r) {
-      return;
-    }
-    const outcome = batchOutcome(r, write);
-    content.replaceChildren();
-    append(
-      content,
-      h('p', { class: `batch-status${r.errors.length > 0 ? ' has-errors' : ''}`, text: outcome.count }),
-      outcome.zip ? h('p', { class: 'batch-status', text: outcome.zip }) : null,
-      r.done === 0 ? h('p', { class: 'ctl-note warn-note', text: 'No images were created.' }) : null,
-      noteList(`Errors: ${r.errors.length}`, r.errors, 'is-error'),
-      noteList(`Warnings: ${r.warnings.length}`, r.warnings, 'is-warning'),
-    );
-    if (phase === 'writing') {
-      actions.replaceChildren();
-    } else if (outcome.retry) {
-      actions.replaceChildren(
-        textButton('Close', '', close),
-        textButton('Try again…', 'btn-primary', () => void writeZip()),
-      );
-    } else {
-      actions.replaceChildren(textButton('Close', 'btn-primary', close));
-    }
-  };
-
   const refresh = () => {
     if (phase === 'setup') {
       setup.refresh();
     } else if (phase === 'running') {
-      showRunning();
-    } else {
-      showResult();
+      running.show();
+    } else if (result) {
+      showResult({ content, actions }, result, write, {
+        writing: phase === 'writing',
+        close,
+        retry: () => void writeZip(),
+      });
     }
   };
 
@@ -144,30 +283,18 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
     if (phase !== 'setup') {
       return;
     }
-    const items = buildBatchItems(ctx.store.state, batchRequest(choice.mode, choice.slotId), readProjectToRender);
+    const items = beginItems(ctx, choice, host);
     if (items.length === 0) {
-      return;
-    }
-    if (!host.begin()) {
-      notify.warning('Another render is running. Wait for it to finish.');
       return;
     }
     try {
       phase = 'running';
-      cancelRequested = false;
+      running.reset();
       write = null;
-      setProgress(0, items.length, items[0].label);
+      running.setProgress(0, items.length, items[0].label);
       refresh();
       actions.querySelector('button')?.focus();
-      ({ zip, ...result } = await runBatch(items, host, ctx.stage, {
-        onProgress: (i, label) => setProgress(i, items.length, label),
-        isCanceled: () => cancelRequested,
-        nextFrame,
-        describeError: (label, e) => {
-          logShownError(`Could not render the batch item ${label}`, e);
-          return errorMessage(e);
-        },
-      }));
+      ({ zip, ...result } = await renderItems(items, host, ctx.stage, running));
     } catch (e) {
       // runBatch() reports item errors itself; this is an unexpected failure of the batch as a whole.
       logShownError('The batch could not be rendered', e);
@@ -189,8 +316,8 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
   };
 
   /**
-   * Asks where to write the ZIP file, as Render image… does, and writes it. A canceled file dialog drops
-   * the images; after a failed write they are kept for Try again….
+   * Writes the ZIP file where the user chooses. A canceled file dialog drops the images; after a failed write they
+   * are kept for Try again….
    */
   const writeZip = async () => {
     const images = zip;
@@ -199,17 +326,7 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
     }
     phase = 'writing';
     refresh();
-    try {
-      const name = await saveBlob(images.finish(), zipFileName(), [{ name: 'ZIP', extensions: ['zip'] }]);
-      write = name ? { kind: 'written', name } : { kind: 'canceled' };
-      if (name) {
-        notify.success('ZIP file written', name);
-      }
-    } catch (e) {
-      logShownError('Could not write the ZIP file', e);
-      notify.error('Could not write the ZIP file', errorMessage(e));
-      write = { kind: 'failed' };
-    }
+    write = await saveZip(images);
     if (write.kind !== 'failed') {
       zip = null;
     }
@@ -218,86 +335,36 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
     actions.querySelector<HTMLButtonElement>('.btn-primary')?.focus();
   };
 
-  // Drop files onto the dialog.
-  dialog.addEventListener('dragover', (e) => {
-    if (phase !== 'setup') {
-      return;
+  acceptDrops(
+    dialog,
+    () => phase === 'setup',
+    (files) => {
+      if (takeDroppedFiles(choice, files)) {
+        refresh();
+      }
+    },
+  );
+
+  /**
+   * Escape closes the setup and the result, and asks a running batch to stop. While the file dialog is open, and
+   * after a failed write, it does nothing: the user chooses Try again… or Close.
+   */
+  const onEscape = () => {
+    if (phase === 'setup' || (phase === 'result' && result && batchOutcome(result, write).escapeCloses)) {
+      close();
+    } else if (phase === 'running') {
+      running.cancel();
     }
-    e.preventDefault();
-    dialog.classList.add('is-drop-target');
-  });
-  dialog.addEventListener('dragleave', (e) => {
-    if (e.target === dialog) {
-      dialog.classList.remove('is-drop-target');
-    }
-  });
-  dialog.addEventListener('drop', (e) => {
-    e.preventDefault();
-    dialog.classList.remove('is-drop-target');
-    if (phase !== 'setup') {
-      return;
-    }
-    const files = Array.from(e.dataTransfer?.files ?? []);
-    const projects = files.filter(isProjectFile);
-    const artwork = files.filter((f) => !isProjectFile(f) && isArtworkFile(f));
-    if (projects.length === 0 && artwork.length === 0) {
-      notify.warning(`These files are not supported. Drop artwork files or project files (.${PROJECT_EXT}).`);
-      return;
-    }
-    // Switch to the mode the dropped files belong to. When both kinds are dropped, a file mode that is
-    // already shown stays; from "many views" the projects win.
-    if (projects.length > 0) {
-      selection.projectFiles = addUnique(selection.projectFiles, projects);
-    }
-    if (artwork.length > 0) {
-      selection.artworkFiles = addUnique(selection.artworkFiles, artwork);
-    }
-    if (artwork.length === 0) {
-      choice.mode = 'projects';
-    } else if (projects.length === 0) {
-      choice.mode = 'artwork';
-    } else if (choice.mode === 'views') {
-      choice.mode = 'projects';
-    }
-    storeMode(choice.mode);
-    refresh();
-  });
+  };
 
   // Open and close.
   const onKey = (e: KeyboardEvent) => {
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
-      if (phase === 'setup') {
-        close();
-      } else if (phase === 'result' && result && batchOutcome(result, write).escapeCloses) {
-        close();
-      } else if (phase === 'running' && !cancelRequested) {
-        cancelRequested = true;
-        showRunning();
-      }
-      // While the file dialog is open, and after a failed write, Escape does nothing: the user chooses
-      // Try again… or Close.
+      onEscape();
     } else if (e.key === 'Tab') {
-      const focusables = Array.from(dialog.querySelectorAll<HTMLElement>('button, input, select, textarea')).filter(
-        (x) => !x.hasAttribute('disabled') && x.tabIndex !== -1,
-      );
-      if (focusables.length === 0) {
-        return;
-      }
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      // Focus can fall back to <body> when a refresh removes the focused element – pull it back in.
-      if (!dialog.contains(document.activeElement)) {
-        e.preventDefault();
-        (e.shiftKey ? last : first).focus();
-      } else if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
+      trapFocus(dialog, e, (x) => !x.hasAttribute('disabled') && x.tabIndex !== -1);
     }
   };
 
@@ -306,17 +373,10 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
       return;
     }
     document.removeEventListener('keydown', onKey);
-    backdrop.classList.remove('show');
-    backdrop.classList.add('closing');
-    setTimeout(() => backdrop.remove(), 160);
     zip = null; // release the encoded images
     result = null;
     dialogOpen = false;
-    try {
-      prevFocus?.focus();
-    } catch (e) {
-      log.warn('Cannot give the focus back after the batch dialog closed', e);
-    }
+    removeDialog(backdrop, prevFocus);
   }
 
   // On the document (not the backdrop) so Escape also works when nothing inside the dialog has focus.
@@ -328,10 +388,5 @@ export function openBatchDialog(ctx: Pick<AppContext, 'store' | 'stage'>, host: 
     }
   });
   refresh();
-  document.body.appendChild(backdrop);
-  requestAnimationFrame(() => backdrop.classList.add('show'));
-  (
-    actions.querySelector<HTMLButtonElement>('.btn-primary:not(:disabled)') ??
-    dialog.querySelector<HTMLElement>('button')
-  )?.focus();
+  showDialog(frame);
 }

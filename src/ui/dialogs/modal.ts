@@ -4,6 +4,7 @@
  * (the host must implement them), so we draw our own sheet-like dialogs.
  */
 import { h } from '../dom.ts';
+import { trapFocus } from './focusTrap.ts';
 import { log } from '../../platform/log.ts';
 
 interface DialogOptions {
@@ -80,27 +81,8 @@ function openDialog<T>(
         e.preventDefault();
         e.stopPropagation();
         close(cancelResult);
-      } else if (e.key === 'Tab') {
-        // Simple focus trap.
-        const focusables = Array.from(form.querySelectorAll<HTMLElement>('button, input, select, textarea')).filter(
-          (x) => !x.hasAttribute('disabled'),
-        );
-        if (focusables.length === 0) {
-          return;
-        }
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        // Focus falls back to <body> when the body replaces the focused element: pull it back in.
-        if (!form.contains(document.activeElement)) {
-          e.preventDefault();
-          (e.shiftKey ? last : first).focus();
-        } else if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
+      } else if (e.key === 'Tab' && !trapFocus(form, e, (x) => !x.hasAttribute('disabled'))) {
+        return;
       }
       // Stop global shortcuts while the dialog is open.
       e.stopPropagation();

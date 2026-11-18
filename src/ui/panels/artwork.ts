@@ -1,7 +1,7 @@
 /**
  * "Artwork" tab: one card per artwork slot of the current model.
  */
-import type { SlotDef } from '../../core/types/model.ts';
+import type { ModelDefinition, SlotDef } from '../../core/types/model.ts';
 import type { Artwork } from '../../core/types/project.ts';
 import { getModel } from '../../models/registry.ts';
 import type { AppContext } from '../context.ts';
@@ -53,6 +53,127 @@ function thumbnailFor(a: Artwork): string {
   return url;
 }
 
+/** A slot's thumbnail: its artwork or an empty icon, a spinner while a file loads, and the aspect `badge`. */
+function slotThumb(asset: Artwork | undefined, loading: boolean, badge: HTMLElement): HTMLElement {
+  const thumb = h('div', { class: 'slot-thumb checkerboard' });
+  if (asset) {
+    thumb.appendChild(h('img', { attrs: { src: thumbnailFor(asset), alt: asset.name, draggable: 'false' } }));
+  } else {
+    thumb.appendChild(h('span', { class: 'slot-empty-icon', html: ICONS.image }));
+  }
+  if (loading) {
+    thumb.appendChild(h('span', { class: 'spinner', attrs: { 'aria-label': 'Loading…' } }));
+  }
+  thumb.appendChild(badge);
+  return thumb;
+}
+
+/** The badge that warns of an artwork whose aspect ratio differs from the slot's; hidden until then. */
+function aspectBadge(): HTMLElement {
+  const badge = h('span', { class: 'warn-badge', html: ICONS.warn, attrs: { hidden: true } });
+  badge.appendChild(h('span', { text: 'Aspect' }));
+  return badge;
+}
+
+/** The artwork's file name and size, or a note that the slot is empty. */
+function fileLine(asset: Artwork | undefined): HTMLElement {
+  return asset
+    ? h(
+        'div',
+        { class: 'slot-file', title: asset.name },
+        h('span', { class: 'slot-filename', text: asset.name }),
+        h('span', { class: 'slot-size', text: `${asset.width} × ${asset.height} px` }),
+      )
+    : h('div', { class: 'slot-file empty', text: 'No artwork: drop a file here.' });
+}
+
+/** A slot's buttons: Choose…, Remove artwork when it has some, and Template… when it has a print template. */
+function slotActions(ctx: AppContext, slot: SlotDef, asset: Artwork | undefined): HTMLElement {
+  return h(
+    'div',
+    { class: 'slot-actions' },
+    h('button', {
+      class: 'btn btn-small',
+      text: 'Choose…',
+      title: `Choose artwork for “${slot.label}”…`,
+      attrs: { type: 'button' },
+      on: { click: () => void ctx.commands.pickArtworkFor(slot.id) },
+    }),
+    asset
+      ? h(
+          'button',
+          {
+            class: 'btn btn-small btn-icon-only',
+            title: 'Remove artwork',
+            label: 'Remove artwork',
+            attrs: { type: 'button' },
+            on: { click: () => ctx.commands.removeArtwork(slot.id) },
+          },
+          h('span', { class: 'btn-icon', html: ICONS.trash }),
+        )
+      : null,
+    slot.template
+      ? h(
+          'button',
+          {
+            class: 'btn btn-small',
+            title: 'Render print template… (PNG, 300 dpi)',
+            attrs: { type: 'button' },
+            on: { click: () => void ctx.commands.renderTemplateFile(slot.id) },
+          },
+          h('span', { class: 'btn-icon', html: ICONS.template }),
+          h('span', { class: 'btn-text', text: 'Template…' }),
+        )
+      : null,
+  );
+}
+
+/** What the aspect badge says: the artwork's and the expected aspect ratios, and how the artwork is shown. */
+function aspectWarning(slot: SlotDef, model: ModelDefinition, asset: Artwork, expected: number[]): string {
+  const exp = expected.map((x) => formatNumber(x, 3)).join(' / ');
+  let shown = 'its center is shown, cropped to fit. For an exact fit, design it on the print template (Template…)';
+  if (slot.fitsArtwork) {
+    shown = model.params.some((p) => p.id === 'fit')
+      ? 'Artwork fit in the Model tab says whether it is cropped or stretched'
+      : 'its center is shown, cropped to fit the screen';
+  }
+  return `The artwork's aspect ratio (${formatNumber(asset.width / asset.height, 3)}) differs from the expected one (${exp}) by more than 3%: ${shown}.`;
+}
+
+/** Takes an image file dropped directly onto a card, marking the card while files are dragged over it. */
+function acceptCardDrops(cardEl: HTMLElement, onDrop: (file: File | undefined) => void): void {
+  let depth = 0;
+  cardEl.addEventListener('dragenter', (e) => {
+    if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes('Files')) {
+      return;
+    }
+    e.preventDefault();
+    depth += 1;
+    cardEl.classList.add('drop-target');
+  });
+  cardEl.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    if (e.dataTransfer) {
+      e.dataTransfer.dropEffect = 'copy';
+    }
+  });
+  cardEl.addEventListener('dragleave', () => {
+    depth = Math.max(0, depth - 1);
+    if (!depth) {
+      cardEl.classList.remove('drop-target');
+    }
+  });
+  cardEl.addEventListener('drop', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    depth = 0;
+    cardEl.classList.remove('drop-target');
+    onDrop(
+      Array.from(e.dataTransfer?.files ?? []).find((f) => f.type.startsWith('image/') || IMAGE_EXTENSION.test(f.name)),
+    );
+  });
+}
+
 export function createArtworkPanel(ctx: AppContext): { el: HTMLElement } {
   const el = h('div', { class: 'panel panel-artwork' });
   /** Re-checked on params changes (template size may depend on dimensions). */
@@ -62,67 +183,8 @@ export function createArtworkPanel(ctx: AppContext): { el: HTMLElement } {
     const s = ctx.store.state;
     const asset = s.artwork[modelId]?.[slot.id];
     const loading = ctx.loadingSlots.value.has(`${modelId}/${slot.id}`);
-    const thumb = h('div', { class: 'slot-thumb checkerboard' });
-    if (asset) {
-      thumb.appendChild(h('img', { attrs: { src: thumbnailFor(asset), alt: asset.name, draggable: 'false' } }));
-    } else {
-      thumb.appendChild(h('span', { class: 'slot-empty-icon', html: ICONS.image }));
-    }
-    if (loading) {
-      thumb.appendChild(h('span', { class: 'spinner', attrs: { 'aria-label': 'Loading…' } }));
-    }
-
-    const badge = h('span', { class: 'warn-badge', html: ICONS.warn, attrs: { hidden: true } });
-    badge.appendChild(h('span', { text: 'Aspect' }));
-    thumb.appendChild(badge);
-
-    const fileLine = asset
-      ? h(
-          'div',
-          { class: 'slot-file', title: asset.name },
-          h('span', { class: 'slot-filename', text: asset.name }),
-          h('span', { class: 'slot-size', text: `${asset.width} × ${asset.height} px` }),
-        )
-      : h('div', { class: 'slot-file empty', text: 'No artwork: drop a file here.' });
-
-    const actions = h(
-      'div',
-      { class: 'slot-actions' },
-      h('button', {
-        class: 'btn btn-small',
-        text: 'Choose…',
-        title: `Choose artwork for “${slot.label}”…`,
-        attrs: { type: 'button' },
-        on: { click: () => void ctx.commands.pickArtworkFor(slot.id) },
-      }),
-      asset
-        ? h(
-            'button',
-            {
-              class: 'btn btn-small btn-icon-only',
-              title: 'Remove artwork',
-              label: 'Remove artwork',
-              attrs: { type: 'button' },
-              on: { click: () => ctx.commands.removeArtwork(slot.id) },
-            },
-            h('span', { class: 'btn-icon', html: ICONS.trash }),
-          )
-        : null,
-      slot.template
-        ? h(
-            'button',
-            {
-              class: 'btn btn-small',
-              title: 'Render print template… (PNG, 300 dpi)',
-              attrs: { type: 'button' },
-              on: { click: () => void ctx.commands.renderTemplateFile(slot.id) },
-            },
-            h('span', { class: 'btn-icon', html: ICONS.template }),
-            h('span', { class: 'btn-text', text: 'Template…' }),
-          )
-        : null,
-    );
-
+    const badge = aspectBadge();
+    const thumb = slotThumb(asset, loading, badge);
     const cardEl = h(
       'div',
       { class: `slot-card${asset ? ' filled' : ''}`, attrs: { 'data-slot': slot.id } },
@@ -132,8 +194,8 @@ export function createArtworkPanel(ctx: AppContext): { el: HTMLElement } {
         { class: 'slot-info' },
         h('div', { class: 'slot-name', text: slot.label }),
         slot.hint ? h('div', { class: 'slot-hint', text: slot.hint }) : null,
-        fileLine,
-        actions,
+        fileLine(asset),
+        slotActions(ctx, slot, asset),
       ),
     );
 
@@ -149,53 +211,14 @@ export function createArtworkPanel(ctx: AppContext): { el: HTMLElement } {
       badge.hidden = !bad;
       cardEl.classList.toggle('warn', bad);
       if (bad) {
-        const exp = expected.map((x) => formatNumber(x, 3)).join(' / ');
-        let shown =
-          'its center is shown, cropped to fit. For an exact fit, design it on the print template (Template…)';
-        if (slot.fitsArtwork) {
-          shown = model.params.some((p) => p.id === 'fit')
-            ? 'Artwork fit in the Model tab says whether it is cropped or stretched'
-            : 'its center is shown, cropped to fit the screen';
-        }
-        badge.title = `The artwork's aspect ratio (${formatNumber(asset.width / asset.height, 3)}) differs from the expected one (${exp}) by more than 3%: ${shown}.`;
+        badge.title = aspectWarning(slot, model, asset, expected);
       }
     };
     updateWarn();
     warnUpdaters.push(updateWarn);
 
-    // Drag & drop directly onto the card.
-    let depth = 0;
-    cardEl.addEventListener('dragenter', (e) => {
-      if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes('Files')) {
-        return;
-      }
-      e.preventDefault();
-      depth += 1;
-      cardEl.classList.add('drop-target');
-    });
-    cardEl.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      if (e.dataTransfer) {
-        e.dataTransfer.dropEffect = 'copy';
-      }
-    });
-    cardEl.addEventListener('dragleave', () => {
-      depth = Math.max(0, depth - 1);
-      if (!depth) {
-        cardEl.classList.remove('drop-target');
-      }
-    });
-    cardEl.addEventListener('drop', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      depth = 0;
-      cardEl.classList.remove('drop-target');
-      const file = Array.from(e.dataTransfer?.files ?? []).find(
-        (f) => f.type.startsWith('image/') || IMAGE_EXTENSION.test(f.name),
-      );
-      // An empty list makes assignArtwork show an "unsupported file" hint.
-      void ctx.commands.assignArtwork(file ? [file] : [], [slot.id]);
-    });
+    // An empty list makes assignArtwork show an "unsupported file" hint.
+    acceptCardDrops(cardEl, (file) => void ctx.commands.assignArtwork(file ? [file] : [], [slot.id]));
     // Double-click on the thumbnail opens the file picker – a common shortcut in design tools.
     thumb.addEventListener('dblclick', () => void ctx.commands.pickArtworkFor(slot.id));
     return cardEl;
