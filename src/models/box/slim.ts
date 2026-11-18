@@ -22,10 +22,10 @@ import type {
   ParamValues,
   PrintTemplate,
   SelectParamDef,
-} from '../../core/types/model';
-import { placeOnGround } from '../geometry';
-import { icon } from '../icon';
-import { colorOf, num, str } from '../params';
+} from '../../core/types/model.ts';
+import { placeOnGround } from '../geometry.ts';
+import { icon } from '../icon.ts';
+import { colorOf, num, str } from '../params.ts';
 import {
   aspectOf,
   bandTemplate,
@@ -46,8 +46,8 @@ import {
   widthParam,
   BLEED_MM,
   type Finish,
-} from './common';
-import { FACE_INDEX, roundedBoxGeometry, type FaceId, type FaceUVMapper } from './roundedBox';
+} from './common.ts';
+import { FACE_INDEX, roundedBoxGeometry, type FaceId, type FaceUVMapper } from './roundedBox.ts';
 
 const DEFAULTS = { w: 180, h: 240, d: 40, cover: 67 } as const;
 

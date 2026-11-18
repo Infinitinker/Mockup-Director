@@ -12,7 +12,7 @@ import {
   arrangementOf,
   arrangementParam,
   stackCountParam,
-} from '../../../../src/models/print/flat/arrangement';
+} from '../../../../src/models/print/flat/arrangement.ts';
 
 const W = 90;
 const H = 50;

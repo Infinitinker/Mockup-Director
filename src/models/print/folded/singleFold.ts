@@ -11,15 +11,15 @@ import type {
   ParamDef,
   ParamValues,
   PrintTemplate,
-} from '../../../core/types/model';
-import { clamp, round1 } from '../../../core/math';
-import { mmParam, num, str } from '../../params';
-import { G_DIM, thicknessParam } from '../common';
-import { type Finish, finishParam } from '../finishes';
-import { BLEED, spreadTemplate } from '../templates';
-import { buildFolded, paperColorParam, paperOf } from './build';
-import { horizontalUV, LAYER_GAP, type UVFn } from './hingedSheet';
-import { openAngleParam, poseOf, poseParam } from './pose';
+} from '../../../core/types/model.ts';
+import { clamp, round1 } from '../../../core/math.ts';
+import { mmParam, num, str } from '../../params.ts';
+import { G_DIM, thicknessParam } from '../common.ts';
+import { type Finish, finishParam } from '../finishes.ts';
+import { BLEED, spreadTemplate } from '../templates.ts';
+import { buildFolded, paperColorParam, paperOf } from './build.ts';
+import { horizontalUV, LAYER_GAP, type UVFn } from './hingedSheet.ts';
+import { openAngleParam, poseOf, poseParam } from './pose.ts';
 
 interface PaperSize {
   value: string;

@@ -4,9 +4,9 @@
  */
 import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { clamp } from '../../../core/math';
-import type { RoundedRect } from '../../geometry';
-import { bendXZ } from './bend';
+import { clamp } from '../../../core/math.ts';
+import type { RoundedRect } from '../../geometry.ts';
+import { bendXZ } from './bend.ts';
 
 /**
  * Rounded rectangle Shape centered on (cx, cy) in the XY plane (counter-clockwise).

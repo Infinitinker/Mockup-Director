@@ -5,10 +5,10 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
-import { defaultParams } from '../../src/core/defaults';
-import type { SlotDef, ModelDefinition, PrintTemplate } from '../../src/core/types/model';
-import type { Artwork } from '../../src/core/types/project';
-import { MODELS } from '../../src/models/registry';
+import { defaultParams } from '../../src/core/defaults.ts';
+import type { SlotDef, ModelDefinition, PrintTemplate } from '../../src/core/types/model.ts';
+import type { Artwork } from '../../src/core/types/project.ts';
+import { MODELS } from '../../src/models/registry.ts';
 import {
   ASPECT_TOLERANCE,
   aspectMismatch,
@@ -17,7 +17,7 @@ import {
   resolveTemplate,
   slotFor,
   slotTexture,
-} from '../../src/models/slots';
+} from '../../src/models/slots.ts';
 
 const slot = (overrides: Partial<SlotDef> = {}): SlotDef => ({
   id: 'front',

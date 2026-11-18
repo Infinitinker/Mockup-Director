@@ -2,23 +2,23 @@
  * The batch dialog's setup phase: the mode switch, the files or views to render and the output line, and the
  * Close and Start buttons.
  */
-import type { RenderSettings } from '../../../core/types/render';
-import { ARTWORK_ACCEPT } from '../../../core/images';
-import { getModel } from '../../../models/registry';
-import { VIEW_PRESETS } from '../../../scene/views';
-import { IMAGE_FORMAT_LABEL, supportsWebpEncoding } from '../../../render/formats';
-import type { BatchMode } from '../../../render/batch/items';
-import { PROJECT_EXT } from '../../../project/format';
-import { pickFiles } from '../../../platform/files';
-import type { AppContext } from '../../context';
-import { h, nextId, type Child } from '../../dom';
-import { errorMessage, logShownError } from '../../errors';
-import { ICONS } from '../../icons';
-import { textButton } from '../../controls/buttons';
-import { segmentedControl } from '../../controls/segmented';
-import { selectControl } from '../../controls/select';
-import { notify } from '../../toast';
-import { addUnique, defaultSlot, isArtworkFile, isProjectFile, selection, storeMode } from './selection';
+import type { RenderSettings } from '../../../core/types/render.ts';
+import { ARTWORK_ACCEPT } from '../../../core/images.ts';
+import { getModel } from '../../../models/registry.ts';
+import { VIEW_PRESETS } from '../../../scene/views.ts';
+import { IMAGE_FORMAT_LABEL, supportsWebpEncoding } from '../../../render/formats.ts';
+import type { BatchMode } from '../../../render/batch/items.ts';
+import { PROJECT_EXT } from '../../../project/format.ts';
+import { pickFiles } from '../../../platform/files.ts';
+import type { AppContext } from '../../context.ts';
+import { h, nextId, type Child } from '../../dom.ts';
+import { errorMessage, logShownError } from '../../errors.ts';
+import { ICONS } from '../../icons.ts';
+import { textButton } from '../../controls/buttons.ts';
+import { segmentedControl } from '../../controls/segmented.ts';
+import { selectControl } from '../../controls/select.ts';
+import { notify } from '../../toast.ts';
+import { addUnique, defaultSlot, isArtworkFile, isProjectFile, selection, storeMode } from './selection.ts';
 
 /** The mode and the slot that varies, which the setup phase and the dialog both change. */
 export interface SetupChoice {

@@ -17,9 +17,9 @@
  * naming the file (a malformed call, `invalid-request`, becomes a plain `Error`).
  */
 import { isTauri, invoke } from '@tauri-apps/api/core';
-import { UserError } from '../core/errors';
-import { fromCommandError, isCommandError } from './commandErrors';
-import { log } from './log';
+import { UserError } from '../core/errors.ts';
+import { fromCommandError, isCommandError } from './commandErrors.ts';
+import { log } from './log.ts';
 
 interface FileFilter {
   name: string;

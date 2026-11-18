@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { renderLimits, renderSize, renderTiles } from '../../../src/scene/stage/tiles';
+import { renderLimits, renderSize, renderTiles } from '../../../src/scene/stage/tiles.ts';
 
 describe('renderLimits', () => {
   it('takes the smallest of the limits', () => {

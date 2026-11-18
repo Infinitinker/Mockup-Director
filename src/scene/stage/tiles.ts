@@ -3,7 +3,7 @@
  * request is larger, and drawing a view tile by tile into a 2D canvas.
  */
 import type * as THREE from 'three';
-import { finite } from '../../core/math';
+import { finite } from '../../core/math.ts';
 
 /** Largest off-screen render we attempt (4000 px renders + supersampling). */
 const MAX_OFFSCREEN_SIZE = 8192;

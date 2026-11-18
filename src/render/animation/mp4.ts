@@ -5,8 +5,8 @@
  * Availability: Chromium / WebView2 and Safari 16.4+ (macOS 13.3+). On older WebKit (macOS 12)
  * there is no VideoEncoder – the interface hides MP4 and explains why.
  */
-import { mp4EncodingAvailable } from '../formats';
-import { log } from '../../platform/log';
+import { mp4EncodingAvailable } from '../formats.ts';
+import { log } from '../../platform/log.ts';
 
 /** Bits per pixel per frame for the quality presets (≈ 7.5 Mbit/s for 1080p30 at 'medium'). */
 const BPP: Record<'low' | 'medium' | 'high', number> = { low: 0.06, medium: 0.12, high: 0.22 };

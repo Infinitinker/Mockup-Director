@@ -13,7 +13,7 @@ import {
   ribbon,
   slicePath,
   type Pt,
-} from '../../../../src/models/disc/keepCase/ribbon';
+} from '../../../../src/models/disc/keepCase/ribbon.ts';
 
 // A 135 mm wide, 14 mm thick case with 2.5 mm rounded edges, 0.15 mm above its surface.
 const [W, T, R, OFF] = [135, 14, 2.5, 0.15];

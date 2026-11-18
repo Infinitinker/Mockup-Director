@@ -10,8 +10,8 @@
  *           sine between the turning points (slow at +-A, fastest through the start view);
  *           'linear' is a triangle wave. Both start at the current view and loop seamlessly.
  */
-import type { AnimationSettings } from '../../core/types/render';
-import { frameCountOf } from './settings';
+import type { AnimationSettings } from '../../core/types/render.ts';
+import { frameCountOf } from './settings.ts';
 
 export function motionAngles(
   s: Pick<AnimationSettings, 'fps' | 'duration' | 'motion' | 'swingAngle' | 'direction' | 'easing'>,

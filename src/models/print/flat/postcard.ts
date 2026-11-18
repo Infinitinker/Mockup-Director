@@ -4,17 +4,17 @@
  * and 'back'.
  */
 import type * as THREE from 'three';
-import type { ModelContext, ModelDefinition, ParamValues } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { icon } from '../../icon';
-import { bool, mmParam, num, str } from '../../params';
-import { makeCanvas, modelTexture } from '../../textures';
-import { colorParam, CUSTOM_HEIGHT, CUSTOM_WIDTH, G_DIM, G_MAT, thicknessParam } from '../common';
-import { edgeMat, finishOf, finishParam, PAPER_FINISH, printedMat, solidMat } from '../finishes';
-import { FULL_RECT, trimRect } from '../templates';
-import { arrange, finishRoot, type Arrangement, arrangementOf, arrangementParam } from './arrangement';
-import { flatSheetGeometries, type SheetMaterials, sheetMeshes } from './sheet';
-import { orientationParam, trimSizeOf, twoSidedSlots } from './twoSided';
+import type { ModelContext, ModelDefinition, ParamValues } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { icon } from '../../icon.ts';
+import { bool, mmParam, num, str } from '../../params.ts';
+import { makeCanvas, modelTexture } from '../../textures.ts';
+import { colorParam, CUSTOM_HEIGHT, CUSTOM_WIDTH, G_DIM, G_MAT, thicknessParam } from '../common.ts';
+import { edgeMat, finishOf, finishParam, PAPER_FINISH, printedMat, solidMat } from '../finishes.ts';
+import { FULL_RECT, trimRect } from '../templates.ts';
+import { arrange, finishRoot, type Arrangement, arrangementOf, arrangementParam } from './arrangement.ts';
+import { flatSheetGeometries, type SheetMaterials, sheetMeshes } from './sheet.ts';
+import { orientationParam, trimSizeOf, twoSidedSlots } from './twoSided.ts';
 
 /** Landscape trim sizes, mm. */
 const POSTCARD_SIZES: Record<string, [number, number]> = {

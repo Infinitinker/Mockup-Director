@@ -13,14 +13,14 @@
  *  - Laptop 16" class: 16.2" panel, base 358 × 248 mm, 12 + 5.5 mm (speaker grilles beside the keys).
  */
 import * as THREE from 'three';
-import type { ModelContext, ModelDefinition, ParamValues } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { castShadows, placeOnGround } from '../../geometry';
-import { icon } from '../../icon';
-import { num, str } from '../../params';
-import { bezelMaterial, decal, SCREEN_PARAMS, screenMesh, screenSize } from './display';
-import { FN_ROW, keyboardGeometry } from './keyboard';
-import { rrShape, rrSlab, slab } from './slabs';
+import type { ModelContext, ModelDefinition, ParamValues } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { castShadows, placeOnGround } from '../../geometry.ts';
+import { icon } from '../../icon.ts';
+import { num, str } from '../../params.ts';
+import { bezelMaterial, decal, SCREEN_PARAMS, screenMesh, screenSize } from './display.ts';
+import { FN_ROW, keyboardGeometry } from './keyboard.ts';
+import { rrShape, rrSlab, slab } from './slabs.ts';
 
 const DEG = Math.PI / 180;
 

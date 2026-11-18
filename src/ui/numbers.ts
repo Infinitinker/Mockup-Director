@@ -2,7 +2,7 @@
  * Numbers in the interface: formatting them for display with a decimal point, how many decimals a step
  * shows, and parsing what the user typed into a number field.
  */
-import { clamp } from '../core/math';
+import { clamp } from '../core/math.ts';
 
 /** Formats a number for display with `decimals` digits after the decimal point; never shows "-0". */
 export function formatNumber(v: number, decimals: number): string {

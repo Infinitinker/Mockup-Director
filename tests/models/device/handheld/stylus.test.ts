@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { buildStylus } from '../../../../src/models/device/handheld/stylus';
+import { buildStylus } from '../../../../src/models/device/handheld/stylus.ts';
 
 describe('buildStylus', () => {
   it('lies along X, centered, with its lowest point on the floor', () => {

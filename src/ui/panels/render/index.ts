@@ -6,19 +6,19 @@
  *  - Animation: its motion, size, GIF / WebP / MP4 options, its own Render button
  *    and a progress indicator with Cancel while the animation is rendered; see animation.ts.
  */
-import type { AnimationFormat } from '../../../core/types/render';
-import { hasAny } from '../../../tabs/store';
-import { safeStorage } from '../../../platform/storage';
-import type { AppContext } from '../../context';
-import type { AddControl, Control } from '../../controls';
-import { segmentedControl } from '../../controls/segmented';
-import { h } from '../../dom';
-import { ICONS } from '../../icons';
-import { animationSections } from './animation';
-import { createAnimationProgress } from './animationProgress';
-import { animationOf } from './settings';
-import { animationDims, createAspectLock, imageDims } from './size';
-import { imageSections } from './image';
+import type { AnimationFormat } from '../../../core/types/render.ts';
+import { hasAny } from '../../../tabs/store.ts';
+import { safeStorage } from '../../../platform/storage.ts';
+import type { AppContext } from '../../context.ts';
+import type { AddControl, Control } from '../../controls/index.ts';
+import { segmentedControl } from '../../controls/segmented.ts';
+import { h } from '../../dom.ts';
+import { ICONS } from '../../icons.ts';
+import { animationSections } from './animation.ts';
+import { createAnimationProgress } from './animationProgress.ts';
+import { animationOf } from './settings.ts';
+import { animationDims, createAspectLock, imageDims } from './size.ts';
+import { imageSections } from './image.ts';
 
 const TYPE_KEY = 'mockup-director.ui.renderType';
 

@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { discPose, type DiscPlacement } from '../../../src/models/composites/placement';
+import { discPose, type DiscPlacement } from '../../../src/models/composites/placement.ts';
 
 const PLACEMENTS: DiscPlacement[] = ['behind', 'front', 'flat'];
 

@@ -10,9 +10,9 @@
  *    Insert 148 mm high, back 129 | spine = case thickness | front 129 -> 270 x 148 (12 mm).
  *    The insert is shorter than on DVD because of the molded, translucent top band.
  */
-import type { ParamValues } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { str } from '../../params';
+import type { ParamValues } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { str } from '../../params.ts';
 
 export type KeepCaseVariant = 'dvd' | 'bluray';
 

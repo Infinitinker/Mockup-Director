@@ -10,8 +10,14 @@
  *            +-------+
  */
 import * as THREE from 'three';
-import type { ModelContext, ModelDefinition, ParamValues, PrintTemplate, TemplateRegion } from '../../core/types/model';
-import { icon } from '../icon';
+import type {
+  ModelContext,
+  ModelDefinition,
+  ParamValues,
+  PrintTemplate,
+  TemplateRegion,
+} from '../../core/types/model.ts';
+import { icon } from '../icon.ts';
 import {
   aspectOf,
   bevelParam,
@@ -28,8 +34,8 @@ import {
   surfaceMaterial,
   widthParam,
   BLEED_MM,
-} from './common';
-import { roundedBoxGeometry, type FaceId, type FaceUVMapper } from './roundedBox';
+} from './common.ts';
+import { roundedBoxGeometry, type FaceId, type FaceUVMapper } from './roundedBox.ts';
 
 const DEFAULTS = { w: 135, h: 190, d: 40 } as const;
 

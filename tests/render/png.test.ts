@@ -11,9 +11,9 @@ import {
   isPng,
   setJpegDensity,
   setPngPhys,
-} from '../../src/render/png';
-import { buildPng, type ChunkSpec, crcInput, grayIdat, grayIhdr, readPngChunks } from './pngChunks';
-import { randomBytes, randomInt, seededRandom } from '../random';
+} from '../../src/render/png.ts';
+import { buildPng, type ChunkSpec, crcInput, grayIdat, grayIhdr, readPngChunks } from './pngChunks.ts';
+import { randomBytes, randomInt, seededRandom } from '../random.ts';
 
 const ascii = (text: string) => new TextEncoder().encode(text);
 

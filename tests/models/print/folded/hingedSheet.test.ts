@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { buildSheet, type FaceSpec, horizontalUV, LAYER_GAP } from '../../../../src/models/print/folded/hingedSheet';
+import { buildSheet, type FaceSpec, horizontalUV, LAYER_GAP } from '../../../../src/models/print/folded/hingedSheet.ts';
 
 const mat = new THREE.MeshBasicMaterial();
 const uv = horizontalUV(200, 100);

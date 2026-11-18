@@ -14,12 +14,12 @@
  * listeners see that as a change of everything (source 'tab'). A project's `revision` changes
  * with every edit and comes back with undo, so "changed since saved" is a revision comparison.
  */
-import type { RenderSettings } from '../core/types/render';
-import type { ParamValues } from '../core/types/model';
-import type { Artwork, ArtworkMap, ProjectState } from '../core/types/project';
-import type { SceneSettings } from '../core/types/scene';
-import { disposeArtworks } from '../core/images';
-import { log } from '../platform/log';
+import type { RenderSettings } from '../core/types/render.ts';
+import type { ParamValues } from '../core/types/model.ts';
+import type { Artwork, ArtworkMap, ProjectState } from '../core/types/project.ts';
+import type { SceneSettings } from '../core/types/scene.ts';
+import { disposeArtworks } from '../core/images.ts';
+import { log } from '../platform/log.ts';
 
 type ChangeKind = 'model' | 'params' | 'artwork' | 'scene' | 'camera' | 'render';
 type ChangeSource = 'ui' | 'stage' | 'history' | 'project' | 'init' | 'tab';

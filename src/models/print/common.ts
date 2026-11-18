@@ -2,7 +2,7 @@
  * Parameter pieces every print model shares: the group headings, the paper thickness and color
  * parameters, and the labels of a custom size.
  */
-import type { ParamDef } from '../../core/types/model';
+import type { ParamDef } from '../../core/types/model.ts';
 
 /** Parameter group headings. */
 export const G_DIM = 'Dimensions';

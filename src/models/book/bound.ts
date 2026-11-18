@@ -3,14 +3,14 @@
  * artwork slots, parameters and camera they share, set by their kind. Slots 'cover' (the wrap),
  * 'front', 'spine' and 'back'.
  */
-import type { SlotDef, ModelDefinition, ParamDef } from '../../core/types/model';
-import { round1 } from '../../core/math';
-import { icon } from '../icon';
-import { mmParam } from '../params';
-import { buildBook } from './build';
-import { BOOK_DEFAULTS, type BookKind, wrapLayout } from './cover';
-import { finishParam, G_MAT } from './finish';
-import { BLEED, bookPanelTemplate, bookWrapTemplate } from './templates';
+import type { SlotDef, ModelDefinition, ParamDef } from '../../core/types/model.ts';
+import { round1 } from '../../core/math.ts';
+import { icon } from '../icon.ts';
+import { mmParam } from '../params.ts';
+import { buildBook } from './build.ts';
+import { BOOK_DEFAULTS, type BookKind, wrapLayout } from './cover.ts';
+import { finishParam, G_MAT } from './finish.ts';
+import { BLEED, bookPanelTemplate, bookWrapTemplate } from './templates.ts';
 
 const G_DIM = 'Dimensions';
 const G_ART = 'Artwork';

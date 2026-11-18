@@ -5,15 +5,15 @@
  */
 import type * as THREE from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { RenderSettings } from '../../../src/core/types/render';
-import type { Artwork, ProjectState } from '../../../src/core/types/project';
-import type { BatchStage } from '../../../src/render/batch';
-import { buildBatchItems, type ProjectReader } from '../../../src/render/batch/items';
-import { getModel } from '../../../src/models/registry';
-import { VIEW_PRESETS } from '../../../src/scene/views';
-import { projectState } from '../../fixtures';
-import { artworkTexture, stubCanvasDocument } from '../../models/fakeContext';
-import { fakeStage, RENDER_STOPPED } from './fakeStage';
+import type { RenderSettings } from '../../../src/core/types/render.ts';
+import type { Artwork, ProjectState } from '../../../src/core/types/project.ts';
+import type { BatchStage } from '../../../src/render/batch/index.ts';
+import { buildBatchItems, type ProjectReader } from '../../../src/render/batch/items.ts';
+import { getModel } from '../../../src/models/registry.ts';
+import { VIEW_PRESETS } from '../../../src/scene/views.ts';
+import { projectState } from '../../fixtures.ts';
+import { artworkTexture, stubCanvasDocument } from '../../models/fakeContext.ts';
+import { fakeStage, RENDER_STOPPED } from './fakeStage.ts';
 
 afterEach(() => {
   vi.unstubAllGlobals();

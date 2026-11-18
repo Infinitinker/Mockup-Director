@@ -8,8 +8,8 @@
  * A value that cannot be read is ignored and logged; one that cannot be written leaves the reopening
  * as it would be without the marker (`safeStorage` logs the failure).
  */
-import type { KeyValueStorage } from '../core/types/project';
-import { log } from '../platform/log';
+import type { KeyValueStorage } from '../core/types/project.ts';
+import { log } from '../platform/log.ts';
 
 /** The localStorage key of the marker. */
 export const REOPENING_KEY = 'mockup-director.session.reopening';

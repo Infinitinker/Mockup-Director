@@ -4,10 +4,10 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import type { ModelContext } from '../../../../src/core/types/model';
-import { buildFolded, paperColorParam, paperOf } from '../../../../src/models/print/folded/build';
-import { horizontalUV } from '../../../../src/models/print/folded/hingedSheet';
-import { PAPER_FINISH } from '../../../../src/models/print/finishes';
+import type { ModelContext } from '../../../../src/core/types/model.ts';
+import { buildFolded, paperColorParam, paperOf } from '../../../../src/models/print/folded/build.ts';
+import { horizontalUV } from '../../../../src/models/print/folded/hingedSheet.ts';
+import { PAPER_FINISH } from '../../../../src/models/print/finishes.ts';
 
 describe('paperOf', () => {
   it('reads thickness, finish and paper color, with the defaults', () => {

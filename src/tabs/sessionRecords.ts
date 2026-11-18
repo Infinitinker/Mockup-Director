@@ -18,7 +18,7 @@
  * - An index entry whose record is missing is dropped, like one without a usable id or with a repeated one.
  * An index from a newer version is not read at all.
  */
-import { UserError } from '../core/errors';
+import { UserError } from '../core/errors.ts';
 import {
   MAX_PROJECT_SIZE,
   NewerProjectError,
@@ -27,9 +27,9 @@ import {
   artworkSize,
   overProjectLimit,
   parseProjectFile,
-} from '../project/format';
-import { isPlain } from '../project/sanitize';
-import { log } from '../platform/log';
+} from '../project/format.ts';
+import { isPlain } from '../project/sanitize.ts';
+import { log } from '../platform/log.ts';
 
 /** The version of the index; raised when a change would be lost by an older app re-saving the session. */
 export const SESSION_VERSION = 1;

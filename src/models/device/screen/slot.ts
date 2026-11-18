@@ -4,8 +4,8 @@
  * (falls back to 16:10 without artwork), so no print template is offered – the artwork itself
  * defines the size.
  */
-import type { SlotDef, ModelContext } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
+import type { SlotDef, ModelContext } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
 
 /** Default content aspect (width / height) without an image. */
 export const DEFAULT_ASPECT = 16 / 10;

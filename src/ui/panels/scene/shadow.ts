@@ -1,12 +1,12 @@
 /**
  * The Scene tab's Shadow section: on or off in its header, opacity and softness.
  */
-import type { AppContext } from '../../context';
-import type { AddControl } from '../../controls';
-import { numberControl } from '../../controls/number';
-import { section } from '../../controls/section';
-import { headerSwitch } from '../../controls/switch';
-import { sceneOf, updateScene } from './settings';
+import type { AppContext } from '../../context.ts';
+import type { AddControl } from '../../controls/index.ts';
+import { numberControl } from '../../controls/number.ts';
+import { section } from '../../controls/section.ts';
+import { headerSwitch } from '../../controls/switch.ts';
+import { sceneOf, updateScene } from './settings.ts';
 
 /** The section, with its on or off switch in the header; its controls are registered through `add`. */
 export function shadowSection(ctx: AppContext, add: AddControl): HTMLElement {

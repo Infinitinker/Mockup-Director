@@ -2,15 +2,15 @@
  * The size controls both render types share: aspect ratio presets, size presets for the longer side, width and
  * height fields that can keep the aspect ratio, and the lock that does it.
  */
-import { MAX_RENDER_SIZE, MIN_ANIMATION_SIZE } from '../../../core/defaults';
-import { clamp } from '../../../core/math';
-import { maxMarginFor, maxSizeFor } from '../../../render/animation/settings';
-import { safeStorage } from '../../../platform/storage';
-import type { AppContext } from '../../context';
-import type { AddControl, Control } from '../../controls';
-import { h, nextId } from '../../dom';
-import { ICONS } from '../../icons';
-import { animationOf, renderSettingsOf, updateAnimation, updateRenderSettings } from './settings';
+import { MAX_RENDER_SIZE, MIN_ANIMATION_SIZE } from '../../../core/defaults.ts';
+import { clamp } from '../../../core/math.ts';
+import { maxMarginFor, maxSizeFor } from '../../../render/animation/settings.ts';
+import { safeStorage } from '../../../platform/storage.ts';
+import type { AppContext } from '../../context.ts';
+import type { AddControl, Control } from '../../controls/index.ts';
+import { h, nextId } from '../../dom.ts';
+import { ICONS } from '../../icons.ts';
+import { animationOf, renderSettingsOf, updateAnimation, updateRenderSettings } from './settings.ts';
 
 const MIN_SIZE = 16;
 const LOCK_KEY = 'mockup-director.ui.lockAspect';

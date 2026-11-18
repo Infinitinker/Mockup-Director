@@ -5,7 +5,7 @@
  */
 import type * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { rrShape, rrSlab, sectionSlab, slab } from '../../../../src/models/device/computer/slabs';
+import { rrShape, rrSlab, sectionSlab, slab } from '../../../../src/models/device/computer/slabs.ts';
 
 function box(geo: THREE.BufferGeometry): THREE.Box3 {
   geo.computeBoundingBox();

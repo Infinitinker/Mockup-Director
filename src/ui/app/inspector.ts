@@ -1,16 +1,16 @@
 /**
  * Right sidebar: tabbed inspector (Artwork / Model / Scene / Render / Looks).
  */
-import { h } from '../dom';
-import { safeStorage } from '../../platform/storage';
-import type { AppContext, TabId } from '../context';
-import { createArtworkPanel } from '../panels/artwork';
-import { createModelPanel } from '../panels/model';
-import { createScenePanel } from '../panels/scene';
-import { createRenderPanel } from '../panels/render';
-import { createLooksPanel } from '../panels/looks';
-import { getModel } from '../../models/registry';
-import { hasAny } from '../../tabs/store';
+import { h } from '../dom.ts';
+import { safeStorage } from '../../platform/storage.ts';
+import type { AppContext, TabId } from '../context.ts';
+import { createArtworkPanel } from '../panels/artwork.ts';
+import { createModelPanel } from '../panels/model.ts';
+import { createScenePanel } from '../panels/scene/index.ts';
+import { createRenderPanel } from '../panels/render/index.ts';
+import { createLooksPanel } from '../panels/looks.ts';
+import { getModel } from '../../models/registry.ts';
+import { hasAny } from '../../tabs/store.ts';
 
 const TAB_KEY = 'mockup-director.ui.tab';
 const TABS: { id: TabId; label: string }[] = [

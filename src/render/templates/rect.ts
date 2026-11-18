@@ -2,9 +2,9 @@
  * The rectangular print template: bleed, regions, safe areas, fold guides, the trim line and the region labels. The
  * fold guide is also drawn on round templates.
  */
-import type { SlotDef, PrintTemplate, TemplateGuide, TemplateRegion } from '../../core/types/model';
-import { clampBleed, COLORS, fmtMm, SAFE_MARGIN_MM, TEXTS } from './common';
-import type { Draw } from './draw';
+import type { SlotDef, PrintTemplate, TemplateGuide, TemplateRegion } from '../../core/types/model.ts';
+import { clampBleed, COLORS, fmtMm, SAFE_MARGIN_MM, TEXTS } from './common.ts';
+import type { Draw } from './draw.ts';
 
 /** Draws a rectangular template; regions are labeled with their trimmed size, or the slot when it has none. */
 export function drawRectTemplate(d: Draw, tpl: PrintTemplate, slot: SlotDef): void {

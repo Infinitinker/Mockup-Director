@@ -5,9 +5,9 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import type { SlotDef, ModelContext, ParamDef, ParamValues } from '../../../src/core/types/model';
-import { baseContext, compose, compositeParams, compositeSlots } from '../../../src/models/composites/compose';
-import { discParams, discSlot } from '../../../src/models/disc/label';
+import type { SlotDef, ModelContext, ParamDef, ParamValues } from '../../../src/core/types/model.ts';
+import { baseContext, compose, compositeParams, compositeSlots } from '../../../src/models/composites/compose.ts';
+import { discParams, discSlot } from '../../../src/models/disc/label.ts';
 
 const number = (id: string, def = 0): ParamDef => ({
   id,

@@ -10,7 +10,7 @@ import {
   presetSize,
   typedSize,
   withLongSide,
-} from '../../../../src/ui/panels/render/size';
+} from '../../../../src/ui/panels/render/size.ts';
 
 const preset = (w: number, h: number): AspectPreset => {
   const found = ASPECT_PRESETS.find((p) => p.w === w && p.h === h);

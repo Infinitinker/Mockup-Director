@@ -2,15 +2,15 @@
  * Project files (*.mdproj, JSON): writing, reading and validating them, their size limit (also when artwork is
  * added), and decoding their artwork. The session stores the open tabs in this format too.
  */
-import type { ParamValues } from '../core/types/model';
-import type { ArtworkMap, ProjectState, ProjectFile } from '../core/types/project';
-import { cloneScene } from '../core/defaults';
-import { UserError } from '../core/errors';
-import { loadArtworkDataUrl } from '../core/images';
-import { megabytes } from '../core/math';
-import { MODELS } from '../models/registry';
-import { log } from '../platform/log';
-import { isPlain, readArtwork, readRenderSettings, readParams, readScene } from './sanitize';
+import type { ParamValues } from '../core/types/model.ts';
+import type { ArtworkMap, ProjectState, ProjectFile } from '../core/types/project.ts';
+import { cloneScene } from '../core/defaults.ts';
+import { UserError } from '../core/errors.ts';
+import { loadArtworkDataUrl } from '../core/images.ts';
+import { megabytes } from '../core/math.ts';
+import { MODELS } from '../models/registry.ts';
+import { log } from '../platform/log.ts';
+import { isPlain, readArtwork, readRenderSettings, readParams, readScene } from './sanitize.ts';
 
 /** The extension of project files, the only one the app saves and opens. */
 export const PROJECT_EXT = 'mdproj';

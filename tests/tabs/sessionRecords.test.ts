@@ -3,9 +3,9 @@
  * to, without IndexedDB.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { UserError } from '../../src/core/errors';
-import { DEFAULT_RENDER } from '../../src/core/defaults';
-import { MAX_PROJECT_SIZE, toProjectFile } from '../../src/project/format';
+import { UserError } from '../../src/core/errors.ts';
+import { DEFAULT_RENDER } from '../../src/core/defaults.ts';
+import { MAX_PROJECT_SIZE, toProjectFile } from '../../src/project/format.ts';
 import {
   buildIndex,
   COPY_UNWRITABLE,
@@ -21,8 +21,8 @@ import {
   tabIdOf,
   keptCopyFileName,
   keptCopyFileText,
-} from '../../src/tabs/sessionRecords';
-import { projectState } from '../fixtures';
+} from '../../src/tabs/sessionRecords.ts';
+import { projectState } from '../fixtures.ts';
 
 const file = toProjectFile(projectState('box'));
 const record = { savedAt: 1, file };

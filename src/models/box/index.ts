@@ -6,9 +6,9 @@
  * Templates / params / materials: src/models/box/common.ts.
  */
 import * as THREE from 'three';
-import type { SlotDef, ModelContext, ModelDefinition, ParamValues, PrintTemplate } from '../../core/types/model';
-import { icon } from '../icon';
-import { colorOf } from '../params';
+import type { SlotDef, ModelContext, ModelDefinition, ParamValues, PrintTemplate } from '../../core/types/model.ts';
+import { icon } from '../icon.ts';
+import { colorOf } from '../params.ts';
 import {
   aspectOf,
   bevelParam,
@@ -26,8 +26,8 @@ import {
   surfaceMaterial,
   widthParam,
   BLEED_MM,
-} from './common';
-import { FACE_INDEX, roundedBoxGeometry, type FaceId, type FaceUVMapper } from './roundedBox';
+} from './common.ts';
+import { FACE_INDEX, roundedBoxGeometry, type FaceId, type FaceUVMapper } from './roundedBox.ts';
 
 /** Default retail software / product box, mm. */
 const BOX_DEFAULTS = { w: 135, h: 190, d: 40 } as const;

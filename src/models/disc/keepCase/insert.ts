@@ -2,9 +2,9 @@
  * The keep case's printed insert: its artwork slots (the cover wrap, or the separate front, spine
  * and back) with their print templates.
  */
-import type { SlotDef, ParamValues, PrintTemplate } from '../../../core/types/model';
-import { round1 } from '../../../core/math';
-import { BLEED, SPECS, thicknessOf, type KeepCaseVariant } from './specs';
+import type { SlotDef, ParamValues, PrintTemplate } from '../../../core/types/model.ts';
+import { round1 } from '../../../core/math.ts';
+import { BLEED, SPECS, thicknessOf, type KeepCaseVariant } from './specs.ts';
 
 const TRIM = 'Trim line';
 const FOLD = 'Fold line';

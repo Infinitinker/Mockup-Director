@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { addBody, finishPanel, type PanelDims } from '../../../../src/models/device/screen/assembly';
+import { addBody, finishPanel, type PanelDims } from '../../../../src/models/device/screen/assembly.ts';
 
 const FLAT: PanelDims = { W: 300, H: 200, t: 2, r: 6, e: 1, rho: Infinity, midSegs: 1 };
 

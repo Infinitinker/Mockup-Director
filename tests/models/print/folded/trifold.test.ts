@@ -4,10 +4,10 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import type { ParamValues } from '../../../../src/core/types/model';
-import { trifoldModel } from '../../../../src/models/print/folded/trifold';
-import { resolveTemplate, slotFor } from '../../../../src/models/slots';
-import { fakeModelContext } from '../../fakeContext';
+import type { ParamValues } from '../../../../src/core/types/model.ts';
+import { trifoldModel } from '../../../../src/models/print/folded/trifold.ts';
+import { resolveTemplate, slotFor } from '../../../../src/models/slots.ts';
+import { fakeModelContext } from '../../fakeContext.ts';
 
 /** The regions of a slot's template as [label, width]. */
 function panels(slotId: string, params: ParamValues): [string, number][] {

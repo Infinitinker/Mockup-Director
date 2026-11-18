@@ -7,11 +7,11 @@
  *   showBooklet boolean, showDisc boolean, + discParams (discFinish, discInner, ...).
  * Slot ids: 'booklet' (primary), 'inlay', 'disc'.
  */
-import type { SlotDef, ModelDefinition, ParamDef } from '../../../core/types/model';
-import { icon } from '../../icon';
-import { discParams, discSlot } from '../label';
-import { buildJewelCase } from './build';
-import { BOOKLET_TEMPLATE, IH, INLAY_TEMPLATE, IW } from './layout';
+import type { SlotDef, ModelDefinition, ParamDef } from '../../../core/types/model.ts';
+import { icon } from '../../icon.ts';
+import { discParams, discSlot } from '../label.ts';
+import { buildJewelCase } from './build.ts';
+import { BOOKLET_TEMPLATE, IH, INLAY_TEMPLATE, IW } from './layout.ts';
 
 const bookletSlot: SlotDef = {
   id: 'booklet',

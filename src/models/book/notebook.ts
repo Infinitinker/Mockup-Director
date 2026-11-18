@@ -4,16 +4,16 @@
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import type { SlotDef, ModelContext, ModelDefinition, ParamDef } from '../../core/types/model';
-import { round1 } from '../../core/math';
-import { castShadows, placeOnGround, planarUVs, roundedRectShape } from '../geometry';
-import { icon } from '../icon';
-import { colorOf, mmParam, str } from '../params';
-import { buildCoil, coilMaterial } from './coil';
-import { coverMaterial, finishOf, finishParam, G_MAT } from './finish';
-import { holeCenter, noteGeom } from './notebookLayout';
-import { pageBlockUVs, pageMaterial } from './pageEdges';
-import { BLEED, noteTemplate } from './templates';
+import type { SlotDef, ModelContext, ModelDefinition, ParamDef } from '../../core/types/model.ts';
+import { round1 } from '../../core/math.ts';
+import { castShadows, placeOnGround, planarUVs, roundedRectShape } from '../geometry.ts';
+import { icon } from '../icon.ts';
+import { colorOf, mmParam, str } from '../params.ts';
+import { buildCoil, coilMaterial } from './coil.ts';
+import { coverMaterial, finishOf, finishParam, G_MAT } from './finish.ts';
+import { holeCenter, noteGeom } from './notebookLayout.ts';
+import { pageBlockUVs, pageMaterial } from './pageEdges.ts';
+import { BLEED, noteTemplate } from './templates.ts';
 
 const G_DIM = 'Dimensions';
 const G_ART = 'Artwork';

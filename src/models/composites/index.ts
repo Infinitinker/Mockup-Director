@@ -7,14 +7,14 @@
  *  - 'bluray-case-disc'  Blu-ray keep case ('bluray')           + disc
  *  - 'cd-case-disc'      CD jewel case (buildJewelCase)         + disc
  */
-import type { ModelDefinition } from '../../core/types/model';
-import { boxModel, buildBox } from '../box';
-import { blurayModel, dvdModel } from '../disc/keepCase';
-import { buildKeepCase } from '../disc/keepCase/build';
-import { cdCaseModel } from '../disc/jewelCase';
-import { buildJewelCase } from '../disc/jewelCase/build';
-import { icon } from '../icon';
-import { baseContext, compose, compositeParams, compositeSlots } from './compose';
+import type { ModelDefinition } from '../../core/types/model.ts';
+import { boxModel, buildBox } from '../box/index.ts';
+import { blurayModel, dvdModel } from '../disc/keepCase/index.ts';
+import { buildKeepCase } from '../disc/keepCase/build.ts';
+import { cdCaseModel } from '../disc/jewelCase/index.ts';
+import { buildJewelCase } from '../disc/jewelCase/build.ts';
+import { icon } from '../icon.ts';
+import { baseContext, compose, compositeParams, compositeSlots } from './compose.ts';
 
 // Line-art icons: the base object with a disc standing behind it and peeking out on the right.
 // Only the visible part of the disc is drawn – the arc end points are the exact intersections of

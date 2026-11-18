@@ -3,16 +3,16 @@
  * bend along its long edge. Slots 'front' (primary) and 'back'.
  */
 import type * as THREE from 'three';
-import type { ModelContext, ModelDefinition, ParamValues } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { icon } from '../../icon';
-import { mmParam, num, str } from '../../params';
-import { colorParam, CUSTOM_HEIGHT, CUSTOM_WIDTH, G_DIM, thicknessParam } from '../common';
-import { edgeMat, finishOf, finishParam, PAPER_FINISH, printedMat, solidMat } from '../finishes';
-import { trimRect } from '../templates';
-import { arrange, finishRoot, type Arrangement, arrangementOf, arrangementParam } from './arrangement';
-import { bentSheetGeometries, type SheetMaterials, sheetMeshes } from './sheet';
-import { orientationParam, trimSizeOf, twoSidedSlots } from './twoSided';
+import type { ModelContext, ModelDefinition, ParamValues } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { icon } from '../../icon.ts';
+import { mmParam, num, str } from '../../params.ts';
+import { colorParam, CUSTOM_HEIGHT, CUSTOM_WIDTH, G_DIM, thicknessParam } from '../common.ts';
+import { edgeMat, finishOf, finishParam, PAPER_FINISH, printedMat, solidMat } from '../finishes.ts';
+import { trimRect } from '../templates.ts';
+import { arrange, finishRoot, type Arrangement, arrangementOf, arrangementParam } from './arrangement.ts';
+import { bentSheetGeometries, type SheetMaterials, sheetMeshes } from './sheet.ts';
+import { orientationParam, trimSizeOf, twoSidedSlots } from './twoSided.ts';
 
 /** Portrait trim sizes, mm. */
 const FLYER_SIZES: Record<string, [number, number]> = {

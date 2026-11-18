@@ -3,9 +3,9 @@
  * and the cover material with artwork or a plain color.
  */
 import * as THREE from 'three';
-import type { ParamDef, ParamValues } from '../../core/types/model';
-import { printMaterial } from '../materials';
-import { str } from '../params';
+import type { ParamDef, ParamValues } from '../../core/types/model.ts';
+import { printMaterial } from '../materials.ts';
+import { str } from '../params.ts';
 
 export const G_MAT = 'Material';
 

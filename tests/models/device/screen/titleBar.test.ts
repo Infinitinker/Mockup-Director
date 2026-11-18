@@ -5,8 +5,8 @@
  */
 import * as THREE from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { chromeTexture, PALETTES } from '../../../../src/models/device/screen/titleBar';
-import { recordingContext, stubCanvasDocument } from '../../fakeContext';
+import { chromeTexture, PALETTES } from '../../../../src/models/device/screen/titleBar.ts';
+import { recordingContext, stubCanvasDocument } from '../../fakeContext.ts';
 
 /** The calls and property sets on a canvas's 2D context, as text, in order. */
 let drawn: string[] = [];

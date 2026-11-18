@@ -3,8 +3,8 @@
  * (private browsing, a locked-down system) nothing is read, and a value that cannot be written or
  * removed (storage full or blocked) is reported to the caller. The first failure for each key is logged.
  */
-import type { KeyValueStorage } from '../core/types/project';
-import { log } from './log';
+import type { KeyValueStorage } from '../core/types/project.ts';
+import { log } from './log.ts';
 
 /** The keys whose failure was logged in this run: interface choices are written on every click. */
 const logged = new Set<string>();

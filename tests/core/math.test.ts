@@ -3,7 +3,7 @@
  * numbers, and rounding sizes and file sizes for texts.
  */
 import { describe, expect, it } from 'vitest';
-import { clamp, finite, megabytes, round1 } from '../../src/core/math';
+import { clamp, finite, megabytes, round1 } from '../../src/core/math.ts';
 
 describe('clamp', () => {
   it('keeps a value inside the range', () => {

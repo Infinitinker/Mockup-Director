@@ -10,8 +10,8 @@
  * The entry data is kept as Blobs and the final archive is assembled with `new Blob([...parts])`,
  * so no single huge ArrayBuffer has to be allocated (the engine may keep the parts on disk).
  */
-import { UserError } from '../core/errors';
-import { crc32 } from './png';
+import { UserError } from '../core/errors.ts';
+import { crc32 } from './png.ts';
 
 /**
  * Thrown by ZipWriter.add() when the entry would make the archive exceed the ZIP (non-ZIP64) limits.

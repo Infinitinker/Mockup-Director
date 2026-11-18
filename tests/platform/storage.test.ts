@@ -3,7 +3,7 @@
  * values, never throws, reports a value that could not be written, and logs the first failure per key.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { safeStorage } from '../../src/platform/storage';
+import { safeStorage } from '../../src/platform/storage.ts';
 
 /** A localStorage that keeps the items in a map; `setItem` throws once `full` is set. */
 function fakeLocalStorage(): { items: Map<string, string>; full: boolean } {

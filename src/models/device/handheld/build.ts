@@ -22,14 +22,14 @@
  * Designs are deliberately generic (no logos, no brand-specific camera layouts or notches).
  */
 import * as THREE from 'three';
-import type { ModelContext } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { castShadows, placeOnGround, planarUVs } from '../../geometry';
-import { bool, num, str } from '../../params';
-import { orientedScreen, resolveDims } from './dims';
-import { type DeviceSpec, FINISHES, GLASS_INSET, SCREEN_LIFT } from './spec';
-import { buildStylus } from './stylus';
-import { buttonGeometry, edgeArc, type ProfilePt, roundedShape, slabGeometry } from './sweep';
+import type { ModelContext } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { castShadows, placeOnGround, planarUVs } from '../../geometry.ts';
+import { bool, num, str } from '../../params.ts';
+import { orientedScreen, resolveDims } from './dims.ts';
+import { type DeviceSpec, FINISHES, GLASS_INSET, SCREEN_LIFT } from './spec.ts';
+import { buildStylus } from './stylus.ts';
+import { buttonGeometry, edgeArc, type ProfilePt, roundedShape, slabGeometry } from './sweep.ts';
 
 /**
  * UV sub-rectangle that makes the image COVER a target of the given aspect (center crop), so

@@ -7,12 +7,12 @@
  * front (-X side), the open edge on the right (+X).
  */
 import * as THREE from 'three';
-import type { ModelContext } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { clearPlastic, printMaterial } from '../../materials';
-import { bool, num, str } from '../../params';
-import { plasticMaterial, roundedRect, roundedSlab, seamMaterial } from './plastic';
-import { crossSection, halfLenTo, openEdgeLine, openEdgeOutline, ribbon, slicePath, type Pt } from './ribbon';
+import type { ModelContext } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { clearPlastic, printMaterial } from '../../materials.ts';
+import { bool, num, str } from '../../params.ts';
+import { plasticMaterial, roundedRect, roundedSlab, seamMaterial } from './plastic.ts';
+import { crossSection, halfLenTo, openEdgeLine, openEdgeOutline, ribbon, slicePath, type Pt } from './ribbon.ts';
 import {
   BAND_PROUD,
   BLEED,
@@ -24,7 +24,7 @@ import {
   SPECS,
   thicknessOf,
   type KeepCaseVariant,
-} from './specs';
+} from './specs.ts';
 
 /** DVD / Blu-ray keep case with wrap-around cover sheet. Root on the ground, front = +Z, mm. */
 export function buildKeepCase(ctx: ModelContext, variant: KeepCaseVariant): THREE.Object3D {

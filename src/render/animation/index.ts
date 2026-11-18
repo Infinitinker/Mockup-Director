@@ -11,17 +11,17 @@
  *     frame so the interface (progress bar, Cancel button) stays responsive.
  * The stage is always restored (try/finally), also on errors and cancellation.
  */
-import type { AnimationFormat, AnimationSettings } from '../../core/types/render';
-import type { BackgroundSettings, StageAPI } from '../../core/types/scene';
-import { UserError } from '../../core/errors';
-import { paintBackground } from '../image';
-import { animationFormatSupport } from '../formats';
-import { AnimationCanceled, MP4_SIZE_UNSUPPORTED, MP4_UNSUPPORTED, WEBP_ANIMATION_UNSUPPORTED } from './errors';
-import { GifAnimationEncoder } from './gif';
-import { AnimatedWebpWriter } from './webp';
-import { Mp4Writer } from './mp4';
-import { normalizeAnimationSettings, outputSizeOf } from './settings';
-import { frameDelays, motionAngles } from './motion';
+import type { AnimationFormat, AnimationSettings } from '../../core/types/render.ts';
+import type { BackgroundSettings, StageAPI } from '../../core/types/scene.ts';
+import { UserError } from '../../core/errors.ts';
+import { paintBackground } from '../image.ts';
+import { animationFormatSupport } from '../formats.ts';
+import { AnimationCanceled, MP4_SIZE_UNSUPPORTED, MP4_UNSUPPORTED, WEBP_ANIMATION_UNSUPPORTED } from './errors.ts';
+import { GifAnimationEncoder } from './gif.ts';
+import { AnimatedWebpWriter } from './webp.ts';
+import { Mp4Writer } from './mp4.ts';
+import { normalizeAnimationSettings, outputSizeOf } from './settings.ts';
+import { frameDelays, motionAngles } from './motion.ts';
 
 type AnimationPhase = 'prepare' | 'palette' | 'frames' | 'finalize';
 

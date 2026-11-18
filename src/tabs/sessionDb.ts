@@ -9,9 +9,9 @@
  * The index and the tab records are written in one transaction, so they always match. A session
  * written by a newer version of the app is never overwritten (the user gets it back by updating).
  */
-import { UserError } from '../core/errors';
-import type { SessionStore } from './session';
-import { isNewerIndex, type LoadedSession, readSession, SESSION_NEWER, tabIdOf, tabKey } from './sessionRecords';
+import { UserError } from '../core/errors.ts';
+import type { SessionStore } from './session.ts';
+import { isNewerIndex, type LoadedSession, readSession, SESSION_NEWER, tabIdOf, tabKey } from './sessionRecords.ts';
 
 const DB_NAME = 'mockup-director';
 const DB_STORE = 'autosave';

@@ -2,10 +2,10 @@
  * The screen slot of a phone or a tablet: its hint with the recommended pixel size, and its print
  * template with the punch-hole camera marked.
  */
-import type { SlotDef, ParamValues, PrintTemplate } from '../../../core/types/model';
-import { round1 } from '../../../core/math';
-import { type Dims, orientedScreen, resolveDims } from './dims';
-import type { DeviceSpec } from './spec';
+import type { SlotDef, ParamValues, PrintTemplate } from '../../../core/types/model.ts';
+import { round1 } from '../../../core/math.ts';
+import { type Dims, orientedScreen, resolveDims } from './dims.ts';
+import type { DeviceSpec } from './spec.ts';
 
 /**
  * Local (portrait) point -> template coordinates (mm from the oriented screen's top-left).

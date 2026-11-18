@@ -3,10 +3,10 @@
  * printed, matte or glossy, and the material of the edges and the back.
  */
 import * as THREE from 'three';
-import type { ParamValues } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { printMaterial } from '../../materials';
-import { str } from '../../params';
+import type { ParamValues } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { printMaterial } from '../../materials.ts';
+import { str } from '../../params.ts';
 
 type Finish = 'screen' | 'screenMatte' | 'printMatte' | 'printGloss';
 

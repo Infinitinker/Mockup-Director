@@ -3,12 +3,12 @@
  * inside; the "CD case with disc" composite reuses it.
  */
 import * as THREE from 'three';
-import type { ModelContext } from '../../../core/types/model';
-import { castShadows, roundedRectShape } from '../../geometry';
-import { clearPlastic, printMaterial } from '../../materials';
-import { bool, str } from '../../params';
-import { buildDisc } from '../build';
-import { discSlot } from '../label';
+import type { ModelContext } from '../../../core/types/model.ts';
+import { castShadows, roundedRectShape } from '../../geometry.ts';
+import { clearPlastic, printMaterial } from '../../materials.ts';
+import { bool, str } from '../../params.ts';
+import { buildDisc } from '../build.ts';
+import { discSlot } from '../label.ts';
 import {
   BLEED,
   BOOKLET,
@@ -25,9 +25,9 @@ import {
   W,
   X_FOLD_L,
   X_FOLD_R,
-} from './layout';
-import { boxGeo, cornerShape, extrudeXZ, facingPlane, remapBoxFace, uvRect } from './shapes';
-import { buildTray, trayMaterial } from './tray';
+} from './layout.ts';
+import { boxGeo, cornerShape, extrudeXZ, facingPlane, remapBoxFace, uvRect } from './shapes.ts';
+import { buildTray, trayMaterial } from './tray.ts';
 
 const PAPER: Record<string, { roughness: number; gloss: number }> = {
   matte: { roughness: 0.78, gloss: 0 },

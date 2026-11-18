@@ -1,6 +1,6 @@
 /** Tests what the Render tab's animation progress says in each phase and how far its bar goes. */
 import { describe, expect, it } from 'vitest';
-import { describeProgress } from '../../../../src/ui/panels/render/animationProgress';
+import { describeProgress } from '../../../../src/ui/panels/render/animationProgress.ts';
 
 describe('describeProgress', () => {
   it('prepares at 0', () => {

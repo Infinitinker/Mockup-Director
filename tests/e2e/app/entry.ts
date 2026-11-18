@@ -4,4 +4,4 @@
  * exactly as src/main.ts does.
  */
 import '@wdio/tauri-plugin';
-import '../../../src/main';
+import '../../../src/main.ts';

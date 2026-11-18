@@ -6,12 +6,12 @@
  * time, reading a project to render it once, and the warning about what was left out.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_RENDER, DEFAULT_SCENE, defaultParams } from '../../src/core/defaults';
-import { UserError } from '../../src/core/errors';
-import { loadArtworkDataUrl } from '../../src/core/images';
-import type { ProjectFile } from '../../src/core/types/project';
-import { inheritedParams } from '../../src/models/params';
-import { getModel } from '../../src/models/registry';
+import { DEFAULT_RENDER, DEFAULT_SCENE, defaultParams } from '../../src/core/defaults.ts';
+import { UserError } from '../../src/core/errors.ts';
+import { loadArtworkDataUrl } from '../../src/core/images.ts';
+import type { ProjectFile } from '../../src/core/types/project.ts';
+import { inheritedParams } from '../../src/models/params.ts';
+import { getModel } from '../../src/models/registry.ts';
 import {
   MAX_PROJECT_SIZE,
   NOT_A_PROJECT,
@@ -28,8 +28,8 @@ import {
   readProjectText,
   readProjectToRender,
   toProjectFile,
-} from '../../src/project/format';
-import { projectState, fakeImage } from '../fixtures';
+} from '../../src/project/format.ts';
+import { projectState, fakeImage } from '../fixtures.ts';
 
 // The real decoder, which fails in Node, unless a test gives it another implementation.
 vi.mock('../../src/core/images', async (importOriginal) => {

@@ -2,20 +2,20 @@
  * The Model tab: one control per parameter of the active model, in sections by the parameter's group, and
  * Restore defaults.
  */
-import type { ParamDef, ParamValue } from '../../core/types/model';
-import { defaultParams } from '../../core/defaults';
-import { getModel } from '../../models/registry';
-import type { AppContext } from '../context';
-import { h } from '../dom';
-import { ICONS } from '../icons';
-import type { Control } from '../controls';
-import { colorControl } from '../controls/color';
-import { numberControl } from '../controls/number';
-import { section } from '../controls/section';
-import { segmentedControl } from '../controls/segmented';
-import { selectControl } from '../controls/select';
-import { switchControl } from '../controls/switch';
-import { completeParams, snapToStep } from '../../models/params';
+import type { ParamDef, ParamValue } from '../../core/types/model.ts';
+import { defaultParams } from '../../core/defaults.ts';
+import { getModel } from '../../models/registry.ts';
+import type { AppContext } from '../context.ts';
+import { h } from '../dom.ts';
+import { ICONS } from '../icons.ts';
+import type { Control } from '../controls/index.ts';
+import { colorControl } from '../controls/color.ts';
+import { numberControl } from '../controls/number.ts';
+import { section } from '../controls/section.ts';
+import { segmentedControl } from '../controls/segmented.ts';
+import { selectControl } from '../controls/select.ts';
+import { switchControl } from '../controls/switch.ts';
+import { completeParams, snapToStep } from '../../models/params.ts';
 
 const UNIT_LABEL: Record<string, string> = { mm: 'mm', deg: '°', '%': '%', '': '' };
 

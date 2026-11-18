@@ -17,7 +17,7 @@
  *    toward +X (front + RIGHT side visible). Pitch: positive = camera above, looking down.
  */
 import type * as THREE from 'three';
-import type { CameraSettings } from './scene';
+import type { CameraSettings } from './scene.ts';
 
 export type ParamValue = number | boolean | string;
 export type ParamValues = Record<string, ParamValue>;

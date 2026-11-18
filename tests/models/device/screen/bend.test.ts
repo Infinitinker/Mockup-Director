@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { bendGeometry, bendOf } from '../../../../src/models/device/screen/bend';
+import { bendGeometry, bendOf } from '../../../../src/models/device/screen/bend.ts';
 
 describe('bendOf', () => {
   it('keeps the panel flat at no curvature', () => {

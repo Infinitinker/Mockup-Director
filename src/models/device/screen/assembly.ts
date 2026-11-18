@@ -3,10 +3,10 @@
  * and placing on the floor.
  */
 import * as THREE from 'three';
-import { clamp } from '../../../core/math';
-import { castShadows, placeOnGround } from '../../geometry';
-import { bendGeometry } from './bend';
-import { columnXs, cornerDrop, faceStrip, sideWall } from './faces';
+import { clamp } from '../../../core/math.ts';
+import { castShadows, placeOnGround } from '../../geometry.ts';
+import { bendGeometry } from './bend.ts';
+import { columnXs, cornerDrop, faceStrip, sideWall } from './faces.ts';
 
 /** Maximum radius of the rounded long edges (front face -> side wall), mm. */
 export const EDGE_ROUND_MAX = 1.5;

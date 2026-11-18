@@ -5,9 +5,9 @@
  * the decoded LZW data compared with the input pixels.
  */
 import { describe, expect, it } from 'vitest';
-import { GifAnimationEncoder, type GifEncoderOptions } from '../../../src/render/animation/gif';
-import { randomInt, seededRandom } from '../../random';
-import { type GifFile, readGif } from './gifReader';
+import { GifAnimationEncoder, type GifEncoderOptions } from '../../../src/render/animation/gif.ts';
+import { randomInt, seededRandom } from '../../random.ts';
+import { type GifFile, readGif } from './gifReader.ts';
 
 type Rgba = readonly [number, number, number, number];
 type Rgb = readonly [number, number, number];

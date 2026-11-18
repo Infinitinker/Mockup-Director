@@ -4,9 +4,9 @@
  * and corner radius defaults each model passes in, and the finish options.
  */
 import { describe, expect, it } from 'vitest';
-import type { ModelDefinition, ParamDef } from '../../../../src/core/types/model';
-import { browserWindowModel } from '../../../../src/models/device/screen/browser';
-import { screenshotModel } from '../../../../src/models/device/screen/screenshot';
+import type { ModelDefinition, ParamDef } from '../../../../src/core/types/model.ts';
+import { browserWindowModel } from '../../../../src/models/device/screen/browser.ts';
+import { screenshotModel } from '../../../../src/models/device/screen/screenshot.ts';
 
 function param(model: ModelDefinition, id: string): ParamDef {
   const found = model.params.find((p) => p.id === id);

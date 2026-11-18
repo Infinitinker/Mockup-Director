@@ -3,9 +3,9 @@
  * and the center rosette).
  */
 import * as THREE from 'three';
-import { clearPlastic, solidPlastic } from '../../materials';
-import { CX, CY, type Layout } from './layout';
-import { boxGeo, cornerShape } from './shapes';
+import { clearPlastic, solidPlastic } from '../../materials.ts';
+import { CX, CY, type Layout } from './layout.ts';
+import { boxGeo, cornerShape } from './shapes.ts';
 
 export function trayMaterial(color: string): THREE.MeshPhysicalMaterial {
   switch (color) {

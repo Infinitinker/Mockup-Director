@@ -15,9 +15,9 @@
  *
  * Frames are compressed as they arrive; only the compressed bytes are kept in memory.
  */
-import { ColorHistogram, PaletteMapper, buildPalette, mapFrame, type DitherMode } from './quantize';
-import { LzwEncoder } from './lzw';
-import type { PixelRect } from '../layout';
+import { ColorHistogram, PaletteMapper, buildPalette, mapFrame, type DitherMode } from './quantize.ts';
+import { LzwEncoder } from './lzw.ts';
+import type { PixelRect } from '../layout.ts';
 
 export interface GifEncoderOptions {
   width: number;

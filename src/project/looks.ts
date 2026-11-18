@@ -3,11 +3,11 @@
  * localStorage under 'mockup-director.looks', in the same shape as the looks file, and are written
  * back only while the stored value could be read; a few built-in looks ship with the app.
  */
-import type { KeyValueStorage, Look, LooksFile } from '../core/types/project';
-import type { CameraSettings, SceneSettings } from '../core/types/scene';
-import { DEFAULT_SCENE, cloneScene } from '../core/defaults';
-import { UserError } from '../core/errors';
-import { isPlain, sanitizeScene } from './sanitize';
+import type { KeyValueStorage, Look, LooksFile } from '../core/types/project.ts';
+import type { CameraSettings, SceneSettings } from '../core/types/scene.ts';
+import { DEFAULT_SCENE, cloneScene } from '../core/defaults.ts';
+import { UserError } from '../core/errors.ts';
+import { isPlain, sanitizeScene } from './sanitize.ts';
 
 export const LOOKS_KEY = 'mockup-director.looks';
 

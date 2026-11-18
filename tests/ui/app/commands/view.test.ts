@@ -1,11 +1,11 @@
 /** Tests the preset views and the reset to the model's camera, each one undo step. */
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SCENE } from '../../../../src/core/defaults';
-import { getModel } from '../../../../src/models/registry';
-import { VIEW_PRESETS } from '../../../../src/scene/views';
-import { Store, type ChangeEvent } from '../../../../src/tabs/store';
-import { createViewCommands } from '../../../../src/ui/app/commands/view';
-import { projectState } from '../../../fixtures';
+import { DEFAULT_SCENE } from '../../../../src/core/defaults.ts';
+import { getModel } from '../../../../src/models/registry.ts';
+import { VIEW_PRESETS } from '../../../../src/scene/views.ts';
+import { Store, type ChangeEvent } from '../../../../src/tabs/store.ts';
+import { createViewCommands } from '../../../../src/ui/app/commands/view.ts';
+import { projectState } from '../../../fixtures.ts';
 
 function setup(): { store: Store; events: ChangeEvent[]; commands: ReturnType<typeof createViewCommands> } {
   const store = new Store(projectState('box'));

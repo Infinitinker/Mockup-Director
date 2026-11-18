@@ -2,9 +2,9 @@
  * The project commands: a new project, opening project files (each in its own tab, held back while a render runs),
  * saving to the tab's file or to one the user picks, closing with the unsaved-changes question, and switching tabs.
  */
-import { freshProject } from '../../../tabs';
-import { type SavedFile, saveBlobAs, writeBlob } from '../../../platform/files';
-import { type OpenedProject, pickProjectFiles } from '../../../platform/opened';
+import { freshProject } from '../../../tabs/index.ts';
+import { type SavedFile, saveBlobAs, writeBlob } from '../../../platform/files.ts';
+import { type OpenedProject, pickProjectFiles } from '../../../platform/opened.ts';
 import {
   PROJECT_EXT,
   PROJECT_FILE_FILTER,
@@ -14,13 +14,13 @@ import {
   projectWarning,
   readProjectFile,
   toProjectFile,
-} from '../../../project/format';
-import type { CommandContext, Commands } from '../../context';
-import { choiceDialog } from '../../dialogs/modal';
-import { errorMessage, logShownError } from '../../errors';
-import { tabLabel } from '../tabbar';
-import { heldByAnotherTab, tabHolding } from '../tabFiles';
-import { notify } from '../../toast';
+} from '../../../project/format.ts';
+import type { CommandContext, Commands } from '../../context.ts';
+import { choiceDialog } from '../../dialogs/modal.ts';
+import { errorMessage, logShownError } from '../../errors.ts';
+import { tabLabel } from '../tabbar.ts';
+import { heldByAnotherTab, tabHolding } from '../tabFiles.ts';
+import { notify } from '../../toast.ts';
 
 export interface ProjectCommands
   extends Pick<

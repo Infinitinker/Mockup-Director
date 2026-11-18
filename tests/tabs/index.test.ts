@@ -3,11 +3,11 @@
  * reads, the state of a tab without switching to it, and the state of a new project.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { DEFAULT_RENDER, DEFAULT_SCENE } from '../../src/core/defaults';
-import { MODELS, getModel } from '../../src/models/registry';
-import { Tabs, freshProject } from '../../src/tabs';
-import { Store } from '../../src/tabs/store';
-import { projectState, fakeImage } from '../fixtures';
+import { DEFAULT_RENDER, DEFAULT_SCENE } from '../../src/core/defaults.ts';
+import { MODELS, getModel } from '../../src/models/registry.ts';
+import { Tabs, freshProject } from '../../src/tabs/index.ts';
+import { Store } from '../../src/tabs/store.ts';
+import { projectState, fakeImage } from '../fixtures.ts';
 
 function setup(): { store: Store; tabs: Tabs } {
   const store = new Store(projectState());

@@ -2,16 +2,16 @@
  * The Format & background section of the Animation render type: GIF, WebP or MP4 and the options of each, with
  * notes on what the format cannot do here.
  */
-import type { AnimationFormat, AnimationSettings } from '../../../core/types/render';
-import { switchAnimationFormat } from '../../../render/animation/settings';
-import { MP4_UNSUPPORTED, WEBP_ANIMATION_UNSUPPORTED } from '../../../render/animation/errors';
-import type { AppContext } from '../../context';
-import type { AddControl } from '../../controls';
-import { section } from '../../controls/section';
-import { segmentedControl } from '../../controls/segmented';
-import { selectControl } from '../../controls/select';
-import { h } from '../../dom';
-import { animationOf, updateAnimation } from './settings';
+import type { AnimationFormat, AnimationSettings } from '../../../core/types/render.ts';
+import { switchAnimationFormat } from '../../../render/animation/settings.ts';
+import { MP4_UNSUPPORTED, WEBP_ANIMATION_UNSUPPORTED } from '../../../render/animation/errors.ts';
+import type { AppContext } from '../../context.ts';
+import type { AddControl } from '../../controls/index.ts';
+import { section } from '../../controls/section.ts';
+import { segmentedControl } from '../../controls/segmented.ts';
+import { selectControl } from '../../controls/select.ts';
+import { h } from '../../dom.ts';
+import { animationOf, updateAnimation } from './settings.ts';
 
 const QUALITY_LABEL: Record<AnimationSettings['quality'], string> = {
   low: 'Low',

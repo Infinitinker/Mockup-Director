@@ -3,16 +3,16 @@
  * and unknown keys are left out and counted, numbers are clamped into their ranges, and settings
  * this engine cannot encode fall back to ones it can.
  */
-import type { RenderSettings } from '../core/types/render';
-import type { ParamValues } from '../core/types/model';
-import type { ProjectFile } from '../core/types/project';
-import type { SceneSettings } from '../core/types/scene';
-import { DEFAULT_ANIMATION, DEFAULT_RENDER, DEFAULT_SCENE, MAX_RENDER_SIZE, cloneScene } from '../core/defaults';
-import { clamp } from '../core/math';
-import { MODELS } from '../models/registry';
-import { sanitizeParam } from '../models/params';
-import { animationFormatSupport, supportsWebpEncoding } from '../render/formats';
-import { normalizeAnimationSettings } from '../render/animation/settings';
+import type { RenderSettings } from '../core/types/render.ts';
+import type { ParamValues } from '../core/types/model.ts';
+import type { ProjectFile } from '../core/types/project.ts';
+import type { SceneSettings } from '../core/types/scene.ts';
+import { DEFAULT_ANIMATION, DEFAULT_RENDER, DEFAULT_SCENE, MAX_RENDER_SIZE, cloneScene } from '../core/defaults.ts';
+import { clamp } from '../core/math.ts';
+import { MODELS } from '../models/registry.ts';
+import { sanitizeParam } from '../models/params.ts';
+import { animationFormatSupport, supportsWebpEncoding } from '../render/formats.ts';
+import { normalizeAnimationSettings } from '../render/animation/settings.ts';
 
 type Plain = Record<string, unknown>;
 

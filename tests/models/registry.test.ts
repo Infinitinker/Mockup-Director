@@ -6,11 +6,17 @@
  */
 import * as THREE from 'three';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { ModelDefinition, NumberParamDef, ParamDef, ParamValues, PrintTemplate } from '../../src/core/types/model';
-import { MODELS, getModel } from '../../src/models/registry';
-import { disposeObject } from '../../src/scene/dispose';
-import { seededRandom } from '../random';
-import { artworkTexture, fakeModelContext, stubCanvasDocument, textureState } from './fakeContext';
+import type {
+  ModelDefinition,
+  NumberParamDef,
+  ParamDef,
+  ParamValues,
+  PrintTemplate,
+} from '../../src/core/types/model.ts';
+import { MODELS, getModel } from '../../src/models/registry.ts';
+import { disposeObject } from '../../src/scene/dispose.ts';
+import { seededRandom } from '../random.ts';
+import { artworkTexture, fakeModelContext, stubCanvasDocument, textureState } from './fakeContext.ts';
 
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const CAMEL = /^[a-z][a-zA-Z0-9]*$/;

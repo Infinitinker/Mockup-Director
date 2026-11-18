@@ -12,7 +12,7 @@ import {
   PLASTIC_FINISH,
   printedMat,
   solidMat,
-} from '../../../src/models/print/finishes';
+} from '../../../src/models/print/finishes.ts';
 
 describe('finishParam', () => {
   it('offers matte, satin and gloss in the Material group, labeled Finish unless told otherwise', () => {

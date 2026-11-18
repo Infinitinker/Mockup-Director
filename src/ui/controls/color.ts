@@ -1,8 +1,8 @@
 /**
  * The color control: the native color picker and a hex field that accepts #rgb and #rrggbb.
  */
-import { h, nextId } from '../dom';
-import type { Control } from './index';
+import { h, nextId } from '../dom.ts';
+import type { Control } from './index.ts';
 
 interface ColorOpts {
   label: string;

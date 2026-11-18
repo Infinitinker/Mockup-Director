@@ -4,8 +4,8 @@
  */
 import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { clamp } from '../../../core/math';
-import type { PlasticDef } from './specs';
+import { clamp } from '../../../core/math.ts';
+import type { PlasticDef } from './specs.ts';
 
 /** Rectangle [x0, x1] × [y0, y1] with circular corners (separate radius for top and bottom corners). */
 export function roundedRect(

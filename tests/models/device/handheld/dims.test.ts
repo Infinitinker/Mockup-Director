@@ -4,8 +4,8 @@
  * or in the bezel, and the screen in the chosen orientation.
  */
 import { describe, expect, it } from 'vitest';
-import { orientedScreen, resolveDims } from '../../../../src/models/device/handheld/dims';
-import type { DeviceSpec } from '../../../../src/models/device/handheld/spec';
+import { orientedScreen, resolveDims } from '../../../../src/models/device/handheld/dims.ts';
+import type { DeviceSpec } from '../../../../src/models/device/handheld/spec.ts';
 
 /** A phone-like spec: a thin bezel and the camera on the top edge. */
 const PHONE: DeviceSpec = {

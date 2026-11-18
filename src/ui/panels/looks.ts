@@ -2,19 +2,19 @@
  * "Looks" tab: named looks – built-in and the user's own, loaded from and saved to a JSON file, with a
  * note when the stored looks could not be read and a warning when they cannot be saved.
  */
-import type { Look } from '../../core/types/project';
-import { UserError } from '../../core/errors';
-import type { AppContext } from '../context';
-import { h, nextId } from '../dom';
-import { errorMessage, logShownError } from '../errors';
-import { ICONS } from '../icons';
-import { iconButton } from '../controls/buttons';
-import { section } from '../controls/section';
-import { confirmDialog, promptDialog } from '../dialogs/modal';
-import { notify } from '../toast';
-import { saveBlob, pickFiles } from '../../platform/files';
-import { log } from '../../platform/log';
-import { safeStorage } from '../../platform/storage';
+import type { Look } from '../../core/types/project.ts';
+import { UserError } from '../../core/errors.ts';
+import type { AppContext } from '../context.ts';
+import { h, nextId } from '../dom.ts';
+import { errorMessage, logShownError } from '../errors.ts';
+import { ICONS } from '../icons.ts';
+import { iconButton } from '../controls/buttons.ts';
+import { section } from '../controls/section.ts';
+import { confirmDialog, promptDialog } from '../dialogs/modal.ts';
+import { notify } from '../toast.ts';
+import { saveBlob, pickFiles } from '../../platform/files.ts';
+import { log } from '../../platform/log.ts';
+import { safeStorage } from '../../platform/storage.ts';
 import {
   BUILTIN_LOOKS,
   LOOKS_FILE_NAME,
@@ -28,7 +28,7 @@ import {
   parseLooksFile,
   toLooksFile,
   uniqueName,
-} from '../../project/looks';
+} from '../../project/looks.ts';
 
 /** What the Looks tab says when the stored looks are damaged. */
 const STORED_LOOKS_DAMAGED =

@@ -3,7 +3,7 @@
  * adding files without duplicates, the slot it suggests, and the request it makes of the selection.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { VIEW_PRESETS } from '../../../../src/scene/views';
+import { VIEW_PRESETS } from '../../../../src/scene/views.ts';
 import {
   addUnique,
   batchRequest,
@@ -13,7 +13,7 @@ import {
   selection,
   storeMode,
   storedMode,
-} from '../../../../src/ui/dialogs/batch/selection';
+} from '../../../../src/ui/dialogs/batch/selection.ts';
 
 const file = (name: string, size = 0, lastModified = 1, type = '') =>
   new File([new Uint8Array(size)], name, { lastModified, type });

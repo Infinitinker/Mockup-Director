@@ -1,6 +1,6 @@
 /** Tests src/render/templates/common.ts: the bleed clamped to the artboard, and millimeters as text. */
 import { describe, expect, it } from 'vitest';
-import { clampBleed, fmtMm } from '../../../src/render/templates/common';
+import { clampBleed, fmtMm } from '../../../src/render/templates/common.ts';
 
 describe('clampBleed', () => {
   it('keeps a bleed that fits', () => {

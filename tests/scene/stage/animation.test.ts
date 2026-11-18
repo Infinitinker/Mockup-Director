@@ -4,11 +4,11 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SCENE, cloneScene } from '../../../src/core/defaults';
-import { type FitResult, fitCamera } from '../../../src/scene/framing';
-import { computeShadowLayout } from '../../../src/scene/shadows/layout';
-import { keyIntensity, keyLightDir } from '../../../src/scene/stage/lighting';
-import { animationAngles, animationFit } from '../../../src/scene/stage/animation';
+import { DEFAULT_SCENE, cloneScene } from '../../../src/core/defaults.ts';
+import { type FitResult, fitCamera } from '../../../src/scene/framing.ts';
+import { computeShadowLayout } from '../../../src/scene/shadows/layout.ts';
+import { keyIntensity, keyLightDir } from '../../../src/scene/stage/lighting.ts';
+import { animationAngles, animationFit } from '../../../src/scene/stage/animation.ts';
 
 describe('animationAngles', () => {
   it('keeps finite angles', () => {

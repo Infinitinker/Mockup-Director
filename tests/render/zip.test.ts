@@ -3,12 +3,12 @@
  * sizes, CRCs, header offsets, the end record, the stored data, DOS dates and the format limits.
  */
 import { describe, expect, it } from 'vitest';
-import { crc32 } from '../../src/render/png';
-import { UserError } from '../../src/core/errors';
-import { sanitizeZipName, ZipLimitError, ZipWriter } from '../../src/render/zip';
-import { randomBytes, randomInt, seededRandom } from '../random';
-import { SizedBlob } from './sizedBlob';
-import { type ZipArchive, readZip } from './zipReader';
+import { crc32 } from '../../src/render/png.ts';
+import { UserError } from '../../src/core/errors.ts';
+import { sanitizeZipName, ZipLimitError, ZipWriter } from '../../src/render/zip.ts';
+import { randomBytes, randomInt, seededRandom } from '../random.ts';
+import { SizedBlob } from './sizedBlob.ts';
+import { type ZipArchive, readZip } from './zipReader.ts';
 
 const FLAG_UTF8 = 0x0800;
 const DATE = new Date(2024, 4, 17, 13, 45, 58);

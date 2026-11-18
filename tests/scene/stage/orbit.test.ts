@@ -3,7 +3,7 @@
  * cursor and resetting, and the gestures on a fake canvas (pointers, wheel, Safari's gesture events, double-click).
  */
 import { describe, expect, it } from 'vitest';
-import type { CameraSettings } from '../../../src/core/types/scene';
+import type { CameraSettings } from '../../../src/core/types/scene.ts';
 import {
   attachOrbit,
   orbitCamera,
@@ -13,7 +13,7 @@ import {
   screenPoint,
   wheelZoomFactor,
   zoomCameraAt,
-} from '../../../src/scene/stage/orbit';
+} from '../../../src/scene/stage/orbit.ts';
 
 const camera = (changes: Partial<CameraSettings> = {}): CameraSettings => ({
   yaw: 0,

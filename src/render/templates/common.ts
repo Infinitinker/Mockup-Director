@@ -2,8 +2,8 @@
  * What every part of a print template uses: the safe margin, the resolution it is drawn at, the colors of the guides,
  * the texts, the bleed clamped to the artboard and millimeters as text.
  */
-import type { PrintTemplate } from '../../core/types/model';
-import { round1 } from '../../core/math';
+import type { PrintTemplate } from '../../core/types/model.ts';
+import { round1 } from '../../core/math.ts';
 
 /** Safe-area inset inside the trim line, mm. */
 export const SAFE_MARGIN_MM = 3;

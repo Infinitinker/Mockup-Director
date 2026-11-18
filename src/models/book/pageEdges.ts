@@ -3,7 +3,7 @@
  * that run its lines parallel to the covers, and the page material.
  */
 import * as THREE from 'three';
-import { clamp } from '../../core/math';
+import { clamp } from '../../core/math.ts';
 
 /** Millimeters of page stack covered by one repeat of the page-edge texture (rows run along Z). */
 const PAGE_TEX_MM = 12.8;

@@ -1,10 +1,10 @@
 /**
  * The animation render's progress in the Render tab: what each phase says, how far it is, and Cancel.
  */
-import type { AnimationProgress } from '../../../render/animation';
-import type { AppContext } from '../../context';
-import { h } from '../../dom';
-import { createProgress } from '../../controls/progress';
+import type { AnimationProgress } from '../../../render/animation/index.ts';
+import type { AppContext } from '../../context.ts';
+import { h } from '../../dom.ts';
+import { createProgress } from '../../controls/progress.ts';
 
 /** The text and the fraction done (not clamped) of a progress report. */
 export function describeProgress(p: AnimationProgress): { text: string; fraction: number } {

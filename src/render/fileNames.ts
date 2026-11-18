@@ -2,11 +2,11 @@
  * The names the app suggests for the files it renders: images, animations, the batch ZIP and
  * print templates, all starting with `mockup-director-`.
  */
-import type { AnimationFormat, ImageFormat } from '../core/types/render';
-import type { SlotDef, ParamValues } from '../core/types/model';
-import { round1 } from '../core/math';
-import { resolveTemplate } from '../models/slots';
-import { extensionFor } from './formats';
+import type { AnimationFormat, ImageFormat } from '../core/types/render.ts';
+import type { SlotDef, ParamValues } from '../core/types/model.ts';
+import { round1 } from '../core/math.ts';
+import { resolveTemplate } from '../models/slots.ts';
+import { extensionFor } from './formats.ts';
 
 /** ASCII file-name slug. Polish letters are mapped by hand first (ł has no Unicode decomposition), other accents are stripped. */
 export function slugify(s: string): string {

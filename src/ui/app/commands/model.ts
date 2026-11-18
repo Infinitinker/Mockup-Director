@@ -3,13 +3,13 @@
  * wherever the slot and parameter ids match (the artwork only while the project stays within the size a project file
  * can hold), and the model's camera is applied.
  */
-import type { ParamValues } from '../../../core/types/model';
-import type { Artwork } from '../../../core/types/project';
-import { getModel } from '../../../models/registry';
-import { inheritedParams } from '../../../models/params';
-import { MAX_PROJECT_SIZE, artworkSize, overProjectLimit } from '../../../project/format';
-import type { CommandContext, Commands } from '../../context';
-import { notify } from '../../toast';
+import type { ParamValues } from '../../../core/types/model.ts';
+import type { Artwork } from '../../../core/types/project.ts';
+import { getModel } from '../../../models/registry.ts';
+import { inheritedParams } from '../../../models/params.ts';
+import { MAX_PROJECT_SIZE, artworkSize, overProjectLimit } from '../../../project/format.ts';
+import type { CommandContext, Commands } from '../../context.ts';
+import { notify } from '../../toast.ts';
 
 /** The model command on the store's active project. */
 export function createModelCommands({ store }: Pick<CommandContext, 'store'>): Pick<Commands, 'selectModel'> {

@@ -3,13 +3,13 @@
  * contact chip and magnetic stripe. Slots 'front' (primary) and 'back'.
  */
 import * as THREE from 'three';
-import type { ModelContext, ModelDefinition } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { icon } from '../../icon';
-import { bool, num, str } from '../../params';
-import { colorParam, G_MAT } from '../common';
-import { edgeMat, finishOf, finishParam, PLASTIC_FINISH, printedMat, solidMat } from '../finishes';
-import { BLEED, panelTemplate, trimRect } from '../templates';
+import type { ModelContext, ModelDefinition } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { icon } from '../../icon.ts';
+import { bool, num, str } from '../../params.ts';
+import { colorParam, G_MAT } from '../common.ts';
+import { edgeMat, finishOf, finishParam, PLASTIC_FINISH, printedMat, solidMat } from '../finishes.ts';
+import { BLEED, panelTemplate, trimRect } from '../templates.ts';
 import {
   arrange,
   CARD_ARRANGEMENTS,
@@ -17,8 +17,8 @@ import {
   arrangementOf,
   arrangementParam,
   stackCountParam,
-} from './arrangement';
-import { flatSheetGeometries, type SheetMaterials, sheetMeshes } from './sheet';
+} from './arrangement.ts';
+import { flatSheetGeometries, type SheetMaterials, sheetMeshes } from './sheet.ts';
 
 /** Rounded rectangle given by its corners (XY plane). */
 function roundedRectAt(x0: number, y0: number, x1: number, y1: number, r: number): THREE.Shape {

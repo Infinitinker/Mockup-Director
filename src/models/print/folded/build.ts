@@ -5,14 +5,14 @@
  * facing +Z, turned slightly toward the camera for open poses).
  */
 import * as THREE from 'three';
-import type { ModelContext, ParamDef, ParamValues } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { castShadows, placeOnGround } from '../../geometry';
-import { num, str } from '../../params';
-import { G_MAT } from '../common';
-import { type Finish, type FinishDef, finishOf, PAPER_FINISH, printedMat, solidMat } from '../finishes';
-import { buildSheet, type FaceSpec, type FoldSpec, type UVFn } from './hingedSheet';
-import { orientSheet, type PoseSpec } from './pose';
+import type { ModelContext, ParamDef, ParamValues } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { castShadows, placeOnGround } from '../../geometry.ts';
+import { num, str } from '../../params.ts';
+import { G_MAT } from '../common.ts';
+import { type Finish, type FinishDef, finishOf, PAPER_FINISH, printedMat, solidMat } from '../finishes.ts';
+import { buildSheet, type FaceSpec, type FoldSpec, type UVFn } from './hingedSheet.ts';
+import { orientSheet, type PoseSpec } from './pose.ts';
 
 /** Cut edge of the paper – slightly darker than the face ; its own values, not those of the flat models' edgeMat. */
 function edgeMat(color: string): THREE.MeshStandardMaterial {

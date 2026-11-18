@@ -1,7 +1,7 @@
 /** The name a project tab shows: the project's name, or "Untitled" numbered from the second on. */
 import { describe, expect, it } from 'vitest';
-import type { TabInfo } from '../../../src/tabs';
-import { tabLabel } from '../../../src/ui/app/tabbar';
+import type { TabInfo } from '../../../src/tabs/index.ts';
+import { tabLabel } from '../../../src/ui/app/tabbar.ts';
 
 const tab = (name: string, untitledNumber: number): TabInfo => ({
   id: 'tab-1',

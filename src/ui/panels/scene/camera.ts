@@ -1,14 +1,14 @@
 /**
  * The Scene tab's Camera section: rotation, tilt, roll, projection, field of view, zoom, pan and Reset view.
  */
-import type { CameraSettings } from '../../../core/types/scene';
-import type { AppContext } from '../../context';
-import { h } from '../../dom';
-import type { AddControl } from '../../controls';
-import { numberControl } from '../../controls/number';
-import { section } from '../../controls/section';
-import { segmentedControl } from '../../controls/segmented';
-import { sceneOf } from './settings';
+import type { CameraSettings } from '../../../core/types/scene.ts';
+import type { AppContext } from '../../context.ts';
+import { h } from '../../dom.ts';
+import type { AddControl } from '../../controls/index.ts';
+import { numberControl } from '../../controls/number.ts';
+import { section } from '../../controls/section.ts';
+import { segmentedControl } from '../../controls/segmented.ts';
+import { sceneOf } from './settings.ts';
 
 /** The section; its controls are registered through `add`. */
 export function cameraSection(ctx: AppContext, add: AddControl): HTMLElement {

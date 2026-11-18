@@ -2,10 +2,10 @@
  * The number control: the label and a number field on top, a slider below. Typed values may have a wider range
  * than the slider.
  */
-import { clamp } from '../../core/math';
-import { h, nextId } from '../dom';
-import { decimalsFor, formatNumber, parseNumber } from '../numbers';
-import type { Control } from './index';
+import { clamp } from '../../core/math.ts';
+import { h, nextId } from '../dom.ts';
+import { decimalsFor, formatNumber, parseNumber } from '../numbers.ts';
+import type { Control } from './index.ts';
 
 interface NumberOpts {
   label: string;

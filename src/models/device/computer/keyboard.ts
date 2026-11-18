@@ -1,7 +1,7 @@
 /** The laptop's generic keyboard: the key rows, and all key caps merged into one geometry. */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { rrSlab } from './slabs';
+import { rrSlab } from './slabs.ts';
 
 /** Key widths per row in key units (each row = 15 u); the bottom row adds 3 u of arrow keys. */
 const KEY_ROWS: number[][] = [

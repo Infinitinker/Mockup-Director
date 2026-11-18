@@ -3,8 +3,8 @@
  * recovery dialog, the Looks tab and the project commands. window.confirm/prompt are not reliable inside WKWebView
  * (the host must implement them), so we draw our own sheet-like dialogs.
  */
-import { h } from '../dom';
-import { log } from '../../platform/log';
+import { h } from '../dom.ts';
+import { log } from '../../platform/log.ts';
 
 interface DialogOptions {
   title: string;

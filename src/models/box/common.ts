@@ -13,9 +13,9 @@ import type {
   SelectParamDef,
   TemplateGuide,
   TemplateRegion,
-} from '../../core/types/model';
-import { bool, mmParam, num, str } from '../params';
-import { rectMapper, type FaceUVMapper } from './roundedBox';
+} from '../../core/types/model.ts';
+import { bool, mmParam, num, str } from '../params.ts';
+import { rectMapper, type FaceUVMapper } from './roundedBox.ts';
 
 export const G_DIM = 'Dimensions';
 const G_MAT = 'Material';

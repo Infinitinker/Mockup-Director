@@ -1,8 +1,8 @@
 /**
  * The select control: a drop-down menu with its label.
  */
-import { h, nextId } from '../dom';
-import type { Control } from './index';
+import { h, nextId } from '../dom.ts';
+import type { Control } from './index.ts';
 
 interface SelectOpts {
   label: string;

@@ -5,8 +5,8 @@
  * caller refuses is not written.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { UserError } from '../../src/core/errors';
-import { chunkRanges, SAVE_CHUNK_BYTES, saveBlob } from '../../src/platform/files';
+import { UserError } from '../../src/core/errors.ts';
+import { chunkRanges, SAVE_CHUNK_BYTES, saveBlob } from '../../src/platform/files.ts';
 
 const shell = vi.hoisted(() => ({
   invoke: vi.fn<(command: string, args?: unknown, options?: unknown) => Promise<unknown>>(),

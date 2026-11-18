@@ -10,16 +10,16 @@ import type {
   ParamDef,
   ParamValues,
   PrintTemplate,
-} from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { icon } from '../../icon';
-import { mmParam, num, str } from '../../params';
-import { G_DIM, thicknessParam } from '../common';
-import { finishParam } from '../finishes';
-import { BLEED, spreadTemplate } from '../templates';
-import { buildFolded, paperColorParam, paperOf } from './build';
-import { horizontalUV, LAYER_GAP } from './hingedSheet';
-import { openAngleParam, poseOf, poseParam } from './pose';
+} from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { icon } from '../../icon.ts';
+import { mmParam, num, str } from '../../params.ts';
+import { G_DIM, thicknessParam } from '../common.ts';
+import { finishParam } from '../finishes.ts';
+import { BLEED, spreadTemplate } from '../templates.ts';
+import { buildFolded, paperColorParam, paperOf } from './build.ts';
+import { horizontalUV, LAYER_GAP } from './hingedSheet.ts';
+import { openAngleParam, poseOf, poseParam } from './pose.ts';
 
 const deg = THREE.MathUtils.degToRad;
 

@@ -5,16 +5,16 @@
  * tab.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { UserError } from '../../../../src/core/errors';
-import { Store } from '../../../../src/tabs/store';
-import { Tabs } from '../../../../src/tabs';
-import { saveBlobAs, writeBlob } from '../../../../src/platform/files';
-import { pickProjectFiles } from '../../../../src/platform/opened';
-import { projectFileText, toProjectFile } from '../../../../src/project/format';
-import { createProjectCommands } from '../../../../src/ui/app/commands/projects';
-import { Signal } from '../../../../src/ui/dom';
-import { notify } from '../../../../src/ui/toast';
-import { projectState } from '../../../fixtures';
+import { UserError } from '../../../../src/core/errors.ts';
+import { Store } from '../../../../src/tabs/store.ts';
+import { Tabs } from '../../../../src/tabs/index.ts';
+import { saveBlobAs, writeBlob } from '../../../../src/platform/files.ts';
+import { pickProjectFiles } from '../../../../src/platform/opened.ts';
+import { projectFileText, toProjectFile } from '../../../../src/project/format.ts';
+import { createProjectCommands } from '../../../../src/ui/app/commands/projects.ts';
+import { Signal } from '../../../../src/ui/dom.ts';
+import { notify } from '../../../../src/ui/toast.ts';
+import { projectState } from '../../../fixtures.ts';
 
 vi.mock('../../../../src/platform/files', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../../src/platform/files')>()),

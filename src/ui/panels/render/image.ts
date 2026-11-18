@@ -2,20 +2,20 @@
  * The Image render type of the Render tab: size, format and background, the summary, and the
  * Render image… and Batch render… buttons.
  */
-import type { ImageFormat, RenderSettings } from '../../../core/types/render';
-import { MAX_RENDER_SIZE } from '../../../core/defaults';
-import { clamp } from '../../../core/math';
-import { IMAGE_FORMAT_LABEL, supportsWebpEncoding } from '../../../render/formats';
-import { WEBP_IMAGE_UNSUPPORTED } from '../../../render/image';
-import type { AppContext } from '../../context';
-import type { AddControl } from '../../controls';
-import { numberControl } from '../../controls/number';
-import { section } from '../../controls/section';
-import { segmentedControl } from '../../controls/segmented';
-import { h, shortcutLabel } from '../../dom';
-import { ICONS } from '../../icons';
-import { renderSettingsOf, updateRenderSettings } from './settings';
-import { sizeRows, type AspectLock, type DimTarget } from './size';
+import type { ImageFormat, RenderSettings } from '../../../core/types/render.ts';
+import { MAX_RENDER_SIZE } from '../../../core/defaults.ts';
+import { clamp } from '../../../core/math.ts';
+import { IMAGE_FORMAT_LABEL, supportsWebpEncoding } from '../../../render/formats.ts';
+import { WEBP_IMAGE_UNSUPPORTED } from '../../../render/image.ts';
+import type { AppContext } from '../../context.ts';
+import type { AddControl } from '../../controls/index.ts';
+import { numberControl } from '../../controls/number.ts';
+import { section } from '../../controls/section.ts';
+import { segmentedControl } from '../../controls/segmented.ts';
+import { h, shortcutLabel } from '../../dom.ts';
+import { ICONS } from '../../icons.ts';
+import { renderSettingsOf, updateRenderSettings } from './settings.ts';
+import { sizeRows, type AspectLock, type DimTarget } from './size.ts';
 
 const SIZE_PRESETS = [800, 1200, 1600, 2000, 3000, 4000];
 

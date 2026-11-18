@@ -1,7 +1,7 @@
 /** The parameters of a phone or a tablet, made from its spec. */
-import type { ParamDef } from '../../../core/types/model';
-import { mmParam } from '../../params';
-import { type DeviceSpec, FINISHES } from './spec';
+import type { ParamDef } from '../../../core/types/model.ts';
+import { mmParam } from '../../params.ts';
+import { type DeviceSpec, FINISHES } from './spec.ts';
 
 const G_DIM = 'Dimensions';
 const G_MAT = 'Material';

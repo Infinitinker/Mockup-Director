@@ -2,9 +2,9 @@
  * The legend in a print template's corner: the slot, bleed, trim, safe area, fold, hole, artwork size, resolution and
  * the hint to hide the layer.
  */
-import type { SlotDef, PrintTemplate } from '../../core/types/model';
-import { clampBleed, COLORS, fmtMm, SAFE_MARGIN_MM, TEXTS, type TemplateResolution } from './common';
-import type { Draw } from './draw';
+import type { SlotDef, PrintTemplate } from '../../core/types/model.ts';
+import { clampBleed, COLORS, fmtMm, SAFE_MARGIN_MM, TEXTS, type TemplateResolution } from './common.ts';
+import type { Draw } from './draw.ts';
 
 /** Draws the legend in the bottom-left corner, inside the trim where it fits. */
 export function drawLegend(

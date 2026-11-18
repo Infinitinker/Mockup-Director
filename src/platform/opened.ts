@@ -7,8 +7,8 @@
  */
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import { type CommandError, fromCommandError } from './commandErrors';
-import { inDesktopApp, pickFiles } from './files';
+import { type CommandError, fromCommandError } from './commandErrors.ts';
+import { inDesktopApp, pickFiles } from './files.ts';
 
 /** A project file to open, and the full path to save it back to; null when there is none to use. */
 export interface OpenedProject {

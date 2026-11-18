@@ -3,8 +3,8 @@
  * pixels, the size of the supersampled render, fitting a size inside a box and integer clamping.
  */
 import { describe, expect, it } from 'vitest';
-import { type PixelRect, clampInt, findAlphaBounds, fitInside, supersampleSize } from '../../src/render/layout';
-import { randomInt, seededRandom } from '../random';
+import { type PixelRect, clampInt, findAlphaBounds, fitInside, supersampleSize } from '../../src/render/layout.ts';
+import { randomInt, seededRandom } from '../random.ts';
 
 /** The bounding box of the pixels whose alpha is above `minAlpha`, found pixel by pixel. */
 function slowAlphaBounds(data: Uint8Array, width: number, height: number, minAlpha: number): PixelRect | null {

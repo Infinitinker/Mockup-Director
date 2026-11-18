@@ -4,10 +4,10 @@
  * one runs.
  */
 import { describe, expect, it } from 'vitest';
-import type { TabSnapshot } from '../../src/tabs';
-import { SessionSaver, type SessionStore, type TabPut } from '../../src/tabs/session';
-import type { IndexRecord } from '../../src/tabs/sessionRecords';
-import { projectState } from '../fixtures';
+import type { TabSnapshot } from '../../src/tabs/index.ts';
+import { SessionSaver, type SessionStore, type TabPut } from '../../src/tabs/session.ts';
+import type { IndexRecord } from '../../src/tabs/sessionRecords.ts';
+import { projectState } from '../fixtures.ts';
 
 interface Write {
   index: IndexRecord;

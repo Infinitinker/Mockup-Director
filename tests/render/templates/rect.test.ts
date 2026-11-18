@@ -4,10 +4,10 @@
  * only fits in a bleed of 1.5 mm or more.
  */
 import { describe, expect, it } from 'vitest';
-import type { SlotDef, PrintTemplate } from '../../../src/core/types/model';
-import { Draw } from '../../../src/render/templates/draw';
-import { drawRectTemplate } from '../../../src/render/templates/rect';
-import { recordingContext } from '../../models/fakeContext';
+import type { SlotDef, PrintTemplate } from '../../../src/core/types/model.ts';
+import { Draw } from '../../../src/render/templates/draw.ts';
+import { drawRectTemplate } from '../../../src/render/templates/rect.ts';
+import { recordingContext } from '../../models/fakeContext.ts';
 
 const SLOT: SlotDef = { id: 'cover', label: 'Cover', aspect: 1 };
 

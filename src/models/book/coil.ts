@@ -4,8 +4,8 @@
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { clamp } from '../../core/math';
-import { holeCenter, type NoteGeom } from './notebookLayout';
+import { clamp } from '../../core/math.ts';
+import { holeCenter, type NoteGeom } from './notebookLayout.ts';
 
 const PI = Math.PI;
 

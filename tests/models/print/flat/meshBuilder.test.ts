@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { MeshBuilder, type Vtx } from '../../../../src/models/print/flat/meshBuilder';
+import { MeshBuilder, type Vtx } from '../../../../src/models/print/flat/meshBuilder.ts';
 
 const up = new THREE.Vector3(0, 0, 1);
 const v = (x: number, y: number, n = up): Vtx => ({ p: new THREE.Vector3(x, y, 0), n });

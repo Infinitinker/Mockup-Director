@@ -4,10 +4,10 @@
  * whose file an open tab holds; in both, the project that comes second opens without a file.
  */
 import { describe, expect, it } from 'vitest';
-import { Store } from '../../../src/tabs/store';
-import { Tabs } from '../../../src/tabs';
-import { freePath, tabHolding } from '../../../src/ui/app/tabFiles';
-import { projectState } from '../../fixtures';
+import { Store } from '../../../src/tabs/store.ts';
+import { Tabs } from '../../../src/tabs/index.ts';
+import { freePath, tabHolding } from '../../../src/ui/app/tabFiles.ts';
+import { projectState } from '../../fixtures.ts';
 
 const BOX = '/projects/Box.mdproj';
 

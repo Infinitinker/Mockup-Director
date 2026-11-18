@@ -13,11 +13,11 @@
  *  - Cancel stops after the current item; what is done is still written to the ZIP file.
  */
 import type * as THREE from 'three';
-import type { ImageFormat } from '../../core/types/render';
-import type { StageAPI } from '../../core/types/scene';
-import { extensionFor } from '../formats';
-import { ZipLimitError, ZipWriter } from '../zip';
-import { log } from '../../platform/log';
+import type { ImageFormat } from '../../core/types/render.ts';
+import type { StageAPI } from '../../core/types/scene.ts';
+import { extensionFor } from '../formats.ts';
+import { ZipLimitError, ZipWriter } from '../zip.ts';
+import { log } from '../../platform/log.ts';
 
 /** Implemented by ui/app/commands/rendering.ts: exclusive access to the stage for the duration of a batch. */
 export interface BatchHost {

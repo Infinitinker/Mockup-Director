@@ -4,16 +4,16 @@
  * stitching has no flat spine), 'front' and 'back'.
  */
 import * as THREE from 'three';
-import type { ModelContext, ModelDefinition, ParamValues, PrintTemplate } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { icon } from '../../icon';
-import { bool, mmParam, num, str } from '../../params';
-import { makeCanvas, modelTexture } from '../../textures';
-import { colorParam, CUSTOM_HEIGHT, CUSTOM_WIDTH, G_DIM, G_ARR, G_MAT } from '../common';
-import { finishOf, finishParam, PAPER_FINISH, printedMat, solidMat } from '../finishes';
-import { BLEED, panelTemplate, TRIM } from '../templates';
-import { finishRoot } from './arrangement';
-import { MeshBuilder, type Vtx } from './meshBuilder';
+import type { ModelContext, ModelDefinition, ParamValues, PrintTemplate } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { icon } from '../../icon.ts';
+import { bool, mmParam, num, str } from '../../params.ts';
+import { makeCanvas, modelTexture } from '../../textures.ts';
+import { colorParam, CUSTOM_HEIGHT, CUSTOM_WIDTH, G_DIM, G_ARR, G_MAT } from '../common.ts';
+import { finishOf, finishParam, PAPER_FINISH, printedMat, solidMat } from '../finishes.ts';
+import { BLEED, panelTemplate, TRIM } from '../templates.ts';
+import { finishRoot } from './arrangement.ts';
+import { MeshBuilder, type Vtx } from './meshBuilder.ts';
 
 /** The label of the cover wrap's fold guide. */
 const FOLD = 'Fold line (spine)';

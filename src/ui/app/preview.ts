@@ -4,20 +4,20 @@
  * from the stage, the model is locked; a batch render gets the stage to itself. Camera moves made in the viewport
  * go back into the store.
  */
-import type { ModelContext } from '../../core/types/model';
-import type { StageAPI } from '../../core/types/scene';
-import { UserError } from '../../core/errors';
-import { getModel } from '../../models/registry';
-import { completeParams } from '../../models/params';
-import { slotTexture } from '../../models/slots';
-import { createStage } from '../../scene/stage';
-import { cameraEquals, normalizeCamera } from '../../scene/camera';
-import type { Store } from '../../tabs/store';
-import { frameCoalescer } from '../dom';
-import { errorMessage, logShownError } from '../errors';
-import { notify } from '../toast';
-import { log } from '../../platform/log';
-import type { Preview } from '../context';
+import type { ModelContext } from '../../core/types/model.ts';
+import type { StageAPI } from '../../core/types/scene.ts';
+import { UserError } from '../../core/errors.ts';
+import { getModel } from '../../models/registry.ts';
+import { completeParams } from '../../models/params.ts';
+import { slotTexture } from '../../models/slots.ts';
+import { createStage } from '../../scene/stage/index.ts';
+import { cameraEquals, normalizeCamera } from '../../scene/camera.ts';
+import type { Store } from '../../tabs/store.ts';
+import { frameCoalescer } from '../dom.ts';
+import { errorMessage, logShownError } from '../errors.ts';
+import { notify } from '../toast.ts';
+import { log } from '../../platform/log.ts';
+import type { Preview } from '../context.ts';
 
 /** Viewport cameras closer than this to the store's are not stored again. */
 const CAMERA_CHANGE_TOLERANCE = 1e-4;

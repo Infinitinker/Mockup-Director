@@ -4,10 +4,10 @@
  * notebook covers with the hole zone on the binding side.
  */
 import { describe, expect, it } from 'vitest';
-import type { PrintTemplate } from '../../../src/core/types/model';
-import { bookGeom } from '../../../src/models/book/cover';
-import { noteGeom } from '../../../src/models/book/notebookLayout';
-import { BLEED, bookPanelTemplate, bookWrapTemplate, noteTemplate } from '../../../src/models/book/templates';
+import type { PrintTemplate } from '../../../src/core/types/model.ts';
+import { bookGeom } from '../../../src/models/book/cover.ts';
+import { noteGeom } from '../../../src/models/book/notebookLayout.ts';
+import { BLEED, bookPanelTemplate, bookWrapTemplate, noteTemplate } from '../../../src/models/book/templates.ts';
 
 const guides = (t: PrintTemplate, label: string) => (t.guides ?? []).filter((g) => g.label === label);
 const regions = (t: PrintTemplate) => t.regions ?? [];

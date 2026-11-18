@@ -4,9 +4,9 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SCENE, cloneScene } from '../../../src/core/defaults';
-import type { LightSettings, SceneSettings } from '../../../src/core/types/scene';
-import { keyIntensity, keyLightDir } from '../../../src/scene/stage/lighting';
+import { DEFAULT_SCENE, cloneScene } from '../../../src/core/defaults.ts';
+import type { LightSettings, SceneSettings } from '../../../src/core/types/scene.ts';
+import { keyIntensity, keyLightDir } from '../../../src/scene/stage/lighting.ts';
 
 function sceneWith(light: Partial<LightSettings>): SceneSettings {
   const scene = cloneScene(DEFAULT_SCENE);

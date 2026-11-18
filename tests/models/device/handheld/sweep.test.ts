@@ -11,7 +11,7 @@ import {
   type ProfilePt,
   roundedShape,
   slabGeometry,
-} from '../../../../src/models/device/handheld/sweep';
+} from '../../../../src/models/device/handheld/sweep.ts';
 
 function box(geo: THREE.BufferGeometry): number[] {
   geo.computeBoundingBox();

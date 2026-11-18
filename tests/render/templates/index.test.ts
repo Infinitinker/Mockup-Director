@@ -4,13 +4,13 @@
  * resolution recorded in the PNG, and the round template and the legend drawn on it.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { SlotDef, PrintTemplate } from '../../../src/core/types/model';
-import { UserError } from '../../../src/core/errors';
-import { crc32 } from '../../../src/render/png';
-import { renderTemplateDetailed } from '../../../src/render/templates';
-import { TEXTS } from '../../../src/render/templates/common';
-import { recordingContext, stubCanvasDocument } from '../../models/fakeContext';
-import { buildPng, grayIdat, grayIhdr, readPngChunks } from '../pngChunks';
+import type { SlotDef, PrintTemplate } from '../../../src/core/types/model.ts';
+import { UserError } from '../../../src/core/errors.ts';
+import { crc32 } from '../../../src/render/png.ts';
+import { renderTemplateDetailed } from '../../../src/render/templates/index.ts';
+import { TEXTS } from '../../../src/render/templates/common.ts';
+import { recordingContext, stubCanvasDocument } from '../../models/fakeContext.ts';
+import { buildPng, grayIdat, grayIhdr, readPngChunks } from '../pngChunks.ts';
 
 /** A canvas the fake document hands out: its size, and whether the engine gave it a 2D context. */
 interface FakeTemplateCanvas {

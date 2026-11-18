@@ -4,7 +4,7 @@
  * outline, and the side buttons.
  */
 import * as THREE from 'three';
-import { clamp } from '../../../core/math';
+import { clamp } from '../../../core/math.ts';
 
 /**
  * One point of a slab's edge profile: inset `d` from the outline (mm), height `z`, and the

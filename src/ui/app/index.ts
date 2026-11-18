@@ -3,31 +3,31 @@
  * the layout and wires them together. Every open project is a tab (../../tabs); the store works on the
  * active one, and the whole set of tabs is autosaved as a session (./sessionKeeper).
  */
-import { MODELS } from '../../models/registry';
-import { Store, hasAny } from '../../tabs/store';
-import { Tabs, freshProject } from '../../tabs';
-import type { AnimationProgress } from '../../render/animation';
-import { inDesktopApp } from '../../platform/files';
-import { handleOpenedFiles } from '../../platform/opened';
-import { isMac } from '../../platform/system';
-import { setWindowTitle } from '../../platform/window';
-import { createArtworkCommands } from './commands/artwork';
-import { createRenderCommands } from './commands/rendering';
-import { createModelCommands } from './commands/model';
-import { createProjectCommands } from './commands/projects';
-import { createViewCommands } from './commands/view';
-import type { Commands, AppContext, TabId } from '../context';
-import { Signal, h } from '../dom';
-import { errorMessage, logShownError } from '../errors';
-import { createGallery } from './gallery';
-import { createInspector } from './inspector';
-import { createPreview } from './preview';
-import { keepSession } from './sessionKeeper';
-import { installShortcuts } from './shortcuts';
-import { createTabBar, tabLabel } from './tabbar';
-import { mountToasts, notify } from '../toast';
-import { createToolbar } from './toolbar';
-import { createViewportShell } from './viewport';
+import { MODELS } from '../../models/registry.ts';
+import { Store, hasAny } from '../../tabs/store.ts';
+import { Tabs, freshProject } from '../../tabs/index.ts';
+import type { AnimationProgress } from '../../render/animation/index.ts';
+import { inDesktopApp } from '../../platform/files.ts';
+import { handleOpenedFiles } from '../../platform/opened.ts';
+import { isMac } from '../../platform/system.ts';
+import { setWindowTitle } from '../../platform/window.ts';
+import { createArtworkCommands } from './commands/artwork.ts';
+import { createRenderCommands } from './commands/rendering.ts';
+import { createModelCommands } from './commands/model.ts';
+import { createProjectCommands } from './commands/projects.ts';
+import { createViewCommands } from './commands/view.ts';
+import type { Commands, AppContext, TabId } from '../context.ts';
+import { Signal, h } from '../dom.ts';
+import { errorMessage, logShownError } from '../errors.ts';
+import { createGallery } from './gallery.ts';
+import { createInspector } from './inspector.ts';
+import { createPreview } from './preview.ts';
+import { keepSession } from './sessionKeeper.ts';
+import { installShortcuts } from './shortcuts.ts';
+import { createTabBar, tabLabel } from './tabbar.ts';
+import { mountToasts, notify } from '../toast.ts';
+import { createToolbar } from './toolbar.ts';
+import { createViewportShell } from './viewport.ts';
 
 export function startApp(root: HTMLElement): void {
   root.classList.add('app');

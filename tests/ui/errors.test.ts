@@ -3,9 +3,9 @@
  * message with the raw text as detail for anything else.
  */
 import { describe, expect, it } from 'vitest';
-import { UserError } from '../../src/core/errors';
-import { NewerLooksError } from '../../src/project/looks';
-import { errorMessage } from '../../src/ui/errors';
+import { UserError } from '../../src/core/errors.ts';
+import { NewerLooksError } from '../../src/project/looks.ts';
+import { errorMessage } from '../../src/ui/errors.ts';
 
 const unexpected = (detail: string): string =>
   `Something unexpected went wrong: ${detail}. If it keeps happening, report it at github.com/Infinitinker/Mockup-Director/issues.`;

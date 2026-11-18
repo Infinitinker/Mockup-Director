@@ -3,8 +3,8 @@
  * print template of the disc slot that follows it.
  */
 import { describe, expect, it } from 'vitest';
-import type { PrintTemplate } from '../../../src/core/types/model';
-import { DISC_DIAMETER, discParams, discPrintArea, discSlot } from '../../../src/models/disc/label';
+import type { PrintTemplate } from '../../../src/core/types/model.ts';
+import { DISC_DIAMETER, discParams, discPrintArea, discSlot } from '../../../src/models/disc/label.ts';
 
 function template(params: Record<string, number | boolean>): PrintTemplate {
   if (typeof discSlot.template !== 'function') throw new Error('The disc slot template is not a function.');

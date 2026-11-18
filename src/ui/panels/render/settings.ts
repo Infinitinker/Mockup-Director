@@ -2,9 +2,9 @@
  * How the Render tab's sections read and change the render settings in the store: the image's and the
  * animation's.
  */
-import type { AnimationSettings, RenderSettings } from '../../../core/types/render';
-import { DEFAULT_ANIMATION } from '../../../core/defaults';
-import type { AppContext } from '../../context';
+import type { AnimationSettings, RenderSettings } from '../../../core/types/render.ts';
+import { DEFAULT_ANIMATION } from '../../../core/defaults.ts';
+import type { AppContext } from '../../context.ts';
 
 /** The image's render settings. */
 export const renderSettingsOf = (ctx: AppContext): RenderSettings => ctx.store.state.render;

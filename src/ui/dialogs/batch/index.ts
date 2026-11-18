@@ -3,18 +3,18 @@
  * follows its progress, then writes the ZIP file where the user chooses. While it runs the stage belongs to
  * the batch (BatchHost, src/render/batch/), and Escape cancels instead of closing.
  */
-import { runBatch, type BatchHost, type BatchResult, type ItemNote } from '../../../render/batch';
-import { buildBatchItems } from '../../../render/batch/items';
-import { zipFileName } from '../../../render/fileNames';
-import type { ZipWriter } from '../../../render/zip';
-import { PROJECT_EXT, readProjectToRender } from '../../../project/format';
-import { saveBlob } from '../../../platform/files';
-import type { AppContext } from '../../context';
-import { append, h, nextFrame, nextId } from '../../dom';
-import { errorMessage, logShownError } from '../../errors';
-import { textButton } from '../../controls/buttons';
-import { createProgress } from '../../controls/progress';
-import { notify } from '../../toast';
+import { runBatch, type BatchHost, type BatchResult, type ItemNote } from '../../../render/batch/index.ts';
+import { buildBatchItems } from '../../../render/batch/items.ts';
+import { zipFileName } from '../../../render/fileNames.ts';
+import type { ZipWriter } from '../../../render/zip.ts';
+import { PROJECT_EXT, readProjectToRender } from '../../../project/format.ts';
+import { saveBlob } from '../../../platform/files.ts';
+import type { AppContext } from '../../context.ts';
+import { append, h, nextFrame, nextId } from '../../dom.ts';
+import { errorMessage, logShownError } from '../../errors.ts';
+import { textButton } from '../../controls/buttons.ts';
+import { createProgress } from '../../controls/progress.ts';
+import { notify } from '../../toast.ts';
 import {
   addUnique,
   batchRequest,
@@ -24,10 +24,10 @@ import {
   selection,
   storeMode,
   storedMode,
-} from './selection';
-import { createSetup, type SetupChoice } from './setup';
-import { batchOutcome, type ZipWrite } from './outcome';
-import { log } from '../../../platform/log';
+} from './selection.ts';
+import { createSetup, type SetupChoice } from './setup.ts';
+import { batchOutcome, type ZipWrite } from './outcome.ts';
+import { log } from '../../../platform/log.ts';
 
 let dialogOpen = false;
 

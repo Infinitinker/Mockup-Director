@@ -3,8 +3,8 @@
  * cameras within the tolerances the stage and the app use.
  */
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SCENE } from '../../src/core/defaults';
-import type { CameraSettings } from '../../src/core/types/scene';
+import { DEFAULT_SCENE } from '../../src/core/defaults.ts';
+import type { CameraSettings } from '../../src/core/types/scene.ts';
 import {
   PITCH_LIMIT,
   ZOOM_MAX,
@@ -13,7 +13,7 @@ import {
   normalizeCamera,
   sanitizeCamera,
   wrapDeg,
-} from '../../src/scene/camera';
+} from '../../src/scene/camera.ts';
 
 const CAMERA: CameraSettings = {
   yaw: 30,

@@ -5,9 +5,9 @@
  * a failed save warns.
  */
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SCENE, cloneScene } from '../../src/core/defaults';
-import type { KeyValueStorage, Look } from '../../src/core/types/project';
-import type { CameraSettings, SceneSettings } from '../../src/core/types/scene';
+import { DEFAULT_SCENE, cloneScene } from '../../src/core/defaults.ts';
+import type { KeyValueStorage, Look } from '../../src/core/types/project.ts';
+import type { CameraSettings, SceneSettings } from '../../src/core/types/scene.ts';
 import {
   BUILTIN_LOOKS,
   LOOKS_KEY,
@@ -26,7 +26,7 @@ import {
   saveLooks,
   toLooksFile,
   uniqueName,
-} from '../../src/project/looks';
+} from '../../src/project/looks.ts';
 
 const sceneWithoutCamera = (): Look['scene'] => {
   const { camera: _camera, ...rest } = cloneScene(DEFAULT_SCENE);

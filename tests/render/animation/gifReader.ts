@@ -3,7 +3,7 @@
  * and graphic control extensions and images with their LZW data decoded. Strict: unknown block
  * introducers, misplaced extensions, wrong pixel counts and bytes after the trailer all throw.
  */
-import { concatBytes, decodeLzw, readSubBlocks } from './lzwDecoder';
+import { concatBytes, decodeLzw, readSubBlocks } from './lzwDecoder.ts';
 
 /** A graphic control extension. */
 export interface GifControl {

@@ -4,8 +4,8 @@
  * for each alignment and baseline.
  */
 import { describe, expect, it } from 'vitest';
-import { Draw } from '../../../src/render/templates/draw';
-import { recordingContext } from '../../models/fakeContext';
+import { Draw } from '../../../src/render/templates/draw.ts';
+import { recordingContext } from '../../models/fakeContext.ts';
 
 /** A pen at k pixels per millimeter, and what it draws. */
 function pen(k: number): { d: Draw; drawn: string[] } {

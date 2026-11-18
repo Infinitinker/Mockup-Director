@@ -2,8 +2,8 @@
  * Animation settings: limits, normalization (used for persisted projects and defensively by the
  * image render), switching the format, and small derived values (frame count, effective size).
  */
-import type { AnimationFormat, AnimationSettings } from '../../core/types/render';
-import { clamp } from '../../core/math';
+import type { AnimationFormat, AnimationSettings } from '../../core/types/render.ts';
+import { clamp } from '../../core/math.ts';
 import {
   DEFAULT_ANIMATION,
   DEFAULT_GIF_FPS,
@@ -15,7 +15,7 @@ import {
   MAX_VIDEO_SIZE,
   MIN_ANIMATION_DURATION,
   MIN_ANIMATION_SIZE,
-} from '../../core/defaults';
+} from '../../core/defaults.ts';
 
 const FORMATS: readonly AnimationFormat[] = ['gif', 'webp', 'mp4'];
 

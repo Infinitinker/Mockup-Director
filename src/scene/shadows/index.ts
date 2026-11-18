@@ -18,7 +18,7 @@
  * "hides" the dense shadow of the opaque insert inside it.
  */
 import * as THREE from 'three';
-import type { LayerLayout, ShadowLayout, ShadowRect } from './layout';
+import type { LayerLayout, ShadowLayout, ShadowRect } from './layout.ts';
 
 const CAPTURE_VERT = /* glsl */ `
 varying float vHeight;

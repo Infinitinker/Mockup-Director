@@ -3,8 +3,8 @@
  * address pill with a padlock and a domain, and the menu.
  */
 import type * as THREE from 'three';
-import { clamp } from '../../../core/math';
-import { makeCanvas, modelTexture } from '../../textures';
+import { clamp } from '../../../core/math.ts';
+import { makeCanvas, modelTexture } from '../../textures.ts';
 
 interface ChromePalette {
   bar: string;

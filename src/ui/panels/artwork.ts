@@ -1,17 +1,17 @@
 /**
  * "Artwork" tab: one card per artwork slot of the current model.
  */
-import type { SlotDef } from '../../core/types/model';
-import type { Artwork } from '../../core/types/project';
-import { getModel } from '../../models/registry';
-import type { AppContext } from '../context';
-import { formatNumber } from '../numbers';
-import { h } from '../dom';
-import { ICONS } from '../icons';
-import { completeParams } from '../../models/params';
-import { aspectMismatch, expectedAspects } from '../../models/slots';
-import { hasAny } from '../../tabs/store';
-import { log } from '../../platform/log';
+import type { SlotDef } from '../../core/types/model.ts';
+import type { Artwork } from '../../core/types/project.ts';
+import { getModel } from '../../models/registry.ts';
+import type { AppContext } from '../context.ts';
+import { formatNumber } from '../numbers.ts';
+import { h } from '../dom.ts';
+import { ICONS } from '../icons.ts';
+import { completeParams } from '../../models/params.ts';
+import { aspectMismatch, expectedAspects } from '../../models/slots.ts';
+import { hasAny } from '../../tabs/store.ts';
+import { log } from '../../platform/log.ts';
 
 /** Small cached thumbnails (data URLs of a downscaled copy) so refreshes don't decode huge images. */
 const thumbCache = new WeakMap<Artwork, string>();

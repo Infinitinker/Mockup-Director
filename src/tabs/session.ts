@@ -3,10 +3,10 @@
  * the app comes back with the same tabs after it was closed (or crashed). It works out which tab
  * records to write and delete; the records themselves are built and read in ./sessionRecords.
  */
-import type { ProjectFile } from '../core/types/project';
-import type { TabSnapshot } from './index';
-import { toProjectFile } from '../project/format';
-import { buildIndex, type IndexRecord, type IndexTab } from './sessionRecords';
+import type { ProjectFile } from '../core/types/project.ts';
+import type { TabSnapshot } from './index.ts';
+import { toProjectFile } from '../project/format.ts';
+import { buildIndex, type IndexRecord, type IndexTab } from './sessionRecords.ts';
 
 const noop = (): void => undefined;
 

@@ -10,10 +10,10 @@
  * the shared texture is never touched) when the image aspect differs from the screen's.
  */
 import * as THREE from 'three';
-import type { ModelContext, ParamDef } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { remapUVs } from '../../geometry';
-import { bool, num, str } from '../../params';
+import type { ModelContext, ParamDef } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { remapUVs } from '../../geometry.ts';
+import { bool, num, str } from '../../params.ts';
 
 /**
  * Marks a material as a thin decal lying a few hundredths of a mm over another surface: a

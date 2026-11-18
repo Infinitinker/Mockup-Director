@@ -2,11 +2,11 @@
  * Shared context passed to every interface component: the store, the stage and the app-level commands, and what the
  * commands work on, among them the contract of the 3D preview.
  */
-import type { StageAPI } from '../core/types/scene';
-import type { Coalescer, Signal } from './dom';
-import type { Store } from '../tabs/store';
-import type { Tabs } from '../tabs';
-import type { AnimationProgress } from '../render/animation';
+import type { StageAPI } from '../core/types/scene.ts';
+import type { Coalescer, Signal } from './dom.ts';
+import type { Store } from '../tabs/store.ts';
+import type { Tabs } from '../tabs/index.ts';
+import type { AnimationProgress } from '../render/animation/index.ts';
 
 export type TabId = 'artwork' | 'model' | 'scene' | 'render' | 'looks';
 

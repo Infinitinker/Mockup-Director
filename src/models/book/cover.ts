@@ -13,10 +13,10 @@
  * -board thickness) with an identical node structure, so the board edges (top / bottom) are simple
  * strips between the two.
  */
-import type { ParamValues } from '../../core/types/model';
-import { clamp } from '../../core/math';
-import { bool, num, str } from '../params';
-import { Profile } from './profile';
+import type { ParamValues } from '../../core/types/model.ts';
+import { clamp } from '../../core/math.ts';
+import { bool, num, str } from '../params.ts';
+import { Profile } from './profile.ts';
 
 const PI = Math.PI;
 

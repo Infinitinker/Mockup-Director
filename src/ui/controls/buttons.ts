@@ -1,7 +1,7 @@
 /**
  * The icon button and the text button that the panels and dialogs use.
  */
-import { h } from '../dom';
+import { h } from '../dom.ts';
 
 /** Icon button helper. */
 export function iconButton(

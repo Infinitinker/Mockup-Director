@@ -2,9 +2,9 @@
  * Default values and limits of the scene, the image render and the animation, a model's default parameters,
  * and copying scene settings.
  */
-import type { AnimationSettings, RenderSettings } from './types/render';
-import type { ModelDefinition, ParamValues } from './types/model';
-import type { SceneSettings } from './types/scene';
+import type { AnimationSettings, RenderSettings } from './types/render.ts';
+import type { ModelDefinition, ParamValues } from './types/model.ts';
+import type { SceneSettings } from './types/scene.ts';
 
 export const DEFAULT_SCENE: SceneSettings = {
   camera: {

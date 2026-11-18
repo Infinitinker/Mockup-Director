@@ -4,8 +4,8 @@
  * copy opened from the recovery dialog), and that a damaged value is ignored and logged, never thrown.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { KeyValueStorage } from '../../src/core/types/project';
-import { REOPENING_KEY, ReopenMarker } from '../../src/tabs/reopenMarker';
+import type { KeyValueStorage } from '../../src/core/types/project.ts';
+import { REOPENING_KEY, ReopenMarker } from '../../src/tabs/reopenMarker.ts';
 
 /** A storage that keeps the items in a map, and refuses every write while `full` is set. */
 function fakeStorage(stored?: string): KeyValueStorage & { items: Map<string, string>; full: boolean } {

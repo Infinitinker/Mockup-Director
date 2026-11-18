@@ -4,9 +4,9 @@
  */
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { ParamValues } from '../../../../src/core/types/model';
-import { postcardModel } from '../../../../src/models/print/flat/postcard';
-import { fakeModelContext, stubCanvasDocument } from '../../fakeContext';
+import type { ParamValues } from '../../../../src/core/types/model.ts';
+import { postcardModel } from '../../../../src/models/print/flat/postcard.ts';
+import { fakeModelContext, stubCanvasDocument } from '../../fakeContext.ts';
 
 beforeAll(() => stubCanvasDocument());
 

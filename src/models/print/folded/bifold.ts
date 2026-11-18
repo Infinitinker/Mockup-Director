@@ -2,9 +2,9 @@
  * The bi-fold brochure ('print-bifold'): a sheet folded in half (A4 → A5 by default), lying flat or
  * standing slightly open. Slots 'outside' (primary) and 'inside'.
  */
-import type { ModelDefinition } from '../../../core/types/model';
-import { icon } from '../../icon';
-import { type CardVariant, cardModel } from './singleFold';
+import type { ModelDefinition } from '../../../core/types/model.ts';
+import { icon } from '../../icon.ts';
+import { type CardVariant, cardModel } from './singleFold.ts';
 
 const BIFOLD: CardVariant = {
   sizes: [

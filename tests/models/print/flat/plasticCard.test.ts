@@ -4,10 +4,10 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import type { ParamValues } from '../../../../src/core/types/model';
-import { plasticCardModel } from '../../../../src/models/print/flat/plasticCard';
-import { resolveTemplate, slotFor } from '../../../../src/models/slots';
-import { fakeModelContext } from '../../fakeContext';
+import type { ParamValues } from '../../../../src/core/types/model.ts';
+import { plasticCardModel } from '../../../../src/models/print/flat/plasticCard.ts';
+import { resolveTemplate, slotFor } from '../../../../src/models/slots.ts';
+import { fakeModelContext } from '../../fakeContext.ts';
 
 const build = (params: ParamValues) => plasticCardModel.build(fakeModelContext(plasticCardModel, params, true).ctx);
 

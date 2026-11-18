@@ -1,7 +1,7 @@
 /**
  * Tiny DOM helpers – the interface is vanilla TS, so this keeps element creation readable.
  */
-import { isMac } from '../platform/system';
+import { isMac } from '../platform/system.ts';
 
 export type Child = Node | string | number | null | undefined | false;
 

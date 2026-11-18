@@ -1,8 +1,8 @@
 /** Shared test data: project states and image assets that need no browser. */
 import type * as THREE from 'three';
 import { vi } from 'vitest';
-import type { Artwork, ProjectState } from '../src/core/types/project';
-import { DEFAULT_RENDER, DEFAULT_SCENE, cloneScene } from '../src/core/defaults';
+import type { Artwork, ProjectState } from '../src/core/types/project.ts';
+import { DEFAULT_RENDER, DEFAULT_SCENE, cloneScene } from '../src/core/defaults.ts';
 
 /** An empty project with the given model. */
 export function projectState(modelId = 'box'): ProjectState {

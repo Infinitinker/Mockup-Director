@@ -5,9 +5,9 @@
  * changes in place.
  */
 import * as THREE from 'three';
-import type { CameraSettings } from '../../core/types/scene';
-import { PITCH_LIMIT, ZOOM_MAX, ZOOM_MIN, wrapDeg } from '../camera';
-import { log } from '../../platform/log';
+import type { CameraSettings } from '../../core/types/scene.ts';
+import { PITCH_LIMIT, ZOOM_MAX, ZOOM_MIN, wrapDeg } from '../camera.ts';
+import { log } from '../../platform/log.ts';
 
 const ORBIT_DEG_PER_PX = 0.35;
 

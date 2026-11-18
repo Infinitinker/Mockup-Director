@@ -19,17 +19,17 @@ import type {
   AnimationRenderSession,
   CameraSettings,
   SceneSettings,
-} from '../../core/types/scene';
-import { cloneScene } from '../../core/defaults';
-import { UserError } from '../../core/errors';
-import { finite } from '../../core/math';
-import { UnionFit, type FitResult } from '../framing';
-import { computeShadowLayout } from '../shadows/layout';
-import type { Reflection } from '../reflection';
-import type { FitPoints, ModelInfo } from './modelInfo';
-import { keyIntensity, keyLightDir } from './lighting';
-import { gpuLimits, renderSize, renderTiles } from './tiles';
-import { log } from '../../platform/log';
+} from '../../core/types/scene.ts';
+import { cloneScene } from '../../core/defaults.ts';
+import { UserError } from '../../core/errors.ts';
+import { finite } from '../../core/math.ts';
+import { UnionFit, type FitResult } from '../framing.ts';
+import { computeShadowLayout } from '../shadows/layout.ts';
+import type { Reflection } from '../reflection.ts';
+import type { FitPoints, ModelInfo } from './modelInfo.ts';
+import { keyIntensity, keyLightDir } from './lighting.ts';
+import { gpuLimits, renderSize, renderTiles } from './tiles.ts';
+import { log } from '../../platform/log.ts';
 
 const DEG = Math.PI / 180;
 

@@ -1,10 +1,10 @@
 /**
  * The collapsible inspector section, and which sections are collapsed (kept under `mockup-director.ui.collapsed`).
  */
-import { h, nextId } from '../dom';
-import { safeStorage } from '../../platform/storage';
-import { ICONS } from '../icons';
-import { log } from '../../platform/log';
+import { h, nextId } from '../dom.ts';
+import { safeStorage } from '../../platform/storage.ts';
+import { ICONS } from '../icons.ts';
+import { log } from '../../platform/log.ts';
 
 const SECTION_KEY = 'mockup-director.ui.collapsed';
 let collapsedCache: Set<string> | null = null;

@@ -1,7 +1,7 @@
 /** Checks README.md against the code it describes: the number of models it states. */
 import { describe, expect, it } from 'vitest';
 import readme from '../README.md?raw';
-import { MODELS } from '../src/models/registry';
+import { MODELS } from '../src/models/registry.ts';
 
 describe('README.md', () => {
   it('states the number of models in MODELS', () => {

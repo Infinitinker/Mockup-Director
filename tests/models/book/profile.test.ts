@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { addRibbon, MeshBuilder, Profile } from '../../../src/models/book/profile';
+import { addRibbon, MeshBuilder, Profile } from '../../../src/models/book/profile.ts';
 
 /** The normal of every triangle of the geometry, from its winding. */
 function faceNormals(geo: THREE.BufferGeometry): THREE.Vector3[] {

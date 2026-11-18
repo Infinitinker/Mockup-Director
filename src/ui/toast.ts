@@ -2,9 +2,9 @@
  * Non-blocking notifications (a stack centered below the toolbar). Errors stay longer and repeated identical
  * messages are de-duplicated (e.g. a model failing on every slider step).
  */
-import { h } from './dom';
-import { ICONS } from './icons';
-import { log } from '../platform/log';
+import { h } from './dom.ts';
+import { ICONS } from './icons.ts';
+import { log } from '../platform/log.ts';
 
 type ToastKind = 'info' | 'success' | 'error' | 'warning';
 

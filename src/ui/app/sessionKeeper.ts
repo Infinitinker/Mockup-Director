@@ -7,21 +7,21 @@
  * them again; closing the window before then is no crash and takes them out of the marker. An app that ends
  * without a close request (quit from the macOS menu or Dock, logging out, a shutdown) is taken for a crash.
  */
-import type { ProjectState } from '../../core/types/project';
-import { SessionSaver } from '../../tabs/session';
-import { indexedDbSessionStore, loadSession } from '../../tabs/sessionDb';
-import { ReopenMarker } from '../../tabs/reopenMarker';
-import { type InterruptedKeptCopy, SESSION_DAMAGED, type KeptCopy } from '../../tabs/sessionRecords';
-import type { Tabs } from '../../tabs';
-import { hydrateProject, projectWarning } from '../../project/format';
-import { onWindowClose } from '../../platform/window';
-import { safeStorage } from '../../platform/storage';
-import { openRecoveryDialog } from '../dialogs/recovery';
-import { freePath, heldByAnotherTab, tabHolding } from './tabFiles';
-import { paintedFrame, type Signal } from '../dom';
-import { errorMessage, logShownError } from '../errors';
-import { notify } from '../toast';
-import { log } from '../../platform/log';
+import type { ProjectState } from '../../core/types/project.ts';
+import { SessionSaver } from '../../tabs/session.ts';
+import { indexedDbSessionStore, loadSession } from '../../tabs/sessionDb.ts';
+import { ReopenMarker } from '../../tabs/reopenMarker.ts';
+import { type InterruptedKeptCopy, SESSION_DAMAGED, type KeptCopy } from '../../tabs/sessionRecords.ts';
+import type { Tabs } from '../../tabs/index.ts';
+import { hydrateProject, projectWarning } from '../../project/format.ts';
+import { onWindowClose } from '../../platform/window.ts';
+import { safeStorage } from '../../platform/storage.ts';
+import { openRecoveryDialog } from '../dialogs/recovery.ts';
+import { freePath, heldByAnotherTab, tabHolding } from './tabFiles.ts';
+import { paintedFrame, type Signal } from '../dom.ts';
+import { errorMessage, logShownError } from '../errors.ts';
+import { notify } from '../toast.ts';
+import { log } from '../../platform/log.ts';
 
 const AUTOSAVE_MS = 1500;
 

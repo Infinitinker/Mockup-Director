@@ -3,7 +3,7 @@
  * a kind and a path (`CommandError` in src-tauri/src/error.rs), and the message is written here, in
  * user terms, from the kind and the file name.
  */
-import { UserError } from '../core/errors';
+import { UserError } from '../core/errors.ts';
 
 /** What went wrong; the same set as `ErrorKind` in src-tauri/src/error.rs. */
 export type CommandErrorKind =

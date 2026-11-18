@@ -3,9 +3,9 @@
  * key-value storage looks are kept in.
  */
 import type * as THREE from 'three';
-import type { RenderSettings } from './render';
-import type { ParamValues } from './model';
-import type { CameraSettings, SceneSettings } from './scene';
+import type { RenderSettings } from './render.ts';
+import type { ParamValues } from './model.ts';
+import type { CameraSettings, SceneSettings } from './scene.ts';
 
 export interface Artwork {
   name: string;

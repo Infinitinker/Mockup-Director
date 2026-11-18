@@ -4,7 +4,7 @@
  * rectangles as UV rectangles.
  */
 import * as THREE from 'three';
-import type { UVRect } from '../../print/templates';
+import type { UVRect } from '../../print/templates.ts';
 
 /** Axis-aligned box geometry spanning the given ranges, each [from, to]. */
 export function boxGeo({

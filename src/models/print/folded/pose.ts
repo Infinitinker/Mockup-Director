@@ -4,10 +4,10 @@
  * proper rotation, so faces are never mirrored by it.
  */
 import * as THREE from 'three';
-import type { NumberParamDef, ParamValues, SelectParamDef } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { num, str } from '../../params';
-import type { Sheet } from './hingedSheet';
+import type { NumberParamDef, ParamValues, SelectParamDef } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { num, str } from '../../params.ts';
+import type { Sheet } from './hingedSheet.ts';
 
 const G_POSE = 'Pose';
 

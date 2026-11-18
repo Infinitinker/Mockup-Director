@@ -5,11 +5,11 @@
  * camera), and the final naming, shadows and grounding with placeOnGround().
  */
 import * as THREE from 'three';
-import type { NumberParamDef, ParamValues, SelectParamDef } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { castShadows, placeOnGround } from '../../geometry';
-import { str } from '../../params';
-import { G_ARR } from '../common';
+import type { NumberParamDef, ParamValues, SelectParamDef } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { castShadows, placeOnGround } from '../../geometry.ts';
+import { str } from '../../params.ts';
+import { G_ARR } from '../common.ts';
 
 const deg = THREE.MathUtils.degToRad;
 

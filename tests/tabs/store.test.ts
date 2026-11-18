@@ -1,7 +1,7 @@
 /** Tests the store's revision, swapping open projects in and out, and disposing an open project's artwork. */
 import { describe, expect, it, vi } from 'vitest';
-import { Store, type ChangeEvent } from '../../src/tabs/store';
-import { projectState, fakeImage } from '../fixtures';
+import { Store, type ChangeEvent } from '../../src/tabs/store.ts';
+import { projectState, fakeImage } from '../fixtures.ts';
 
 /** One undo step: closes the change burst so the next edit is recorded separately. */
 function edit(store: Store, value: number): void {

@@ -2,10 +2,10 @@
  * The resolved dimensions of a phone or a tablet from its parameters, shared by the build and the
  * screen slot, and the screen's size in the chosen orientation.
  */
-import type { ParamValues } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { num, str } from '../../params';
-import { type DeviceSpec, GLASS_INSET } from './spec';
+import type { ParamValues } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { num, str } from '../../params.ts';
+import { type DeviceSpec, GLASS_INSET } from './spec.ts';
 
 export interface Dims {
   W: number;

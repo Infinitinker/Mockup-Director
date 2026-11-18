@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { FACE_INDEX, rectMapper, roundedBoxGeometry, type FaceId } from '../../../src/models/box/roundedBox';
+import { FACE_INDEX, rectMapper, roundedBoxGeometry, type FaceId } from '../../../src/models/box/roundedBox.ts';
 
 const SIZE = { width: 60, height: 40, depth: 20 };
 

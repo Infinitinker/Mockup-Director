@@ -2,9 +2,9 @@
  * Top toolbar (unified macOS-style title bar). The background is a Tauri drag region; the app's name
  * shows its version and license (brandTitle).
  */
-import { h, shortcutLabel } from '../dom';
-import { ICONS, LOGO_SVG } from '../icons';
-import type { AppContext } from '../context';
+import { h, shortcutLabel } from '../dom.ts';
+import { ICONS, LOGO_SVG } from '../icons.ts';
+import type { AppContext } from '../context.ts';
 import { version } from '../../../package.json';
 
 /** The tooltip of the app's name: its version, then its license and copyright. */

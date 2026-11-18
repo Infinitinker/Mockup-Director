@@ -2,23 +2,23 @@
  * The Animation render type of the Render tab: its motion, its size, the summary and
  * the Render animation… button; the format section is in animationFormat.ts.
  */
-import type { AnimationSettings } from '../../../core/types/render';
-import { MAX_ANIMATION_DURATION, MIN_ANIMATION_DURATION } from '../../../core/defaults';
-import { clamp } from '../../../core/math';
-import { ANIMATION_FORMAT_LABEL, animationFormatSupport } from '../../../render/formats';
-import { frameCountOf, maxFpsFor, maxMarginFor, maxSizeFor, outputSizeOf } from '../../../render/animation/settings';
-import type { AppContext } from '../../context';
-import type { AddControl } from '../../controls';
-import { numberControl } from '../../controls/number';
-import { section } from '../../controls/section';
-import { segmentedControl } from '../../controls/segmented';
-import { switchControl } from '../../controls/switch';
-import { h } from '../../dom';
-import { ICONS } from '../../icons';
-import { formatNumber } from '../../numbers';
-import { formatSection } from './animationFormat';
-import { animationOf, updateAnimation } from './settings';
-import { sizeRows, type AspectLock, type DimTarget } from './size';
+import type { AnimationSettings } from '../../../core/types/render.ts';
+import { MAX_ANIMATION_DURATION, MIN_ANIMATION_DURATION } from '../../../core/defaults.ts';
+import { clamp } from '../../../core/math.ts';
+import { ANIMATION_FORMAT_LABEL, animationFormatSupport } from '../../../render/formats.ts';
+import { frameCountOf, maxFpsFor, maxMarginFor, maxSizeFor, outputSizeOf } from '../../../render/animation/settings.ts';
+import type { AppContext } from '../../context.ts';
+import type { AddControl } from '../../controls/index.ts';
+import { numberControl } from '../../controls/number.ts';
+import { section } from '../../controls/section.ts';
+import { segmentedControl } from '../../controls/segmented.ts';
+import { switchControl } from '../../controls/switch.ts';
+import { h } from '../../dom.ts';
+import { ICONS } from '../../icons.ts';
+import { formatNumber } from '../../numbers.ts';
+import { formatSection } from './animationFormat.ts';
+import { animationOf, updateAnimation } from './settings.ts';
+import { sizeRows, type AspectLock, type DimTarget } from './size.ts';
 
 const ANIM_SIZE_PRESETS = [480, 640, 800, 1080, 1200, 1920];
 

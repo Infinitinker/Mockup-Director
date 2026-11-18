@@ -5,16 +5,16 @@
  * when nothing goes in; and the loading marks of one command are not cleared by another.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { UserError } from '../../../../src/core/errors';
-import type { Artwork } from '../../../../src/core/types/project';
-import { disposeArtwork, loadArtworkFile } from '../../../../src/core/images';
-import { MAX_PROJECT_SIZE } from '../../../../src/project/format';
-import { Store } from '../../../../src/tabs/store';
-import type { Tabs } from '../../../../src/tabs';
-import { createArtworkCommands } from '../../../../src/ui/app/commands/artwork';
-import { Signal } from '../../../../src/ui/dom';
-import { notify } from '../../../../src/ui/toast';
-import { projectState, fakeImage } from '../../../fixtures';
+import { UserError } from '../../../../src/core/errors.ts';
+import type { Artwork } from '../../../../src/core/types/project.ts';
+import { disposeArtwork, loadArtworkFile } from '../../../../src/core/images.ts';
+import { MAX_PROJECT_SIZE } from '../../../../src/project/format.ts';
+import { Store } from '../../../../src/tabs/store.ts';
+import type { Tabs } from '../../../../src/tabs/index.ts';
+import { createArtworkCommands } from '../../../../src/ui/app/commands/artwork.ts';
+import { Signal } from '../../../../src/ui/dom.ts';
+import { notify } from '../../../../src/ui/toast.ts';
+import { projectState, fakeImage } from '../../../fixtures.ts';
 
 vi.mock('../../../../src/core/images', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../../src/core/images')>()),

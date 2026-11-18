@@ -4,11 +4,11 @@
  * slot, cropped to it when the artwork does not fit.
  */
 import type * as THREE from 'three';
-import type { SlotDef, ModelDefinition, ParamValues, PrintTemplate } from '../core/types/model';
-import type { Artwork } from '../core/types/project';
-import { croppedTexture } from '../core/images';
-import { getPlaceholderTexture } from '../core/placeholder';
-import { log } from '../platform/log';
+import type { SlotDef, ModelDefinition, ParamValues, PrintTemplate } from '../core/types/model.ts';
+import type { Artwork } from '../core/types/project.ts';
+import { croppedTexture } from '../core/images.ts';
+import { getPlaceholderTexture } from '../core/placeholder.ts';
+import { log } from '../platform/log.ts';
 
 /** The slot definition, or a neutral fallback for an unknown id (models may ask for any id). */
 export function slotFor(model: ModelDefinition, slotId: string): SlotDef {

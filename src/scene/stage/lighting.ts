@@ -9,9 +9,9 @@
  */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import type { LightSettings, SceneSettings } from '../../core/types/scene';
-import { finite } from '../../core/math';
-import { log } from '../../platform/log';
+import type { LightSettings, SceneSettings } from '../../core/types/scene.ts';
+import { finite } from '../../core/math.ts';
+import { log } from '../../platform/log.ts';
 
 const DEG = Math.PI / 180;
 

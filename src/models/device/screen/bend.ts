@@ -11,7 +11,7 @@
  * columns from its bottom edge to its top edge.
  */
 import type * as THREE from 'three';
-import { clamp } from '../../../core/math';
+import { clamp } from '../../../core/math.ts';
 
 /** Strongest bend (curvature 100 %): the panel's front covers this much of a circle. */
 const MAX_BEND = (160 * Math.PI) / 180;

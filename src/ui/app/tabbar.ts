@@ -7,10 +7,10 @@
  * it. The close buttons are for the mouse only and hidden from assistive technology, so the tab list
  * holds nothing but tabs.
  */
-import type { Tabs, TabInfo } from '../../tabs';
-import { h, clear, shortcutLabel, type Signal } from '../dom';
-import { isMac } from '../../platform/system';
-import { ICONS } from '../icons';
+import type { Tabs, TabInfo } from '../../tabs/index.ts';
+import { h, clear, shortcutLabel, type Signal } from '../dom.ts';
+import { isMac } from '../../platform/system.ts';
+import { ICONS } from '../icons.ts';
 
 interface TabBarOptions {
   onNew(): void;

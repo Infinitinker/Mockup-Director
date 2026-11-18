@@ -1,8 +1,8 @@
 /** Tests how the Scene tab's Light section tells which light preset the current light is. */
 import { describe, expect, it } from 'vitest';
-import type { LightSettings } from '../../../../src/core/types/scene';
-import { LIGHT_PRESETS } from '../../../../src/scene/lightPresets';
-import { lightEquals } from '../../../../src/ui/panels/scene/light';
+import type { LightSettings } from '../../../../src/core/types/scene.ts';
+import { LIGHT_PRESETS } from '../../../../src/scene/lightPresets.ts';
+import { lightEquals } from '../../../../src/ui/panels/scene/light.ts';
 
 const light: LightSettings = {
   azimuth: -35,

@@ -5,13 +5,13 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
-import type { ImageFormat } from '../../../src/core/types/render';
-import { UserError } from '../../../src/core/errors';
-import { runBatch, type BatchCallbacks, type BatchItem, type RenderedItem } from '../../../src/render/batch';
-import { ZipLimitError } from '../../../src/render/zip';
-import { SizedBlob } from '../sizedBlob';
-import { readZip } from '../zipReader';
-import { fakeStage } from './fakeStage';
+import type { ImageFormat } from '../../../src/core/types/render.ts';
+import { UserError } from '../../../src/core/errors.ts';
+import { runBatch, type BatchCallbacks, type BatchItem, type RenderedItem } from '../../../src/render/batch/index.ts';
+import { ZipLimitError } from '../../../src/render/zip.ts';
+import { SizedBlob } from '../sizedBlob.ts';
+import { readZip } from '../zipReader.ts';
+import { fakeStage } from './fakeStage.ts';
 
 const bytes = (text: string) => new TextEncoder().encode(text);
 

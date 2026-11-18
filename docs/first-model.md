@@ -52,11 +52,11 @@ Every model lives in the `src/models` folder. Create a new file there named `pos
 ```ts
 /** A mounted poster ('print-poster'): a print on a stiff board, with its width, height and thickness. */
 import * as THREE from 'three';
-import type { ModelDefinition } from '../core/types/model';
-import { castShadows, placeOnGround } from './geometry';
-import { icon } from './icon';
-import { printMaterial, solidPlastic } from './materials';
-import { mmParam, num } from './params';
+import type { ModelDefinition } from '../core/types/model.ts';
+import { castShadows, placeOnGround } from './geometry.ts';
+import { icon } from './icon.ts';
+import { printMaterial, solidPlastic } from './materials.ts';
+import { mmParam, num } from './params.ts';
 
 export const posterModel: ModelDefinition = {
   id: 'print-poster',
@@ -107,7 +107,7 @@ The app shows the models listed in `src/models/registry.ts`. Open that file and 
 At the end of the `import` lines at the top, add:
 
 ```ts
-import { posterModel } from './poster';
+import { posterModel } from './poster.ts';
 ```
 
 In the list `MODELS` below them, add `posterModel,` on its own line after `bifoldModel,`, the last of the print models:

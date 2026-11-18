@@ -4,17 +4,17 @@
  * curved, built like the screenshot panel (see screenshot.ts).
  */
 import * as THREE from 'three';
-import type { ModelContext, ModelDefinition } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { icon } from '../../icon';
-import { num, str } from '../../params';
-import { addBody, EDGE_ROUND_MAX, finishPanel, type PanelDims } from './assembly';
-import { bendGeometry, bendOf } from './bend';
-import { columnXs, cornerDrop, faceStrip } from './faces';
-import { artMaterial, bodyMaterial, finishOf } from './finishes';
-import { commonParams, finishParams, widthParam } from './paramDefs';
-import { DEFAULT_ASPECT, imageAspect, screenSlot } from './slot';
-import { chromeTexture, PALETTES } from './titleBar';
+import type { ModelContext, ModelDefinition } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { icon } from '../../icon.ts';
+import { num, str } from '../../params.ts';
+import { addBody, EDGE_ROUND_MAX, finishPanel, type PanelDims } from './assembly.ts';
+import { bendGeometry, bendOf } from './bend.ts';
+import { columnXs, cornerDrop, faceStrip } from './faces.ts';
+import { artMaterial, bodyMaterial, finishOf } from './finishes.ts';
+import { commonParams, finishParams, widthParam } from './paramDefs.ts';
+import { DEFAULT_ASPECT, imageAspect, screenSlot } from './slot.ts';
+import { chromeTexture, PALETTES } from './titleBar.ts';
 
 const G_WIN = 'Window';
 

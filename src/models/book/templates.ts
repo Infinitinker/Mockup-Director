@@ -3,9 +3,9 @@
  * the panels of a hardcover or paperback with fold and groove guides, and the notebook covers with
  * their hole zone.
  */
-import type { ParamValues, PrintTemplate, TemplateGuide } from '../../core/types/model';
-import { type BookKind, wrapLayout } from './cover';
-import { noteGeom } from './notebookLayout';
+import type { ParamValues, PrintTemplate, TemplateGuide } from '../../core/types/model.ts';
+import { type BookKind, wrapLayout } from './cover.ts';
+import { noteGeom } from './notebookLayout.ts';
 
 /** Print bleed on every side of every artwork. */
 export const BLEED = 3;

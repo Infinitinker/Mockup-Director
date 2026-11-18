@@ -6,12 +6,12 @@
  * A tab is "dirty" (changed since it was opened, created or saved) when its revision differs from
  * the one it was saved at; undoing back to that point makes it clean again.
  */
-import type { ProjectState } from '../core/types/project';
-import { DEFAULT_RENDER, DEFAULT_SCENE, cloneScene } from '../core/defaults';
-import { getModel } from '../models/registry';
-import { supportsWebpEncoding } from '../render/formats';
-import { Store, type OpenProject } from './store';
-import { log } from '../platform/log';
+import type { ProjectState } from '../core/types/project.ts';
+import { DEFAULT_RENDER, DEFAULT_SCENE, cloneScene } from '../core/defaults.ts';
+import { getModel } from '../models/registry.ts';
+import { supportsWebpEncoding } from '../render/formats.ts';
+import { Store, type OpenProject } from './store.ts';
+import { log } from '../platform/log.ts';
 
 export interface TabInfo {
   readonly id: string;

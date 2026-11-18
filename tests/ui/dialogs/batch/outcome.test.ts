@@ -3,7 +3,7 @@
  * of the ZIP file, when it offers Try again… and when Escape closes it.
  */
 import { describe, expect, it } from 'vitest';
-import { batchOutcome } from '../../../../src/ui/dialogs/batch/outcome';
+import { batchOutcome } from '../../../../src/ui/dialogs/batch/outcome.ts';
 
 const finished = { done: 3, total: 4, canceled: false };
 

@@ -4,7 +4,7 @@
  * and clears the edge, and the hole centers of either binding edge.
  */
 import { describe, expect, it } from 'vitest';
-import { holeCenter, noteGeom } from '../../../src/models/book/notebookLayout';
+import { holeCenter, noteGeom } from '../../../src/models/book/notebookLayout.ts';
 
 const INCH = 25.4;
 

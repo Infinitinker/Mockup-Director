@@ -18,11 +18,11 @@ import type {
   ParamDef,
   ParamValues,
   SelectParamDef,
-} from '../../core/types/model';
-import { buildDisc } from '../disc/build';
-import { discParams, discSlot } from '../disc/label';
-import { num, str } from '../params';
-import { discPose, type DiscPlacement } from './placement';
+} from '../../core/types/model.ts';
+import { buildDisc } from '../disc/build.ts';
+import { discParams, discSlot } from '../disc/label.ts';
+import { num, str } from '../params.ts';
+import { discPose, type DiscPlacement } from './placement.ts';
 
 const G_COMP = 'Composition';
 

@@ -10,14 +10,14 @@
  * Generic design only – no logos, brand names or a copy of any specific commercial product.
  */
 import * as THREE from 'three';
-import type { ModelContext, ModelDefinition, ParamValues } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { castShadows, placeOnGround } from '../../geometry';
-import { icon } from '../../icon';
-import { bool, num, str } from '../../params';
-import { bendGeometry, bendXZ } from './bend';
-import { bezelMaterial, decal, SCREEN_PARAMS, screenMesh, screenSize } from './display';
-import { rrShape, rrSlab, sectionSlab, slab } from './slabs';
+import type { ModelContext, ModelDefinition, ParamValues } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { castShadows, placeOnGround } from '../../geometry.ts';
+import { icon } from '../../icon.ts';
+import { bool, num, str } from '../../params.ts';
+import { bendGeometry, bendXZ } from './bend.ts';
+import { bezelMaterial, decal, SCREEN_PARAMS, screenMesh, screenSize } from './display.ts';
+import { rrShape, rrSlab, sectionSlab, slab } from './slabs.ts';
 
 const DEG = Math.PI / 180;
 

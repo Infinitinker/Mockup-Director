@@ -1,7 +1,7 @@
 /**
  * Comparing file paths as the system does: whether two paths name the same file.
  */
-import { system as current, type System } from './system';
+import { system as current, type System } from './system.ts';
 
 /**
  * Whether `a` and `b` are the same file's path on `on`: on Windows without regard to case, with `/` and `\` alike;

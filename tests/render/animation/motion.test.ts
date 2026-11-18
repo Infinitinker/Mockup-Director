@@ -4,10 +4,10 @@
  * per-frame delays whose rounding errors are carried over.
  */
 import { describe, expect, it } from 'vitest';
-import type { AnimationSettings } from '../../../src/core/types/render';
-import { frameCountOf, normalizeAnimationSettings } from '../../../src/render/animation/settings';
-import { frameDelays, motionAngles } from '../../../src/render/animation/motion';
-import { randomInt, seededRandom } from '../../random';
+import type { AnimationSettings } from '../../../src/core/types/render.ts';
+import { frameCountOf, normalizeAnimationSettings } from '../../../src/render/animation/settings.ts';
+import { frameDelays, motionAngles } from '../../../src/render/animation/motion.ts';
+import { randomInt, seededRandom } from '../../random.ts';
 
 type Motion = Pick<AnimationSettings, 'fps' | 'duration' | 'motion' | 'swingAngle' | 'direction' | 'easing'>;
 

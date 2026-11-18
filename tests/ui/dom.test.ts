@@ -1,6 +1,6 @@
 /** The DOM helpers that run without a document: unique ids, the observable value and work coalesced per frame. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Signal, frameCoalescer, nextId } from '../../src/ui/dom';
+import { Signal, frameCoalescer, nextId } from '../../src/ui/dom.ts';
 
 describe('nextId', () => {
   it('gives a new id with the prefix on every call', () => {

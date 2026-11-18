@@ -3,9 +3,9 @@
  * label, drawn once per slot id, aspect and shape, and cached as shared textures.
  */
 import * as THREE from 'three';
-import { UserError } from './errors';
-import type { SlotDef } from './types/model';
-import { log } from '../platform/log';
+import { UserError } from './errors.ts';
+import type { SlotDef } from './types/model.ts';
+import { log } from '../platform/log.ts';
 
 const cache = new Map<string, THREE.Texture>();
 

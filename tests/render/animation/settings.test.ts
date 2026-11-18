@@ -15,8 +15,8 @@ import {
   MAX_VIDEO_SIZE,
   MIN_ANIMATION_DURATION,
   MIN_ANIMATION_SIZE,
-} from '../../../src/core/defaults';
-import type { AnimationFormat, AnimationSettings } from '../../../src/core/types/render';
+} from '../../../src/core/defaults.ts';
+import type { AnimationFormat, AnimationSettings } from '../../../src/core/types/render.ts';
 import {
   defaultFpsFor,
   frameCountOf,
@@ -26,8 +26,8 @@ import {
   normalizeAnimationSettings,
   outputSizeOf,
   switchAnimationFormat,
-} from '../../../src/render/animation/settings';
-import { randomInt, seededRandom } from '../../random';
+} from '../../../src/render/animation/settings.ts';
+import { randomInt, seededRandom } from '../../random.ts';
 
 const FORMATS: AnimationFormat[] = ['gif', 'webp', 'mp4'];
 

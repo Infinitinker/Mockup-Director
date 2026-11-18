@@ -2,10 +2,10 @@
  * The round print template of a disc: the non-printing outside, the bleed ring, the hub area, the hole, the safe
  * circles, the cut line, the center cross and the labels.
  */
-import type { SlotDef, PrintTemplate } from '../../core/types/model';
-import { COLORS, fmtMm, SAFE_MARGIN_MM, TEXTS } from './common';
-import type { Draw } from './draw';
-import { drawGuide } from './rect';
+import type { SlotDef, PrintTemplate } from '../../core/types/model.ts';
+import { COLORS, fmtMm, SAFE_MARGIN_MM, TEXTS } from './common.ts';
+import type { Draw } from './draw.ts';
+import { drawGuide } from './rect.ts';
 
 /** Draws the round template of a disc label. */
 export function drawCircleTemplate(

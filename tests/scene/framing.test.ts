@@ -5,9 +5,9 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import type { CameraSettings } from '../../src/core/types/scene';
-import { UnionFit, cameraBasis, type FitResult, fitCamera } from '../../src/scene/framing';
-import { seededRandom } from '../random';
+import type { CameraSettings } from '../../src/core/types/scene.ts';
+import { UnionFit, cameraBasis, type FitResult, fitCamera } from '../../src/scene/framing.ts';
+import { seededRandom } from '../random.ts';
 
 type Camera = Pick<CameraSettings, 'yaw' | 'pitch' | 'roll' | 'fov' | 'projection'>;
 

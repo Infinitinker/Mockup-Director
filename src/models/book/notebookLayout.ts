@@ -2,9 +2,9 @@
  * A spiral notebook in numbers: its size, covers and corner radius from the parameters, and the
  * holes and wire of its binding (pitch, ring radius, hole positions).
  */
-import type { ParamValues } from '../../core/types/model';
-import { clamp } from '../../core/math';
-import { num, str } from '../params';
+import type { ParamValues } from '../../core/types/model.ts';
+import { clamp } from '../../core/math.ts';
+import { num, str } from '../params.ts';
 
 type Binding = 'left' | 'top';
 type CoilStyle = 'doubleLoop' | 'spiral';

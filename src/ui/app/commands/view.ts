@@ -2,10 +2,10 @@
  * The view commands: a preset view from the view bar or the keys 1–6, and the model's own camera; each is one undo
  * step.
  */
-import { DEFAULT_SCENE } from '../../../core/defaults';
-import { getModel } from '../../../models/registry';
-import { VIEW_PRESETS } from '../../../scene/views';
-import type { CommandContext, Commands } from '../../context';
+import { DEFAULT_SCENE } from '../../../core/defaults.ts';
+import { getModel } from '../../../models/registry.ts';
+import { VIEW_PRESETS } from '../../../scene/views.ts';
+import type { CommandContext, Commands } from '../../context.ts';
 
 /** The view commands on the store's camera. */
 export function createViewCommands({ store }: Pick<CommandContext, 'store'>): Pick<Commands, 'setView' | 'resetView'> {

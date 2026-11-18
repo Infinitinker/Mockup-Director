@@ -2,15 +2,15 @@
  * The Scene tab's Light section: the light preset, direction, elevation, intensity, ambient and environment light,
  * and the light's color.
  */
-import type { LightSettings } from '../../../core/types/scene';
-import { LIGHT_PRESETS } from '../../../scene/lightPresets';
-import type { AppContext } from '../../context';
-import type { AddControl } from '../../controls';
-import { colorControl } from '../../controls/color';
-import { numberControl } from '../../controls/number';
-import { section } from '../../controls/section';
-import { selectControl } from '../../controls/select';
-import { sceneOf, updateScene } from './settings';
+import type { LightSettings } from '../../../core/types/scene.ts';
+import { LIGHT_PRESETS } from '../../../scene/lightPresets.ts';
+import type { AppContext } from '../../context.ts';
+import type { AddControl } from '../../controls/index.ts';
+import { colorControl } from '../../controls/color.ts';
+import { numberControl } from '../../controls/number.ts';
+import { section } from '../../controls/section.ts';
+import { selectControl } from '../../controls/select.ts';
+import { sceneOf, updateScene } from './settings.ts';
 
 /** The select's value when the light is none of the presets; never saved. */
 const CUSTOM = '__custom';

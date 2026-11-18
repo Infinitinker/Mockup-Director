@@ -5,10 +5,10 @@
  */
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { ParamValues } from '../../../../src/core/types/model';
-import { brochureModel } from '../../../../src/models/print/flat/brochure';
-import { resolveTemplate, slotFor } from '../../../../src/models/slots';
-import { fakeModelContext, stubCanvasDocument } from '../../fakeContext';
+import type { ParamValues } from '../../../../src/core/types/model.ts';
+import { brochureModel } from '../../../../src/models/print/flat/brochure.ts';
+import { resolveTemplate, slotFor } from '../../../../src/models/slots.ts';
+import { fakeModelContext, stubCanvasDocument } from '../../fakeContext.ts';
 
 beforeAll(() => stubCanvasDocument());
 

@@ -10,7 +10,7 @@ import cargo from '../src-tauri/Cargo.toml?raw';
 import tauri from '../src-tauri/tauri.conf.json';
 import dev from '../src-tauri/tauri.dev.conf.json';
 import e2e from '../src-tauri/tauri.e2e.conf.json';
-import { E2E_DATA_FOLDER } from './e2e/folders';
+import { E2E_DATA_FOLDER } from './e2e/folders.ts';
 
 describe('tauri.conf.json', () => {
   it('reads the version from package.json, the only version', () => {

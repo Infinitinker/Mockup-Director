@@ -3,8 +3,14 @@
  * ZIP and the print template names stay exactly as they are, and slugs are plain ASCII.
  */
 import { describe, expect, it } from 'vitest';
-import type { SlotDef } from '../../src/core/types/model';
-import { animationFileName, slugify, suggestFileName, templateFileName, zipFileName } from '../../src/render/fileNames';
+import type { SlotDef } from '../../src/core/types/model.ts';
+import {
+  animationFileName,
+  slugify,
+  suggestFileName,
+  templateFileName,
+  zipFileName,
+} from '../../src/render/fileNames.ts';
 
 /** 4 November 2026, 15:30 local time. */
 const afternoon = new Date(2026, 10, 4, 15, 30);

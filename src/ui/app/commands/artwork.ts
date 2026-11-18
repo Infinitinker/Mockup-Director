@@ -3,17 +3,17 @@
  * within the size a project file can hold), choosing a file for one slot, removing artwork, and rendering a slot's
  * print template.
  */
-import type { Artwork, ArtworkMap } from '../../../core/types/project';
-import { disposeArtwork, loadArtworkFile } from '../../../core/images';
-import { getModel } from '../../../models/registry';
-import { completeParams } from '../../../models/params';
-import { checkArtworkFits } from '../../../project/format';
-import { renderTemplateDetailed } from '../../../render/templates';
-import { templateFileName } from '../../../render/fileNames';
-import { pickFiles, saveBlob } from '../../../platform/files';
-import type { CommandContext, Commands } from '../../context';
-import { errorMessage, logShownError } from '../../errors';
-import { notify } from '../../toast';
+import type { Artwork, ArtworkMap } from '../../../core/types/project.ts';
+import { disposeArtwork, loadArtworkFile } from '../../../core/images.ts';
+import { getModel } from '../../../models/registry.ts';
+import { completeParams } from '../../../models/params.ts';
+import { checkArtworkFits } from '../../../project/format.ts';
+import { renderTemplateDetailed } from '../../../render/templates/index.ts';
+import { templateFileName } from '../../../render/fileNames.ts';
+import { pickFiles, saveBlob } from '../../../platform/files.ts';
+import type { CommandContext, Commands } from '../../context.ts';
+import { errorMessage, logShownError } from '../../errors.ts';
+import { notify } from '../../toast.ts';
 
 type ArtworkCommands = Pick<Commands, 'assignArtwork' | 'pickArtworkFor' | 'removeArtwork' | 'renderTemplateFile'>;
 

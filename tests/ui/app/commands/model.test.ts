@@ -3,13 +3,13 @@
  * project stays within its size limit), the model's camera, and the kinds of change the store reports.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_SCENE } from '../../../../src/core/defaults';
-import type { Artwork } from '../../../../src/core/types/project';
-import { getModel } from '../../../../src/models/registry';
-import { Store, type ChangeEvent } from '../../../../src/tabs/store';
-import { createModelCommands } from '../../../../src/ui/app/commands/model';
-import { notify } from '../../../../src/ui/toast';
-import { projectState, fakeImage } from '../../../fixtures';
+import { DEFAULT_SCENE } from '../../../../src/core/defaults.ts';
+import type { Artwork } from '../../../../src/core/types/project.ts';
+import { getModel } from '../../../../src/models/registry.ts';
+import { Store, type ChangeEvent } from '../../../../src/tabs/store.ts';
+import { createModelCommands } from '../../../../src/ui/app/commands/model.ts';
+import { notify } from '../../../../src/ui/toast.ts';
+import { projectState, fakeImage } from '../../../fixtures.ts';
 
 vi.mock('../../../../src/ui/toast', () => ({
   notify: { error: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn() },

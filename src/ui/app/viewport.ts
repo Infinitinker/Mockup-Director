@@ -1,16 +1,16 @@
 /**
  * Center viewport: the stage host, floating view bar and the file drop overlay.
  */
-import { h } from '../dom';
-import { ICONS } from '../icons';
-import type { AppContext } from '../context';
-import { VIEW_PRESETS } from '../../scene/views';
-import { hasAny } from '../../tabs/store';
-import { isProjectFileName } from '../../project/format';
-import type { BackgroundSettings, CameraSettings } from '../../core/types/scene';
-import { applyCssBackground } from '../../scene/background';
-import type { Control } from '../controls';
-import { segmentedControl } from '../controls/segmented';
+import { h } from '../dom.ts';
+import { ICONS } from '../icons.ts';
+import type { AppContext } from '../context.ts';
+import { VIEW_PRESETS } from '../../scene/views.ts';
+import { hasAny } from '../../tabs/store.ts';
+import { isProjectFileName } from '../../project/format.ts';
+import type { BackgroundSettings, CameraSettings } from '../../core/types/scene.ts';
+import { applyCssBackground } from '../../scene/background.ts';
+import type { Control } from '../controls/index.ts';
+import { segmentedControl } from '../controls/segmented.ts';
 
 interface ViewportShell {
   el: HTMLElement;

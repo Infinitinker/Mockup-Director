@@ -6,10 +6,10 @@
  * normally, top still at the top.
  */
 import * as THREE from 'three';
-import { clamp } from '../../../core/math';
-import { planarUVs, roundedRectShape } from '../../geometry';
-import type { UVRect } from '../templates';
-import { MeshBuilder, type Vtx } from './meshBuilder';
+import { clamp } from '../../../core/math.ts';
+import { planarUVs, roundedRectShape } from '../../geometry.ts';
+import type { UVRect } from '../templates.ts';
+import { MeshBuilder, type Vtx } from './meshBuilder.ts';
 
 const deg = THREE.MathUtils.degToRad;
 

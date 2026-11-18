@@ -3,7 +3,7 @@
  * to render, writing each model it shows to a shared event log, and stops every render with RENDER_STOPPED.
  */
 import type * as THREE from 'three';
-import type { RenderOptions, SceneSettings, StageAPI } from '../../../src/core/types/scene';
+import type { RenderOptions, SceneSettings, StageAPI } from '../../../src/core/types/scene.ts';
 
 /** What every render on the fake stage throws: Node has no canvas to render into. */
 export const RENDER_STOPPED = new Error('The fake stage does not render.');

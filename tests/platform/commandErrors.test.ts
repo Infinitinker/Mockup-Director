@@ -3,14 +3,14 @@
  * a `UserError`, and that anything else passes through unchanged.
  */
 import { describe, expect, it } from 'vitest';
-import { UserError } from '../../src/core/errors';
+import { UserError } from '../../src/core/errors.ts';
 import {
   type CommandError,
   type CommandErrorKind,
   commandErrorMessage,
   fromCommandError,
   isCommandError,
-} from '../../src/platform/commandErrors';
+} from '../../src/platform/commandErrors.ts';
 
 const USER_KINDS: CommandErrorKind[] = [
   'not-found',

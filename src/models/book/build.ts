@@ -7,15 +7,15 @@
  * Front).
  */
 import * as THREE from 'three';
-import type { ModelContext } from '../../core/types/model';
-import { clamp } from '../../core/math';
-import { castShadows, placeOnGround } from '../geometry';
-import { bool, colorOf } from '../params';
-import { type BookGeom, type BookKind, bookGeom, bookProfile } from './cover';
-import { coverMaterial, finishOf } from './finish';
-import { pageBlockUVs, pageMaterial } from './pageEdges';
-import { addRibbon, MeshBuilder, type PNode, Profile } from './profile';
-import { BLEED } from './templates';
+import type { ModelContext } from '../../core/types/model.ts';
+import { clamp } from '../../core/math.ts';
+import { castShadows, placeOnGround } from '../geometry.ts';
+import { bool, colorOf } from '../params.ts';
+import { type BookGeom, type BookKind, bookGeom, bookProfile } from './cover.ts';
+import { coverMaterial, finishOf } from './finish.ts';
+import { pageBlockUVs, pageMaterial } from './pageEdges.ts';
+import { addRibbon, MeshBuilder, type PNode, Profile } from './profile.ts';
+import { BLEED } from './templates.ts';
 
 const PI = Math.PI;
 const ESEG = 4; // fore-edge rounding segments

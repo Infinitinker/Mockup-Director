@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { bentSheetGeometries, flatSheetGeometries, sheetMeshes } from '../../../../src/models/print/flat/sheet';
+import { bentSheetGeometries, flatSheetGeometries, sheetMeshes } from '../../../../src/models/print/flat/sheet.ts';
 
 const RECT: [number, number, number, number] = [0.1, 0.2, 0.9, 0.8];
 

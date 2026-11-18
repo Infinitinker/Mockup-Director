@@ -4,9 +4,9 @@
  *
  * Label print: Ø 118 outer, inner Ø configurable (typ. 36 / 38 / 46; hub-printable 22).
  */
-import type { SlotDef, ParamDef, ParamValues } from '../../core/types/model';
-import { round1 } from '../../core/math';
-import { bool, num } from '../params';
+import type { SlotDef, ParamDef, ParamValues } from '../../core/types/model.ts';
+import { round1 } from '../../core/math.ts';
+import { bool, num } from '../params.ts';
 
 export const DISC_DIAMETER = 120;
 export const R_HOLE = 7.5;

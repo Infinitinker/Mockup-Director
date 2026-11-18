@@ -2,8 +2,8 @@
  * How the interface reports an error: the message it shows for any error, and the log entry
  * written when it shows one.
  */
-import { UserError } from '../core/errors';
-import { log } from '../platform/log';
+import { UserError } from '../core/errors.ts';
+import { log } from '../platform/log.ts';
 
 /**
  * What the interface says about an error: a UserError's own message; for anything else (a bug, a

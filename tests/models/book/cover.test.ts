@@ -4,8 +4,8 @@
  * wrap with its folds and hinge grooves in order.
  */
 import { describe, expect, it } from 'vitest';
-import type { ParamValues } from '../../../src/core/types/model';
-import { type BookKind, bookGeom, bookProfile, wrapLayout } from '../../../src/models/book/cover';
+import type { ParamValues } from '../../../src/core/types/model.ts';
+import { type BookKind, bookGeom, bookProfile, wrapLayout } from '../../../src/models/book/cover.ts';
 
 /** The parameter limits of each kind (the paperback has no boards or squares, and is at most 90 mm thick). */
 const LIMITS: Record<string, Record<BookKind, ParamValues>> = {

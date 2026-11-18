@@ -1,7 +1,7 @@
 /** Tests of src/platform/log.ts: how errors are described, how long entries are cut, and where entries go outside the desktop app. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { UserError } from '../../src/core/errors';
-import { describeError, formatEntry, log, MAX_ENTRY_LENGTH } from '../../src/platform/log';
+import { UserError } from '../../src/core/errors.ts';
+import { describeError, formatEntry, log, MAX_ENTRY_LENGTH } from '../../src/platform/log.ts';
 
 afterEach(() => {
   vi.restoreAllMocks();

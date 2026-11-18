@@ -10,8 +10,8 @@ import {
   type DitherMode,
   mapFrame,
   PaletteMapper,
-} from '../../../src/render/animation/quantize';
-import { randomInt, seededRandom } from '../../random';
+} from '../../../src/render/animation/quantize.ts';
+import { randomInt, seededRandom } from '../../random.ts';
 
 type Rgb = readonly [number, number, number];
 

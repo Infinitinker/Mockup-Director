@@ -2,15 +2,15 @@
  * Renders a slot's print template as a PNG at the requested resolution, lowering it when the engine refuses a canvas
  * that large, and records the resolution in the file, so an image editor opens it at the right print size.
  */
-import type { SlotDef, ParamValues, PrintTemplate } from '../../core/types/model';
-import { UserError } from '../../core/errors';
-import { resolveTemplate } from '../../models/slots';
-import { setPngDpi } from '../image';
-import { TEXTS, type TemplateResolution } from './common';
-import { Draw } from './draw';
-import { drawRectTemplate } from './rect';
-import { drawCircleTemplate } from './circle';
-import { drawLegend } from './legend';
+import type { SlotDef, ParamValues, PrintTemplate } from '../../core/types/model.ts';
+import { UserError } from '../../core/errors.ts';
+import { resolveTemplate } from '../../models/slots.ts';
+import { setPngDpi } from '../image.ts';
+import { TEXTS, type TemplateResolution } from './common.ts';
+import { Draw } from './draw.ts';
+import { drawRectTemplate } from './rect.ts';
+import { drawCircleTemplate } from './circle.ts';
+import { drawLegend } from './legend.ts';
 
 /** Pixel limits for the template canvas (WebKit canvas memory budget). */
 const MAX_SIDE_PX = 12000;

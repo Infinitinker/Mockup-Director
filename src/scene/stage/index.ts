@@ -23,23 +23,23 @@ import type {
   RenderOptions,
   SceneSettings,
   StageAPI,
-} from '../../core/types/scene';
-import { DEFAULT_SCENE, cloneScene } from '../../core/defaults';
-import { UserError } from '../../core/errors';
-import { finite } from '../../core/math';
-import { disposeObject } from '../dispose';
-import { fitCamera, type FitResult } from '../framing';
-import { GroundShadow } from '../shadows';
-import { computeShadowLayout, type ShadowLayout } from '../shadows/layout';
-import { Reflection, REFLECTION_LAYER } from '../reflection';
-import { applyCssBackground, paintBackground } from '../background';
-import { cameraEquals, sanitizeCamera } from '../camera';
-import { EMPTY_INFO, FitPoints, computeModelInfo, type ModelInfo } from './modelInfo';
-import { gpuLimits, renderSize, renderTiles } from './tiles';
-import { attachOrbit } from './orbit';
-import { StudioLights } from './lighting';
-import { startAnimation, type AnimationHandle, type AnimationHost } from './animation';
-import { log } from '../../platform/log';
+} from '../../core/types/scene.ts';
+import { DEFAULT_SCENE, cloneScene } from '../../core/defaults.ts';
+import { UserError } from '../../core/errors.ts';
+import { finite } from '../../core/math.ts';
+import { disposeObject } from '../dispose.ts';
+import { fitCamera, type FitResult } from '../framing.ts';
+import { GroundShadow } from '../shadows/index.ts';
+import { computeShadowLayout, type ShadowLayout } from '../shadows/layout.ts';
+import { Reflection, REFLECTION_LAYER } from '../reflection.ts';
+import { applyCssBackground, paintBackground } from '../background.ts';
+import { cameraEquals, sanitizeCamera } from '../camera.ts';
+import { EMPTY_INFO, FitPoints, computeModelInfo, type ModelInfo } from './modelInfo.ts';
+import { gpuLimits, renderSize, renderTiles } from './tiles.ts';
+import { attachOrbit } from './orbit.ts';
+import { StudioLights } from './lighting.ts';
+import { startAnimation, type AnimationHandle, type AnimationHost } from './animation.ts';
+import { log } from '../../platform/log.ts';
 
 // Framing.
 /** Preview: composition fills ~85% of the view at zoom 1. */

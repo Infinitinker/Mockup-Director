@@ -3,10 +3,10 @@
  * when that fails. `./platform/uncaught` stays the first import, so that errors thrown while the other
  * modules are evaluated are logged too.
  */
-import './platform/uncaught';
+import './platform/uncaught.ts';
 import './styles/index.css';
-import { startApp } from './ui/app';
-import { log } from './platform/log';
+import { startApp } from './ui/app/index.ts';
+import { log } from './platform/log.ts';
 
 const root = document.getElementById('app');
 if (root) {

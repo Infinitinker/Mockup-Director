@@ -3,8 +3,8 @@
  * hand: every header that is cut off, damaged or of another format has no size, and no bytes make it throw.
  */
 import { describe, expect, it } from 'vitest';
-import { imageSize } from '../../src/core/imageSize';
-import { randomBytes, randomInt, seededRandom } from '../random';
+import { imageSize } from '../../src/core/imageSize.ts';
+import { randomBytes, randomInt, seededRandom } from '../random.ts';
 
 /** Bytes from numbers and ASCII strings, in order. */
 function bytes(...parts: (number | string | number[])[]): Uint8Array {

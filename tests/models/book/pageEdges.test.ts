@@ -4,8 +4,8 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
-import { pageBlockUVs, pageMaterial } from '../../../src/models/book/pageEdges';
-import { stubCanvasDocument } from '../fakeContext';
+import { pageBlockUVs, pageMaterial } from '../../../src/models/book/pageEdges.ts';
+import { stubCanvasDocument } from '../fakeContext.ts';
 
 /** The hash of the page-line pixels as drawn today: the drawing is seeded, so it never changes. */
 const PAGE_LINES_HASH = 3736645400;

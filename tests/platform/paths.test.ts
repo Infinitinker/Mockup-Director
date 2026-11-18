@@ -3,7 +3,7 @@
  * run on any system.
  */
 import { describe, expect, it } from 'vitest';
-import { samePath } from '../../src/platform/paths';
+import { samePath } from '../../src/platform/paths.ts';
 
 describe('samePath', () => {
   it('on Windows, ignores case and takes / and \\ alike', () => {

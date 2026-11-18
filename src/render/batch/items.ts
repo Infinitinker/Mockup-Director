@@ -9,21 +9,21 @@
  * frees its artwork once the stage no longer shows it.
  */
 import type * as THREE from 'three';
-import type { RenderSettings } from '../../core/types/render';
-import type { ModelContext, ParamValues } from '../../core/types/model';
-import type { Artwork, ArtworkMap, ProjectState } from '../../core/types/project';
-import type { SceneSettings, StageAPI } from '../../core/types/scene';
-import { cloneScene } from '../../core/defaults';
-import { UserError } from '../../core/errors';
-import { disposeArtwork, disposeArtworks, loadArtworkFile } from '../../core/images';
-import { getModel } from '../../models/registry';
-import { completeParams } from '../../models/params';
-import { slotTexture } from '../../models/slots';
-import { VIEW_PRESETS } from '../../scene/views';
-import { renderImage } from '../image';
-import { supportsWebpEncoding } from '../formats';
-import { slugify } from '../fileNames';
-import type { BatchItem, BatchStage, RenderedItem } from './index';
+import type { RenderSettings } from '../../core/types/render.ts';
+import type { ModelContext, ParamValues } from '../../core/types/model.ts';
+import type { Artwork, ArtworkMap, ProjectState } from '../../core/types/project.ts';
+import type { SceneSettings, StageAPI } from '../../core/types/scene.ts';
+import { cloneScene } from '../../core/defaults.ts';
+import { UserError } from '../../core/errors.ts';
+import { disposeArtwork, disposeArtworks, loadArtworkFile } from '../../core/images.ts';
+import { getModel } from '../../models/registry.ts';
+import { completeParams } from '../../models/params.ts';
+import { slotTexture } from '../../models/slots.ts';
+import { VIEW_PRESETS } from '../../scene/views.ts';
+import { renderImage } from '../image.ts';
+import { supportsWebpEncoding } from '../formats.ts';
+import { slugify } from '../fileNames.ts';
+import type { BatchItem, BatchStage, RenderedItem } from './index.ts';
 
 /** The batch render modes; saved as `mockup-director.ui.batchMode`, so never rename them. */
 export type BatchMode = 'artwork' | 'views' | 'projects';

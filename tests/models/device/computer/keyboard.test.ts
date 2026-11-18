@@ -4,8 +4,8 @@
  */
 import type * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { FN_ROW, keyboardGeometry } from '../../../../src/models/device/computer/keyboard';
-import { rrSlab } from '../../../../src/models/device/computer/slabs';
+import { FN_ROW, keyboardGeometry } from '../../../../src/models/device/computer/keyboard.ts';
+import { rrSlab } from '../../../../src/models/device/computer/slabs.ts';
 
 const U = 18;
 const GAP = 0.16 * U;

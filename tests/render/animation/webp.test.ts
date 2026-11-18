@@ -4,8 +4,8 @@
  * RIFF size, VP8X flags and canvas, ANIM loop count and background, and the ANMF frames.
  */
 import { describe, expect, it } from 'vitest';
-import { AnimatedWebpWriter, parseWebp } from '../../../src/render/animation/webp';
-import { type AnimatedWebp, readAnimatedWebp, readChunks } from './webpReader';
+import { AnimatedWebpWriter, parseWebp } from '../../../src/render/animation/webp.ts';
+import { type AnimatedWebp, readAnimatedWebp, readChunks } from './webpReader.ts';
 
 type ChunkSpec = readonly [id: string, payload: Uint8Array];
 

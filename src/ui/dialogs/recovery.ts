@@ -4,12 +4,17 @@
  * or deletes it, and opens one that Mockup Director closed while reopening. A copy the user does none of that to
  * is kept and offered again at the next start.
  */
-import { saveBlob } from '../../platform/files';
-import { panelDialog } from './modal';
-import { append, clear, h } from '../dom';
-import { errorMessage, logShownError } from '../errors';
-import { PROJECT_FILE_FILTER } from '../../project/format';
-import { type InterruptedKeptCopy, type KeptCopy, keptCopyFileName, keptCopyFileText } from '../../tabs/sessionRecords';
+import { saveBlob } from '../../platform/files.ts';
+import { panelDialog } from './modal.ts';
+import { append, clear, h } from '../dom.ts';
+import { errorMessage, logShownError } from '../errors.ts';
+import { PROJECT_FILE_FILTER } from '../../project/format.ts';
+import {
+  type InterruptedKeptCopy,
+  type KeptCopy,
+  keptCopyFileName,
+  keptCopyFileText,
+} from '../../tabs/sessionRecords.ts';
 
 /** What the dialog asks the session to do with a copy. */
 export interface CopyCommands {

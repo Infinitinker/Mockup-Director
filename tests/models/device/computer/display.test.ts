@@ -5,15 +5,15 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import type { ModelContext, ParamValues } from '../../../../src/core/types/model';
+import type { ModelContext, ParamValues } from '../../../../src/core/types/model.ts';
 import {
   bezelMaterial,
   decal,
   SCREEN_PARAMS,
   screenMesh,
   screenSize,
-} from '../../../../src/models/device/computer/display';
-import { artworkTexture } from '../../fakeContext';
+} from '../../../../src/models/device/computer/display.ts';
+import { artworkTexture } from '../../fakeContext.ts';
 
 function context(params: ParamValues, texture: THREE.Texture = artworkTexture(1600, 1000)): ModelContext {
   return { params, getTexture: () => texture, hasArtwork: () => true };

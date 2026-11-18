@@ -4,9 +4,9 @@
  * code size grows and the table fills up, the sub-block layout and reuse of one encoder.
  */
 import { describe, expect, it } from 'vitest';
-import { LzwEncoder } from '../../../src/render/animation/lzw';
-import { randomInt, seededRandom } from '../../random';
-import { concatBytes, decodeLzw, type LzwDecoded, readSubBlocks } from './lzwDecoder';
+import { LzwEncoder } from '../../../src/render/animation/lzw.ts';
+import { randomInt, seededRandom } from '../../random.ts';
+import { concatBytes, decodeLzw, type LzwDecoded, readSubBlocks } from './lzwDecoder.ts';
 
 const MIN_CODE_SIZES = [2, 3, 4, 5, 6, 7, 8];
 

@@ -12,15 +12,15 @@
  *     composite the content over it – so the background always fills the whole output.
  *  5. Encode and embed the print resolution (PNG pHYs / JPEG JFIF density, 300 dpi).
  */
-import type { ImageFormat, RenderSettings } from '../core/types/render';
-import type { BackgroundSettings, StageAPI } from '../core/types/scene';
-import { DEFAULT_RENDER, MAX_RENDER_SIZE } from '../core/defaults';
-import { UserError } from '../core/errors';
-import { clampInt, findAlphaBounds, fitInside, supersampleSize, type PixelRect } from './layout';
-import { isJpeg, isPng, setJpegDensity, setPngPhys } from './png';
-import { paintBackground as paintSceneBackground } from '../scene/background';
-import { supportsWebpEncoding } from './formats';
-import { log } from '../platform/log';
+import type { ImageFormat, RenderSettings } from '../core/types/render.ts';
+import type { BackgroundSettings, StageAPI } from '../core/types/scene.ts';
+import { DEFAULT_RENDER, MAX_RENDER_SIZE } from '../core/defaults.ts';
+import { UserError } from '../core/errors.ts';
+import { clampInt, findAlphaBounds, fitInside, supersampleSize, type PixelRect } from './layout.ts';
+import { isJpeg, isPng, setJpegDensity, setPngPhys } from './png.ts';
+import { paintBackground as paintSceneBackground } from '../scene/background.ts';
+import { supportsWebpEncoding } from './formats.ts';
+import { log } from '../platform/log.ts';
 
 /** Print resolution written into rendered files (an image editor shows a sensible print size). */
 const RENDER_DPI = 300;

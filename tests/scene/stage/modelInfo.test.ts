@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { EMPTY_INFO, FitPoints, computeModelInfo } from '../../../src/scene/stage/modelInfo';
+import { EMPTY_INFO, FitPoints, computeModelInfo } from '../../../src/scene/stage/modelInfo.ts';
 
 /** The xyz triples of a flat point array. */
 const triples = (points: ArrayLike<number>): number[][] =>

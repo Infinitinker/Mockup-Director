@@ -3,7 +3,7 @@
  * thickness and the material color.
  */
 import { describe, expect, it } from 'vitest';
-import { colorParam, thicknessParam } from '../../../src/models/print/common';
+import { colorParam, thicknessParam } from '../../../src/models/print/common.ts';
 
 describe('the shared print parameters', () => {
   it('makes a thickness in millimeters and a color, both in the Material group', () => {

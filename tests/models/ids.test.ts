@@ -4,8 +4,8 @@
  * that fall outside, and the values of select options. Labels and hints are left out on purpose.
  */
 import { describe, expect, it } from 'vitest';
-import type { ModelCategory, ModelDefinition, ParamDef } from '../../src/core/types/model';
-import { MODELS } from '../../src/models/registry';
+import type { ModelCategory, ModelDefinition, ParamDef } from '../../src/core/types/model.ts';
+import { MODELS } from '../../src/models/registry.ts';
 
 type ParamIds =
   | { kind: 'boolean' | 'color' }

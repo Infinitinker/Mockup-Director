@@ -24,13 +24,13 @@
  *    batch render.
  */
 import * as THREE from 'three';
-import { UserError } from './errors';
-import { type PixelSize, imageSize } from './imageSize';
-import { megabytes } from './math';
-import { parseDataUrl, sniffMime } from './mime';
-import { sizeSvgRoot, svgIntrinsicSize } from './svg';
-import type { Artwork } from './types/project';
-import { log } from '../platform/log';
+import { UserError } from './errors.ts';
+import { type PixelSize, imageSize } from './imageSize.ts';
+import { megabytes } from './math.ts';
+import { parseDataUrl, sniffMime } from './mime.ts';
+import { sizeSvgRoot, svgIntrinsicSize } from './svg.ts';
+import type { Artwork } from './types/project.ts';
+import { log } from '../platform/log.ts';
 
 /**
  * The largest artwork file the app takes, in bytes (100 MB). The file is kept whole, in memory and in the project

@@ -4,7 +4,7 @@
  * another model, and snapping values to a parameter's step.
  */
 import { describe, expect, it } from 'vitest';
-import { defaultParams } from '../../src/core/defaults';
+import { defaultParams } from '../../src/core/defaults.ts';
 import type {
   BooleanParamDef,
   ColorParamDef,
@@ -12,8 +12,8 @@ import type {
   ParamDef,
   ParamValues,
   SelectParamDef,
-} from '../../src/core/types/model';
-import { MODELS, getModel } from '../../src/models/registry';
+} from '../../src/core/types/model.ts';
+import { MODELS, getModel } from '../../src/models/registry.ts';
 import {
   bool,
   colorOf,
@@ -24,8 +24,8 @@ import {
   sanitizeParam,
   snapToStep,
   str,
-} from '../../src/models/params';
-import { seededRandom } from '../random';
+} from '../../src/models/params.ts';
+import { seededRandom } from '../random.ts';
 
 const NUMBER: NumberParamDef = {
   id: 'width',

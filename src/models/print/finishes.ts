@@ -4,10 +4,10 @@
  * the folded print models share the paper finishes, so a leaflet next to a flyer looks consistent.
  */
 import * as THREE from 'three';
-import type { ParamValues, SelectParamDef } from '../../core/types/model';
-import { printMaterial } from '../materials';
-import { str } from '../params';
-import { G_MAT } from './common';
+import type { ParamValues, SelectParamDef } from '../../core/types/model.ts';
+import { printMaterial } from '../materials.ts';
+import { str } from '../params.ts';
+import { G_MAT } from './common.ts';
 
 export type Finish = 'matte' | 'satin' | 'gloss';
 export interface FinishDef {

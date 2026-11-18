@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { columnXs, cornerDrop, faceStrip, sideWall } from '../../../../src/models/device/screen/faces';
+import { columnXs, cornerDrop, faceStrip, sideWall } from '../../../../src/models/device/screen/faces.ts';
 
 describe('columnXs', () => {
   it('runs from edge to edge in order, without duplicates', () => {

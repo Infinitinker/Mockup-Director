@@ -8,8 +8,8 @@
  */
 import * as THREE from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { UserError } from '../../src/core/errors';
-import type { Artwork } from '../../src/core/types/project';
+import { UserError } from '../../src/core/errors.ts';
+import type { Artwork } from '../../src/core/types/project.ts';
 import {
   MAX_ARTWORK_BYTES,
   MAX_ARTWORK_PIXELS,
@@ -21,7 +21,7 @@ import {
   downscaleSteps,
   loadArtworkDataUrl,
   loadArtworkFile,
-} from '../../src/core/images';
+} from '../../src/core/images.ts';
 
 /** The first 24 bytes of a PNG of `w` × `h` pixels: the signature and the IHDR chunk up to the height. */
 function pngHeader(w: number, h: number): Uint8Array<ArrayBuffer> {

@@ -1,15 +1,15 @@
 /**
  * The Scene tab: its five sections, synced with the store when the scene or the camera changes.
  */
-import type { AppContext } from '../../context';
-import { h } from '../../dom';
-import type { AddControl, Control } from '../../controls';
-import { hasAny } from '../../../tabs/store';
-import { backgroundSection } from './background';
-import { cameraSection } from './camera';
-import { lightSection } from './light';
-import { reflectionSection } from './reflection';
-import { shadowSection } from './shadow';
+import type { AppContext } from '../../context.ts';
+import { h } from '../../dom.ts';
+import type { AddControl, Control } from '../../controls/index.ts';
+import { hasAny } from '../../../tabs/store.ts';
+import { backgroundSection } from './background.ts';
+import { cameraSection } from './camera.ts';
+import { lightSection } from './light.ts';
+import { reflectionSection } from './reflection.ts';
+import { shadowSection } from './shadow.ts';
 
 export function createScenePanel(ctx: AppContext): { el: HTMLElement } {
   const el = h('div', { class: 'panel panel-scene' });

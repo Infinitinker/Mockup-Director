@@ -17,11 +17,11 @@
  *   - optional white ink base + the printed label (texture alpha blended over silver/clear).
  */
 import * as THREE from 'three';
-import type { ModelContext } from '../../core/types/model';
-import { castShadows } from '../geometry';
-import { clearPlastic } from '../materials';
-import { str } from '../params';
-import { DISC_DIAMETER, R_HOLE, discPrintArea } from './label';
+import type { ModelContext } from '../../core/types/model.ts';
+import { castShadows } from '../geometry.ts';
+import { clearPlastic } from '../materials.ts';
+import { str } from '../params.ts';
+import { DISC_DIAMETER, R_HOLE, discPrintArea } from './label.ts';
 
 const DISC_THICKNESS = 1.2;
 const R = DISC_DIAMETER / 2;

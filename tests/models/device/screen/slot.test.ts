@@ -5,8 +5,8 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import type { ModelContext } from '../../../../src/core/types/model';
-import { DEFAULT_ASPECT, imageAspect, screenSlot } from '../../../../src/models/device/screen/slot';
+import type { ModelContext } from '../../../../src/core/types/model.ts';
+import { DEFAULT_ASPECT, imageAspect, screenSlot } from '../../../../src/models/device/screen/slot.ts';
 
 function context(image: unknown, hasArtwork = true): ModelContext {
   const texture = new THREE.Texture(image);

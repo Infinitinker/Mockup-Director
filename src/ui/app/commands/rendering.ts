@@ -2,20 +2,20 @@
  * The render commands: an image, the animation (which locks the model while its frames render, and
  * stops when the project is replaced), and the batch render, which gets the stage to itself.
  */
-import { DEFAULT_ANIMATION } from '../../../core/defaults';
-import { UserError } from '../../../core/errors';
-import { renderImage } from '../../../render/image';
-import { renderAnimation, type AnimationResult } from '../../../render/animation';
-import { isAnimationCanceled } from '../../../render/animation/errors';
-import { animationFileFilter, imageFileFilter, supportsWebpEncoding } from '../../../render/formats';
-import { animationFileName, suggestFileName } from '../../../render/fileNames';
-import type { BatchHost } from '../../../render/batch';
-import { saveBlob } from '../../../platform/files';
-import { openBatchDialog } from '../../dialogs/batch';
-import type { CommandContext, Commands } from '../../context';
-import { nextFrame } from '../../dom';
-import { errorMessage, logShownError } from '../../errors';
-import { notify } from '../../toast';
+import { DEFAULT_ANIMATION } from '../../../core/defaults.ts';
+import { UserError } from '../../../core/errors.ts';
+import { renderImage } from '../../../render/image.ts';
+import { renderAnimation, type AnimationResult } from '../../../render/animation/index.ts';
+import { isAnimationCanceled } from '../../../render/animation/errors.ts';
+import { animationFileFilter, imageFileFilter, supportsWebpEncoding } from '../../../render/formats.ts';
+import { animationFileName, suggestFileName } from '../../../render/fileNames.ts';
+import type { BatchHost } from '../../../render/batch/index.ts';
+import { saveBlob } from '../../../platform/files.ts';
+import { openBatchDialog } from '../../dialogs/batch/index.ts';
+import type { CommandContext, Commands } from '../../context.ts';
+import { nextFrame } from '../../dom.ts';
+import { errorMessage, logShownError } from '../../errors.ts';
+import { notify } from '../../toast.ts';
 
 type RenderCommands = Pick<Commands, 'renderImage' | 'renderAnimation' | 'cancelAnimation' | 'openBatchRender'>;
 

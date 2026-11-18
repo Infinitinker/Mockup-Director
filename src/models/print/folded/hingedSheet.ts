@@ -15,8 +15,8 @@
  *    with the fold at the TOP use a vertical spread instead (see singleFold.ts).
  */
 import * as THREE from 'three';
-import { clamp } from '../../../core/math';
-import { BLEED } from '../templates';
+import { clamp } from '../../../core/math.ts';
+import { BLEED } from '../templates.ts';
 
 /** Air gap between stacked layers of a closed fold (avoids z-fighting), mm. */
 export const LAYER_GAP = 0.03;

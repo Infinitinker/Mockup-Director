@@ -2,8 +2,8 @@
  * The segmented control: a radio group of buttons, in which the arrow keys move the selection as in a native
  * radio group.
  */
-import { h, nextId } from '../dom';
-import type { Control } from './index';
+import { h, nextId } from '../dom.ts';
+import type { Control } from './index.ts';
 
 interface SegOption<T extends string> {
   value: T;

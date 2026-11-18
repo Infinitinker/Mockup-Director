@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { computeShadowLayout, type ShadowRect } from '../../../src/scene/shadows/layout';
+import { computeShadowLayout, type ShadowRect } from '../../../src/scene/shadows/layout.ts';
 
 /** A model 100 mm wide, 80 mm tall and 60 mm deep, standing on the floor around the origin. */
 const BOUNDS = new THREE.Box3(new THREE.Vector3(-50, 0, -30), new THREE.Vector3(50, 80, 30));

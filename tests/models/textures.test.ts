@@ -4,8 +4,8 @@
  */
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { makeCanvas, modelTexture } from '../../src/models/textures';
-import { stubCanvasDocument } from './fakeContext';
+import { makeCanvas, modelTexture } from '../../src/models/textures.ts';
+import { stubCanvasDocument } from './fakeContext.ts';
 
 beforeAll(() => stubCanvasDocument());
 
