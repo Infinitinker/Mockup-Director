@@ -100,7 +100,7 @@ npm run licenses
 npm run notices
 ```
 
-`npm run notices` writes `THIRD-PARTY-NOTICES.md` again; commit it after changing dependencies. It needs cargo-about, at the version in `tools/notices.mjs`:
+`npm run notices` writes `THIRD-PARTY-NOTICES.md` again; commit it after changing dependencies. It needs cargo-about, at the version in `tools/notices.mjs`. Install it from the repository root, where rustup finds the Rust release to build it with in `rust-toolchain.toml`:
 
 ```bash
 cargo install cargo-about@0.9.3 --locked --features cli
@@ -183,16 +183,16 @@ curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/master/install.sh | bash
 curl -fsSL https://sh.rustup.rs | sh -s -- -y --default-toolchain none && . ~/.cargo/env
 ```
 
-The `Licenses` job also needs cargo-deny and cargo-about, in the versions `.github/actions/notices` pins:
-
-```bash
-cargo install --locked cargo-deny@0.20.2 && cargo install --locked cargo-about@0.9.3 --features cli
-```
-
 Clone your Windows checkout into `~/Projekty`, so commits you haven't pushed are checked too, and install the npm packages; if your checkout is somewhere other than `D:\Projekty\Mockup-Director`, use its path (`D:\` is `/mnt/d/`), and replace `dev` with the branch you work on. The clone is only for running the checks: make and commit changes in the Windows checkout, and `git pull` in the clone brings them in:
 
 ```bash
 git clone --branch dev /mnt/d/Projekty/Mockup-Director ~/Projekty/Mockup-Director && cd ~/Projekty/Mockup-Director && npm ci
+```
+
+The `Licenses` job also needs cargo-deny and cargo-about, in the versions `.github/actions/notices` pins. Install them in the clone: rustup has no default toolchain, so Cargo runs only where `rust-toolchain.toml` names its release:
+
+```bash
+cargo install --locked cargo-deny@0.20.2 && cargo install --locked cargo-about@0.9.3 --features cli
 ```
 
 Then, in `~/Projekty/Mockup-Director`, run what each Linux job runs.
