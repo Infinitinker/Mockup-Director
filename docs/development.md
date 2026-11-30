@@ -266,6 +266,29 @@ npm run tauri build -- --target universal-apple-darwin -- --locked
 
 GitHub Actions builds all three systems for every pull request (`build-windows.yml`, `build-macos.yml`, `build-linux.yml`), and on request: Actions > Build Windows app (or macOS, Linux) > Run workflow, on any branch. Each build's release files job (**Windows release files**, **macOS release files**, **Linux release files**) then checks that exactly the release's files of that system arrived, under the names they have in a release (`MockupDirector-<version>-windows-x64-setup.exe` and so on); they are in the run's **Artifacts**. Releases are described in [releasing.md](releasing.md).
 
+## Pinned toolchains
+
+Every compiler and tool CI installs comes at a version a committed file fixes, so a new release upstream reaches CI only through a commit. Each pin is refreshed by hand, and a development machine can be checked against it.
+
+**`rust-toolchain.toml`** names the Rust release, with clippy, rustfmt and the two macOS targets. rustup installs it the first time Cargo runs in the checkout, and the CI jobs through `.github/actions/rust`.
+
+- **Refresh:** set `channel` to the newest stable release, then run every check. A new Clippy finds new lints: their fixes go in the same commit.
+- **Check:** in the checkout, `rustc -vV` prints that release, with the host `x86_64-pc-windows-gnu` on Windows, and `rustup show` names `rust-toolchain.toml` as the override.
+
+**`tools/msys2-packages.txt`** lists the MSYS2 MINGW64 packages the Windows builds and checks install: gcc and every package it depends on, binutils with `windres` among them, at the versions of one day's MSYS2 package database. `tools/msys2-packages.mjs` writes it from that database. CI installs exactly these files with `pacman -U` and fails on any other MINGW64 package or version (`.github/actions/windows-toolchain`).
+
+- **Refresh:** in MSYS2, run `pacman -Syu` (twice if pacman updated itself), then `node tools/msys2-packages.mjs write`, which writes the list again from the new database. Rebuild and run every check. Check that `tools/licenses/mingw-w64-runtime.txt` still matches the listed `crt` package's `COPYING.MinGW-w64-runtime.txt` ([licenses.md](licenses.md)).
+- **Check:** `node tools/msys2-packages.mjs check` names each listed package that is not installed at its version. It compares only the listed packages, so other MINGW64 packages on the machine don't count. Set `MSYS2_ROOT` when MSYS2 is not in `C:\msys64`; [Requirements](#requirements) says how to install the listed files.
+- MSYS2 keeps old package files with no promise, so a list left far longer than a release cycle can stop installing.
+
+**The other pinned tools** are refreshed the same way, by raising the version and running the checks:
+
+- **cargo-deny and cargo-about:** `.github/actions/notices/action.yml`, `.github/workflows/advisories.yml` (cargo-deny), `tools/notices.mjs` (cargo-about), and the install lines in [Checks](#checks) and [Linux checks on Windows (WSL)](#linux-checks-on-windows-wsl).
+- **Inno Setup:** `INNO_SETUP_URL` and `INNO_SETUP_SHA256` in `.github/workflows/build-windows.yml`, with the checksum its release on GitHub lists.
+- **rustup in the Linux build:** `RUSTUP_VERSION` and `RUSTUP_INIT_SHA256` in `.github/workflows/build-linux.yml`, with the checksum taken from the `.sha256` file next to that release's installer.
+
+Every refresh is one `build:` commit that holds the new versions and only the changes they need. Make one before each release, and whenever a pinned version can no longer be installed. Before the release, check the security notices of what the pins hold: MSYS2's packages and their upstreams (GCC, binutils, MinGW-w64), and Rust's own security announcements for the toolchain.
+
 <!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
 
 ## Branches
