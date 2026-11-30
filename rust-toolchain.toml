@@ -1,0 +1,8 @@
+# The Rust release Mockup Director is built and checked with, on every machine and in CI: rustup
+# installs it, with these components and targets, the first time Cargo runs in the checkout.
+# "Pinned toolchains" in docs/development.md says how to refresh it.
+[toolchain]
+channel = "1.100.1"
+components = ["clippy", "rustfmt"]
+targets = ["aarch64-apple-darwin", "x86_64-apple-darwin"]
+profile = "minimal"

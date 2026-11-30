@@ -14,10 +14,10 @@ How a release is built and published is in [releasing.md](releasing.md).
 ## Requirements
 
 - [Node.js](https://nodejs.org/) 22 or newer, with npm.
-- For the desktop app: [Rust](https://rustup.rs/) (stable), plus:
+- For the desktop app: [Rust](https://rustup.rs/) through rustup, which installs the release `rust-toolchain.toml` names, with its components and targets, the first time Cargo runs in the checkout; plus:
   - **Windows:** WebView2 (it comes with Windows 10 and 11) and a C toolchain. The project uses [MSYS2](https://www.msys2.org/) with Rust's GNU toolchain, with no Microsoft build tools; the release builds in CI use the same:
     1. In an MSYS2 shell, install the MINGW64 compiler: `pacman -S --needed mingw-w64-x86_64-toolchain`.
-    2. Install Rust with the GNU toolchain as the default: `rustup-init --default-host x86_64-pc-windows-gnu`.
+    2. Install rustup with the GNU host as the default, and no toolchain beside the pinned one: `rustup-init --default-host x86_64-pc-windows-gnu --default-toolchain none`.
     3. Put `C:\msys64\mingw64\bin` at the end of your `PATH`: Rust links with its `gcc`, and Tauri compiles the app's icon and manifest with its `windres`.
 
     Tauri supports only Microsoft's MSVC toolchain officially, but builds, tests and `npm run app:dev` work with GNU. A GNU build loads `WebView2Loader.dll` at run time: the build puts it next to the executable, and the installer installs it. Biome, which `npm run lint` and `npm run format` run, is a prebuilt program that needs the Microsoft Visual C++ runtime (`VCRUNTIME140.dll`), which most Windows machines already have; WSL runs the same lint (see [Linux checks on Windows (WSL)](#linux-checks-on-windows-wsl)).
@@ -174,13 +174,13 @@ In the Ubuntu shell, install the system packages the Linux jobs install: the Tau
 sudo apt-get update && sudo apt-get install -y --no-install-recommends build-essential curl git file pkg-config libwebkit2gtk-4.1-dev libxdo-dev libssl-dev librsvg2-dev xvfb libegl-mesa0 libgl1-mesa-dri mesa-utils
 ```
 
-Then Node.js 22 through [nvm](https://github.com/nvm-sh/nvm), and Rust (stable) through rustup, with clippy and rustfmt:
+Then Node.js 22 through [nvm](https://github.com/nvm-sh/nvm), and rustup, which installs the Rust release `rust-toolchain.toml` names, with clippy and rustfmt, the first time Cargo runs in the clone:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/master/install.sh | bash && . ~/.nvm/nvm.sh && nvm install 22
 ```
 ```bash
-curl -fsSL https://sh.rustup.rs | sh -s -- -y --component clippy,rustfmt && . ~/.cargo/env
+curl -fsSL https://sh.rustup.rs | sh -s -- -y --default-toolchain none && . ~/.cargo/env
 ```
 
 The `Licenses` job also needs cargo-deny and cargo-about, in the versions `.github/actions/notices` pins:
@@ -258,11 +258,7 @@ npm run installer
 
 It writes `src-tauri/target/release/installer/MockupDirector-<version>-windows-x64-setup.exe`, in English. It finds Inno Setup where its installer puts it, or wherever the `ISCC` environment variable points. Setup installs for the current user into `%LOCALAPPDATA%\Programs\Mockup Director` with no administrator rights, or for all users if they choose; it registers `.mdproj` files, downloads WebView2 if Windows has none, and, when uninstalling an install for the current user, asks whether to delete that user's data too.
 
-A universal macOS build (Apple Silicon + Intel) needs both Rust targets:
-
-```bash
-rustup target add aarch64-apple-darwin x86_64-apple-darwin
-```
+A universal macOS build (Apple Silicon + Intel) needs both Rust targets, which `rust-toolchain.toml` lists, so rustup installs them with the toolchain:
 
 ```bash
 npm run tauri build -- --target universal-apple-darwin -- --locked
