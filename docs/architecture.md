@@ -273,6 +273,8 @@ tools/e2e-build.mjs         builds the app for the end-to-end test (npm run e2e:
                             src-tauri/target/e2e
 tools/release-safety.mjs    checks that the release builds carry no test code (the Release safety
                             job), after npm run build
+tools/msys2-packages.mjs    keeps tools/msys2-packages.txt from MSYS2's package database, gives its
+                            files' URLs and checks a machine against it
 tools/draw-icon.mjs         draws the app icon and writes the icon files in use: src-tauri/icons/,
                             src/ui/app-logo.svg and docs/images/icon.png (npm run icons)
 start.bat, start.sh         run the desktop app from source (npm run app:dev), see docs/development.md
