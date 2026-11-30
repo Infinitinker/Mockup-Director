@@ -1,6 +1,7 @@
 /**
  * Tests what the batch dialog remembers in src/ui/dialogs/batch/selection.ts: the stored mode, which files it takes,
- * adding files without duplicates, the slot it suggests, and the request it makes of the selection.
+ * adding files without duplicates, taking dropped or picked files and the mode they switch to, the slot it suggests,
+ * and the request it makes of the selection.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { VIEW_PRESETS } from '../../../../src/scene/views.ts';
@@ -13,6 +14,7 @@ import {
   selection,
   storeMode,
   storedMode,
+  takeFiles,
 } from '../../../../src/ui/dialogs/batch/selection.ts';
 
 const file = (name: string, size = 0, lastModified = 1, type = '') =>
@@ -104,6 +106,38 @@ describe('addUnique', () => {
     const a = file('a.png', 1, 1);
     const out = addUnique([a], [file('a.png', 2, 1), file('a.png', 1, 2), file('A.png', 1, 1)]);
     expect(out).toHaveLength(4);
+  });
+});
+
+describe('takeFiles', () => {
+  const art = file('front.png', 10, 1, 'image/png');
+  const project = file('Cover.mdproj', 20);
+
+  it('adds each kind of file to its own list, once', () => {
+    takeFiles('artwork', [art, project, file('notes.txt')]);
+    takeFiles('artwork', [art, project]);
+    expect(selection.artworkFiles).toEqual([art]);
+    expect(selection.projectFiles).toEqual([project]);
+  });
+
+  it('switches to the mode of the one kind it takes', () => {
+    for (const mode of ['artwork', 'views', 'projects'] as const) {
+      expect(takeFiles(mode, [art])).toBe('artwork');
+      expect(takeFiles(mode, [project])).toBe('projects');
+    }
+  });
+
+  it('keeps a file mode for both kinds, and takes projects from "many views"', () => {
+    expect(takeFiles('artwork', [art, project])).toBe('artwork');
+    expect(takeFiles('projects', [art, project])).toBe('projects');
+    expect(takeFiles('views', [art, project])).toBe('projects');
+  });
+
+  it('takes nothing and gives no mode for files it does not take', () => {
+    expect(takeFiles('views', [file('notes.txt', 1, 1, 'text/plain')])).toBeNull();
+    expect(takeFiles('views', [])).toBeNull();
+    expect(selection.artworkFiles).toEqual([]);
+    expect(selection.projectFiles).toEqual([]);
   });
 });
 

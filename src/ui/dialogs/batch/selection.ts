@@ -51,6 +51,31 @@ export function addUnique(list: File[], files: File[]): File[] {
   return out;
 }
 
+/**
+ * Adds the files it takes to the lists of their kind and returns the mode they belong to, coming from `mode`: when
+ * both kinds come, a file mode stays, and from "many views" the projects win. Null when it takes none of the files.
+ */
+export function takeFiles(mode: BatchMode, files: File[]): BatchMode | null {
+  const projects = files.filter(isProjectFile);
+  const artwork = files.filter((f) => !isProjectFile(f) && isArtworkFile(f));
+  if (projects.length === 0 && artwork.length === 0) {
+    return null;
+  }
+  if (projects.length > 0) {
+    selection.projectFiles = addUnique(selection.projectFiles, projects);
+  }
+  if (artwork.length > 0) {
+    selection.artworkFiles = addUnique(selection.artworkFiles, artwork);
+  }
+  if (artwork.length === 0) {
+    return 'projects';
+  }
+  if (projects.length === 0) {
+    return 'artwork';
+  }
+  return mode === 'views' ? 'projects' : mode;
+}
+
 /** Default slot in "many artwork files" mode: the remembered one, else 'front' when present, else the first slot. */
 export function defaultSlot(modelId: string): string {
   const model = getModel(modelId);

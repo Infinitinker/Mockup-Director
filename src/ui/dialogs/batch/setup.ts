@@ -46,7 +46,7 @@ const MODE_HINT: Record<BatchMode, string> = {
 };
 
 /** "1600 × 1600 px · PNG · transparent background" – mirrors the Render panel summary. */
-function settingsSummary(e: RenderSettings): string {
+export function settingsSummary(e: RenderSettings): string {
   const format = e.format === 'webp' && !supportsWebpEncoding() ? 'png' : e.format;
   const fmt = IMAGE_FORMAT_LABEL[format];
   const transparent = e.background === 'transparent' && format !== 'jpeg';
@@ -55,7 +55,7 @@ function settingsSummary(e: RenderSettings): string {
 }
 
 /** How many images the batch renders with the current choice and selection. */
-function itemCount(ctx: SetupHost['ctx'], choice: SetupChoice): number {
+export function itemCount(ctx: SetupHost['ctx'], choice: SetupChoice): number {
   switch (choice.mode) {
     case 'artwork':
       return getModel(ctx.store.state.modelId).slots.length > 0 ? selection.artworkFiles.length : 0;

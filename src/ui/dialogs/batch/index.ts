@@ -20,16 +20,7 @@ import { append, type Child, h, nextFrame, nextId } from '../../dom.ts';
 import { errorMessage, logShownError, showError } from '../../errors.ts';
 import { textButton } from '../../controls/buttons.ts';
 import { notify } from '../../toast.ts';
-import {
-  addUnique,
-  batchRequest,
-  defaultSlot,
-  isArtworkFile,
-  isProjectFile,
-  selection,
-  storeMode,
-  storedMode,
-} from './selection.ts';
+import { batchRequest, defaultSlot, storeMode, storedMode, takeFiles } from './selection.ts';
 import { createSetup, type SetupChoice } from './setup.ts';
 import { type BatchOutcome, batchOutcome, type ZipWrite } from './outcome.ts';
 import { createRunning, type RunningPhase } from './running.ts';
@@ -169,7 +160,7 @@ function renderItems(
 }
 
 /** Asks where to write the ZIP file, as Render image… does, and writes it; a failure is shown. */
-async function saveZip(images: ZipWriter): Promise<ZipWrite> {
+export async function saveZip(images: ZipWriter): Promise<ZipWrite> {
   try {
     const name = await saveBlob(images.finish(), zipFileName(), [{ name: 'ZIP', extensions: ['zip'] }]);
     if (name) {
@@ -182,32 +173,15 @@ async function saveZip(images: ZipWriter): Promise<ZipWrite> {
   }
 }
 
-/**
- * Adds dropped files to the lists of their kind and switches to the mode they belong to. When both kinds are
- * dropped, a file mode that is already shown stays; from "many views" the projects win. Returns false, with a
- * warning, when none of the files is supported.
- */
+/** Takes dropped files and switches to the mode they belong to; false, with a warning, when it takes none. */
 function takeDroppedFiles(choice: SetupChoice, files: File[]): boolean {
-  const projects = files.filter(isProjectFile);
-  const artwork = files.filter((f) => !isProjectFile(f) && isArtworkFile(f));
-  if (projects.length === 0 && artwork.length === 0) {
+  const mode = takeFiles(choice.mode, files);
+  if (!mode) {
     notify.warning(`These files are not supported. Drop artwork files or project files (.${PROJECT_EXT}).`);
     return false;
   }
-  if (projects.length > 0) {
-    selection.projectFiles = addUnique(selection.projectFiles, projects);
-  }
-  if (artwork.length > 0) {
-    selection.artworkFiles = addUnique(selection.artworkFiles, artwork);
-  }
-  if (artwork.length === 0) {
-    choice.mode = 'projects';
-  } else if (projects.length === 0) {
-    choice.mode = 'artwork';
-  } else if (choice.mode === 'views') {
-    choice.mode = 'projects';
-  }
-  storeMode(choice.mode);
+  choice.mode = mode;
+  storeMode(mode);
   return true;
 }
 
