@@ -55,6 +55,8 @@ jobs:
 
       - name: Windows toolchain
         uses: ./.github/actions/windows-toolchain
+      - name: Rust
+        uses: ./.github/actions/rust
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: src-tauri -> target

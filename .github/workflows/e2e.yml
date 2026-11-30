@@ -57,12 +57,8 @@ jobs:
       - name: Windows toolchain
         if: runner.os == 'Windows'
         uses: ./.github/actions/windows-toolchain
-        with:
-          components: clippy
-      - uses: dtolnay/rust-toolchain@stable
-        if: runner.os != 'Windows'
-        with:
-          components: clippy
+      - name: Rust
+        uses: ./.github/actions/rust
       # The feature changes the build, so this cache stays apart from the Checks one. It holds the e2e
       # build's own target folder (src-tauri/target/e2e) too. Saved also when the test fails, so that a
       # re-run of a failing system starts from a cached build.

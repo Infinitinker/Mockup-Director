@@ -80,6 +80,8 @@ jobs:
         uses: ./.github/actions/node
       - name: Install
         run: npm ci
+      - name: Rust
+        uses: ./.github/actions/rust
       - name: Licenses and notices
         uses: ./.github/actions/notices
       - name: Name the notices
@@ -106,6 +108,8 @@ jobs:
         uses: ./.github/actions/node
       - name: Install
         run: npm ci
+      - name: Rust
+        uses: ./.github/actions/rust
       - name: Licenses and notices
         uses: ./.github/actions/notices
       - name: Write the sources file

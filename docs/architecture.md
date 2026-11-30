@@ -240,7 +240,8 @@ src-tauri/      the Tauri v2 shell (Rust): main.rs starts lib.rs, which sets up 
 .github/actions/
   node/              Node.js 22 with npm's cache, for every job that runs Node.js
   notices/           the license checks and the notices check, for checks.yml and release.yml
-  windows-toolchain/ MSYS2 (MINGW64) and Rust's GNU toolchain, and why, for the Windows jobs
+  rust/              the Rust release rust-toolchain.toml names, for every job that runs Cargo
+  windows-toolchain/ MSYS2 (MINGW64) and Rust's GNU host as the default, and why, for the Windows jobs
   linux-libraries/   the Tauri system libraries for Debian and Ubuntu, for the Linux jobs
   release-files/     downloads a build's files and checks them (tools/release.mjs), for the builds
 index.html                  the page Vite builds the app from

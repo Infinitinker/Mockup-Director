@@ -46,9 +46,14 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
+      # The root files, rust-toolchain.toml among them, come with a cone-mode sparse checkout.
       - uses: actions/checkout@v7
         with:
-          sparse-checkout: src-tauri
+          sparse-checkout: |
+            src-tauri
+            .github/actions/rust
+      - name: Rust
+        uses: ./.github/actions/rust
       # The version the Licenses check uses (.github/actions/notices).
       - name: Install cargo-deny
         uses: taiki-e/install-action@v2

@@ -1,0 +1,16 @@
+# Installs the Rust release rust-toolchain.toml names, with its components and targets: with no name,
+# `rustup toolchain install` reads that file. Used by every job that runs Cargo, so the log shows the
+# install and the release. Needs a checkout first, which brings the file. On Windows the
+# windows-toolchain action runs first, to make the GNU host the default, so the release installed is
+# the GNU one.
+name: Rust
+description: Installs the Rust release rust-toolchain.toml names, with its components and targets.
+
+runs:
+  using: composite
+  steps:
+    - name: Install the pinned Rust
+      shell: bash
+      run: |
+        rustup toolchain install --no-self-update
+        rustc -vV
