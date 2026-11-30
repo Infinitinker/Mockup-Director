@@ -1,6 +1,7 @@
 /**
  * Tests the build of the folded print models in src/models/print/folded/build.ts: the paper
- * parameters, the faces with the placeholder only on the front cover, and the item on the floor.
+ * parameters, the faces with the outside's artwork or placeholder on every panel, and the item on
+ * the floor.
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
@@ -52,7 +53,6 @@ describe('buildFolded', () => {
         thickness: 0.2,
         finish: PAPER_FINISH.satin,
         paperColor: '#f6f5f1',
-        outsideAspect: 206 / 106,
       },
       'Card',
     );
@@ -76,10 +76,10 @@ describe('buildFolded', () => {
     expect(material(root, 'panel1-inside').map).not.toBeNull();
   });
 
-  it('shows the placeholder only on the front cover and plain paper elsewhere', () => {
+  it('shows the outside placeholder on every panel and plain paper inside', () => {
     const root = build({ withArtwork: false });
-    expect(material(root, 'panel2-outside').map).not.toBeNull();
-    expect(material(root, 'panel1-outside').map).toBeNull();
+    expect(material(root, 'panel1-outside')).toBe(material(root, 'panel2-outside'));
+    expect(material(root, 'panel1-outside').map).not.toBeNull();
     expect(material(root, 'panel1-inside').map).toBeNull();
   });
 

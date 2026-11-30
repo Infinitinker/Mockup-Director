@@ -181,7 +181,6 @@ function buildTrifold(ctx: ModelContext): THREE.Object3D {
       outUV: uv.out,
       inUV: uv.inn,
       ...paper,
-      outsideAspect: TRI_ASPECT,
     },
     'Tri-fold leaflet',
   );

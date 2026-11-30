@@ -107,7 +107,7 @@ export function slotTexture(
   const slot = slotFor(model, slotId);
   const art = artwork[slotId];
   if (!art) {
-    return getPlaceholderTexture(slot);
+    return getPlaceholderTexture(slot, templateOrNull(slot, params));
   }
   const aspect = cropAspect(slot, params, art.width, art.height);
   return aspect === null ? art.texture : croppedTexture(art, aspect);

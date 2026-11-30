@@ -150,7 +150,7 @@ function cardParams(v: CardVariant): ParamDef[] {
   ];
 }
 
-function buildCard(ctx: ModelContext, v: CardVariant, aspect: number): THREE.Object3D {
+function buildCard(ctx: ModelContext, v: CardVariant): THREE.Object3D {
   const p = ctx.params;
   const { pw, ph, tent } = cardLayout(p, v);
   const { lying, angle } = poseOf(p, v.defaultPose, v.defaultAngle);
@@ -199,7 +199,6 @@ function buildCard(ctx: ModelContext, v: CardVariant, aspect: number): THREE.Obj
       outUV,
       inUV,
       ...paper,
-      outsideAspect: aspect,
     },
     v.name,
   );
@@ -210,12 +209,11 @@ export function cardModel(
   def: Pick<ModelDefinition, 'id' | 'name' | 'description' | 'icon' | 'defaultCamera'>,
 ): ModelDefinition {
   const slots = cardSlots(v);
-  const { aspect } = slots[0];
   return {
     ...def,
     category: 'print',
     slots,
     params: cardParams(v),
-    build: (ctx) => buildCard(ctx, v, aspect),
+    build: (ctx) => buildCard(ctx, v),
   };
 }

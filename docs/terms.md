@@ -50,7 +50,7 @@ The concepts of this project alone. A shared term means something else here only
 | gallery | The list of models on the left, under the category headings. Screen readers announce it as "Models". | model list, catalog, library |
 | slot | One place on a model that takes artwork, such as a cover, a spine, a disc label or a screen. Each slot has a card in the Artwork tab. | side, face, surface, image slot |
 | artwork | The user's image in a slot, kept in the project as the original file. The file the user drops or chooses is an artwork file. | image (an image is a render), design, texture (a texture is what a model is drawn with) |
-| placeholder | The neutral image with the slot's name that a slot shows while it has no artwork. | dummy, empty image |
+| placeholder | The neutral image with the slot's name, or the name of each of its panels, that a slot shows while it has no artwork. | dummy, empty image |
 | parameter | One setting of a model, such as its size, material or pose, in the Model tab, grouped under headings such as Dimensions and Material. The interface says parameter: "This model has no parameters." | model setting, property, option (an option is one choice of a select parameter) |
 | arrangement | How a flat print model lies on the floor: lying flat, standing and leaning, in a small stack, or two showing the front and the back; the brochure lies flat or stands. A parameter of the flat print models, under the heading Arrangement. | layout |
 | pose | How a folded print model stands or lies, with its open angle: a parameter of the folded print models. | arrangement (for a folded model) |
