@@ -41,7 +41,7 @@ const STORED_LOOKS_NEWER =
   'Your saved looks come from a newer Mockup Director: update Mockup Director to use them. Until then, looks you save here are not kept after Mockup Director closes: save your looks to a file to keep them.';
 
 /** The valid looks of a chosen looks file. Throws a UserError when the file cannot be read. */
-async function readLooksFile(f: File): Promise<Look[]> {
+export async function readLooksFile(f: File): Promise<Look[]> {
   let text: string;
   try {
     text = await f.text();
@@ -98,7 +98,7 @@ function storedNote(stored: StoredLooksState, onDelete: () => void): HTMLElement
 }
 
 /** Asks whether to delete the damaged stored looks and deletes them, telling how that went; true when asked to. */
-async function deleteStoredLooks(saver: LooksSaver): Promise<boolean> {
+export async function deleteStoredLooks(saver: LooksSaver): Promise<boolean> {
   const ok = await confirmDialog({
     title: 'Delete the saved looks?',
     message: 'This cannot be undone. From then on, your looks are kept after Mockup Director closes.',
@@ -122,7 +122,7 @@ async function deleteStoredLooks(saver: LooksSaver): Promise<boolean> {
 }
 
 /** Asks for a new name for the user's look at `index` and gives it, made unique; resolves true when it did. */
-async function renameLook(looks: Look[], index: number): Promise<boolean> {
+export async function renameLook(looks: Look[], index: number): Promise<boolean> {
   const v = await promptDialog({
     title: 'Rename look',
     label: 'Look name',
@@ -137,7 +137,7 @@ async function renameLook(looks: Look[], index: number): Promise<boolean> {
 }
 
 /** Asks whether to delete the user's look at `index` and deletes it; resolves true when it did. */
-async function deleteLook(looks: Look[], index: number): Promise<boolean> {
+export async function deleteLook(looks: Look[], index: number): Promise<boolean> {
   const ok = await confirmDialog({
     title: `Delete look “${looks[index].name}”?`,
     message: 'This cannot be undone.',
@@ -212,7 +212,7 @@ function saveSection(onSave: (name: string, includeCamera: boolean) => void): HT
  * The looks of the files, named apart from `looks` and from each other. Every file is read before any look is
  * taken, so a file that fails (shown) leaves the list as it was: then it resolves null.
  */
-async function importLooks(files: File[], looks: Look[]): Promise<Look[] | null> {
+export async function importLooks(files: File[], looks: Look[]): Promise<Look[] | null> {
   const imported: Look[] = [];
   for (const f of files) {
     try {
@@ -229,7 +229,7 @@ async function importLooks(files: File[], looks: Look[]): Promise<Look[] | null>
 }
 
 /** Saves the user's looks to a looks file the user picks. */
-async function saveLooksFile(looks: Look[]): Promise<void> {
+export async function saveLooksFile(looks: Look[]): Promise<void> {
   try {
     if (looks.length === 0) {
       notify.info('You have no saved looks yet. Save the current look first.');
