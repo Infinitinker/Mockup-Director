@@ -16,7 +16,7 @@ How a release is built and published is in [releasing.md](releasing.md).
 - [Node.js](https://nodejs.org/) 22 or newer, with npm.
 - For the desktop app: [Rust](https://rustup.rs/) through rustup, which installs the release `rust-toolchain.toml` names, with its components and targets, the first time Cargo runs in the checkout; plus:
   - **Windows:** WebView2 (it comes with Windows 10 and 11) and a C toolchain. The project uses [MSYS2](https://www.msys2.org/) with Rust's GNU toolchain, with no Microsoft build tools; the release builds in CI use the same:
-    1. In an MSYS2 shell, install the MINGW64 compiler: `pacman -S --needed mingw-w64-x86_64-toolchain`.
+    1. Install the MINGW64 packages `tools/msys2-packages.txt` lists, at its versions, from the repository root in a shell that finds both Node.js and pacman, such as the MINGW64 shell started with `-use-full-path` (`C:\msys64\msys2_shell.cmd -mingw64 -use-full-path`): `pacman -U --needed $(node tools/msys2-packages.mjs urls)`. [Pinned toolchains](#pinned-toolchains) says how to check a machine against the list.
     2. Install rustup with the GNU host as the default, and no toolchain beside the pinned one: `rustup-init --default-host x86_64-pc-windows-gnu --default-toolchain none`.
     3. Put `C:\msys64\mingw64\bin` at the end of your `PATH`: Rust links with its `gcc`, and Tauri compiles the app's icon and manifest with its `windres`.
 

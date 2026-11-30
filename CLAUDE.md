@@ -88,7 +88,7 @@ The goal is clean code, modularity, portability, and that anyone can make a conv
 
 ## Tooling
 
-- Node.js 22+ with npm, and for the desktop app Rust at the release `rust-toolchain.toml` names; on Windows MSYS2 with Rust's GNU toolchain. See `docs/development.md`.
+- Node.js 22+ with npm, and for the desktop app Rust at the release `rust-toolchain.toml` names; on Windows MSYS2's MINGW64 packages at the versions `tools/msys2-packages.txt` lists, with Rust's GNU toolchain. Both are refreshed in a `build:` commit of their own before each release. See `docs/development.md`.
 
 <!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
 - Mockup Director’s own code builds with free compilers and tools, never MSVC or Visual Studio: build files, CI and docs offer no MSVC route, not even as an alternative. Prebuilt dependencies and tools, such as Inno Setup, may be built with any compiler, with the runtime they need. Where a free tool does the job, the docs suggest it rather than a proprietary one.
