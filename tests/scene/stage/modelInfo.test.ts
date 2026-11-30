@@ -4,7 +4,8 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { EMPTY_INFO, FitPoints, computeModelInfo } from '../../../src/scene/stage/modelInfo';
+import { EMPTY_INFO, FitPoints, computeModelInfo } from '../../../src/scene/stage/modelInfo.ts';
+import { byText } from '../../byText.ts';
 
 /** The xyz triples of a flat point array. */
 const triples = (points: ArrayLike<number>): number[][] =>
@@ -13,7 +14,7 @@ const triples = (points: ArrayLike<number>): number[][] =>
 const sortedTriples = (points: ArrayLike<number>): string[] =>
   triples(points)
     .map((p) => p.map((v) => v.toFixed(4)).join(','))
-    .sort();
+    .sort(byText);
 
 describe('computeModelInfo', () => {
   it('measures a box on the floor in world space', () => {
@@ -33,8 +34,9 @@ describe('computeModelInfo', () => {
     const position = mesh.geometry.getAttribute('position');
     expect(info.samples.length).toBe(position.count * 3);
     const expected: number[] = [];
-    for (let i = 0; i < position.count; i++)
+    for (let i = 0; i < position.count; i++) {
       expected.push(position.getX(i) + 100, position.getY(i) + 5, position.getZ(i) - 50);
+    }
     expect(Array.from(info.samples)).toEqual(expected);
   });
 
@@ -48,12 +50,14 @@ describe('computeModelInfo', () => {
 
   it('subsamples models with more than 24000 vertices', () => {
     const geometry = new THREE.BufferGeometry();
-    const count = 50000;
+    const count = 50_000;
     const values = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) values.set([i % 100, Math.floor(i / 100) % 50, i % 7], i * 3);
+    for (let i = 0; i < count; i++) {
+      values.set([i % 100, Math.floor(i / 100) % 50, i % 7], i * 3);
+    }
     geometry.setAttribute('position', new THREE.BufferAttribute(values, 3));
     const info = computeModelInfo(new THREE.Mesh(geometry));
-    const stride = Math.ceil(count / 24000);
+    const stride = Math.ceil(count / 24_000);
     expect(stride).toBe(3);
     expect(info.samples.length).toBe(Math.ceil(count / stride) * 3);
     expect(Array.from(info.samples.subarray(3, 6))).toEqual(Array.from(values.subarray(stride * 3, stride * 3 + 3)));
@@ -61,7 +65,9 @@ describe('computeModelInfo', () => {
 
   it('samples every instance of an instanced mesh at its matrix', () => {
     const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(2, 2, 2), new THREE.MeshBasicMaterial(), 3);
-    for (let k = 0; k < 3; k++) mesh.setMatrixAt(k, new THREE.Matrix4().makeTranslation(k * 10, 1, 0));
+    for (let k = 0; k < 3; k++) {
+      mesh.setMatrixAt(k, new THREE.Matrix4().makeTranslation(k * 10, 1, 0));
+    }
     const vertices = mesh.geometry.getAttribute('position').count;
 
     const info = computeModelInfo(mesh);

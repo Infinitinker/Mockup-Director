@@ -4,7 +4,7 @@
  * outline, and the side buttons.
  */
 import * as THREE from 'three';
-import { clamp } from '../../../core/math';
+import { clamp } from '../../../core/math.ts';
 
 /**
  * One point of a slab's edge profile: inset `d` from the outline (mm), height `z`, and the
@@ -63,16 +63,15 @@ export function edgeArc(zFace: number, e: number, dir: 1 | -1, steps = 6): Profi
 
 /**
  * Sweep a profile around a rounded-rectangle outline (w x h, corner radius r) and optionally close
- * the first / last profile ring with a flat cap. Normals are analytic (smooth along curved parts),
- * the winding of every band is checked against them so faces always point outwards.
+ * the first / last profile ring with a flat cap. Each corner has CORNER_SEGS segments unless
+ * `cornerSegments` is given. Normals are analytic (smooth along curved parts), the winding of every
+ * band is checked against them so faces always point outwards.
  */
 export function slabGeometry(
-  w: number,
-  h: number,
-  r: number,
+  { w, h, r }: { w: number; h: number; r: number },
   profile: ProfilePt[],
   caps: { start: boolean; end: boolean; startGroup?: number },
-  segs = CORNER_SEGS,
+  { cornerSegments: segs = CORNER_SEGS }: { cornerSegments?: number } = {},
 ): THREE.BufferGeometry {
   const pos: number[] = [];
   const nor: number[] = [];
@@ -94,7 +93,9 @@ export function slabGeometry(
   for (let k = 0; k < profile.length - 1; k++) {
     const p0 = profile[k];
     const p1 = profile[k + 1];
-    if (Math.abs(p0.d - p1.d) < 1e-6 && Math.abs(p0.z - p1.z) < 1e-6) continue; // degenerate band
+    if (Math.abs(p0.d - p1.d) < 1e-6 && Math.abs(p0.z - p1.z) < 1e-6) {
+      continue; // degenerate band
+    }
     // Default winding (a, b, c) = (i,k) (i+1,k) (i,k+1); flip when it disagrees with the normals.
     const a0 = k * n;
     const b0 = k * n + 1;
@@ -114,14 +115,17 @@ export function slabGeometry(
       const b = k * n + i1;
       const c = (k + 1) * n + i;
       const dd = (k + 1) * n + i1;
-      if (!flip) idx.push(a, b, c, b, dd, c);
-      else idx.push(a, c, b, b, c, dd);
+      if (flip) {
+        idx.push(a, c, b, b, c, dd);
+      } else {
+        idx.push(a, b, c, b, dd, c);
+      }
     }
   }
 
   const addCap = (k: number) => {
     const ring = rings[k];
-    const z = profile[k].z;
+    const { z } = profile[k];
     const up = Math.sin(profile[k].a) >= 0 ? 1 : -1;
     const base = pos.length / 3;
     for (const q of ring) {
@@ -134,14 +138,21 @@ export function slabGeometry(
       const B = contour[i1];
       const C = contour[i2];
       const area = (B.x - A.x) * (C.y - A.y) - (C.x - A.x) * (B.y - A.y); // > 0 = CCW = faces +Z
-      if (area * up >= 0) idx.push(base + i0, base + i1, base + i2);
-      else idx.push(base + i0, base + i2, base + i1);
+      if (area * up >= 0) {
+        idx.push(base + i0, base + i1, base + i2);
+      } else {
+        idx.push(base + i0, base + i2, base + i1);
+      }
     }
   };
   const bandsEnd = idx.length;
-  if (caps.start) addCap(0);
+  if (caps.start) {
+    addCap(0);
+  }
   const startEnd = idx.length;
-  if (caps.end) addCap(profile.length - 1);
+  if (caps.end) {
+    addCap(profile.length - 1);
+  }
 
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -150,8 +161,12 @@ export function slabGeometry(
   // Groups (only used when the mesh gets a material array): bands + end cap = 0, start cap =
   // caps.startGroup (default 0).
   geo.addGroup(0, bandsEnd, 0);
-  if (startEnd > bandsEnd) geo.addGroup(bandsEnd, startEnd - bandsEnd, caps.startGroup ?? 0);
-  if (idx.length > startEnd) geo.addGroup(startEnd, idx.length - startEnd, 0);
+  if (startEnd > bandsEnd) {
+    geo.addGroup(bandsEnd, startEnd - bandsEnd, caps.startGroup ?? 0);
+  }
+  if (idx.length > startEnd) {
+    geo.addGroup(startEnd, idx.length - startEnd, 0);
+  }
   return geo;
 }
 
@@ -177,5 +192,5 @@ export function roundedShape(w: number, h: number, r: number): THREE.Shape {
 export function buttonGeometry(len: number, bw: number, prot: number): THREE.BufferGeometry {
   const e = Math.min(0.3, prot * 0.7);
   const profile: ProfilePt[] = [{ d: 0, z: -0.4, a: 0 }, ...edgeArc(prot, e, 1, 4)];
-  return slabGeometry(bw, len, bw / 2 - 0.02, profile, { start: false, end: true }, 8);
+  return slabGeometry({ w: bw, h: len, r: bw / 2 - 0.02 }, profile, { start: false, end: true }, { cornerSegments: 8 });
 }

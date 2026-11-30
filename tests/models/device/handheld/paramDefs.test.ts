@@ -4,13 +4,15 @@
  * the stylus on the tablet only.
  */
 import { describe, expect, it } from 'vitest';
-import type { ParamDef } from '../../../../src/core/types/model';
-import { phoneModel } from '../../../../src/models/device/handheld/phone';
-import { tabletModel } from '../../../../src/models/device/handheld/tablet';
+import type { ParamDef } from '../../../../src/core/types/model.ts';
+import { phoneModel } from '../../../../src/models/device/handheld/phone.ts';
+import { tabletModel } from '../../../../src/models/device/handheld/tablet.ts';
 
 function param(params: ParamDef[], id: string): ParamDef {
   const found = params.find((p) => p.id === id);
-  if (!found) throw new Error(`No parameter ${id}.`);
+  if (!found) {
+    throw new Error(`No parameter ${id}.`);
+  }
   return found;
 }
 

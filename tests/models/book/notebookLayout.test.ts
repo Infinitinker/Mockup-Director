@@ -4,7 +4,7 @@
  * and clears the edge, and the hole centers of either binding edge.
  */
 import { describe, expect, it } from 'vitest';
-import { holeCenter, noteGeom } from '../../../src/models/book/notebookLayout';
+import { holeCenter, noteGeom } from '../../../src/models/book/notebookLayout.ts';
 
 const INCH = 25.4;
 
@@ -39,7 +39,9 @@ describe('noteGeom', () => {
     expect(g.positions.length).toBeGreaterThanOrEqual(2);
     const { positions } = g;
     expect(positions[0]).toBeCloseTo(-positions[positions.length - 1], 9);
-    for (let i = 1; i < positions.length; i++) expect(positions[i] - positions[i - 1]).toBeCloseTo(g.pitch, 9);
+    for (let i = 1; i < positions.length; i++) {
+      expect(positions[i] - positions[i - 1]).toBeCloseTo(g.pitch, 9);
+    }
   });
 
   it('runs the holes along the binding edge, leaving a margin at both ends', () => {

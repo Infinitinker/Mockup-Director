@@ -1,7 +1,7 @@
 /**
  * The icon button and the text button that the panels and dialogs use.
  */
-import { h } from '../dom';
+import { h } from '../dom.ts';
 
 /** Icon button helper. */
 export function iconButton(
@@ -25,6 +25,6 @@ export function iconButton(
 }
 
 /** Text button helper: a `btn` with the classes in `cls` (may be empty). */
-export function textButton(text: string, cls: string, onClick: () => void, disabled = false): HTMLButtonElement {
-  return h('button', { class: `btn ${cls}`, text, attrs: { type: 'button', disabled }, on: { click: onClick } });
+export function textButton(text: string, cls: string, onClick: () => void): HTMLButtonElement {
+  return h('button', { class: `btn ${cls}`, text, attrs: { type: 'button' }, on: { click: onClick } });
 }

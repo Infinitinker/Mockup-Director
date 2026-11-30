@@ -23,6 +23,7 @@
 import { Resvg } from '@resvg/resvg-js';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import process from 'node:process';
 
 const OUT_DIR = 'src-tauri/icons';
 const LOGO_SVG = 'src/ui/app-logo.svg'; // toolbar logo + favicon
@@ -161,7 +162,7 @@ function clapperBox(simple) {
   const g = simple
     ? { a: [214, 360], W: 352, H: 384, rise: 0.34, k: 232, lift: 92, band: 0.22, open: 34, stripes: 3.5 }
     : { a: [236, 372], W: 334, H: 384, rise: 0.34, k: 206, lift: 82, band: 0.17, open: 32, stripes: 5.5 };
-  const a = g.a;
+  const { a } = g;
   /** @type {Point} */
   const b = [a[0] + g.W, a[1] + g.W * g.rise];
   /** @type {Point} */
@@ -382,8 +383,8 @@ const mac = (size) => render(size <= SMALL ? svgs.macSimple : svgs.macDetailed, 
 // prefixed ids (it is inlined into the page) and no fixed size (CSS sizes it).
 const logo = svgs.roundSimple
   .replace(' width="1024" height="1024"', '')
-  .replace(/id="/g, 'id="mdlogo-')
-  .replace(/url\(#/g, 'url(#mdlogo-');
+  .replace(/id="/gu, 'id="mdlogo-')
+  .replace(/url\(#/gu, 'url(#mdlogo-');
 write(LOGO_SVG, `${logo}\n`);
 
 // PNGs (round), the ones bundle.icon in tauri.conf.json lists: the Linux packages install them as
@@ -393,7 +394,9 @@ const pngs = {
   '128x128.png': 128,
   '128x128@2x.png': 256,
 };
-for (const [name, size] of Object.entries(pngs)) write(join(OUT_DIR, name), round(size));
+for (const [name, size] of Object.entries(pngs)) {
+  write(join(OUT_DIR, name), round(size));
+}
 
 // The icon at the top of README.md.
 write(README_ICON, round(256));
@@ -422,14 +425,14 @@ const pi = process.argv.indexOf('--preview');
 if (pi !== -1 && process.argv[pi + 1]) {
   const sizes = [16, 32, 64, 128, 256];
   /**
-   * A PNG placed on the sheet at x, y with size s.
+   * A PNG placed on the sheet at left, top with size s.
    * @param {Buffer} png
-   * @param {number} x
-   * @param {number} y
+   * @param {number} left
+   * @param {number} top
    * @param {number} s
    */
-  const cell = (png, x, y, s) =>
-    `<image x="${x}" y="${y}" width="${s}" height="${s}" href="data:image/png;base64,${png.toString('base64')}"/>`;
+  const cell = (png, left, top, s) =>
+    `<image x="${left}" y="${top}" width="${s}" height="${s}" href="data:image/png;base64,${png.toString('base64')}"/>`;
   let row = '';
   let x = 20;
   for (const s of sizes) {

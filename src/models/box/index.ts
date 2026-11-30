@@ -6,9 +6,9 @@
  * Templates / params / materials: src/models/box/common.ts.
  */
 import * as THREE from 'three';
-import type { ImageSlotDef, ModelContext, ModelDefinition, ParamValues, PrintTemplate } from '../../core/types/model';
-import { icon } from '../icon';
-import { colorOf } from '../params';
+import type { SlotDef, ModelContext, ModelDefinition, ParamValues, PrintTemplate } from '../../core/types/model.ts';
+import { icon } from '../icon.ts';
+import { colorOf } from '../params.ts';
 import {
   aspectOf,
   bevelParam,
@@ -26,8 +26,8 @@ import {
   surfaceMaterial,
   widthParam,
   BLEED_MM,
-} from './common';
-import { FACE_INDEX, roundedBoxGeometry, type FaceId, type FaceUVMapper } from './roundedBox';
+} from './common.ts';
+import { FACE_INDEX, roundedBoxGeometry, type FaceId, type FaceUVMapper } from './roundedBox.ts';
 
 /** Default retail software / product box, mm. */
 const BOX_DEFAULTS = { w: 135, h: 190, d: 40 } as const;
@@ -96,7 +96,7 @@ function boxFaceTemplate(spec: FaceSpec, params: ParamValues): PrintTemplate {
   return faceTemplate(w, h, bleedOf(params), spec.label);
 }
 
-const BOX_SLOTS: ImageSlotDef[] = FACE_SPECS.map((spec) => {
+const BOX_SLOTS: SlotDef[] = FACE_SPECS.map((spec) => {
   const [w, h] = spec.size(BOX_DEFAULTS.w, BOX_DEFAULTS.h, BOX_DEFAULTS.d);
   return {
     id: spec.slot,
@@ -149,7 +149,7 @@ export const boxModel: ModelDefinition = {
   id: 'box',
   category: 'box',
   name: 'Box',
-  description: 'Cardboard product box with separate artwork for every face.',
+  description: 'Cardboard product box with separate artwork for every slot.',
   icon: icon('<path d="M14 20 H40 V56 H14 Z"/><path d="M14 20 L25 9 H51 L40 20"/><path d="M40 56 L51 45 V9"/>'),
   slots: BOX_SLOTS,
   params: [

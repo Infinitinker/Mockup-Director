@@ -20,6 +20,8 @@
     "resolveJsonModule": true,
     "allowJs": true,
     "types": ["vite/client"],
+    // Vite bundles the app and tsc only checks it, so the imports name the files as they are (`./draw.ts`).
+    "allowImportingTsExtensions": true,
     "noEmit": true
   },
   "include": ["src", "tests", "vitest.config.ts"],

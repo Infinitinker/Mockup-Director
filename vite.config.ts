@@ -11,7 +11,9 @@ const e2eEntry: Plugin = {
     order: 'pre',
     handler: (html) => {
       const swapped = html.replace('/src/main.ts', '/tests/e2e/app/entry.ts');
-      if (swapped === html) throw new Error('index.html no longer loads /src/main.ts: update the e2e entry swap.');
+      if (swapped === html) {
+        throw new Error('index.html no longer loads /src/main.ts: update the e2e entry swap.');
+      }
       return swapped;
     },
   },

@@ -1,6 +1,7 @@
 /**
  * Original line icons (16x16, stroke = currentColor). Kept inline so the app works offline.
  */
+// biome-ignore lint/correctness/noUnresolvedImports: Vite's `?raw` import
 import appLogo from './app-logo.svg?raw';
 
 const svg = (body: string, extra = '') =>
@@ -15,7 +16,7 @@ export const ICONS = {
   ),
   undo: svg('<path d="M5.5 4 2.5 7l3 3"/><path d="M2.75 7H10a3.25 3.25 0 0 1 0 6.5H7"/>'),
   redo: svg('<path d="m10.5 4 3 3-3 3"/><path d="M13.25 7H6a3.25 3.25 0 0 0 0 6.5h3"/>'),
-  exportImg: svg('<path d="M8 10V2"/><path d="M5 5 8 2l3 3"/><path d="M3.5 7.5H2.5v6h11v-6h-1"/>'),
+  render: svg('<path d="M8 10V2"/><path d="M5 5 8 2l3 3"/><path d="M3.5 7.5H2.5v6h11v-6h-1"/>'),
   reset: svg('<path d="M2.75 8a5.25 5.25 0 1 0 1.6-3.78"/><path d="M2.5 2.5v2.75h2.75"/>'),
   perspective: svg('<path d="M3 4.5 8 2l5 2.5v7L8 14l-5-2.5z"/><path d="M3 4.5 8 7l5-2.5M8 7v7"/>'),
   ortho: svg('<rect x="3" y="3" width="10" height="10" rx="1"/><path d="M3 8h10M8 3v10" stroke-dasharray="1.5 1.5"/>'),

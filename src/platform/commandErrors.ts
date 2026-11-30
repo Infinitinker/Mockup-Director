@@ -3,7 +3,7 @@
  * a kind and a path (`CommandError` in src-tauri/src/error.rs), and the message is written here, in
  * user terms, from the kind and the file name.
  */
-import { UserError } from '../core/errors';
+import { UserError } from '../core/errors.ts';
 
 /** What went wrong; the same set as `ErrorKind` in src-tauri/src/error.rs. */
 export type CommandErrorKind =
@@ -43,7 +43,9 @@ const KINDS: ReadonlySet<string> = new Set<CommandErrorKind>([
 
 /** True for a value shaped like the error a file command rejects with. */
 export function isCommandError(value: unknown): value is CommandError {
-  if (typeof value !== 'object' || value === null) return false;
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
   const { kind, path, detail } = value as Record<string, unknown>;
   return (
     typeof kind === 'string' &&
@@ -53,9 +55,12 @@ export function isCommandError(value: unknown): value is CommandError {
   );
 }
 
+/** The separator of a Windows or POSIX path. */
+const PATH_SEPARATOR = /[\\/]/u;
+
 /** The last part of a Windows or POSIX path. */
 function fileName(path: string): string {
-  return path.split(/[\\/]/).pop() || path;
+  return path.split(PATH_SEPARATOR).pop() || path;
 }
 
 /** The message the user sees for an error the user can act on (any kind but `invalid-request`). */
@@ -99,7 +104,9 @@ export function commandErrorMessage(error: CommandError, action: FileAction): st
  * else unchanged (the command could not be called at all).
  */
 export function fromCommandError(e: unknown, action: FileAction): unknown {
-  if (!isCommandError(e)) return e;
+  if (!isCommandError(e)) {
+    return e;
+  }
   if (e.kind === 'invalid-request') {
     return new Error('The desktop shell refused the request', { cause: e });
   }

@@ -1,4 +1,4 @@
-//! Tests of `src/error.rs`: the kinds of system errors, and the JSON the web UI receives.
+//! Tests of `src/error.rs`: the kinds of system errors, and the JSON the page receives.
 
 use std::io;
 use std::path::Path;

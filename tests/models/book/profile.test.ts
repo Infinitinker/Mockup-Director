@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { addRibbon, MeshBuilder, Profile } from '../../../src/models/book/profile';
+import { addRibbon, MeshBuilder, Profile } from '../../../src/models/book/profile.ts';
 
 /** The normal of every triangle of the geometry, from its winding. */
 function faceNormals(geo: THREE.BufferGeometry): THREE.Vector3[] {
@@ -41,23 +41,23 @@ describe('Profile', () => {
 
   it('pushes segs + 1 nodes for an arc and returns the index of its first one', () => {
     const pr = new Profile().start(0, 0, 0, -1);
-    expect(pr.arc(0, 1, 1, -Math.PI / 2, -Math.PI, 6)).toBe(1);
+    expect(pr.arc({ cx: 0, cz: 1, r: 1 }, { from: -Math.PI / 2, to: -Math.PI, segments: 6 })).toBe(1);
     expect(pr.nodes).toHaveLength(8);
-    expect(pr.arc(0, 1, 1, -Math.PI, -1.5 * Math.PI, 4)).toBe(8);
+    expect(pr.arc({ cx: 0, cz: 1, r: 1 }, { from: -Math.PI, to: -1.5 * Math.PI, segments: 4 })).toBe(8);
     expect(pr.nodes).toHaveLength(13);
   });
 
   it('starts an empty profile with the arc', () => {
     const pr = new Profile();
-    expect(pr.arc(0, 0, 2, 0, Math.PI / 2, 2)).toBe(0);
+    expect(pr.arc({ cx: 0, cz: 0, r: 2 }, { from: 0, to: Math.PI / 2, segments: 2 })).toBe(0);
     expect(pr.nodes[0]).toEqual({ x: 2, z: 0, nx: 1, nz: 0, s: 0 });
   });
 
   it('points the normals of a convex arc away from its center and of a concave one toward it', () => {
     const convex = new Profile();
-    convex.arc(0, 0, 2, 0, Math.PI / 2, 2);
+    convex.arc({ cx: 0, cz: 0, r: 2 }, { from: 0, to: Math.PI / 2, segments: 2 });
     const concave = new Profile();
-    concave.arc(0, 0, 2, 0, Math.PI / 2, 2, true);
+    concave.arc({ cx: 0, cz: 0, r: 2 }, { from: 0, to: Math.PI / 2, segments: 2, concave: true });
     expect(convex.nodes[2].nz).toBeCloseTo(1, 12);
     expect(concave.nodes[2].nz).toBeCloseTo(-1, 12);
   });
@@ -66,7 +66,7 @@ describe('Profile', () => {
     const pr = new Profile();
     // A quarter arc round (0, 0) from +X to +Z, offset 1 mm deeper than its radius: the tangents x = -1
     // and z = -1 meet at (-1, -1).
-    pr.arc(0, 0, -1, 0, Math.PI / 2, 4);
+    pr.arc({ cx: 0, cz: 0, r: -1 }, { from: 0, to: Math.PI / 2, segments: 4 });
     expect(pr.nodes).toHaveLength(5);
     for (const n of pr.nodes) {
       expect(n.x).toBeCloseTo(-1, 12);
@@ -77,8 +77,8 @@ describe('Profile', () => {
   it('gives profiles made with the same calls the same node count at any offset', () => {
     const make = (off: number) => {
       const pr = new Profile().start(10, -5 - off, 0, -1);
-      pr.arc(0, -3, 2 + off, -Math.PI / 2, -Math.PI, 8);
-      pr.arc(0, 3, 2 + off, Math.PI, Math.PI / 2, 8);
+      pr.arc({ cx: 0, cz: -3, r: 2 + off }, { from: -Math.PI / 2, to: -Math.PI, segments: 8 });
+      pr.arc({ cx: 0, cz: 3, r: 2 + off }, { from: Math.PI, to: Math.PI / 2, segments: 8 });
       return pr.lineTo(10, 5 + off).nodes.length;
     };
     expect(make(-3)).toBe(make(0));
@@ -96,7 +96,9 @@ describe('MeshBuilder', () => {
       mb.quad(a, b, c, d);
       const normals = faceNormals(mb.geometry());
       expect(normals).toHaveLength(2);
-      for (const n of normals) expect(Math.sign(n.z)).toBe(nz);
+      for (const n of normals) {
+        expect(Math.sign(n.z)).toBe(nz);
+      }
     }
   });
 
@@ -117,38 +119,24 @@ describe('MeshBuilder', () => {
 });
 
 describe('addRibbon', () => {
-  const nodes = new Profile().start(0, 0, 0, -1).lineTo(-4, 0).lineTo(-4, 6).nodes;
+  const { nodes } = new Profile().start(0, 0, 0, -1).lineTo(-4, 0).lineTo(-4, 6);
 
   it('adds two vertices per node and two triangles per gap, with u per node and v per height', () => {
     const mb = new MeshBuilder();
-    addRibbon(
-      mb,
-      nodes,
-      0,
-      10,
-      1,
-      (i) => i / 2,
-      (y) => y / 10,
-    );
+    addRibbon(mb, nodes, { y0: 0, y1: 10 }, { u: (i) => i / 2, v: (y) => y / 10 });
     const geo = mb.geometry();
     expect(geo.getAttribute('position').count).toBe(6);
     expect(geo.getIndex()?.count).toBe(12);
     expect(Array.from(geo.getAttribute('uv').array)).toEqual([0, 0, 0, 1, 0.5, 0, 0.5, 1, 1, 0, 1, 1]);
   });
 
-  it('faces along the node normals, or against them with sign -1', () => {
-    for (const sign of [1, -1] as const) {
+  it('faces along the node normals, or against them when inward', () => {
+    for (const inward of [false, true]) {
       const mb = new MeshBuilder();
-      addRibbon(
-        mb,
-        nodes.slice(0, 2),
-        0,
-        10,
-        sign,
-        () => 0,
-        () => 0,
-      );
-      for (const n of faceNormals(mb.geometry())) expect(Math.sign(n.z)).toBe(-sign);
+      addRibbon(mb, nodes.slice(0, 2), { y0: 0, y1: 10 }, { u: () => 0, v: () => 0, inward });
+      for (const n of faceNormals(mb.geometry())) {
+        expect(Math.sign(n.z)).toBe(inward ? 1 : -1);
+      }
     }
   });
 });

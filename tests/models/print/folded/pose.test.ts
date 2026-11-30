@@ -4,14 +4,14 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { buildSheet, horizontalUV } from '../../../../src/models/print/folded/hingedSheet';
+import { buildSheet, horizontalUV } from '../../../../src/models/print/folded/hingedSheet.ts';
 import {
   openAngleParam,
   orientSheet,
   type PoseSpec,
   poseOf,
   poseParam,
-} from '../../../../src/models/print/folded/pose';
+} from '../../../../src/models/print/folded/pose.ts';
 
 describe('poseParam and openAngleParam', () => {
   it('are in the Pose group with the given defaults', () => {

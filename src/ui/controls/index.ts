@@ -7,7 +7,7 @@
 /** An inspector control: its element and how to refresh it from the state. */
 export interface Control {
   el: HTMLElement;
-  sync(): void;
+  sync: () => void;
 }
 
 /** Registers a control so the tab syncs it with the store (in the order they were added), and returns it. */

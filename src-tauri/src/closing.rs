@@ -1,8 +1,8 @@
-//! A last resort for closing the window. The web UI saves the session before the window closes
+//! A last resort for closing the window. The page saves the session before the window closes
 //! (`onWindowClose` in `src/platform/window.ts`): while it listens, Tauri keeps the window open and
 //! leaves closing it to the page, which gives up waiting for the save after 2 seconds. A page that
 //! hangs or whose web content crashed never answers, so the shell destroys the window itself
-//! CLOSE_TIMEOUT after the first close request.
+//! `CLOSE_TIMEOUT` after the first close request.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;

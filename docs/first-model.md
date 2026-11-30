@@ -52,11 +52,11 @@ Every model lives in the `src/models` folder. Create a new file there named `pos
 ```ts
 /** A mounted poster ('print-poster'): a print on a stiff board, with its width, height and thickness. */
 import * as THREE from 'three';
-import type { ModelDefinition } from '../core/types/model';
-import { castShadows, placeOnGround } from './geometry';
-import { icon } from './icon';
-import { printMaterial, solidPlastic } from './materials';
-import { mmParam, num } from './params';
+import type { ModelDefinition } from '../core/types/model.ts';
+import { castShadows, placeOnGround } from './geometry.ts';
+import { icon } from './icon.ts';
+import { printMaterial, solidPlastic } from './materials.ts';
+import { mmParam, num } from './params.ts';
 
 export const posterModel: ModelDefinition = {
   id: 'print-poster',
@@ -65,9 +65,9 @@ export const posterModel: ModelDefinition = {
   icon: icon('<rect x="16" y="8" width="32" height="48" rx="1"/>'),
   slots: [{ id: 'front', label: 'Front', aspect: 210 / 297 }],
   params: [
-    mmParam('width', 'Width', 210, 50, 1000),
-    mmParam('height', 'Height', 297, 50, 1000),
-    mmParam('thickness', 'Thickness', 5, 1, 30, 0.5),
+    mmParam('width', 'Width', { default: 210, min: 50, max: 1000 }),
+    mmParam('height', 'Height', { default: 297, min: 50, max: 1000 }),
+    mmParam('thickness', 'Thickness', { default: 5, min: 1, max: 30, step: 0.5 }),
   ],
   build(ctx) {
     const width = num(ctx.params, 'width', 210);
@@ -92,9 +92,9 @@ What each part does:
 - **`name: 'Mounted poster'`** is what you see in the app, with only the first word capitalized.
 - **`icon`** is the small drawing next to the name, on a grid of 64 × 64. This one is a tall rectangle: 32 wide and 48 high, starting 16 from the left and 8 from the top.
 - **`slots`** are the places artwork goes. The poster has one, `front`. Its `aspect`, width divided by height, is that of an A4 sheet, 210 by 297 mm: the app warns when someone's artwork has other proportions.
-- **`params`** are the settings in the **Model** tab. `mmParam('width', 'Width', 210, 50, 1000)` makes a size in millimeters named `width`, labeled "Width", which starts at 210 and goes from 50 to 1000. The thickness also gives a step of 0.5 mm.
-- **`build`** makes the 3D object from those settings, every time they change:
-  - `num(ctx.params, 'width', 210)` reads a setting's current value; 210 is used if there is none.
+- **`params`** are the parameters in the **Model** tab. `mmParam('width', 'Width', { default: 210, min: 50, max: 1000 })` makes a size in millimeters named `width`, labeled "Width", which starts at 210 and goes from 50 to 1000. The thickness also gives a step of 0.5 mm.
+- **`build`** makes the 3D object from those parameters, every time they change:
+  - `num(ctx.params, 'width', 210)` reads a parameter's current value; 210 is used if there is none.
   - `solidPlastic('#f2f2f2', 0.6)` is the material of the board's edges: a light gray (a color written as in web pages) that is fairly matte (0 is glossy, 1 is fully matte).
   - `printMaterial(ctx.getTexture('front'))` is printed paper showing the artwork of the `front` slot, or a placeholder while there is none.
   - `new THREE.BoxGeometry(width, height, thickness)` is a box of that size. One unit is one millimeter, and the front of the box faces the camera. `sides` gives each of its six sides a material: the artwork goes on the front, the edge material on the rest.
@@ -107,7 +107,7 @@ The app shows the models listed in `src/models/registry.ts`. Open that file and 
 At the end of the `import` lines at the top, add:
 
 ```ts
-import { posterModel } from './poster';
+import { posterModel } from './poster.ts';
 ```
 
 In the list `MODELS` below them, add `posterModel,` on its own line after `bifoldModel,`, the last of the print models:
@@ -129,20 +129,20 @@ Now change it into the model you have in mind. A few things to try, saving after
 - Change the `id`, `name` and `icon` to those of your model, and the name `posterModel` (in both files) to match.
 - Look at how a built-in model you like does something. The table at the top of [models.md](models.md) says which file holds each one; `print/flat/` and `box/` are good places to start.
 
-[models.md](models.md) lists everything a model can have: a description, settings with on/off switches or choices, a camera to start with, print templates for the artwork, and the helpers for shapes and materials. Keep to the project's rules for models, which are in its [Naming](models.md#naming) section: models stay generic, with no brand names, logos or shapes that copy a real product.
+[models.md](models.md) lists everything a model can have: a description, parameters with on/off switches or choices, a camera to start with, print templates for the artwork, and the helpers for shapes and materials. Keep to the project's rules for models, which are in its [Naming](models.md#naming) section: models stay generic, with no brand names, logos or shapes that copy a real product.
 
 ## 6. Run the checks
 
 The project checks every model automatically. Before you send yours, run the same checks on your computer. Stop the app with Ctrl+C first, or open a second terminal in the same folder.
 
 1. In `README.md`, near the top, raise the number in "Shows your artwork on … models" by one. A check compares it with the list of models.
-2. The tests keep a record of the names that project files save. Add your model to it:
+2. The tests keep a record of the names that project files save, and of what each model builds. Add your model to it:
 
    ```bash
    npm test -- tests/models -u
    ```
 
-   In the summary at the end, the `Snapshots` line says `2 updated`. The folder goes before `-u`: after it, it would be taken as part of `-u`, and every snapshot of the project would be updated.
+   In the summary at the end, the `Snapshots` line counts 1 written and 2 updated. The folder goes before `-u`: after it, it would be taken as part of `-u`, and every snapshot of the project would be updated.
 3. Let the project lay out your code the way all its files are laid out:
 
    ```bash

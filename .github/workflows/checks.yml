@@ -31,7 +31,7 @@ jobs:
         uses: ./.github/actions/node
       - name: Install
         run: npm ci
-      # Fails on a file Biome would format differently and on any lint warning (npm run lint).
+      # Fails on a file Biome would format differently and on any finding: every rule is at error (biome.jsonc).
       - name: Lint
         run: npx biome ci --error-on-warnings --reporter=github
       - uses: dtolnay/rust-toolchain@stable
@@ -40,7 +40,7 @@ jobs:
       - name: Format
         run: cargo fmt --manifest-path src-tauri/Cargo.toml --check
 
-  # The web UI: the TypeScript type-check and the Vite build, and the unit tests (Vitest, tests/). It
+  # The interface: the TypeScript type-check and the Vite build, and the unit tests (Vitest, tests/). It
   # runs in Node.js, the same on every system.
   web:
     name: Web
@@ -57,8 +57,9 @@ jobs:
       - name: Tests
         run: npm test
 
-  # No copyleft (GPL, AGPL, LGPL…) dependency in npm or Rust, and THIRD-PARTY-NOTICES.md (the license
-  # texts of the app's dependencies) up to date with them: the same checks as a release.
+  # No dependency in npm or Rust under a license the allow lists leave out (such as AGPL or
+  # GPL-2.0-only), and THIRD-PARTY-NOTICES.md (the license texts of the app's dependencies) up to date
+  # with them: the same checks as a release.
   licenses:
     name: Licenses
     runs-on: ubuntu-26.04
@@ -86,7 +87,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Install
         run: npm ci
-      - name: Build the web UI
+      - name: Build the interface
         run: npm run build
       - name: No test code in the release builds
         run: node tools/release-safety.mjs
@@ -132,8 +133,8 @@ jobs:
           workspaces: src-tauri -> target
       - name: Install
         run: npm ci
-      # The shell embeds the web UI from dist/ when it is compiled, so the UI is built first.
-      - name: Build the web UI
+      # The shell embeds the interface from dist/ when it is compiled, so the interface is built first.
+      - name: Build the interface
         run: npm run build
       - name: Clippy
         working-directory: src-tauri

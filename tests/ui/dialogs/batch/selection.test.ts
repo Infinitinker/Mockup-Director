@@ -1,19 +1,20 @@
 /**
- * Tests what the batch dialog remembers in src/ui/dialogs/batch/selection.ts: the stored mode, which files it takes,
- * adding files without duplicates, the slot it suggests, and the request it makes of the selection.
+ * Tests what the batch dialog remembers in src/ui/dialogs/batch/selection.ts: the stored mode, which project files
+ * it takes, adding files without duplicates, taking dropped or picked files and the mode they switch to, the slot it
+ * suggests, and the request it makes of the selection.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { VIEW_PRESETS } from '../../../../src/scene/views';
+import { VIEW_PRESETS } from '../../../../src/scene/views.ts';
 import {
   addUnique,
   batchRequest,
   defaultSlot,
-  isArtworkFile,
   isProjectFile,
   selection,
   storeMode,
   storedMode,
-} from '../../../../src/ui/dialogs/batch/selection';
+  takeFiles,
+} from '../../../../src/ui/dialogs/batch/selection.ts';
 
 const file = (name: string, size = 0, lastModified = 1, type = '') =>
   new File([new Uint8Array(size)], name, { lastModified, type });
@@ -21,11 +22,9 @@ const file = (name: string, size = 0, lastModified = 1, type = '') =>
 /** A localStorage that keeps the items in a map. */
 function fakeLocalStorage(): Map<string, string> {
   const items = new Map<string, string>();
-  vi.stubGlobal('window', {
-    localStorage: {
-      getItem: (key: string) => items.get(key) ?? null,
-      setItem: (key: string, value: string) => items.set(key, value),
-    },
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => items.set(key, value),
   });
   return items;
 }
@@ -35,7 +34,7 @@ afterEach(() => {
   selection.artworkFiles = [];
   selection.projectFiles = [];
   selection.views = [true, ...VIEW_PRESETS.map(() => true)];
-  selection.ownExport = false;
+  selection.ownSettings = false;
   selection.slots.clear();
 });
 
@@ -54,21 +53,12 @@ describe('the stored mode', () => {
     expect(storedMode()).toBe('artwork');
     items.set('mockup-director.ui.batchMode', 'everything');
     expect(storedMode()).toBe('artwork');
-    vi.stubGlobal('window', {});
+    vi.stubGlobal('localStorage', undefined);
     expect(storedMode()).toBe('artwork');
   });
 });
 
-describe('the files it takes', () => {
-  it('takes artwork by its type or its extension', () => {
-    expect(isArtworkFile(file('scan.txt', 0, 1, 'image/png'))).toBe(true);
-    for (const name of ['a.png', 'a.JPG', 'a.jpeg', 'a.webp', 'a.gif', 'a.svg', 'a.avif', 'a.heic', 'a.heif', 'a.bmp'])
-      expect(isArtworkFile(file(name)), name).toBe(true);
-    expect(isArtworkFile(file('a.tif'))).toBe(true);
-    expect(isArtworkFile(file('a.TIFF'))).toBe(true);
-    for (const name of ['a.txt', 'a.pdf', 'a.png.txt', 'png']) expect(isArtworkFile(file(name)), name).toBe(false);
-  });
-
+describe('isProjectFile', () => {
   it('takes project files by their extension', () => {
     expect(isProjectFile(file('a.mdproj'))).toBe(true);
     expect(isProjectFile(file('a.MDPROJ'))).toBe(true);
@@ -92,6 +82,38 @@ describe('addUnique', () => {
     const a = file('a.png', 1, 1);
     const out = addUnique([a], [file('a.png', 2, 1), file('a.png', 1, 2), file('A.png', 1, 1)]);
     expect(out).toHaveLength(4);
+  });
+});
+
+describe('takeFiles', () => {
+  const art = file('front.png', 10, 1, 'image/png');
+  const project = file('Cover.mdproj', 20);
+
+  it('adds each kind of file to its own list, once', () => {
+    takeFiles('artwork', [art, project, file('notes.txt')]);
+    takeFiles('artwork', [art, project]);
+    expect(selection.artworkFiles).toEqual([art]);
+    expect(selection.projectFiles).toEqual([project]);
+  });
+
+  it('switches to the mode of the one kind it takes', () => {
+    for (const mode of ['artwork', 'views', 'projects'] as const) {
+      expect(takeFiles(mode, [art])).toBe('artwork');
+      expect(takeFiles(mode, [project])).toBe('projects');
+    }
+  });
+
+  it('keeps a file mode for both kinds, and takes projects from "many views"', () => {
+    expect(takeFiles('artwork', [art, project])).toBe('artwork');
+    expect(takeFiles('projects', [art, project])).toBe('projects');
+    expect(takeFiles('views', [art, project])).toBe('projects');
+  });
+
+  it('takes nothing and gives no mode for files it does not take', () => {
+    expect(takeFiles('views', [file('notes.txt', 1, 1, 'text/plain')])).toBeNull();
+    expect(takeFiles('views', [])).toBeNull();
+    expect(selection.artworkFiles).toEqual([]);
+    expect(selection.projectFiles).toEqual([]);
   });
 });
 
@@ -121,16 +143,18 @@ describe('batchRequest', () => {
     selection.views[2] = false;
     const request = batchRequest('views', 'front');
     expect(request).toEqual({ mode: 'views', views: selection.views });
-    if (request.mode === 'views') expect(request.views).not.toBe(selection.views);
+    if (request.mode === 'views') {
+      expect(request.views).not.toBe(selection.views);
+    }
   });
 
-  it('asks for the project files, with or without their own export settings', () => {
+  it('asks for the project files, with or without their own render settings', () => {
     selection.projectFiles = [file('a.mdproj')];
-    selection.ownExport = true;
+    selection.ownSettings = true;
     expect(batchRequest('projects', 'front')).toEqual({
       mode: 'projects',
       files: selection.projectFiles,
-      ownExport: true,
+      ownSettings: true,
     });
   });
 });

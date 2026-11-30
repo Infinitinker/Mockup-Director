@@ -6,12 +6,12 @@
  * time, reading a project to render it once, and the warning about what was left out.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_EXPORT, DEFAULT_SCENE, defaultParams } from '../../src/core/defaults';
-import { UserError } from '../../src/core/errors';
-import { loadImageDataUrl } from '../../src/core/images';
-import type { ProjectFile } from '../../src/core/types/project';
-import { inheritedParams } from '../../src/models/params';
-import { getModel } from '../../src/models/registry';
+import { DEFAULT_RENDER, DEFAULT_SCENE, defaultParams } from '../../src/core/defaults.ts';
+import { UserError } from '../../src/core/errors.ts';
+import { loadArtworkDataUrl } from '../../src/core/images.ts';
+import type { ProjectFile } from '../../src/core/types/project.ts';
+import { inheritedParams } from '../../src/models/params.ts';
+import { getModel } from '../../src/models/registry.ts';
 import {
   MAX_PROJECT_SIZE,
   NOT_A_PROJECT,
@@ -28,18 +28,18 @@ import {
   readProjectText,
   readProjectToRender,
   toProjectFile,
-} from '../../src/project/format';
-import { documentState, fakeImage } from '../fixtures';
+} from '../../src/project/format.ts';
+import { projectState, fakeImage } from '../fixtures.ts';
 
 // The real decoder, which fails in Node, unless a test gives it another implementation.
 vi.mock('../../src/core/images', async (importOriginal) => {
   const images = await importOriginal<typeof import('../../src/core/images')>();
-  return { ...images, loadImageDataUrl: vi.fn(images.loadImageDataUrl) };
+  return { ...images, loadArtworkDataUrl: vi.fn(images.loadArtworkDataUrl) };
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
-  vi.mocked(loadImageDataUrl).mockReset();
+  vi.mocked(loadArtworkDataUrl).mockReset();
 });
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
@@ -57,7 +57,9 @@ function errorOf(read: () => unknown): UserError {
   try {
     read();
   } catch (e) {
-    if (e instanceof UserError) return e;
+    if (e instanceof UserError) {
+      return e;
+    }
     throw e;
   }
   throw new Error('nothing was thrown');
@@ -80,7 +82,7 @@ describe('project file names', () => {
 
 describe('toProjectFile', () => {
   it('writes the current version, which the reader opens unchanged and with nothing left out', () => {
-    const state = documentState('box');
+    const state = projectState('box');
     state.params = { box: { width: 120 } };
     const file = toProjectFile(state);
     expect(file.version).toBe(PROJECT_VERSION);
@@ -93,7 +95,7 @@ describe('toProjectFile', () => {
     const laptop = getModel('device-laptop');
     const monitor = getModel('device-monitor');
     const prev = defaultParams(laptop);
-    const state = documentState(monitor.id);
+    const state = projectState(monitor.id);
     state.params = { [laptop.id]: prev, [monitor.id]: inheritedParams(monitor, prev) };
     const { report } = parseProjectFile(JSON.parse(JSON.stringify(toProjectFile(state))));
     expect(report).toEqual({ settings: 0, artwork: 0 });
@@ -146,14 +148,16 @@ describe('checkArtworkFits', () => {
 describe('projectFileText', () => {
   /** A project file of the box with `count` pieces of artwork, each named "a.png" with the data URL `dataUrl`. */
   function withArtwork(count: number, dataUrl: string): ProjectFile {
-    const file = toProjectFile(documentState('box'));
+    const file = toProjectFile(projectState('box'));
     file.artwork = { box: {} };
-    for (let i = 0; i < count; i++) file.artwork.box[`slot${i}`] = { name: 'a.png', dataUrl };
+    for (let i = 0; i < count; i++) {
+      file.artwork.box[`slot${i}`] = { name: 'a.png', dataUrl };
+    }
     return file;
   }
 
   it('is the project as JSON, which reads back unchanged', () => {
-    const file = toProjectFile(documentState('box'));
+    const file = toProjectFile(projectState('box'));
     file.artwork = { box: { front: { name: 'front.png', dataUrl: PNG }, back: { name: 'back.png', dataUrl: PNG } } };
     const text = projectFileText(file);
     expect(text).toBe(JSON.stringify(file));
@@ -176,7 +180,7 @@ describe('projectFileText', () => {
     const file = withArtwork(1, PNG);
     vi.spyOn(JSON, 'stringify').mockReturnValue({ length: MAX_PROJECT_SIZE + 1 } as unknown as string);
     expect(() => projectFileText(file)).toThrow(
-      /^The project is too large to save: 401 MB, more than the 400 MB a project can hold\./,
+      /^The project is too large to save: 401 MB, more than the 400 MB a project can hold\./u,
     );
   });
 
@@ -217,29 +221,29 @@ describe('parseProjectFile', () => {
   });
 
   it('refuses a project from a newer version and says to update', () => {
-    const message = errorOf(() => parseProjectFile(project({ version: PROJECT_VERSION + 1 }))).message;
-    expect(message).toMatch(/newer Mockup Director/);
-    expect(message).toMatch(/Update Mockup Director/);
+    const { message } = errorOf(() => parseProjectFile(project({ version: PROJECT_VERSION + 1 })));
+    expect(message).toMatch(/newer Mockup Director/u);
+    expect(message).toMatch(/Update Mockup Director/u);
   });
 
   it('refuses a version that is not a whole number from 1 as damaged', () => {
     for (const version of [0, -1, 1.5, '1', null, undefined]) {
-      const message = errorOf(() => parseProjectFile(project({ version }))).message;
-      expect(message).toMatch(/it is damaged/);
+      const { message } = errorOf(() => parseProjectFile(project({ version })));
+      expect(message).toMatch(/it is damaged/u);
       expect(message).not.toBe(NOT_A_PROJECT);
     }
   });
 
   it('refuses a project without an active model as damaged', () => {
     for (const modelId of [undefined, null, 3, { id: 'box' }]) {
-      expect(errorOf(() => parseProjectFile(project({ modelId }))).message).toMatch(/it is damaged/);
+      expect(errorOf(() => parseProjectFile(project({ modelId }))).message).toMatch(/it is damaged/u);
     }
   });
 
   it('refuses an unknown active model and says to update', () => {
-    const message = errorOf(() => parseProjectFile(project({ modelId: 'no-such-model' }))).message;
-    expect(message).toMatch(/model that this Mockup Director does not have/);
-    expect(message).toMatch(/Update Mockup Director/);
+    const { message } = errorOf(() => parseProjectFile(project({ modelId: 'no-such-model' })));
+    expect(message).toMatch(/model that this Mockup Director does not have/u);
+    expect(message).toMatch(/Update Mockup Director/u);
   });
 
   it('fills a minimal project with defaults and reports nothing', () => {
@@ -248,7 +252,13 @@ describe('parseProjectFile', () => {
     expect(file.params).toEqual({});
     expect(file.artwork).toEqual({});
     expect(file.scene).toEqual(DEFAULT_SCENE);
-    expect(file.export).toEqual(DEFAULT_EXPORT);
+    expect(file.render).toEqual(DEFAULT_RENDER);
+    expect(report).toEqual({ settings: 0, artwork: 0 });
+  });
+
+  it('ignores render settings under the key export of 0.1.0-beta.1, without counting them', () => {
+    const { file, report } = parseProjectFile(project({ export: { width: 800, format: 'jpeg' } }));
+    expect(file.render).toEqual(DEFAULT_RENDER);
     expect(report).toEqual({ settings: 0, artwork: 0 });
   });
 
@@ -270,7 +280,7 @@ describe('parseProjectFile', () => {
     );
 
     expect(Object.keys(file.params)).toEqual(['box']);
-    const width = file.params.box.width;
+    const { width } = file.params.box;
     expect(width).toBeLessThan(1e9);
     expect(file.params.box).toEqual({ width });
     expect(file.artwork).toEqual({ box: { front: { name: 'front.png', dataUrl: PNG } } });
@@ -285,17 +295,17 @@ describe('parseProjectFile', () => {
     });
   });
 
-  it('clamps scene and export values into their ranges without counting them', () => {
+  it('clamps scene and render values into their ranges without counting them', () => {
     const { file, report } = parseProjectFile(
-      project({ scene: { camera: { pitch: 500 } }, export: { width: 1e9, quality: 7 } }),
+      project({ scene: { camera: { pitch: 500 } }, render: { width: 1e9, quality: 7 } }),
     );
     expect(file.scene.camera.pitch).toBe(89);
-    expect(file.export.width).toBeLessThan(1e9);
-    expect(file.export.quality).toBe(1);
+    expect(file.render.width).toBeLessThan(1e9);
+    expect(file.render.quality).toBe(1);
     expect(report).toEqual({ settings: 0, artwork: 0 });
   });
 
-  it('counts scene and export values that are unknown, of the wrong type or not allowed', () => {
+  it('counts scene and render values that are unknown, of the wrong type or not allowed', () => {
     const { file, report } = parseProjectFile(
       project({
         scene: {
@@ -304,7 +314,7 @@ describe('parseProjectFile', () => {
           shadow: 'soft',
           background: { mode: 'image' },
         },
-        export: { format: 'tiff', sizing: 'fit', dpi: 300, animation: { fps: 'fast', loops: 2 } },
+        render: { format: 'tiff', sizing: 'fit', dpi: 300, animation: { fps: 'fast', loops: 2 } },
       }),
     );
     expect(file.scene.camera.fov).toBe(DEFAULT_SCENE.camera.fov);
@@ -312,9 +322,9 @@ describe('parseProjectFile', () => {
     expect(file.scene.light.color).toBe(DEFAULT_SCENE.light.color);
     expect(file.scene.shadow).toEqual(DEFAULT_SCENE.shadow);
     expect(file.scene.background.mode).toBe(DEFAULT_SCENE.background.mode);
-    expect(file.export.format).toBe(DEFAULT_EXPORT.format);
-    expect(file.export.sizing).toBe(DEFAULT_EXPORT.sizing);
-    // Scene: fov, projection, tilt, color, shadow, mode. Export: format, sizing, dpi, fps, loops.
+    expect(file.render.format).toBe(DEFAULT_RENDER.format);
+    expect(file.render.sizing).toBe(DEFAULT_RENDER.sizing);
+    // Scene: fov, projection, tilt, color, shadow, mode. Render: format, sizing, dpi, fps, loops.
     expect(report).toEqual({ settings: 11, artwork: 0 });
   });
 });
@@ -329,14 +339,14 @@ describe('readProjectText', () => {
   it('refuses text that is not JSON as not a project or damaged', () => {
     for (const text of ['', 'not json', '{"app":"mockup-director",', '\u0089PNG']) {
       const error = errorOf(() => readProjectText(text));
-      expect(error.message).toMatch(/not a Mockup Director project, or it is damaged/);
+      expect(error.message).toMatch(/not a Mockup Director project, or it is damaged/u);
       expect(error.cause).toBeInstanceOf(SyntaxError);
     }
   });
 
   it('keeps the messages of the JSON reader', () => {
     expect(errorOf(() => readProjectText('{"app":"other"}')).message).toBe(NOT_A_PROJECT);
-    expect(errorOf(() => readProjectText('{"app":"mockup-director","version":0}')).message).toMatch(/damaged/);
+    expect(errorOf(() => readProjectText('{"app":"mockup-director","version":0}')).message).toMatch(/damaged/u);
   });
 });
 
@@ -354,7 +364,7 @@ describe('readProjectFile', () => {
       (e: unknown) => e,
     );
     expect(error).toBeInstanceOf(UserError);
-    expect((error as UserError).message).toMatch(/could not be read: .*then try again\.$/);
+    expect((error as UserError).message).toMatch(/could not be read: .*then try again\.$/u);
     expect((error as UserError).cause).toBe(failure);
   });
 });
@@ -373,8 +383,8 @@ describe('projectWarning', () => {
 
   it('leaves out a count of zero', () => {
     const warning = projectWarning({ settings: 2, artwork: 0 }, 0, 'file');
-    expect(warning).toMatch(/Settings: 2\./);
-    expect(warning).not.toMatch(/Artwork/);
+    expect(warning).toMatch(/Settings: 2\./u);
+    expect(warning).not.toMatch(/Artwork/u);
   });
 
   it('only says to add the artwork again when all that failed was decoding it', () => {
@@ -397,15 +407,17 @@ describe('hydrateProject', () => {
   it('decodes one artwork at a time, keeps what decodes and counts what does not', async () => {
     let decoding = 0;
     let most = 0;
-    vi.mocked(loadImageDataUrl).mockImplementation(async (_dataUrl, name) => {
+    vi.mocked(loadArtworkDataUrl).mockImplementation(async (_dataUrl, name) => {
       decoding += 1;
       most = Math.max(most, decoding);
       await new Promise((resolve) => setTimeout(resolve, 1));
       decoding -= 1;
-      if (name === 'bad.png') throw new UserError('damaged');
+      if (name === 'bad.png') {
+        throw new UserError('damaged');
+      }
       return fakeImage(name).asset;
     });
-    const file = toProjectFile(documentState('box'));
+    const file = toProjectFile(projectState('box'));
     file.artwork = {
       box: { front: { name: 'front.png', dataUrl: PNG }, back: { name: 'bad.png', dataUrl: PNG } },
       'book-paperback': { front: { name: 'cover.png', dataUrl: PNG } },
@@ -449,6 +461,6 @@ describe('readProjectToRender', () => {
       (e: unknown) => e,
     );
     expect(error).toBeInstanceOf(UserError);
-    expect((error as UserError).message).toMatch(/not a Mockup Director project, or it is damaged/);
+    expect((error as UserError).message).toMatch(/not a Mockup Director project, or it is damaged/u);
   });
 });

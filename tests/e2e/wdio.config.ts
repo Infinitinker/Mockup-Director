@@ -1,6 +1,6 @@
 /**
  * WebdriverIO config of the end-to-end tests: starts the e2e build of the desktop app (npm run
- * e2e:build) with the embedded WebDriver server, one instance at a time.
+ * e2e:build) with the embedded WebDriver server, one at a time.
  */
 import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,7 +21,7 @@ const capabilities: TauriCapabilities[] = [
 export const config: WebdriverIO.Config = {
   runner: 'local',
   specs: ['./smoke.spec.ts'],
-  // Mocks belong to the one app instance.
+  // Mocks belong to the one running app.
   maxInstances: 1,
   capabilities,
   services: [
@@ -48,15 +48,20 @@ export const config: WebdriverIO.Config = {
   waitforTimeout: 60_000,
   // Runs before the service starts the app. Only a SevereServiceError stops the run.
   onPrepare() {
-    if (!existsSync(APP)) throw new SevereServiceError(`No e2e build at ${APP}: run npm run e2e:build first.`);
+    if (!existsSync(APP)) {
+      throw new SevereServiceError(`No e2e build at ${APP}: run npm run e2e:build first.`);
+    }
     mkdirSync(OUTPUT, { recursive: true });
     try {
       clearProfile();
     } catch (e) {
       const reason = e instanceof Error ? e.message : String(e);
-      throw new SevereServiceError(
-        `Cannot clear the e2e app data folder (${reason}): close the e2e app, then try again.`,
+      // SevereServiceError takes only a message, so the cause is set after.
+      const error = new SevereServiceError(
+        `Cannot clear the data folder of Mockup Director E2E (${reason}): close the e2e app, then try again.`,
       );
+      error.cause = e;
+      throw error;
     }
   },
 };

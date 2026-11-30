@@ -3,7 +3,7 @@
  * Inno Setup takes, and where the Inno Setup compiler is found.
  */
 import { describe, expect, it } from 'vitest';
-import tauri from '../../src-tauri/tauri.conf.json';
+import tauri from '../../src-tauri/tauri.conf.json' with { type: 'json' };
 import { dataFolder, findCompiler, numericVersion } from '../../tools/installer.mjs';
 
 describe('dataFolder', () => {
@@ -46,8 +46,8 @@ describe('findCompiler', () => {
 
   it('looks in Program Files, then in the user programs', () => {
     const env = { ProgramW6432: 'C:\\Program Files', LOCALAPPDATA: 'C:\\Users\\me\\AppData\\Local' };
-    expect(findCompiler(env, () => true)).toMatch(/^C:\\Program Files.Inno Setup 7.ISCC\.exe$/);
-    expect(findCompiler(env, (path) => path.includes('Programs'))).toMatch(/Local.Programs.Inno Setup 7.ISCC\.exe$/);
+    expect(findCompiler(env, () => true)).toMatch(/^C:\\Program Files.Inno Setup 7.ISCC\.exe$/u);
+    expect(findCompiler(env, (path) => path.includes('Programs'))).toMatch(/Local.Programs.Inno Setup 7.ISCC\.exe$/u);
     expect(findCompiler(env, () => false)).toBeNull();
   });
 });

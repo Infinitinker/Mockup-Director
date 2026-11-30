@@ -3,11 +3,11 @@
  * request is larger, and drawing a view tile by tile into a 2D canvas.
  */
 import type * as THREE from 'three';
-import { finite } from '../../core/math';
+import { finite } from '../../core/math.ts';
 
-/** Largest off-screen render we attempt (4000 px exports + supersampling). */
-const MAX_RENDER_SIZE = 8192;
-/** Exports are rendered in tiles of at most this size (keeps the drawing buffer small). */
+/** Largest off-screen render we attempt (4000 px renders + supersampling). */
+const MAX_OFFSCREEN_SIZE = 8192;
+/** Renders are drawn in tiles of at most this size (keeps the drawing buffer small). */
 const MAX_TILE = 2048;
 
 /** Largest off-screen render side and the tile size, from the GPU's limits as WebGL reports them. */
@@ -19,7 +19,7 @@ export function renderLimits(
   const maxRB = finite(maxRenderbufferSize, 4096);
   const maxVP = maxViewportDims ? Math.min(maxViewportDims[0], maxViewportDims[1]) : 4096;
   return {
-    limit: Math.min(MAX_RENDER_SIZE, maxTextureSize, maxRB),
+    limit: Math.min(MAX_OFFSCREEN_SIZE, maxTextureSize, maxRB),
     tile: Math.max(256, Math.min(MAX_TILE, maxRB, maxVP)),
   };
 }
@@ -45,11 +45,20 @@ export function renderSize(
   return { scale, width: Math.max(1, Math.floor(width * scale)), height: Math.max(1, Math.floor(height * scale)) };
 }
 
+/** The frame a view is rendered into: its size and the tile size, in px. */
+export interface TileFrame {
+  width: number;
+  height: number;
+  tile: number;
+  /** Moves the whole window, in px of the frame – used for the viewport pan in animations. Default 0. */
+  shiftX?: number;
+  shiftY?: number;
+}
+
 /**
- * Render the camera's view (already laid out for an RW × RH frame) tile by tile into ctx.
+ * Render the camera's view (already laid out for the frame's size) tile by tile into ctx.
  * Each tile is an off-axis slice of the same projection, drawn into the 2D canvas right after
- * rendering (same task) – drawImage un-premultiplies correctly. shiftX / shiftY move the whole
- * window (in px of the RW × RH frame) – used for the viewport pan in animations.
+ * rendering (same task) – drawImage un-premultiplies correctly.
  * The caller must set the pixel ratio to 1 and restore the renderer size afterwards.
  */
 export function renderTiles(
@@ -57,19 +66,15 @@ export function renderTiles(
   scene: THREE.Scene,
   cam: THREE.PerspectiveCamera | THREE.OrthographicCamera,
   ctx: Pick<CanvasRenderingContext2D, 'drawImage'>,
-  RW: number,
-  RH: number,
-  tile: number,
-  shiftX: number,
-  shiftY: number,
+  { width, height, tile, shiftX = 0, shiftY = 0 }: TileFrame,
 ): void {
   const canvas = renderer.domElement;
-  for (let y = 0; y < RH; y += tile) {
-    for (let x = 0; x < RW; x += tile) {
-      const tw = Math.min(tile, RW - x);
-      const th = Math.min(tile, RH - y);
+  for (let y = 0; y < height; y += tile) {
+    for (let x = 0; x < width; x += tile) {
+      const tw = Math.min(tile, width - x);
+      const th = Math.min(tile, height - y);
       renderer.setSize(tw, th, false);
-      cam.setViewOffset(RW, RH, x + shiftX, y + shiftY, tw, th);
+      cam.setViewOffset(width, height, x + shiftX, y + shiftY, tw, th);
       cam.updateProjectionMatrix();
       renderer.render(scene, cam);
       ctx.drawImage(canvas, 0, 0, tw, th, x, y, tw, th);

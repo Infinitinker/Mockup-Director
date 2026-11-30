@@ -1,19 +1,21 @@
 /**
  * The Scene tab's Preview background section: the mode, and the center and edge colors.
  */
-import type { BackgroundSettings } from '../../../core/types/scene';
-import type { AppContext } from '../../context';
-import { h } from '../../dom';
-import type { AddControl } from '../../controls';
-import { colorControl } from '../../controls/color';
-import { section } from '../../controls/section';
-import { segmentedControl } from '../../controls/segmented';
-import { sceneOf, updateScene } from './settings';
+import type { BackgroundSettings } from '../../../core/types/scene.ts';
+import type { AppContext } from '../../context.ts';
+import { h } from '../../dom.ts';
+import type { AddControl } from '../../controls/index.ts';
+import { colorControl } from '../../controls/color.ts';
+import { section } from '../../controls/section.ts';
+import { segmentedControl } from '../../controls/segmented.ts';
+import { sceneOf, updateScene } from './settings.ts';
 
 /** The section; its controls are registered through `add`. */
 export function backgroundSection(ctx: AppContext, add: AddControl): HTMLElement {
   const bg = <K extends keyof BackgroundSettings>(k: K, v: BackgroundSettings[K]) =>
-    updateScene(ctx, (s) => (s.background = { ...s.background, [k]: v }));
+    updateScene(ctx, (s) => {
+      s.background = { ...s.background, [k]: v };
+    });
   return section('scene.background', 'Preview background', [
     add(
       segmentedControl<BackgroundSettings['mode']>({
@@ -45,7 +47,7 @@ export function backgroundSection(ctx: AppContext, add: AddControl): HTMLElement
     ).el,
     h('p', {
       class: 'ctl-note',
-      text: 'The preview background can also be used for export (Export → Background: As preview).',
+      text: 'The preview background can also be used in renders (Render → Background: As preview).',
     }),
   ]);
 }

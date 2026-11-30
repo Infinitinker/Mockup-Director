@@ -1,5 +1,5 @@
 /**
- * Smoke test of the desktop app: it starts, shows the 3D view (or its message for missing WebGL),
+ * Smoke test of the desktop app: it starts, shows the 3D preview (or its message for missing WebGL),
  * switches models, and saves a project through a mocked save dialog, then again to the same file
  * without it; writes a report of the steps, their durations and the WebGL check, which the E2E
  * tests workflow shows in its job summary.
@@ -9,23 +9,24 @@ import { arch, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { $, browser, expect } from '@wdio/globals';
 import { OUTPUT, logFile } from './folders.ts';
+import process from 'node:process';
 
 const TOOLBAR = 'header.toolbar';
 /** The last-resort screen of src/main.ts, which replaces everything in #app. */
 const START_FAILED = '#app > [role="alert"]';
 const RECOVERY = '.modal-backdrop form.dialog[role="dialog"]';
-const TAB = '.doctabs .doctab';
+const TAB = '.project-tabs .project-tab';
 const CANVAS = 'main.viewport .stage-host .mockup-director-stage > canvas';
 const NO_WEBGL = 'main.viewport .viewport-error[role="alert"]:not([hidden])';
 const NO_WEBGL_TEXT = 'The 3D preview is not available: WebGL does not work on this computer.';
 const model = (id: string) => `nav.sidebar-left button.gallery-item[data-model="${id}"]`;
 const SAVE = 'header.toolbar button[aria-label^="Save project ("]';
-const ACTIVE_TAB_LABEL = '.doctabs .doctab.active .doctab-label';
+const ACTIVE_TAB_LABEL = '.project-tabs .project-tab.active .project-tab-label';
 /**
- * How long the session restore, which starts after the toolbar appears, gets to open the recovery
- * dialog or restored tabs. With a clean profile it finds nothing at once.
+ * How long the session reopening, which starts after the toolbar appears, gets to open the recovery
+ * dialog or reopened tabs. With a clean profile it finds nothing at once.
  */
-const RESTORE_SETTLE_MS = 2000;
+const REOPEN_SETTLE_MS = 2000;
 
 /** What the page's own WebGL probe found. */
 interface Probe {
@@ -91,52 +92,41 @@ function tabIds(): Promise<string[]> {
 }
 
 /** Fails unless the tab the app started with is still the only one and no recovery dialog is open. */
-async function expectCleanProfile(firstTab: string): Promise<void> {
+async function expectCleanProfile(startTab: string): Promise<void> {
   const tabs = await tabIds();
-  if (await $(RECOVERY).isExisting()) throw new Error('The e2e profile was not clean: the recovery dialog opened.');
-  if (tabs.length !== 1 || tabs[0] !== firstTab)
-    throw new Error(`The e2e profile was not clean: the session restore opened tabs (now ${tabs.length}).`);
+  if (await $(RECOVERY).isExisting()) {
+    throw new Error('The e2e profile was not clean: the recovery dialog opened.');
+  }
+  if (tabs.length !== 1 || tabs[0] !== startTab) {
+    throw new Error(`The e2e profile was not clean: the session reopening opened tabs (now ${tabs.length}).`);
+  }
 }
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-describe('Mockup Director', () => {
-  let modelId = '';
-  let firstTab = '';
+/** Set by the tests and read by the later ones, which run in order in the one app session. */
+let modelId = '';
+let firstTab = '';
 
-  afterEach(function () {
-    const test = this.currentTest;
-    if (!test) return;
-    if (test.state === 'passed') report.passed.push(test.title);
-    else report.failed.push({ test: test.title, error: test.err?.message ?? String(test.state) });
-  });
-
-  after(async () => {
-    try {
-      await browser.saveScreenshot(join(OUTPUT, 'app.png'));
-      report.screenshot = 'app.png';
-    } catch (e) {
-      report.screenshot = `failed: ${e instanceof Error ? e.message : String(e)}`;
-    }
-    writeFileSync(join(OUTPUT, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
-  });
-
+/** The start: one clean tab, then the 3D preview or its message for missing WebGL. */
+function startTests(): void {
   it('starts', async () => {
     await browser.waitUntil(async () => (await $(TOOLBAR).isExisting()) || (await $(START_FAILED).isExisting()), {
       timeoutMsg: 'neither the toolbar nor the start failure screen appeared',
     });
     // The failure screen holds the error and its stack.
-    if (await $(START_FAILED).isExisting())
+    if (await $(START_FAILED).isExisting()) {
       throw new Error(`The app failed to start: ${await $(START_FAILED).getText()}`);
+    }
     report.startMs = Math.round(performance.now() - began);
     const tabs = await tabIds();
     expect(tabs.length).toBe(1);
     firstTab = tabs[0] ?? '';
-    await pause(RESTORE_SETTLE_MS);
+    await pause(REOPEN_SETTLE_MS);
     await expectCleanProfile(firstTab);
   });
 
-  it('shows the 3D view or the no-WebGL message', async () => {
+  it('shows the 3D preview or the no-WebGL message', async () => {
     const probe = await browser.execute((): Probe => {
       const gl = document.createElement('canvas').getContext('webgl2');
       return {
@@ -149,7 +139,7 @@ describe('Mockup Director', () => {
     });
     report.probe = probe;
     await browser.waitUntil(async () => (await $(CANVAS).isExisting()) || (await $(NO_WEBGL).isDisplayed()), {
-      timeoutMsg: 'neither the 3D view nor the no-WebGL message appeared',
+      timeoutMsg: 'neither the 3D preview nor the no-WebGL message appeared',
     });
     if (await $(CANVAS).isExisting()) {
       const canvas = $(CANVAS);
@@ -164,13 +154,17 @@ describe('Mockup Director', () => {
       report.view = 'no-webgl';
     }
     report.probeMatchesView = probe.webgl2 === (report.view === 'webgl');
-    // The app shows the same message for any failure to create the 3D view. A canvas although the
+    // The app shows the same message for any failure to create the 3D preview. A canvas although the
     // probe found no WebGL 2 is only reported.
-    if (probe.webgl2 && report.view === 'no-webgl')
-      throw new Error('The 3D view failed to start although WebGL 2 works in the page: see the app log.');
+    if (probe.webgl2 && report.view === 'no-webgl') {
+      throw new Error('The 3D preview failed to start although WebGL 2 works in the page: see the app log.');
+    }
     expect(await errorToasts()).toEqual([]);
   });
+}
 
+/** Working on a project: switching the model, then saving through the save dialog and again without it. */
+function projectTests(): void {
   it('switches to another model', async () => {
     const start = performance.now();
     await expectCleanProfile(firstTab);
@@ -207,12 +201,14 @@ describe('Mockup Director', () => {
         },
         { interval: 100, timeoutMsg: 'neither a "Project saved" message nor an error appeared' },
       );
-      if (!shown.success.includes('Project saved')) throw new Error(`The save failed: ${shown.errors.join('; ')}`);
+      if (!shown.success.includes('Project saved')) {
+        throw new Error(`The save failed: ${shown.errors.join('; ')}`);
+      }
       await expect($(ACTIVE_TAB_LABEL)).toHaveText('smoke');
       report.saveMs = Math.round(performance.now() - start);
 
       await dialog.update();
-      const calls = dialog.mock.calls;
+      const { calls } = dialog.mock;
       report.dialogMock = { calls: calls.length, args: calls[0] };
       expect(calls.length).toBe(1);
       const args = calls[0]?.[0] as { options?: { filters?: { extensions?: string[] }[] } } | undefined;
@@ -248,4 +244,31 @@ describe('Mockup Director', () => {
       rmSync(folder, { recursive: true, force: true });
     }
   });
+}
+
+describe('Mockup Director', () => {
+  afterEach(function () {
+    const test = this.currentTest;
+    if (!test) {
+      return;
+    }
+    if (test.state === 'passed') {
+      report.passed.push(test.title);
+    } else {
+      report.failed.push({ test: test.title, error: test.err?.message ?? String(test.state) });
+    }
+  });
+
+  after(async () => {
+    try {
+      await browser.saveScreenshot(join(OUTPUT, 'app.png'));
+      report.screenshot = 'app.png';
+    } catch (e) {
+      report.screenshot = `failed: ${e instanceof Error ? e.message : String(e)}`;
+    }
+    writeFileSync(join(OUTPUT, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
+  });
+
+  describe('starting', startTests);
+  describe('a project', projectTests);
 });

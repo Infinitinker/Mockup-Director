@@ -10,14 +10,14 @@
  * Generic design only – no logos, brand names or a copy of any specific commercial product.
  */
 import * as THREE from 'three';
-import type { ModelContext, ModelDefinition, ParamValues } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { castShadows, placeOnGround } from '../../geometry';
-import { icon } from '../../icon';
-import { bool, num, str } from '../../params';
-import { bendGeometry, bendXZ } from './bend';
-import { bezelMaterial, decal, SCREEN_PARAMS, screenMesh, screenSize } from './display';
-import { rrShape, rrSlab, sectionSlab, slab } from './slabs';
+import type { ModelContext, ModelDefinition, ParamValues } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { castShadows, placeOnGround } from '../../geometry.ts';
+import { icon } from '../../icon.ts';
+import { bool, num, str } from '../../params.ts';
+import { bendGeometry, bendXZ } from './bend.ts';
+import { bezelMaterial, decal, SCREEN_PARAMS, screenMesh, screenSize } from './display.ts';
+import { rrShape, rrSlab, sectionSlab, slab } from './slabs.ts';
 
 const DEG = Math.PI / 180;
 
@@ -96,79 +96,78 @@ function monitorSpec(p: ParamValues): MonitorSpec {
   return MONITORS[str(p, 'size', '27')] ?? MONITORS['27'];
 }
 
-/** Generic thin-bezel monitor on an L-shaped arm or a pedestal stand. */
-function buildMonitor(ctx: ModelContext): THREE.Object3D {
-  const p = ctx.params;
-  const s = monitorSpec(p);
-  const fin = MONITOR_FINISHES[str(p, 'color', 'black')] ?? MONITOR_FINISHES.black;
-  const R = s.curvedCapable ? (CURVES[str(p, 'curve', 'r1800')] ?? 1800) : 0;
-  const tilt = clamp(num(p, 'tilt', 5), -5, 20);
-  const standH = clamp(num(p, 'standHeight', 100), 30, 200);
-  const style = str(p, 'stand', 'arm');
+/** The display's sizes: active area, outer frame, curvature radius (0 = flat), and the housing's center height. */
+interface DisplayLayout {
+  aw: number;
+  ah: number;
+  Wo: number;
+  Ho: number;
+  R: number;
+  hy: number;
+}
 
-  const [aw, ah] = screenSize(s.diagIn, s.aspect);
-  const Wo = aw + 2 * (BORDER + RIM);
-  const Ho = s.chin + ah + 2 * BORDER + RIM;
+/** Horizontal subdivisions of bent parts. */
+const SEG_X = 64;
+
+/** A frame or stand material: clear-coated unless metallic. */
+function finishMaterial(color: string, metalness: number, roughness: number): THREE.MeshPhysicalMaterial {
+  return new THREE.MeshPhysicalMaterial({
+    color,
+    metalness,
+    roughness,
+    clearcoat: metalness > 0.5 ? 0 : 0.25,
+    clearcoatRoughness: 0.35,
+  });
+}
+
+/** The thin panel shell (its front shows as the rim + chin around the glass) and the rounded back housing. */
+function panelAndHousing(s: MonitorSpec, d: DisplayLayout, frameMat: THREE.Material): THREE.Mesh[] {
+  const { Wo, Ho, R, hy } = d;
   const T = PANEL_T;
-  const Th = s.housingT;
-  const segX = 64; // horizontal subdivisions of bent parts
-
-  const root = new THREE.Group();
-  root.name = 'Monitor';
-
-  const frameMat = new THREE.MeshPhysicalMaterial({
-    color: fin.frame,
-    metalness: fin.frameMetal,
-    roughness: fin.frameRough,
-    clearcoat: fin.frameMetal > 0.5 ? 0 : 0.25,
-    clearcoatRoughness: 0.35,
-  });
-  const standMat = new THREE.MeshPhysicalMaterial({
-    color: fin.stand,
-    metalness: fin.standMetal,
-    roughness: fin.standRough,
-    clearcoat: fin.standMetal > 0.5 ? 0 : 0.25,
-    clearcoatRoughness: 0.35,
-  });
-
-  // Display (local frame: front surface z = 0, bottom edge y = 0, centered on x).
-  const body = new THREE.Group();
-  body.name = 'display';
-
-  // Thin panel shell (its front shows as the rim + chin around the glass).
-  const shell = new THREE.Mesh(sectionSlab(Wo, -T, 0, 3, 0, Ho, 1.6, R, segX), frameMat);
+  const shell = new THREE.Mesh(
+    sectionSlab({ w: Wo, zBack: -T, zFront: 0, r: 3 }, 0, Ho, 1.6, { bendRadius: R, longSegments: SEG_X }),
+    frameMat,
+  );
   shell.name = 'panel';
-  body.add(shell);
 
   // Rounded back housing (electronics), slightly below the panel center.
   const Wh = Wo * 0.58;
   const Hh = Ho * 0.6;
-  const hy = Ho * 0.47;
-  const housing = new THREE.Mesh(sectionSlab(Wh, -T - Th, -T + 1, 14, hy - Hh / 2, hy + Hh / 2, 9, R, 32), frameMat);
+  const housing = new THREE.Mesh(
+    sectionSlab({ w: Wh, zBack: -T - s.housingT, zFront: -T + 1, r: 14 }, hy - Hh / 2, hy + Hh / 2, 9, {
+      bendRadius: R,
+      longSegments: 32,
+    }),
+    frameMat,
+  );
   housing.name = 'housing';
-  body.add(housing);
+  return [shell, housing];
+}
 
-  // Black cover glass over the top / sides and the active area border.
+/** The black cover glass over the top / sides and the active area border, and the screen. */
+function glassAndScreen(ctx: ModelContext, s: MonitorSpec, d: DisplayLayout): THREE.Mesh[] {
+  const { aw, ah, R } = d;
   const gw = aw + 2 * BORDER;
   const gh = ah + 2 * BORDER;
-  const glassGeo = new THREE.PlaneGeometry(gw, gh, R > 0 ? segX : 1, 1);
+  const glassGeo = new THREE.PlaneGeometry(gw, gh, R > 0 ? SEG_X : 1, 1);
   glassGeo.translate(0, s.chin + gh / 2, 0.05);
   const glass = new THREE.Mesh(bendGeometry(glassGeo, R), bezelMaterial(ctx));
   glass.name = 'bezel';
-  body.add(glass);
 
   // Screen (seen from the front: u left -> right, v bottom -> top – upright, not mirrored). When
   // curved, it is bent with the same arc-length-preserving mapping, so the image keeps its width.
-  const screen = screenMesh(ctx, aw, ah, segX, R);
+  const screen = screenMesh(ctx, aw, ah, SEG_X, R);
   screen.geometry.translate(0, s.chin + BORDER + ah / 2, 0.1);
   bendGeometry(screen.geometry, R);
-  body.add(screen);
+  return [glass, screen];
+}
 
-  // Tiny power LED on the chin (bottom right).
-  const ledX = Wo / 2 - 22;
+/** The tiny power LED on the chin (bottom right), lit while the screen is on. */
+function powerLed(s: MonitorSpec, d: DisplayLayout, ledOn: boolean): THREE.Mesh {
+  const { R } = d;
+  const ledX = d.Wo / 2 - 22;
   const [lx, lz] = bendXZ(ledX, 0.04, R);
   const ledGeo = new THREE.CircleGeometry(0.7, 12);
-  const ledOn = bool(p, 'screenOn', true);
   const led = new THREE.Mesh(
     ledGeo,
     decal(
@@ -183,13 +182,96 @@ function buildMonitor(ctx: ModelContext): THREE.Object3D {
   led.position.set(lx, s.chin / 2, lz);
   led.rotation.y = R > 0 ? -ledX / R : 0;
   led.name = 'power-led';
-  body.add(led);
+  return led;
+}
+
+/** The display (local frame: front surface z = 0, bottom edge y = 0, centered on x). */
+function displayBody(ctx: ModelContext, s: MonitorSpec, d: DisplayLayout, frameMat: THREE.Material): THREE.Group {
+  const body = new THREE.Group();
+  body.name = 'display';
+  body.add(...panelAndHousing(s, d, frameMat), ...glassAndScreen(ctx, s, d));
+  body.add(powerLed(s, d, bool(ctx.params, 'screenOn', { fallback: true })));
+  return body;
+}
+
+/** Where the stand meets the display: the hinge axis's height and z, and the stand's size scale. */
+interface StandMount {
+  pivotY: number;
+  zPiv: number;
+  scale: number;
+}
+
+/** A pedestal stand: an oval disc base and a round neck rising behind the hinge. */
+function pedestalStand(Wo: number, m: StandMount, standMat: THREE.Material): THREE.Mesh[] {
+  const { pivotY, zPiv, scale } = m;
+  const bw = clamp(Wo * 0.4, 220, 320);
+  const bd = 190 * Math.min(scale, 1.1);
+  const baseGeo = rrSlab({ cx: 0, cy: 0, w: bw, h: bd, r: bd * 0.48 }, 0, 9, 3, { curveSegments: 16 });
+  baseGeo.rotateX(-Math.PI / 2);
+  const base = new THREE.Mesh(baseGeo, standMat);
+  base.position.z = zPiv + 12;
+  base.name = 'stand-base';
+
+  const nr = 16 * scale;
+  const len = Math.max(10, pivotY - nr - 3);
+  const neck = new THREE.Mesh(new THREE.CapsuleGeometry(nr, len, 6, 28), standMat);
+  neck.position.set(0, 3 + nr + len / 2, zPiv - 6);
+  neck.name = 'stand-neck';
+  return [base, neck];
+}
+
+/** An L-shaped arm: a vertical column behind the display on a flat foot plate. */
+function armStand(Wo: number, m: StandMount, standMat: THREE.Material): THREE.Mesh[] {
+  const { pivotY, zPiv, scale } = m;
+  const cw = 66 * scale;
+  const ct = 18;
+  const zColFront = zPiv - 3;
+  const zColBack = zColFront - ct;
+  const colTop = pivotY + 26;
+  // Rounded top corners only; the square bottom (plus the 3 mm bevel) sinks into the foot plate.
+  const colShape = rrShape({ cx: 0, cy: colTop / 2, w: cw - 6, h: colTop - 6, r: 10 }, { bottomRadius: 0.5 });
+  const column = new THREE.Mesh(slab(colShape, zColBack, zColFront, 3, { curveSegments: 8 }), standMat);
+  column.name = 'stand-column';
+
+  const fw = clamp(Wo * 0.38, 210, 300);
+  const fd = 190 * Math.min(scale, 1.15);
+  const footGeo = rrSlab({ cx: 0, cy: 0, w: fw, h: fd, r: 26 }, 0, 7, 2.5, { curveSegments: 12 });
+  footGeo.rotateX(-Math.PI / 2);
+  const foot = new THREE.Mesh(footGeo, standMat);
+  foot.position.z = zColBack - 6 + fd / 2;
+  foot.name = 'stand-foot';
+  return [column, foot];
+}
+
+/** Generic thin-bezel monitor on an L-shaped arm or a pedestal stand. */
+function buildMonitor(ctx: ModelContext): THREE.Object3D {
+  const p = ctx.params;
+  const s = monitorSpec(p);
+  const fin = MONITOR_FINISHES[str(p, 'color', 'black')] ?? MONITOR_FINISHES.black;
+  const tilt = clamp(num(p, 'tilt', 5), -5, 20);
+  const standH = clamp(num(p, 'standHeight', 100), 30, 200);
+
+  const [aw, ah] = screenSize(s.diagIn, s.aspect);
+  const Ho = s.chin + ah + 2 * BORDER + RIM;
+  const d: DisplayLayout = {
+    aw,
+    ah,
+    Wo: aw + 2 * (BORDER + RIM),
+    Ho,
+    R: s.curvedCapable ? (CURVES[str(p, 'curve', 'r1800')] ?? 1800) : 0,
+    hy: Ho * 0.47,
+  };
+
+  const root = new THREE.Group();
+  root.name = 'Monitor';
+  const standMat = finishMaterial(fin.stand, fin.standMetal, fin.standRough);
+  const body = displayBody(ctx, s, d, finishMaterial(fin.frame, fin.frameMetal, fin.frameRough));
 
   // Tilt hinge.
   // Hinge axis behind the housing; the display group pivots around it (+tilt = top leans back).
-  const yPiv = hy;
+  const yPiv = d.hy;
   const pivotY = standH + yPiv;
-  const zPiv = -(T + Th) - 9;
+  const zPiv = -(PANEL_T + s.housingT) - 9;
   const display = new THREE.Group();
   display.position.set(0, pivotY, zPiv);
   display.rotation.x = -tilt * DEG;
@@ -204,47 +286,9 @@ function buildMonitor(ctx: ModelContext): THREE.Object3D {
   hinge.name = 'hinge';
   root.add(hinge);
 
-  // Stand.
-  const scale = clamp(Wo / 610, 0.85, 1.3);
-  if (style === 'pedestal') {
-    // Oval disc base + round neck rising behind the hinge.
-    const bw = clamp(Wo * 0.4, 220, 320);
-    const bd = 190 * Math.min(scale, 1.1);
-    const baseGeo = rrSlab(0, 0, bw, bd, bd * 0.48, 0, 9, 3, 16);
-    baseGeo.rotateX(-Math.PI / 2);
-    const base = new THREE.Mesh(baseGeo, standMat);
-    base.position.z = zPiv + 12;
-    base.name = 'stand-base';
-    root.add(base);
-
-    const nr = 16 * scale;
-    const len = Math.max(10, pivotY - nr - 3);
-    const neck = new THREE.Mesh(new THREE.CapsuleGeometry(nr, len, 6, 28), standMat);
-    neck.position.set(0, 3 + nr + len / 2, zPiv - 6);
-    neck.name = 'stand-neck';
-    root.add(neck);
-  } else {
-    // L-shaped arm: flat foot plate + vertical column behind the display.
-    const cw = 66 * scale;
-    const ct = 18;
-    const zColFront = zPiv - 3;
-    const zColBack = zColFront - ct;
-    const colTop = pivotY + 26;
-    // Rounded top corners only; the square bottom (plus the 3 mm bevel) sinks into the foot plate.
-    const colShape = rrShape(0, colTop / 2, cw - 6, colTop - 6, 10, 0.5);
-    const column = new THREE.Mesh(slab(colShape, zColBack, zColFront, 3, 8), standMat);
-    column.name = 'stand-column';
-    root.add(column);
-
-    const fw = clamp(Wo * 0.38, 210, 300);
-    const fd = 190 * Math.min(scale, 1.15);
-    const footGeo = rrSlab(0, 0, fw, fd, 26, 0, 7, 2.5, 12);
-    footGeo.rotateX(-Math.PI / 2);
-    const foot = new THREE.Mesh(footGeo, standMat);
-    foot.position.z = zColBack - 6 + fd / 2;
-    foot.name = 'stand-foot';
-    root.add(foot);
-  }
+  const mount: StandMount = { pivotY, zPiv, scale: clamp(d.Wo / 610, 0.85, 1.3) };
+  const stand = str(p, 'stand', 'arm') === 'pedestal' ? pedestalStand : armStand;
+  root.add(...stand(d.Wo, mount, standMat));
 
   castShadows(root);
   return placeOnGround(root);

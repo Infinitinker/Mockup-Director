@@ -13,14 +13,14 @@
  *  - Laptop 16" class: 16.2" panel, base 358 × 248 mm, 12 + 5.5 mm (speaker grilles beside the keys).
  */
 import * as THREE from 'three';
-import type { ModelContext, ModelDefinition, ParamValues } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { castShadows, placeOnGround } from '../../geometry';
-import { icon } from '../../icon';
-import { num, str } from '../../params';
-import { bezelMaterial, decal, SCREEN_PARAMS, screenMesh, screenSize } from './display';
-import { FN_ROW, keyboardGeometry } from './keyboard';
-import { rrShape, rrSlab, slab } from './slabs';
+import type { ModelContext, ModelDefinition, ParamValues } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { castShadows, placeOnGround } from '../../geometry.ts';
+import { icon } from '../../icon.ts';
+import { num, str } from '../../params.ts';
+import { bezelMaterial, decal, SCREEN_PARAMS, screenMesh, screenSize } from './display.ts';
+import { FN_ROW, keyboardGeometry } from './keyboard.ts';
+import { rrShape, rrSlab, slab } from './slabs.ts';
 
 const DEG = Math.PI / 180;
 
@@ -107,46 +107,43 @@ const WELL_DEPTH = 1.0;
 /** Top bezel height above the active area, mm. */
 const LAPTOP_TOP_BEZEL = 6;
 
+/** Rounding of the lid shell's edges, mm. */
+const LID_EDGE = 1.2;
+
 function laptopSpec(p: ParamValues): LaptopSpec {
   return LAPTOPS[str(p, 'size', '14')] ?? LAPTOPS['14'];
 }
 
-/** Generic laptop: base with recessed keyboard + touchpad, lid hinged at the back edge. */
-function buildLaptop(ctx: ModelContext): THREE.Object3D {
-  const p = ctx.params;
-  const s = laptopSpec(p);
-  const fin = LAPTOP_FINISHES[str(p, 'color', 'darkGray')] ?? LAPTOP_FINISHES.darkGray;
-  const angle = clamp(num(p, 'openAngle', 110), 0, 180);
-  const { W, D, baseT, lidT, corner, keyU: u } = s;
+/** Where the keyboard well sits on the deck: its size (keys plus margin), back edge and center. */
+interface WellLayout {
+  /** Margin around the keys. */
+  pad: number;
+  kbW: number;
+  kbH: number;
+  wellBack: number;
+  wellCz: number;
+}
 
-  const root = new THREE.Group();
-  root.name = 'Laptop';
+function wellLayout(s: LaptopSpec): WellLayout {
+  const pad = 1.6;
+  const kbW = 15 * s.keyU + 2 * pad;
+  const kbH = (5 + FN_ROW) * s.keyU + 2 * pad;
+  const wellBack = -s.D / 2 + 13;
+  return { pad, kbW, kbH, wellBack, wellCz: wellBack + kbH / 2 };
+}
 
-  const bodyMat = new THREE.MeshPhysicalMaterial({
-    color: fin.body,
-    metalness: fin.metalness,
-    roughness: fin.roughness,
-    clearcoat: fin.clearcoat,
-    clearcoatRoughness: 0.3,
-  });
-  // Port openings and speaker holes: decals just proud of the body surface.
-  const darkMat = decal(new THREE.MeshStandardMaterial({ color: '#0b0b0c', roughness: 0.7, metalness: 0 }));
-
-  // Base with keyboard well.
-  const pad = 1.6; // well margin around the keys
-  const kbW = 15 * u + 2 * pad;
-  const kbH = (5 + FN_ROW) * u + 2 * pad;
-  const wellBack = -D / 2 + 13;
-  const wellCz = wellBack + kbH / 2;
+/** The base with the keyboard well cut out, the well's floor and the keys. */
+function keyboardDeck(s: LaptopSpec, fin: LaptopFinish, bodyMat: THREE.Material, well: WellLayout): THREE.Mesh[] {
+  const { W, D, baseT, corner, keyU: u } = s;
+  const { pad, kbW, kbH, wellBack, wellCz } = well;
   const bB = 1.5; // base edge rounding
   // Base outline in the XY plane (shape y = -world z), extruded 0..baseT along Z, then laid flat.
-  const baseShape = rrShape(0, 0, W - 2 * bB, D - 2 * bB, corner - bB);
-  baseShape.holes.push(rrShape(0, -wellCz, kbW, kbH, 3));
-  const baseGeo = slab(baseShape, 0, baseT, bB, 10);
+  const baseShape = rrShape({ cx: 0, cy: 0, w: W - 2 * bB, h: D - 2 * bB, r: corner - bB });
+  baseShape.holes.push(rrShape({ cx: 0, cy: -wellCz, w: kbW, h: kbH, r: 3 }));
+  const baseGeo = slab(baseShape, 0, baseT, bB, { curveSegments: 10 });
   baseGeo.rotateX(-Math.PI / 2);
   const base = new THREE.Mesh(baseGeo, bodyMat);
   base.name = 'base';
-  root.add(base);
 
   // Well floor: fills the opening of the extrusion (its sides hide inside the walls).
   const floorTop = baseT - WELL_DEPTH;
@@ -157,7 +154,6 @@ function buildLaptop(ctx: ModelContext): THREE.Object3D {
     new THREE.MeshStandardMaterial({ color: fin.well, roughness: 0.75, metalness: 0 }),
   );
   floor.name = 'keyboard-well';
-  root.add(floor);
 
   // Keys: tops end 0.2 mm above the deck (below the closed lid, which rests LID_GAP higher).
   const keyH = WELL_DEPTH + 0.2;
@@ -172,14 +168,16 @@ function buildLaptop(ctx: ModelContext): THREE.Object3D {
     }),
   );
   keys.name = 'keys';
-  root.add(keys);
+  return [base, floor, keys];
+}
 
-  // Touchpad: flush glass-like panel centered between the keyboard and the front edge.
+/** The touchpad, a flush glass-like panel centered between the keyboard and the front edge, and its outline. */
+function touchpad(s: LaptopSpec, fin: LaptopFinish, well: WellLayout): THREE.Mesh[] {
   const [tpW, tpH] = s.pad;
-  const tpCz = (wellBack + kbH + D / 2) / 2;
-  const tpGeo = new THREE.ShapeGeometry(rrShape(0, -tpCz, tpW, tpH, 6), 10);
+  const tpCz = (well.wellBack + well.kbH + s.D / 2) / 2;
+  const tpGeo = new THREE.ShapeGeometry(rrShape({ cx: 0, cy: -tpCz, w: tpW, h: tpH, r: 6 }), 10);
   tpGeo.rotateX(-Math.PI / 2);
-  tpGeo.translate(0, baseT + 0.02, 0);
+  tpGeo.translate(0, s.baseT + 0.02, 0);
   const tp = new THREE.Mesh(
     tpGeo,
     decal(
@@ -193,12 +191,11 @@ function buildLaptop(ctx: ModelContext): THREE.Object3D {
     ),
   );
   tp.name = 'touchpad';
-  root.add(tp);
-  const ringShape = rrShape(0, -tpCz, tpW + 0.8, tpH + 0.8, 6.4);
-  ringShape.holes.push(rrShape(0, -tpCz, tpW, tpH, 6));
+  const ringShape = rrShape({ cx: 0, cy: -tpCz, w: tpW + 0.8, h: tpH + 0.8, r: 6.4 });
+  ringShape.holes.push(rrShape({ cx: 0, cy: -tpCz, w: tpW, h: tpH, r: 6 }));
   const ringGeo = new THREE.ShapeGeometry(ringShape, 10);
   ringGeo.rotateX(-Math.PI / 2);
-  ringGeo.translate(0, baseT + 0.015, 0);
+  ringGeo.translate(0, s.baseT + 0.015, 0);
   const ringMat = decal(
     new THREE.MeshStandardMaterial({
       color: new THREE.Color(fin.body).multiplyScalar(0.45),
@@ -208,108 +205,74 @@ function buildLaptop(ctx: ModelContext): THREE.Object3D {
   );
   const ring = new THREE.Mesh(ringGeo, ringMat);
   ring.name = 'touchpad-outline';
-  root.add(ring);
+  return [tp, ring];
+}
 
-  // Speaker grilles beside the keyboard when there is room (16" class).
-  const side = (W - kbW) / 2;
-  if (side > 26) {
-    const cols = 4;
-    const rows = Math.floor((kbH - 6) / 2.2);
-    const holeGeo = new THREE.CircleGeometry(0.42, 8);
-    holeGeo.rotateX(-Math.PI / 2);
-    const grille = new THREE.InstancedMesh(holeGeo, darkMat, cols * rows * 2);
-    const m4 = new THREE.Matrix4();
-    let i = 0;
-    for (const sx of [-1, 1]) {
-      const cx = sx * (kbW / 2 + side / 2);
-      for (let c = 0; c < cols; c++) {
-        for (let r = 0; r < rows; r++) {
-          const x = cx + (c - (cols - 1) / 2) * 2.2 + (r % 2) * 1.1 - 0.55;
-          const z = wellBack + 3 + r * 2.2;
-          m4.makeTranslation(x, baseT + 0.01, z);
-          grille.setMatrixAt(i++, m4);
-        }
+/** Speaker grilles beside the keyboard when there is room (16" class), else none. */
+function speakerGrilles(s: LaptopSpec, well: WellLayout, darkMat: THREE.Material): THREE.Object3D[] {
+  const { kbW, kbH, wellBack } = well;
+  const side = (s.W - kbW) / 2;
+  if (side <= 26) {
+    return [];
+  }
+  const cols = 4;
+  const rows = Math.floor((kbH - 6) / 2.2);
+  const holeGeo = new THREE.CircleGeometry(0.42, 8);
+  holeGeo.rotateX(-Math.PI / 2);
+  const grille = new THREE.InstancedMesh(holeGeo, darkMat, cols * rows * 2);
+  const m4 = new THREE.Matrix4();
+  let i = 0;
+  for (const sx of [-1, 1]) {
+    const cx = sx * (kbW / 2 + side / 2);
+    for (let c = 0; c < cols; c++) {
+      for (let r = 0; r < rows; r++) {
+        const x = cx + (c - (cols - 1) / 2) * 2.2 + (r % 2) * 1.1 - 0.55;
+        const z = wellBack + 3 + r * 2.2;
+        m4.makeTranslation(x, s.baseT + 0.01, z);
+        grille.setMatrixAt(i++, m4);
       }
     }
-    grille.instanceMatrix.needsUpdate = true;
-    grille.computeBoundingSphere();
-    grille.name = 'speaker-grilles';
-    root.add(grille);
   }
+  grille.instanceMatrix.needsUpdate = true;
+  grille.computeBoundingSphere();
+  grille.name = 'speaker-grilles';
+  return [grille];
+}
 
-  // Generic ports on the side walls (stadium shapes), faces point outwards (±X).
-  const portShape = rrShape(0, 0, 8.4, 2.8, 1.4);
+/** Generic ports on the side walls (stadium shapes), faces pointing outwards (±X). */
+function ports(s: LaptopSpec, darkMat: THREE.Material): THREE.Mesh[] {
+  const { W, D, baseT } = s;
+  const portShape = rrShape({ cx: 0, cy: 0, w: 8.4, h: 2.8, r: 1.4 });
   const portSpots: [number, number][] = [
     [-1, -D / 2 + 34],
     [-1, -D / 2 + 48],
     [1, -D / 2 + 40],
   ];
-  for (const [sx, z] of portSpots) {
+  return portSpots.map(([sx, z]) => {
     const g = new THREE.ShapeGeometry(portShape, 4);
     g.rotateY((sx * Math.PI) / 2); // +Z normal -> ±X
     g.translate(sx * (W / 2 + 0.03), baseT / 2, z);
-    root.add(new THREE.Mesh(g, darkMat));
-  }
+    return new THREE.Mesh(g, darkMat);
+  });
+}
 
-  // Rubber feet (they lift the base 1 mm; placeOnGround puts them on y = 0).
+/** Rubber feet (they lift the base 1 mm; placeOnGround puts them on y = 0). */
+function feet(s: LaptopSpec): THREE.Mesh[] {
   const footGeo = new THREE.CylinderGeometry(5, 5, 1, 20);
   const footMat = new THREE.MeshStandardMaterial({ color: '#1a1a1b', roughness: 0.9, metalness: 0 });
+  const out: THREE.Mesh[] = [];
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
       const f = new THREE.Mesh(footGeo, footMat);
-      f.position.set(sx * (W / 2 - 24), -0.5, sz * (D / 2 - 22));
-      root.add(f);
+      f.position.set(sx * (s.W / 2 - 24), -0.5, sz * (s.D / 2 - 22));
+      out.push(f);
     }
   }
+  return out;
+}
 
-  // Lid content frame (when open at 90°): x across, y up from the bottom edge (0 .. lidH), screen
-  // side on +Z, shell from z = -lidT to 0. The lid pivots around the axis of its hinge barrel,
-  // which sits ON the deck just inside the back edge (center lidT/2 behind the screen side and
-  // lidT/2 above the bottom edge in content coordinates). Pivoting there – instead of at the
-  // lid's bottom-front edge behind the base – keeps the lid visibly attached to the base at every
-  // angle (no floating gap behind the base). rotation.x = 90° - angle: 0° = closed, 180° = flat.
-  const lidH = D - 1;
-  const [sw, sh] = screenSize(s.diagIn, 16 / 10);
-  const chin = lidH - LAPTOP_TOP_BEZEL - sh;
-  const lid = new THREE.Group();
-  lid.name = 'lid';
-  lid.position.set(0, baseT + LID_GAP + lidT / 2, -D / 2 + lidT / 2);
-  lid.rotation.x = (90 - angle) * DEG;
-  root.add(lid);
-  // Content offset so the barrel axis (content (y, z) = (lidT/2, -lidT/2)) is the pivot. When
-  // closed this gives exactly the old pose: lid resting LID_GAP above the deck, flush at the back.
-  const lidContent = new THREE.Group();
-  lidContent.position.set(0, -lidT / 2, lidT / 2);
-  lid.add(lidContent);
-
-  const bL = 1.2;
-  const shell = new THREE.Mesh(rrSlab(0, lidH / 2, W, lidH, corner, -lidT, 0, bL, 10), bodyMat);
-  shell.name = 'lid-shell';
-  lidContent.add(shell);
-  // Hinge barrel on the pivot axis: its radius reaches down to the deck (closing the LID_GAP
-  // slit at the hinge) and encloses the shell's rounded bottom edge (max. ~0.54·lidT from the
-  // axis), so no part of the lid dips into the deck at any angle.
-  const barrelR = lidT / 2 + LID_GAP + 0.05;
-  const hingeGeo = new THREE.CylinderGeometry(barrelR, barrelR, W - 2 * corner - 6, 28);
-  hingeGeo.rotateZ(Math.PI / 2);
-  const hinge = new THREE.Mesh(hingeGeo, bodyMat);
-  hinge.name = 'hinge';
-  lid.add(hinge);
-
-  const rim = bL + 0.5;
-  const glassGeo = new THREE.ShapeGeometry(rrShape(0, lidH / 2, W - 2 * rim, lidH - 2 * rim, corner - rim), 10);
-  glassGeo.translate(0, 0, 0.04);
-  const glass = new THREE.Mesh(glassGeo, bezelMaterial(ctx));
-  glass.name = 'bezel';
-  lidContent.add(glass);
-
-  // Screen: PlaneGeometry in the lid's XY plane facing +Z (u left -> right, v bottom -> top as
-  // seen from in front of the open lid), so the image reads upright and unmirrored.
-  const screen = screenMesh(ctx, sw, sh, 1, 0);
-  screen.position.set(0, chin + sh / 2, 0.08);
-  lidContent.add(screen);
-
-  // Generic camera dot centered in the top bezel.
+/** Generic camera dot centered in the top bezel of a lid of height lidH. */
+function cameraDot(lidH: number): THREE.Mesh {
   const camGeo = new THREE.CircleGeometry(1.0, 20);
   camGeo.translate(0, lidH - LAPTOP_TOP_BEZEL / 2, 0.09);
   const camMat = new THREE.MeshPhysicalMaterial({
@@ -322,7 +285,91 @@ function buildLaptop(ctx: ModelContext): THREE.Object3D {
   decal(camMat, 3);
   const cam = new THREE.Mesh(camGeo, camMat);
   cam.name = 'camera';
-  lidContent.add(cam);
+  return cam;
+}
+
+/** The lid's shell, bezel glass, screen and camera, in the lid's content frame (see buildLid). */
+function lidContents(ctx: ModelContext, s: LaptopSpec, lidH: number, bodyMat: THREE.Material): THREE.Mesh[] {
+  const { W, lidT, corner } = s;
+  const [sw, sh] = screenSize(s.diagIn, 16 / 10);
+  const chin = lidH - LAPTOP_TOP_BEZEL - sh;
+  const shell = new THREE.Mesh(
+    rrSlab({ cx: 0, cy: lidH / 2, w: W, h: lidH, r: corner }, -lidT, 0, LID_EDGE, { curveSegments: 10 }),
+    bodyMat,
+  );
+  shell.name = 'lid-shell';
+
+  const rim = LID_EDGE + 0.5;
+  const glassGeo = new THREE.ShapeGeometry(
+    rrShape({ cx: 0, cy: lidH / 2, w: W - 2 * rim, h: lidH - 2 * rim, r: corner - rim }),
+    10,
+  );
+  glassGeo.translate(0, 0, 0.04);
+  const glass = new THREE.Mesh(glassGeo, bezelMaterial(ctx));
+  glass.name = 'bezel';
+
+  // Screen: PlaneGeometry in the lid's XY plane facing +Z (u left -> right, v bottom -> top as
+  // seen from in front of the open lid), so the image reads upright and unmirrored.
+  const screen = screenMesh(ctx, sw, sh, 1, 0);
+  screen.position.set(0, chin + sh / 2, 0.08);
+  return [shell, glass, screen, cameraDot(lidH)];
+}
+
+/**
+ * The lid, opened `angle` degrees. Its content frame (when open at 90°): x across, y up from the
+ * bottom edge (0 .. lidH), screen side on +Z, shell from z = -lidT to 0. The lid pivots around the
+ * axis of its hinge barrel, which sits ON the deck just inside the back edge (center lidT/2 behind
+ * the screen side and lidT/2 above the bottom edge in content coordinates). Pivoting there – instead
+ * of at the lid's bottom-front edge behind the base – keeps the lid visibly attached to the base at
+ * every angle (no floating gap behind the base). rotation.x = 90° - angle: 0° = closed, 180° = flat.
+ */
+function buildLid(ctx: ModelContext, s: LaptopSpec, angle: number, bodyMat: THREE.Material): THREE.Group {
+  const { W, D, baseT, lidT, corner } = s;
+  const lid = new THREE.Group();
+  lid.name = 'lid';
+  lid.position.set(0, baseT + LID_GAP + lidT / 2, -D / 2 + lidT / 2);
+  lid.rotation.x = (90 - angle) * DEG;
+  // Content offset so the barrel axis (content (y, z) = (lidT/2, -lidT/2)) is the pivot. When
+  // closed this gives exactly the old pose: lid resting LID_GAP above the deck, flush at the back.
+  const lidContent = new THREE.Group();
+  lidContent.position.set(0, -lidT / 2, lidT / 2);
+  lidContent.add(...lidContents(ctx, s, D - 1, bodyMat));
+  lid.add(lidContent);
+  // Hinge barrel on the pivot axis: its radius reaches down to the deck (closing the LID_GAP
+  // slit at the hinge) and encloses the shell's rounded bottom edge (max. ~0.54·lidT from the
+  // axis), so no part of the lid dips into the deck at any angle.
+  const barrelR = lidT / 2 + LID_GAP + 0.05;
+  const hingeGeo = new THREE.CylinderGeometry(barrelR, barrelR, W - 2 * corner - 6, 28);
+  hingeGeo.rotateZ(Math.PI / 2);
+  const hinge = new THREE.Mesh(hingeGeo, bodyMat);
+  hinge.name = 'hinge';
+  lid.add(hinge);
+  return lid;
+}
+
+/** Generic laptop: base with recessed keyboard + touchpad, lid hinged at the back edge. */
+function buildLaptop(ctx: ModelContext): THREE.Object3D {
+  const p = ctx.params;
+  const s = laptopSpec(p);
+  const fin = LAPTOP_FINISHES[str(p, 'color', 'darkGray')] ?? LAPTOP_FINISHES.darkGray;
+  const angle = clamp(num(p, 'openAngle', 110), 0, 180);
+
+  const root = new THREE.Group();
+  root.name = 'Laptop';
+
+  const bodyMat = new THREE.MeshPhysicalMaterial({
+    color: fin.body,
+    metalness: fin.metalness,
+    roughness: fin.roughness,
+    clearcoat: fin.clearcoat,
+    clearcoatRoughness: 0.3,
+  });
+  // Port openings and speaker holes: decals just proud of the body surface.
+  const darkMat = decal(new THREE.MeshStandardMaterial({ color: '#0b0b0c', roughness: 0.7, metalness: 0 }));
+
+  const well = wellLayout(s);
+  root.add(...keyboardDeck(s, fin, bodyMat, well), ...touchpad(s, fin, well), ...speakerGrilles(s, well, darkMat));
+  root.add(...ports(s, darkMat), ...feet(s), buildLid(ctx, s, angle, bodyMat));
 
   castShadows(root);
   return placeOnGround(root);

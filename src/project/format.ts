@@ -2,15 +2,15 @@
  * Project files (*.mdproj, JSON): writing, reading and validating them, their size limit (also when artwork is
  * added), and decoding their artwork. The session stores the open tabs in this format too.
  */
-import type { ParamValues } from '../core/types/model';
-import type { ArtworkMap, DocumentState, ProjectFile } from '../core/types/project';
-import { cloneScene } from '../core/defaults';
-import { UserError } from '../core/errors';
-import { loadImageDataUrl } from '../core/images';
-import { megabytes } from '../core/math';
-import { MODELS } from '../models/registry';
-import { log } from '../platform/log';
-import { isPlain, readArtwork, readExport, readParams, readScene } from './sanitize';
+import type { ParamValues } from '../core/types/model.ts';
+import type { ArtworkMap, ProjectState, ProjectFile } from '../core/types/project.ts';
+import { cloneScene } from '../core/defaults.ts';
+import { UserError } from '../core/errors.ts';
+import { loadArtworkDataUrl } from '../core/images.ts';
+import { megabytes } from '../core/math.ts';
+import { MODELS } from '../models/registry.ts';
+import { log } from '../platform/log.ts';
+import { isPlain, readArtwork, readRenderSettings, readParams, readScene } from './sanitize.ts';
 
 /** The extension of project files, the only one the app saves and opens. */
 export const PROJECT_EXT = 'mdproj';
@@ -30,13 +30,17 @@ export function projectNameOf(fileName: string): string {
   return isProjectFileName(fileName) ? fileName.slice(0, -PROJECT_EXT.length - 1) : fileName;
 }
 
-export function toProjectFile(s: DocumentState): ProjectFile {
+export function toProjectFile(s: ProjectState): ProjectFile {
   const artwork: ProjectFile['artwork'] = {};
   for (const [modelId, slots] of Object.entries(s.artwork)) {
-    const entries = Object.entries(slots).filter(([, a]) => !!a);
-    if (!entries.length) continue;
+    const entries = Object.entries(slots).filter(([, a]) => Boolean(a));
+    if (entries.length === 0) {
+      continue;
+    }
     artwork[modelId] = {};
-    for (const [slotId, a] of entries) artwork[modelId][slotId] = { name: a.name, dataUrl: a.dataUrl };
+    for (const [slotId, a] of entries) {
+      artwork[modelId][slotId] = { name: a.name, dataUrl: a.dataUrl };
+    }
   }
   return {
     app: 'mockup-director',
@@ -45,7 +49,7 @@ export function toProjectFile(s: DocumentState): ProjectFile {
     params: JSON.parse(JSON.stringify(s.params)) as Record<string, ParamValues>,
     artwork,
     scene: cloneScene(s.scene),
-    export: { ...s.export, ...(s.export.animation ? { animation: { ...s.export.animation } } : {}) },
+    render: { ...s.render, ...(s.render.animation ? { animation: { ...s.render.animation } } : {}) },
   };
 }
 
@@ -72,17 +76,22 @@ const pieceSize = (art: { name: string; dataUrl: string }): number => art.name.l
 
 /**
  * The length of the names and data URLs of every model's artwork in `artwork`: nearly all of a project file's text.
- * It takes a document's artwork, a project file's, or a stored copy's as it was read; anything in it that is not a
+ * It takes an open project's artwork, a project file's, or a stored copy's as it was read; anything in it that is not a
  * name and a data URL counts nothing.
  */
 export function artworkSize(artwork: unknown): number {
   let size = 0;
-  if (!isPlain(artwork)) return size;
+  if (!isPlain(artwork)) {
+    return size;
+  }
   for (const slots of Object.values(artwork)) {
-    if (!isPlain(slots)) continue;
+    if (!isPlain(slots)) {
+      continue;
+    }
     for (const art of Object.values(slots)) {
-      if (isPlain(art) && typeof art.name === 'string' && typeof art.dataUrl === 'string')
+      if (isPlain(art) && typeof art.name === 'string' && typeof art.dataUrl === 'string') {
         size += pieceSize({ name: art.name, dataUrl: art.dataUrl });
+      }
     }
   }
   return size;
@@ -90,7 +99,7 @@ export function artworkSize(artwork: unknown): number {
 
 /**
  * Throws a UserError when the artwork `art`, put into the slot `slotId` of the model `modelId`, would make the
- * project of a document holding `artwork` larger than MAX_PROJECT_SIZE: the artwork of every model counts, less the
+ * project of an open project holding `artwork` larger than MAX_PROJECT_SIZE: the artwork of every model counts, less the
  * piece `art` replaces.
  */
 export function checkArtworkFits(
@@ -101,7 +110,9 @@ export function checkArtworkFits(
 ): void {
   const replaced = artwork[modelId]?.[slotId];
   const size = artworkSize(artwork) - (replaced ? pieceSize(replaced) : 0) + pieceSize(art);
-  if (size <= MAX_PROJECT_SIZE) return;
+  if (size <= MAX_PROJECT_SIZE) {
+    return;
+  }
   throw new UserError(
     `“${art.name}” would make the project ${overProjectLimit(size)}. Remove artwork from this or another model, or choose a smaller file.`,
   );
@@ -113,16 +124,22 @@ export function checkArtworkFits(
  */
 export function projectFileText(file: ProjectFile): string {
   const size = artworkSize(file.artwork);
-  if (size > MAX_PROJECT_SIZE) throw new UserError(tooLarge(size));
+  if (size > MAX_PROJECT_SIZE) {
+    throw new UserError(tooLarge(size));
+  }
   let text: string;
   try {
     text = JSON.stringify(file);
   } catch (e) {
     // The engine's string limit: the text would be longer than any string it can make.
-    if (e instanceof RangeError) throw new UserError(tooLarge(), { cause: e });
+    if (e instanceof RangeError) {
+      throw new UserError(tooLarge(), { cause: e });
+    }
     throw e;
   }
-  if (text.length > MAX_PROJECT_SIZE) throw new UserError(tooLarge(text.length));
+  if (text.length > MAX_PROJECT_SIZE) {
+    throw new UserError(tooLarge(text.length));
+  }
   return text;
 }
 
@@ -174,20 +191,30 @@ export interface ParsedProject {
  * Throws a UserError when the project cannot be opened: a NewerProjectError when a newer version may open it.
  */
 export function parseProjectFile(json: unknown): ParsedProject {
-  if (!isPlain(json) || json.app !== 'mockup-director') throw new UserError(NOT_A_PROJECT);
+  if (!isPlain(json) || json.app !== 'mockup-director') {
+    throw new UserError(NOT_A_PROJECT);
+  }
   const { version, modelId } = json;
-  if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) throw new UserError(DAMAGED);
-  if (version > PROJECT_VERSION) throw new NewerProjectError(NEWER);
-  if (typeof modelId !== 'string') throw new UserError(DAMAGED);
-  if (!MODELS.some((m) => m.id === modelId)) throw new NewerProjectError(UNKNOWN_MODEL);
+  if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
+    throw new UserError(DAMAGED);
+  }
+  if (version > PROJECT_VERSION) {
+    throw new NewerProjectError(NEWER);
+  }
+  if (typeof modelId !== 'string') {
+    throw new UserError(DAMAGED);
+  }
+  if (!MODELS.some((m) => m.id === modelId)) {
+    throw new NewerProjectError(UNKNOWN_MODEL);
+  }
 
   const { params, dropped: droppedParams } = readParams(json.params);
   const { artwork, dropped: droppedArtwork } = readArtwork(json.artwork);
   const { scene, dropped: droppedScene } = readScene(json.scene);
-  const { settings, dropped: droppedExport } = readExport(json.export);
+  const { settings, dropped: droppedRender } = readRenderSettings(json.render);
   return {
-    file: { app: 'mockup-director', version: PROJECT_VERSION, modelId, params, artwork, scene, export: settings },
-    report: { settings: droppedParams + droppedScene + droppedExport, artwork: droppedArtwork },
+    file: { app: 'mockup-director', version: PROJECT_VERSION, modelId, params, artwork, scene, render: settings },
+    report: { settings: droppedParams + droppedScene + droppedRender, artwork: droppedArtwork },
   };
 }
 
@@ -228,20 +255,29 @@ export async function readProjectFile(file: Blob): Promise<ParsedProject> {
  */
 export function projectWarning(report: ProjectReport, failed: number, from: 'file' | 'session'): string | null {
   const artwork = report.artwork + failed;
-  if (!report.settings && !artwork) return null;
+  if (!report.settings && !artwork) {
+    return null;
+  }
   const texts = [
     from === 'file'
       ? 'Parts of the project could not be read and were left out.'
       : 'Parts of the projects that were open could not be read and were left out.',
   ];
-  if (report.settings) texts.push(`Settings: ${report.settings}.`);
-  if (artwork) texts.push(`Artwork: ${artwork}.`);
-  if (!report.settings && !report.artwork) texts.push('Add the artwork again.');
-  else if (from === 'file')
+  if (report.settings) {
+    texts.push(`Settings: ${report.settings}.`);
+  }
+  if (artwork) {
+    texts.push(`Artwork: ${artwork}.`);
+  }
+  if (!report.settings && !report.artwork) {
+    texts.push('Add the artwork again.');
+  } else if (from === 'file') {
     texts.push(
       'The project may come from a newer Mockup Director: update Mockup Director, or set what is missing again.',
     );
-  else texts.push('Set what is missing again.');
+  } else {
+    texts.push('Set what is missing again.');
+  }
   return texts.join(' ');
 }
 
@@ -249,13 +285,13 @@ export function projectWarning(report: ProjectReport, failed: number, from: 'fil
  * Decode all artwork of a project, one after another, so that only one full-size image is in memory at once.
  * Artwork that cannot be decoded is skipped and counted.
  */
-export async function hydrateProject(file: ProjectFile): Promise<{ state: DocumentState; failed: number }> {
+export async function hydrateProject(file: ProjectFile): Promise<{ state: ProjectState; failed: number }> {
   const artwork: ArtworkMap = {};
   let failed = 0;
   for (const [mid, slots] of Object.entries(file.artwork)) {
     for (const [sid, art] of Object.entries(slots)) {
       try {
-        const asset = await loadImageDataUrl(art.dataUrl, art.name);
+        const asset = await loadArtworkDataUrl(art.dataUrl, art.name);
         const forModel = artwork[mid] ?? {};
         artwork[mid] = forModel;
         forModel[sid] = asset;
@@ -266,16 +302,16 @@ export async function hydrateProject(file: ProjectFile): Promise<{ state: Docume
     }
   }
   return {
-    state: { modelId: file.modelId, params: file.params, artwork, scene: file.scene, export: file.export },
+    state: { modelId: file.modelId, params: file.params, artwork, scene: file.scene, render: file.render },
     failed,
   };
 }
 
 /**
- * Reads a project file to render it once (the Many projects batch export): only the shown model's artwork is
+ * Reads a project file to render it once (the Many projects batch render): only the shown model's artwork is
  * decoded. The warning says what was left out, or is null when nothing was.
  */
-export async function readProjectToRender(file: File): Promise<{ state: DocumentState; warning: string | null }> {
+export async function readProjectToRender(file: File): Promise<{ state: ProjectState; warning: string | null }> {
   const { file: parsed, report } = await readProjectFile(file);
   // Only the shown model's artwork is needed: don't decode artwork of other models.
   const own = parsed.artwork[parsed.modelId];

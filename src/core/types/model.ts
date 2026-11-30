@@ -17,7 +17,7 @@
  *    toward +X (front + RIGHT side visible). Pitch: positive = camera above, looking down.
  */
 import type * as THREE from 'three';
-import type { CameraSettings } from './scene';
+import type { CameraSettings } from './scene.ts';
 
 export type ParamValue = number | boolean | string;
 export type ParamValues = Record<string, ParamValue>;
@@ -25,7 +25,7 @@ export type ParamValues = Record<string, ParamValue>;
 interface ParamBase {
   id: string;
   label: string;
-  /** Optional grouping label for the UI ("Dimensions", "Material", ...). */
+  /** Optional grouping label for the interface ("Dimensions", "Material", ...). */
   group?: string;
 }
 export interface NumberParamDef extends ParamBase {
@@ -83,16 +83,16 @@ export interface PrintTemplate {
 }
 
 /** One slot of a model: a place that takes artwork (a face, a wrap-around cover, a disc label ...). */
-export interface ImageSlotDef {
+export interface SlotDef {
   id: string;
   label: string;
-  /** Short help text shown under the slot in the UI. */
+  /** Short help text shown under the slot in the interface. */
   hint?: string;
-  /** Expected artwork aspect ratio (width / height) – used by the UI to warn about mismatches. */
+  /** Expected artwork aspect ratio (width / height) – used by the interface to warn about mismatches. */
   aspect: number;
   /**
    * The slot accepts artwork of ANY aspect ratio (e.g. a screenshot panel whose size follows the artwork).
-   * `aspect` then only shapes the placeholder and the UI shows no aspect-mismatch warning.
+   * `aspect` then only shapes the placeholder and the interface shows no aspect-mismatch warning.
    */
   anyAspect?: boolean;
   /**
@@ -102,7 +102,7 @@ export interface ImageSlotDef {
    */
   fitsArtwork?: boolean;
   /**
-   * Print template description – used to generate a downloadable PNG template.
+   * Print template description – used to render a PNG template.
    * May be a function of the model's current params (e.g. box dimensions).
    */
   template?: PrintTemplate | ((params: ParamValues) => PrintTemplate);
@@ -110,9 +110,9 @@ export interface ImageSlotDef {
 
 export interface ModelContext {
   /** The user's artwork for this slot, or a generated placeholder texture (never null). */
-  getTexture(slotId: string): THREE.Texture;
+  getTexture: (slotId: string) => THREE.Texture;
   /** True if the user has provided artwork for the slot. */
-  hasArtwork(slotId: string): boolean;
+  hasArtwork: (slotId: string) => boolean;
   /** Parameter values (always complete – defaults are filled in). */
   params: ParamValues;
 }
@@ -126,10 +126,10 @@ export interface ModelDefinition {
   description?: string;
   /** Inline SVG markup (viewBox 0 0 64 64, use currentColor) used as a gallery icon. */
   icon: string;
-  slots: ImageSlotDef[];
+  slots: SlotDef[];
   params: ParamDef[];
   /** Suggested initial camera when the model is picked. */
   defaultCamera?: Partial<CameraSettings>;
   /** Build a NEW object tree. Called again whenever params or artwork change. */
-  build(ctx: ModelContext): THREE.Object3D;
+  build: (ctx: ModelContext) => THREE.Object3D;
 }

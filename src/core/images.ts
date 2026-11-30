@@ -20,17 +20,17 @@
  *    rasterized at a fixed size (SVG_RASTER_SIZE), and raster images embedded in it, which the
  *    engine decodes while drawing it, are not checked either. Every load waits for the one before
  *    it (`oneAtATime`), whoever asked for it, so only one full-size image is in memory at once.
- *  - The messages fit both uses of loadImageFile: artwork added to a model, and files chosen for a
- *    batch export.
+ *  - The messages fit both uses of loadArtworkFile: artwork added to a model, and files chosen for a
+ *    batch render.
  */
 import * as THREE from 'three';
-import { UserError } from './errors';
-import { type PixelSize, imageSize } from './imageSize';
-import { megabytes } from './math';
-import { parseDataUrl, sniffMime } from './mime';
-import { sizeSvgRoot, svgIntrinsicSize } from './svg';
-import type { Artwork } from './types/project';
-import { log } from '../platform/log';
+import { UserError } from './errors.ts';
+import { type PixelSize, imageSize } from './imageSize.ts';
+import { megabytes } from './math.ts';
+import { parseDataUrl, sniffMime } from './mime.ts';
+import { sizeSvgRoot, svgIntrinsicSize } from './svg.ts';
+import type { Artwork } from './types/project.ts';
+import { log } from '../platform/log.ts';
 
 /**
  * The largest artwork file the app takes, in bytes (100 MB). The file is kept whole, in memory and in the project
@@ -46,7 +46,9 @@ export const MAX_ARTWORK_PIXELS = 100_000_000;
 
 /** Throws a UserError when the artwork file `name`, `bytes` long, is larger than MAX_ARTWORK_BYTES. */
 export function checkArtworkBytes(name: string, bytes: number): void {
-  if (bytes <= MAX_ARTWORK_BYTES) return;
+  if (bytes <= MAX_ARTWORK_BYTES) {
+    return;
+  }
   throw new UserError(
     `The file “${name}” is ${megabytes(bytes)}, more than Mockup Director can use (${megabytes(MAX_ARTWORK_BYTES)}). Save it as a smaller file, for example with fewer pixels, then choose it again.`,
   );
@@ -54,10 +56,12 @@ export function checkArtworkBytes(name: string, bytes: number): void {
 
 /** Throws a UserError when the image `name` has more pixels than MAX_ARTWORK_PIXELS. */
 export function checkArtworkPixels(name: string, { width, height }: PixelSize): void {
-  if (width * height <= MAX_ARTWORK_PIXELS) return;
+  if (width * height <= MAX_ARTWORK_PIXELS) {
+    return;
+  }
   const pixels = (n: number) => n.toLocaleString('en-US');
   throw new UserError(
-    `The image “${name}” is ${pixels(width)} × ${pixels(height)} pixels, more than Mockup Director can use (${MAX_ARTWORK_PIXELS / 1_000_000} megapixels). Scale it down, then choose it again.`,
+    `The artwork file “${name}” is ${pixels(width)} × ${pixels(height)} pixels, more than Mockup Director can use (${MAX_ARTWORK_PIXELS / 1_000_000} megapixels). Scale it down, then choose it again.`,
   );
 }
 
@@ -66,14 +70,39 @@ const MAX_TEXTURE_SIZE = 4096;
 /** SVGs are rasterized so their longest side is this many px (unless that exceeds the texture cap). */
 const SVG_RASTER_SIZE = 3072;
 
-/** File extensions / MIME types we try to decode (the engine decides what actually works). */
-export const IMAGE_ACCEPT = 'image/*,.png,.jpg,.jpeg,.webp,.gif,.svg,.avif,.heic,.heif,.bmp,.tif,.tiff';
+/** The extensions of the image files we try to decode (the engine decides what actually works). */
+const ARTWORK_EXTENSIONS = new Set([
+  'png',
+  'jpg',
+  'jpeg',
+  'webp',
+  'gif',
+  'svg',
+  'avif',
+  'heic',
+  'heif',
+  'bmp',
+  'tif',
+  'tiff',
+]);
+
+/** The file types a file picker offers for artwork: any image, and the artwork extensions. */
+export const ARTWORK_ACCEPT = ['image/*', ...[...ARTWORK_EXTENSIONS].map((e) => `.${e}`)].join(',');
+
+/** Whether `file` may be artwork: its type is an image, or, for a file without one, its extension is an artwork's. */
+export function isArtworkFile(file: Pick<File, 'name' | 'type'>): boolean {
+  if (file.type.startsWith('image/')) {
+    return true;
+  }
+  const dot = file.name.lastIndexOf('.');
+  return dot >= 0 && ARTWORK_EXTENSIONS.has(file.name.slice(dot + 1).toLowerCase());
+}
 
 /**
  * Decode an image File into an Artwork (sRGB texture, keeps the data URL). Throws a UserError when the file cannot
  * be read or decoded, or is over the limits.
  */
-export async function loadImageFile(file: File): Promise<Artwork> {
+export async function loadArtworkFile(file: File): Promise<Artwork> {
   checkArtworkBytes(file.name, file.size);
   return oneAtATime(() => readImageFile(file));
 }
@@ -99,7 +128,7 @@ async function readImageFile(file: File): Promise<Artwork> {
  * Recreate an Artwork from a data URL (project loading). Throws a UserError when the data URL is damaged, cannot
  * be decoded, or holds an image over the pixel limit.
  */
-export function loadImageDataUrl(dataUrl: string, name: string): Promise<Artwork> {
+export function loadArtworkDataUrl(dataUrl: string, name: string): Promise<Artwork> {
   return oneAtATime(() => readImageDataUrl(dataUrl, name));
 }
 
@@ -128,7 +157,9 @@ function oneAtATime<T>(load: () => Promise<T>): Promise<T> {
 /** Refuses an image whose header says it is over the pixel limit, before anything decodes it. */
 function checkHeaderSize(bytes: Uint8Array, name: string): void {
   const size = imageSize(bytes);
-  if (size) checkArtworkPixels(name, size);
+  if (size) {
+    checkArtworkPixels(name, size);
+  }
 }
 
 /** The cropped copies of each artwork's texture, by aspect ratio; freed with the artwork. */
@@ -177,7 +208,9 @@ export function disposeArtworks(assets: Iterable<Artwork>): void {
 
 export function disposeArtwork(asset: Artwork): void {
   const img = asset.texture.image as unknown;
-  for (const copy of croppedCopies.get(asset)?.values() ?? []) copy.dispose();
+  for (const copy of croppedCopies.get(asset)?.values() ?? []) {
+    copy.dispose();
+  }
   croppedCopies.delete(asset);
   asset.texture.dispose();
   // WebKit has a global canvas-memory budget; shrinking the canvas frees its backing store now.
@@ -190,14 +223,18 @@ export function disposeArtwork(asset: Artwork): void {
 async function decodeToAsset(blob: Blob, mime: string, dataUrl: string, name: string): Promise<Artwork> {
   let canvas: HTMLCanvasElement;
   try {
-    if (mime === 'image/svg+xml') canvas = await rasterizeSvg(blob);
-    else canvas = await decodeRaster(blob, mime, name);
+    if (mime === 'image/svg+xml') {
+      canvas = await rasterizeSvg(blob);
+    } else {
+      canvas = await decodeRaster(blob, mime, name);
+    }
   } catch (err) {
-    if (err instanceof UserError) throw err;
-    throw new UserError(
-      `The file “${name}” could not be read as an image. Choose a PNG, JPEG, WebP, GIF or SVG file.`,
-      { cause: err },
-    );
+    if (err instanceof UserError) {
+      throw err;
+    }
+    throw new UserError(`The file “${name}” could not be read as artwork. Choose a PNG, JPEG, WebP, GIF or SVG file.`, {
+      cause: err,
+    });
   }
   return {
     name,
@@ -235,7 +272,9 @@ async function decodeRaster(blob: Blob, mime: string, name: string): Promise<HTM
   const img = await loadHtmlImage(blob);
   const w = img.naturalWidth;
   const h = img.naturalHeight;
-  if (!w || !h) throw new Error('Image has no size');
+  if (!w || !h) {
+    throw new Error('Image has no size');
+  }
   checkArtworkPixels(name, { width: w, height: h });
   return drawToCanvas(img, w, h);
 }
@@ -263,7 +302,7 @@ async function rasterizeSvg(blob: Blob): Promise<HTMLCanvasElement> {
  * The longest side of a temporary canvas while downscaling. The engines cannot draw into a canvas with a side over
  * 32,767 px and drop such drawing without an error, so the first step goes down to this at most.
  */
-const MAX_STEP_SIDE = 16384;
+const MAX_STEP_SIDE = 16_384;
 
 /**
  * The sizes of the canvases that downscale an image of `width` × `height` px to at most MAX_TEXTURE_SIZE on its
@@ -362,7 +401,7 @@ function createCanvas(w: number, h: number): HTMLCanvasElement {
 function get2d(c: HTMLCanvasElement): CanvasRenderingContext2D {
   const g = c.getContext('2d');
   if (!g) {
-    throw new UserError('Not enough memory to load an image this large. Choose a smaller image.');
+    throw new UserError('Not enough memory to load artwork this large. Choose a smaller artwork file.');
   }
   return g;
 }

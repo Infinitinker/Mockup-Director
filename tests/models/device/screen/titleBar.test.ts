@@ -5,8 +5,8 @@
  */
 import * as THREE from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { chromeTexture, PALETTES } from '../../../../src/models/device/screen/titleBar';
-import { recordingContext, stubCanvasDocument } from '../../fakeContext';
+import { chromeTexture, PALETTES } from '../../../../src/models/device/screen/titleBar.ts';
+import { recordingContext, stubCanvasDocument } from '../../fakeContext.ts';
 
 /** The calls and property sets on a canvas's 2D context, as text, in order. */
 let drawn: string[] = [];
@@ -61,7 +61,7 @@ describe('chromeTexture', () => {
     expect(drawn).toContain(`fillStyle=${PALETTES.light.pill}`);
     const texts = drawn.filter((d) => d.startsWith('fillText('));
     expect(texts).toHaveLength(1);
-    expect(texts[0]).toMatch(/^fillText\(shop\.example\.com,/);
+    expect(texts[0]).toMatch(/^fillText\(shop\.example\.com,/u);
     expect(drawn).toContain('font=500 40px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif');
     drawn = [];
     chromeTexture(300, 13.5, PALETTES.light, 'color', 'empty');

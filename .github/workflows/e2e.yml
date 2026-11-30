@@ -87,8 +87,8 @@ jobs:
       - name: Graphics environment (macOS)
         if: runner.os == 'macOS'
         run: sw_vers; system_profiler SPDisplaysDataType || true
-      # The shell embeds the web UI from dist/ when it is compiled, so the UI is built first.
-      - name: Build the web UI
+      # The shell embeds the interface from dist/ when it is compiled, so the interface is built first.
+      - name: Build the interface
         run: npm run build
       # The code behind #[cfg(feature = "e2e")], which the Checks never compile.
       - name: Clippy with the e2e feature
@@ -100,7 +100,7 @@ jobs:
       - name: Run the smoke test
         if: runner.os != 'Linux'
         run: npm run e2e
-      # Never set WEBKIT_DISABLE_COMPOSITING_MODE: it turns WebGL off.
+      # Never set WEBKIT_DISABLE_COMPOSITING_MODE: it disables WebGL.
       - name: Run the smoke test (Linux)
         if: runner.os == 'Linux'
         env:

@@ -3,11 +3,11 @@
  * trim size from a table of sizes or the custom width and height, and its Front and Back slots with
  * their templates.
  */
-import type { ImageSlotDef, ParamValues, SelectParamDef } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { num, str } from '../../params';
-import { G_DIM } from '../common';
-import { BLEED, panelTemplate } from '../templates';
+import type { SlotDef, ParamValues, SelectParamDef } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { num, str } from '../../params.ts';
+import { G_DIM } from '../common.ts';
+import { BLEED, panelTemplate } from '../templates.ts';
 
 /** Rounds to 2 decimals (sizes in hints). */
 const round2 = (v: number) => Math.round(v * 100) / 100;
@@ -57,7 +57,7 @@ export function twoSidedSlots(
   defH: number,
   noun: string,
   backFallback: string,
-): ImageSlotDef[] {
+): SlotDef[] {
   const aspect = (defW + 2 * BLEED) / (defH + 2 * BLEED);
   return [
     {

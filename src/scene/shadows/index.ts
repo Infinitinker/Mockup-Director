@@ -3,7 +3,7 @@
  *
  * Two shadow layers are rendered into small off-screen textures and shown on ONE transparent
  * plane at y = 0 (black with alpha, so it composites correctly over any background and keeps a
- * correct alpha channel in exports):
+ * correct alpha channel in renders):
  *
  *  1. Contact shadow – the model seen straight from below (orthographic), every surface writes a
  *     darkness that falls off quickly with its height above the floor, then a Gaussian blur.
@@ -18,7 +18,7 @@
  * "hides" the dense shadow of the opaque insert inside it.
  */
 import * as THREE from 'three';
-import type { LayerLayout, ShadowLayout, ShadowRect } from './layout';
+import type { LayerLayout, ShadowLayout, ShadowRect } from './layout.ts';
 
 const CAPTURE_VERT = /* glsl */ `
 varying float vHeight;
@@ -84,6 +84,79 @@ void main() {
 interface LayerTargets {
   a: THREE.WebGLRenderTarget;
   b: THREE.WebGLRenderTarget;
+}
+
+/** What the capture pass changed on an object, to put back afterwards. */
+interface CaptureRestore {
+  o: THREE.Object3D;
+  visible: boolean;
+  material?: THREE.Material | THREE.Material[];
+}
+
+/** The capture materials: for parts that cast a full shadow, and for see-through parts. */
+interface CaptureMaterials {
+  strong: THREE.Material;
+  weak: THREE.Material;
+}
+
+/** Whether any mesh in the model is marked to cast a shadow. */
+function hasShadowCaster(model: THREE.Object3D): boolean {
+  let anyCaster = false;
+  model.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).castShadow) {
+      anyCaster = true;
+    }
+  });
+  return anyCaster;
+}
+
+/** Hides an object for the capture pass. */
+function hideForCapture(o: THREE.Object3D): CaptureRestore {
+  const restore = { o, visible: o.visible };
+  o.visible = false;
+  return restore;
+}
+
+/**
+ * Gives a mesh the capture material it casts with, or hides it when it casts none: when the model
+ * marks no caster, every mesh with a visible material casts.
+ */
+function captureMesh(mesh: THREE.Mesh, anyCaster: boolean, materials: CaptureMaterials): CaptureRestore {
+  const casts = anyCaster ? mesh.castShadow : true;
+  const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+  const visibleMats = mats.filter((m) => m?.visible);
+  if (!casts || visibleMats.length === 0) {
+    return hideForCapture(mesh);
+  }
+  // A mesh made only of see-through materials casts a weak shadow.
+  const allClear = visibleMats.every((m) => m.transparent && m.opacity < 0.6);
+  const restore = { o: mesh, visible: mesh.visible, material: mesh.material };
+  mesh.material = allClear ? materials.weak : materials.strong;
+  return restore;
+}
+
+/** Swaps the model's materials for the capture pass and hides lines, points and sprites. */
+function prepareCapture(model: THREE.Object3D, materials: CaptureMaterials): CaptureRestore[] {
+  const anyCaster = hasShadowCaster(model);
+  const restore: CaptureRestore[] = [];
+  model.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh) {
+      restore.push(captureMesh(o as THREE.Mesh, anyCaster, materials));
+    } else if ((o as THREE.Line).isLine || (o as THREE.Points).isPoints || (o as THREE.Sprite).isSprite) {
+      restore.push(hideForCapture(o));
+    }
+  });
+  return restore;
+}
+
+/** Puts back what prepareCapture() changed. */
+function endCapture(restore: CaptureRestore[]): void {
+  for (const it of restore) {
+    it.o.visible = it.visible;
+    if (it.material) {
+      (it.o as THREE.Mesh).material = it.material;
+    }
+  }
 }
 
 export class GroundShadow {
@@ -193,7 +266,7 @@ export class GroundShadow {
    * `model` is rendered directly (its world matrices must be up to date).
    */
   update(model: THREE.Object3D | null, layout: ShadowLayout, maxRes: number): void {
-    const key = `${layout.key_}|${maxRes}|${model ? model.uuid : '-'}`;
+    const key = `${layout.textureKey}|${maxRes}|${model ? model.uuid : '-'}`;
     const p = layout.plane;
     const W = Math.max(p.maxX - p.minX, 1e-3);
     const D = Math.max(p.maxZ - p.minZ, 1e-3);
@@ -202,7 +275,9 @@ export class GroundShadow {
     const u = this.mesh.material.uniforms;
     u.uContact.value = layout.contact.weight;
     u.uKey.value = layout.key.weight;
-    if (key === this.lastKey) return;
+    if (key === this.lastKey) {
+      return;
+    }
     this.lastKey = key;
 
     const r = this.renderer;
@@ -211,50 +286,22 @@ export class GroundShadow {
     const prevAlpha = r.getClearAlpha();
     const prevAutoClear = r.autoClear;
     r.autoClear = false;
-    r.setClearColor(0x000000, 0);
+    r.setClearColor(0x00_00_00, 0);
 
     // Swap materials for the capture pass; restore afterwards.
-    const restore: { o: THREE.Object3D; visible: boolean; material?: THREE.Material | THREE.Material[] }[] = [];
-    if (model) {
-      let anyCaster = false;
-      model.traverse((o) => {
-        if ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).castShadow) anyCaster = true;
-      });
-      model.traverse((o) => {
-        const mesh = o as THREE.Mesh;
-        if (mesh.isMesh) {
-          const casts = anyCaster ? mesh.castShadow : true;
-          const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-          const visibleMats = mats.filter((m) => m?.visible);
-          if (!casts || visibleMats.length === 0) {
-            restore.push({ o, visible: o.visible });
-            o.visible = false;
-            return;
-          }
-          // A mesh made only of see-through materials casts a weak shadow.
-          const allClear = visibleMats.every((m) => m.transparent && m.opacity < 0.6);
-          restore.push({ o, visible: o.visible, material: mesh.material });
-          mesh.material = allClear ? this.weakMat : this.strongMat;
-        } else if ((o as THREE.Line).isLine || (o as THREE.Points).isPoints || (o as THREE.Sprite).isSprite) {
-          restore.push({ o, visible: o.visible });
-          o.visible = false;
-        }
-      });
-    }
+    const restore = model ? prepareCapture(model, { strong: this.strongMat, weak: this.weakMat }) : [];
 
     try {
-      this.renderLayer(model, layout.contact, p, W, D, maxRes, this.contactRT);
+      const plane = { rect: p, width: W, depth: D };
+      this.renderLayer(model, layout.contact, plane, { maxRes, targets: this.contactRT });
       if (layout.key.weight > 0) {
-        this.renderLayer(model, layout.key, p, W, D, maxRes, this.keyRT);
+        this.renderLayer(model, layout.key, plane, { maxRes, targets: this.keyRT });
       } else {
         r.setRenderTarget(this.keyRT.a);
         r.clear(true, false, false);
       }
     } finally {
-      for (const it of restore) {
-        it.o.visible = it.visible;
-        if (it.material) (it.o as THREE.Mesh).material = it.material;
-      }
+      endCapture(restore);
       r.setRenderTarget(prevTarget);
       r.setClearColor(prevClear, prevAlpha);
       r.autoClear = prevAutoClear;
@@ -264,11 +311,8 @@ export class GroundShadow {
   private renderLayer(
     model: THREE.Object3D | null,
     layer: LayerLayout,
-    p: ShadowRect,
-    W: number,
-    D: number,
-    maxRes: number,
-    rts: LayerTargets,
+    { rect: p, width: W, depth: D }: { rect: ShadowRect; width: number; depth: number },
+    { maxRes, targets: rts }: { maxRes: number; targets: LayerTargets },
   ): void {
     const r = this.renderer;
     // Resolution: aim for sigma ≈ 3.5 texels (a blurred shadow needs few texels), capped.
@@ -282,7 +326,9 @@ export class GroundShadow {
 
     r.setRenderTarget(rts.a);
     r.clear(true, false, false);
-    if (!model) return;
+    if (!model) {
+      return;
+    }
 
     // Sheared orthographic "camera" looking up from below:
     //   view.x = x - kx*y,  view.y = z - kz*y,  view.z = -y   (depth = height above the floor)
@@ -321,7 +367,9 @@ export class GroundShadow {
   }
 
   dispose(): void {
-    for (const t of [this.contactRT.a, this.contactRT.b, this.keyRT.a, this.keyRT.b]) t.dispose();
+    for (const t of [this.contactRT.a, this.contactRT.b, this.keyRT.a, this.keyRT.b]) {
+      t.dispose();
+    }
     this.strongMat.dispose();
     this.weakMat.dispose();
     this.blurMat.dispose();

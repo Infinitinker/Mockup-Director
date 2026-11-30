@@ -1,7 +1,7 @@
 /**
  * Shared pieces of the box models: parameter definitions, surface finishes and print-template
  * helpers. The UV mapping of every model is derived FROM its print template (regionMapper), so the
- * downloadable template and the 3D mapping can never drift apart.
+ * rendered template and the 3D mapping can never drift apart.
  */
 import * as THREE from 'three';
 import type {
@@ -13,9 +13,9 @@ import type {
   SelectParamDef,
   TemplateGuide,
   TemplateRegion,
-} from '../../core/types/model';
-import { bool, mmParam, num, str } from '../params';
-import { rectMapper, type FaceUVMapper } from './roundedBox';
+} from '../../core/types/model.ts';
+import { bool, mmParam, num, str } from '../params.ts';
+import { rectMapper, type FaceUVMapper } from './roundedBox.ts';
 
 export const G_DIM = 'Dimensions';
 const G_MAT = 'Material';
@@ -25,13 +25,13 @@ const G_ART = 'Artwork';
 export const BLEED_MM = 3;
 
 export function widthParam(def: number, min = 10, max = 600): NumberParamDef {
-  return mmParam('width', 'Width', def, min, max, 1, G_DIM);
+  return mmParam('width', 'Width', { default: def, min, max, step: 1, group: G_DIM });
 }
 export function heightParam(def: number, min = 10, max = 600, label = 'Height'): NumberParamDef {
-  return mmParam('height', label, def, min, max, 1, G_DIM);
+  return mmParam('height', label, { default: def, min, max, step: 1, group: G_DIM });
 }
 export function depthParam(def: number, min = 10, max = 600, label = 'Depth'): NumberParamDef {
-  return mmParam('depth', label, def, min, max, 1, G_DIM);
+  return mmParam('depth', label, { default: def, min, max, step: 1, group: G_DIM });
 }
 
 export const bevelParam: NumberParamDef = {
@@ -55,6 +55,13 @@ export function edgeRadius(params: ParamValues, ...dims: number[]): number {
 }
 
 export type Finish = 'matte' | 'satin' | 'glossy';
+
+/** The carton surface of each finish. */
+const SURFACE_LOOKS: Record<Finish, { roughness: number; clearcoat: number; clearcoatRoughness: number }> = {
+  matte: { roughness: 0.82, clearcoat: 0, clearcoatRoughness: 0.5 },
+  satin: { roughness: 0.58, clearcoat: 0.35, clearcoatRoughness: 0.28 },
+  glossy: { roughness: 0.45, clearcoat: 1, clearcoatRoughness: 0.05 },
+};
 export const finishParam: SelectParamDef = {
   id: 'finish',
   label: 'Finish',
@@ -84,7 +91,7 @@ export const bleedParam: BooleanParamDef = {
 
 /** Bleed in mm actually present in the artwork (depends on the 'bleed' switch). */
 export function bleedOf(params: ParamValues): number {
-  return bool(params, 'bleed', true) ? BLEED_MM : 0;
+  return bool(params, 'bleed', { fallback: true }) ? BLEED_MM : 0;
 }
 
 export function finishOf(params: ParamValues): Finish {
@@ -112,15 +119,13 @@ export function surfaceMaterial(
   finish: Finish,
   src: { map: THREE.Texture } | { color: string },
 ): THREE.MeshPhysicalMaterial {
-  const look =
-    finish === 'matte'
-      ? { roughness: 0.82, clearcoat: 0, clearcoatRoughness: 0.5 }
-      : finish === 'glossy'
-        ? { roughness: 0.45, clearcoat: 1, clearcoatRoughness: 0.05 }
-        : { roughness: 0.58, clearcoat: 0.35, clearcoatRoughness: 0.28 };
+  const look = SURFACE_LOOKS[finish];
   const mat = new THREE.MeshPhysicalMaterial({ ...look, metalness: 0 });
-  if ('map' in src) mat.map = src.map;
-  else mat.color.set(src.color);
+  if ('map' in src) {
+    mat.map = src.map;
+  } else {
+    mat.color.set(src.color);
+  }
   return mat;
 }
 
@@ -145,7 +150,9 @@ export function bandTemplate(panels: { w: number; label: string }[], h: number, 
   const guides: TemplateGuide[] = [];
   let x = b;
   panels.forEach((p, i) => {
-    if (i > 0) guides.push({ orientation: 'v', posMm: x, label: FOLD });
+    if (i > 0) {
+      guides.push({ orientation: 'v', posMm: x, label: FOLD });
+    }
     regions.push({ xMm: x, yMm: b, wMm: p.w, hMm: h, label: p.label });
     x += p.w;
   });
@@ -158,7 +165,9 @@ export function bandTemplate(panels: { w: number; label: string }[], h: number, 
  */
 export function regionMapper(tpl: PrintTemplate, index: number): FaceUVMapper {
   const region = tpl.regions?.[index];
-  if (!region) throw new Error(`The print template has no region ${index}.`);
+  if (!region) {
+    throw new Error(`The print template has no region ${index}.`);
+  }
   const u0 = region.xMm / tpl.widthMm;
   const u1 = (region.xMm + region.wMm) / tpl.widthMm;
   const v1 = 1 - region.yMm / tpl.heightMm; // image top = v 1
@@ -166,7 +175,7 @@ export function regionMapper(tpl: PrintTemplate, index: number): FaceUVMapper {
   return rectMapper(u0, v0, u1, v1);
 }
 
-/** Aspect ratio (w / h) of a template – used for ImageSlotDef.aspect. */
+/** Aspect ratio (w / h) of a template – used for SlotDef.aspect. */
 export function aspectOf(tpl: PrintTemplate): number {
   return tpl.widthMm / tpl.heightMm;
 }

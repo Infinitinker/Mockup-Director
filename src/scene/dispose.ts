@@ -6,26 +6,32 @@ import * as THREE from 'three';
 
 /** Dispose geometries and materials of a tree (and textures flagged userData.disposeWithModel). */
 export function disposeObject(root: THREE.Object3D | null | undefined): void {
-  if (!root) return;
+  if (!root) {
+    return;
+  }
   const mats = new Set<THREE.Material>();
   const geos = new Set<THREE.BufferGeometry>();
   root.traverse((o) => {
     const m = o as THREE.Mesh;
-    if (m.geometry) geos.add(m.geometry);
+    if (m.geometry) {
+      geos.add(m.geometry);
+    }
     if (m.material) {
       const list = Array.isArray(m.material) ? m.material : [m.material];
-      list.forEach((x) => {
+      for (const x of list) {
         mats.add(x);
-      });
+      }
     }
   });
-  geos.forEach((g) => {
+  for (const g of geos) {
     g.dispose();
-  });
-  mats.forEach((mat) => {
+  }
+  for (const mat of mats) {
     for (const v of Object.values(mat as unknown as Record<string, unknown>)) {
-      if (v instanceof THREE.Texture && v.userData?.disposeWithModel) v.dispose();
+      if (v instanceof THREE.Texture && v.userData?.disposeWithModel) {
+        v.dispose();
+      }
     }
     mat.dispose();
-  });
+  }
 }

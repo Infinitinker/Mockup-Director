@@ -3,7 +3,7 @@
  * whole release, and the release notes made from tools/release-notes.md.
  */
 import { describe, expect, it } from 'vitest';
-import packageJson from '../../package.json';
+import packageJson from '../../package.json' with { type: 'json' };
 import template from '../../tools/release-notes.md?raw';
 import { checkFiles, checkVersion, PARTS, releaseFiles, renderNotes } from '../../tools/release.mjs';
 
@@ -41,9 +41,26 @@ describe('checkVersion', () => {
     }
   });
 
-  it('refuses a version that is not semantic', () => {
-    const { errors } = checkVersion({ version: '0.2', tag: undefined });
-    expect(errors).toEqual(['The version 0.2 is not of the form 1.2.3 or 1.2.3-beta.1.']);
+  it('accepts a release and the pre-releases the tags allow', () => {
+    for (const version of ['0.1.0', '1.20.3', '0.1.0-beta.1', '1.0.0-alpha.0', '1.0.0-rc.10']) {
+      expect(checkVersion({ version, tag: undefined }).errors, version).toEqual([]);
+    }
+  });
+
+  it('refuses a version that is not semantic, or a pre-release the tags do not allow', () => {
+    for (const version of [
+      '0.2',
+      '01.2.3',
+      '1.02.3',
+      '1.2.3-beta',
+      '1.2.3-foo.1',
+      '1.2.3-beta.01',
+      '1.2.3-Beta.1',
+      '1.2.3+build.1',
+    ]) {
+      const { errors } = checkVersion({ version, tag: undefined });
+      expect(errors, version).toEqual([`The version ${version} is not of the form 1.2.3 or 1.2.3-beta.1.`]);
+    }
   });
 });
 
@@ -63,7 +80,7 @@ describe('checkFiles', () => {
   it('makes up the whole release from its parts', () => {
     const parts = Object.keys(PARTS).flatMap((part) => releaseFiles('0.2.0', part));
     expect(parts).toEqual(releaseFiles('0.2.0'));
-    expect(() => releaseFiles('0.2.0', 'android')).toThrow(/android is not a part/);
+    expect(() => releaseFiles('0.2.0', 'android')).toThrow(/android is not a part/u);
   });
 
   it('names missing and unexpected files', () => {
@@ -89,12 +106,14 @@ describe('renderNotes', () => {
     for (const name of releaseFiles('0.2.0')) {
       expect(notes).toContain(`(https://github.com/Infinitinker/Mockup-Director/releases/download/v0.2.0/${name})`);
     }
-    for (const { name, sha256 } of values.checksums) expect(notes).toContain(`${sha256}  ${name}`);
-    expect(notes).not.toMatch(/\{\w+\}/);
+    for (const { name, sha256 } of values.checksums) {
+      expect(notes).toContain(`${sha256}  ${name}`);
+    }
+    expect(notes).not.toMatch(/\{\w+\}/u);
   });
 
   it('refuses a placeholder it has no value for', () => {
-    expect(() => renderNotes('Mockup Director {versoin}', values)).toThrow(/\{versoin\}/);
-    expect(() => renderNotes('{constructor}', values)).toThrow(/\{constructor\}/);
+    expect(() => renderNotes('Mockup Director {versoin}', values)).toThrow(/\{versoin\}/u);
+    expect(() => renderNotes('{constructor}', values)).toThrow(/\{constructor\}/u);
   });
 });

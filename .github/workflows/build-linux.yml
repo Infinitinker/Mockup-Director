@@ -72,6 +72,8 @@ jobs:
         run: npm ci
       - name: Build the app
         uses: tauri-apps/tauri-action@v1
+        with:
+          args: -- --locked
 
       - name: Name the release files
         run: |

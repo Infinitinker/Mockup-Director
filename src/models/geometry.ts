@@ -5,6 +5,15 @@
  */
 import * as THREE from 'three';
 
+/** A rectangle in a plane by its center (cx, cy) and size w × h, with corners of radius r, in millimeters. */
+export interface RoundedRect {
+  cx: number;
+  cy: number;
+  w: number;
+  h: number;
+  r: number;
+}
+
 /** Rounded rectangle centered on the origin (XY plane). r is clamped to fit. */
 export function roundedRectShape(w: number, h: number, r: number): THREE.Shape {
   const rr = Math.max(0, Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4));
@@ -40,7 +49,9 @@ export function remapUVs(
   v1: number,
 ): THREE.BufferGeometry {
   const uv = geo.getAttribute('uv') as THREE.BufferAttribute | undefined;
-  if (!uv) return geo;
+  if (!uv) {
+    return geo;
+  }
   for (let i = 0; i < uv.count; i++) {
     uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0));
   }
@@ -49,20 +60,18 @@ export function remapUVs(
 }
 
 /**
- * Planar UV projection: u from the vertex's `uAxis` coordinate, v from `vAxis`, normalized over
- * the given ranges, then mapped into [u0,u1] x [v0,v1]. Handy for ExtrudeGeometry caps.
+ * Planar UV projection: u from the vertex's coordinate on the `u` axis, v from the `v` axis,
+ * normalized over the given ranges, then mapped into [u0,u1] x [v0,v1]. Handy for ExtrudeGeometry caps.
  */
 export function planarUVs(
   geo: THREE.BufferGeometry,
-  uAxis: 'x' | 'y' | 'z',
-  vAxis: 'x' | 'y' | 'z',
-  uRange: [number, number],
-  vRange: [number, number],
+  { u: uAxis, v: vAxis }: { u: 'x' | 'y' | 'z'; v: 'x' | 'y' | 'z' },
+  { u: uRange, v: vRange }: { u: [number, number]; v: [number, number] },
   rect: [number, number, number, number] = [0, 0, 1, 1],
 ): THREE.BufferGeometry {
   const pos = geo.getAttribute('position') as THREE.BufferAttribute;
   const uvs = new Float32Array(pos.count * 2);
-  const get = (i: number, a: 'x' | 'y' | 'z') => (a === 'x' ? pos.getX(i) : a === 'y' ? pos.getY(i) : pos.getZ(i));
+  const get = (i: number, a: 'x' | 'y' | 'z') => pos.getComponent(i, 'xyz'.indexOf(a));
   const [u0, v0, u1, v1] = rect;
   for (let i = 0; i < pos.count; i++) {
     const nu = (get(i, uAxis) - uRange[0]) / (uRange[1] - uRange[0]);
@@ -77,7 +86,9 @@ export function planarUVs(
 /** Mark every mesh in the tree as shadow-casting. */
 export function castShadows(root: THREE.Object3D): THREE.Object3D {
   root.traverse((o) => {
-    if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).castShadow = true;
+    if ((o as THREE.Mesh).isMesh) {
+      (o as THREE.Mesh).castShadow = true;
+    }
   });
   return root;
 }
@@ -90,7 +101,9 @@ export function castShadows(root: THREE.Object3D): THREE.Object3D {
 export function placeOnGround(root: THREE.Object3D): THREE.Object3D {
   root.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(root, true);
-  if (box.isEmpty()) return root;
+  if (box.isEmpty()) {
+    return root;
+  }
   const c = box.getCenter(new THREE.Vector3());
   root.position.x -= c.x;
   root.position.z -= c.z;

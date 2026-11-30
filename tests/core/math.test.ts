@@ -3,7 +3,7 @@
  * numbers, and rounding sizes and file sizes for texts.
  */
 import { describe, expect, it } from 'vitest';
-import { clamp, finite, megabytes, round1 } from '../../src/core/math';
+import { clamp, finite, megabytes, round1 } from '../../src/core/math.ts';
 
 describe('clamp', () => {
   it('keeps a value inside the range', () => {
@@ -37,8 +37,9 @@ describe('finite', () => {
   });
 
   it('falls back from values that are not finite numbers', () => {
-    for (const v of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, '1', null, undefined, {}])
+    for (const v of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, '1', null, undefined, {}]) {
       expect(finite(v, 7)).toBe(7);
+    }
   });
 });
 

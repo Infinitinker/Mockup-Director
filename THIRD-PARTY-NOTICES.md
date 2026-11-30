@@ -1,6 +1,6 @@
 # Third-party notices
 
-Mockup Director is released under the MIT license (LICENSE). It contains the third-party software listed here, whose licenses require these notices to come with every copy of the app. Libraries under the MPL-2.0 are included unchanged; their source code is at the address given with each.
+Mockup Director is free software under the GPL-3.0-or-later (LICENSE). It contains the third-party software listed here, whose licenses require these notices to come with every copy of the app. Libraries under the MPL, LGPL or GPL are included unchanged; their source code is at the address given with each, and in each release's `MockupDirector-<version>-sources.zip`.
 
 This file is written by `npm run notices` (tools/notices.mjs) from the dependencies; do not edit it by hand.
 
@@ -1831,7 +1831,7 @@ SOFTWARE.
 ### MIT License
 
 Used by:
-- form_urlencoded 1.2.2: https://github.com/servo/rust-url
+- form_urlencoded 1.2.3: https://github.com/servo/rust-url
 
 ```
 Copyright (c) 2013-2016 The rust-url developers
@@ -1867,7 +1867,7 @@ DEALINGS IN THE SOFTWARE.
 Used by:
 - idna 1.1.0: https://github.com/servo/rust-url/
 - percent-encoding 2.3.2: https://github.com/servo/rust-url/
-- url 2.5.8: https://github.com/servo/rust-url
+- url 2.5.9: https://github.com/servo/rust-url
 
 ```
 Copyright (c) 2013-2025 The rust-url developers
@@ -2927,7 +2927,7 @@ DEALINGS IN THE SOFTWARE.
 ### MIT License
 
 Used by:
-- cookie 0.18.2: https://github.com/SergioBenitez/cookie-rs
+- cookie 0.18.3: https://github.com/SergioBenitez/cookie-rs
 
 ```
 Copyright (c) 2017 Sergio Benitez

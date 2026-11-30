@@ -5,16 +5,16 @@
  */
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { ParamValues } from '../../../../src/core/types/model';
-import { brochureModel } from '../../../../src/models/print/flat/brochure';
-import { resolveTemplate, slotFor } from '../../../../src/models/slots';
-import { fakeModelContext, stubCanvasDocument } from '../../fakeContext';
+import type { ParamValues } from '../../../../src/core/types/model.ts';
+import { brochureModel } from '../../../../src/models/print/flat/brochure.ts';
+import { resolveTemplate, slotFor } from '../../../../src/models/slots.ts';
+import { fakeModelContext, stubCanvasDocument } from '../../fakeContext.ts';
 
 beforeAll(() => stubCanvasDocument());
 
 /** The thickness of the brochure lying flat, measured on the build. */
 function thickness(params: ParamValues): number {
-  const root = brochureModel.build(fakeModelContext(brochureModel, params, true).ctx);
+  const root = brochureModel.build(fakeModelContext(brochureModel, params, { withArtwork: true }).ctx);
   root.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(root.getObjectByName('pages') as THREE.Object3D);
   return box.max.y - box.min.y;
@@ -38,15 +38,17 @@ describe('brochureModel', () => {
   });
 
   it('prints the cover wrap when it has artwork, otherwise the front and the back', () => {
-    const names = (withArtwork: boolean) => {
-      const root = brochureModel.build(fakeModelContext(brochureModel, {}, withArtwork).ctx);
+    const names = (options: { withArtwork: boolean }) => {
+      const root = brochureModel.build(fakeModelContext(brochureModel, {}, options).ctx);
       const found: string[] = [];
       root.traverse((o) => {
-        if (o instanceof THREE.Mesh) found.push(o.name);
+        if (o instanceof THREE.Mesh) {
+          found.push(o.name);
+        }
       });
       return found;
     };
-    expect(names(true)).toEqual(['cover', 'pages', 'staple', 'staple']);
-    expect(names(false)).toEqual(['front', 'back', 'pages', 'staple', 'staple']);
+    expect(names({ withArtwork: true })).toEqual(['cover', 'pages', 'staple', 'staple']);
+    expect(names({ withArtwork: false })).toEqual(['front', 'back', 'pages', 'staple', 'staple']);
   });
 });

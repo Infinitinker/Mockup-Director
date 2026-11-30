@@ -4,9 +4,18 @@
  * rectangles as UV rectangles.
  */
 import * as THREE from 'three';
+import type { UVRect } from '../../print/templates.ts';
 
-/** Axis-aligned box geometry spanning the given ranges. */
-export function boxGeo(x0: number, x1: number, y0: number, y1: number, z0: number, z1: number): THREE.BoxGeometry {
+/** Axis-aligned box geometry spanning the given ranges, each [from, to]. */
+export function boxGeo({
+  x: [x0, x1],
+  y: [y0, y1],
+  z: [z0, z1],
+}: {
+  x: [number, number];
+  y: [number, number];
+  z: [number, number];
+}): THREE.BoxGeometry {
   const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0);
   g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
   return g;
@@ -24,13 +33,21 @@ export function cornerShape(
   const s = new THREE.Shape();
   s.moveTo(x0 + bl, y0);
   s.lineTo(x1 - br, y0);
-  if (br > 0) s.quadraticCurveTo(x1, y0, x1, y0 + br);
+  if (br > 0) {
+    s.quadraticCurveTo(x1, y0, x1, y0 + br);
+  }
   s.lineTo(x1, y1 - tr);
-  if (tr > 0) s.quadraticCurveTo(x1, y1, x1 - tr, y1);
+  if (tr > 0) {
+    s.quadraticCurveTo(x1, y1, x1 - tr, y1);
+  }
   s.lineTo(x0 + tl, y1);
-  if (tl > 0) s.quadraticCurveTo(x0, y1, x0, y1 - tl);
+  if (tl > 0) {
+    s.quadraticCurveTo(x0, y1, x0, y1 - tl);
+  }
   s.lineTo(x0, y0 + bl);
-  if (bl > 0) s.quadraticCurveTo(x0, y0, x0 + bl, y0);
+  if (bl > 0) {
+    s.quadraticCurveTo(x0, y0, x0 + bl, y0);
+  }
   return s;
 }
 
@@ -46,8 +63,8 @@ export function extrudeXZ(shape: THREE.Shape, y0: number, y1: number): THREE.Ext
   return g;
 }
 
-/** Remap the UVs of one BoxGeometry face (0 px, 1 nx, 2 py, 3 ny, 4 pz, 5 nz; 1 segment). */
-export function remapBoxFace(g: THREE.BoxGeometry, face: number, u0: number, v0: number, u1: number, v1: number): void {
+/** Remap the UVs of one BoxGeometry face (0 px, 1 nx, 2 py, 3 ny, 4 pz, 5 nz; 1 segment) into a UV rect. */
+export function remapBoxFace(g: THREE.BoxGeometry, face: number, [u0, v0, u1, v1]: UVRect): void {
   const uv = g.getAttribute('uv') as THREE.BufferAttribute;
   for (let i = face * 4; i < face * 4 + 4; i++) {
     uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0));
@@ -63,24 +80,29 @@ export function facingPlane(
   rect: [number, number, number, number] = [0, 0, 1, 1],
 ): THREE.PlaneGeometry {
   const g = new THREE.PlaneGeometry(w, h);
-  if (facing === '-z') g.rotateY(Math.PI);
-  else if (facing === '+x') g.rotateY(Math.PI / 2);
-  else if (facing === '-x') g.rotateY(-Math.PI / 2);
+  if (facing === '-z') {
+    g.rotateY(Math.PI);
+  } else if (facing === '+x') {
+    g.rotateY(Math.PI / 2);
+  } else if (facing === '-x') {
+    g.rotateY(-Math.PI / 2);
+  }
   const uv = g.getAttribute('uv') as THREE.BufferAttribute;
   const [u0, v0, u1, v1] = rect;
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0));
+  for (let i = 0; i < uv.count; i++) {
+    uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0));
+  }
   uv.needsUpdate = true;
   return g;
 }
 
-/** Template rect (mm from the top-left, incl. bleed) → UV rect [u0, v0, u1, v1] (v = 0 bottom). */
+/**
+ * Template rect (mm from the top-left, incl. bleed) → UV rect [u0, v0, u1, v1] (v = 0 bottom), in a
+ * template of the given size in mm.
+ */
 export function uvRect(
-  xMm: number,
-  yMm: number,
-  wMm: number,
-  hMm: number,
-  tw: number,
-  th: number,
-): [number, number, number, number] {
+  { x: xMm, y: yMm, w: wMm, h: hMm }: { x: number; y: number; w: number; h: number },
+  { width: tw, height: th }: { width: number; height: number },
+): UVRect {
   return [xMm / tw, 1 - (yMm + hMm) / th, (xMm + wMm) / tw, 1 - yMm / th];
 }

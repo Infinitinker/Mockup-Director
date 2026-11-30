@@ -3,19 +3,19 @@
  * artwork slots, parameters and camera they share, set by their kind. Slots 'cover' (the wrap),
  * 'front', 'spine' and 'back'.
  */
-import type { ImageSlotDef, ModelDefinition, ParamDef } from '../../core/types/model';
-import { round1 } from '../../core/math';
-import { icon } from '../icon';
-import { mmParam } from '../params';
-import { buildBook } from './build';
-import { BOOK_DEFAULTS, type BookKind, wrapLayout } from './cover';
-import { finishParam, G_MAT } from './finish';
-import { BLEED, bookPanelTemplate, bookWrapTemplate } from './templates';
+import type { SlotDef, ModelDefinition, ParamDef } from '../../core/types/model.ts';
+import { round1 } from '../../core/math.ts';
+import { icon } from '../icon.ts';
+import { mmParam } from '../params.ts';
+import { buildBook } from './build.ts';
+import { BOOK_DEFAULTS, type BookKind, wrapLayout } from './cover.ts';
+import { finishParam, G_MAT } from './finish.ts';
+import { BLEED, bookPanelTemplate, bookWrapTemplate } from './templates.ts';
 
 const G_DIM = 'Dimensions';
 const G_ART = 'Artwork';
 
-function bookSlots(kind: BookKind): ImageSlotDef[] {
+function bookSlots(kind: BookKind): SlotDef[] {
   const w = wrapLayout({}, kind);
   const hc = w.g.Hc;
   const fw = w.L - w.s1;
@@ -35,7 +35,7 @@ function bookSlots(kind: BookKind): ImageSlotDef[] {
       label: 'Cover wrap',
       hint:
         `The whole cover, left to right: Back | Spine | Front. By default ${round1(w.L)} × ${h} mm + 3 mm bleed ` +
-        `(the ${round1(sp)} mm spine changes with the page block thickness; download the template). ` +
+        `(the ${round1(sp)} mm spine changes with the page block thickness; see the print template). ` +
         `It takes priority over the separate Front / Spine / Back slots.${hardNote}`,
       aspect: aspect(w.L),
       template: (params) => bookWrapTemplate(params, kind),
@@ -70,14 +70,20 @@ function bookParams(kind: BookKind): ParamDef[] {
   const d = BOOK_DEFAULTS[kind];
   const hard = kind === 'hard';
   const out: ParamDef[] = [
-    mmParam('width', 'Width (page block)', d.w, 60, 450, 1, G_DIM),
-    mmParam('height', 'Height (page block)', d.h, 80, 600, 1, G_DIM),
-    mmParam('thickness', 'Page block thickness', d.t, 2, hard ? 120 : 90, 0.5, G_DIM),
+    mmParam('width', 'Width (page block)', { default: d.w, min: 60, max: 450, step: 1, group: G_DIM }),
+    mmParam('height', 'Height (page block)', { default: d.h, min: 80, max: 600, step: 1, group: G_DIM }),
+    mmParam('thickness', 'Page block thickness', {
+      default: d.t,
+      min: 2,
+      max: hard ? 120 : 90,
+      step: 0.5,
+      group: G_DIM,
+    }),
   ];
   if (hard) {
     out.push(
-      mmParam('boardThickness', 'Board thickness', 2.5, 1.5, 4, 0.1, G_DIM),
-      mmParam('squares', 'Cover overhang (squares)', 3, 1, 6, 0.5, G_DIM),
+      mmParam('boardThickness', 'Board thickness', { default: 2.5, min: 1.5, max: 4, step: 0.1, group: G_DIM }),
+      mmParam('squares', 'Cover overhang (squares)', { default: 3, min: 1, max: 6, step: 0.5, group: G_DIM }),
       {
         id: 'spine',
         type: 'select',

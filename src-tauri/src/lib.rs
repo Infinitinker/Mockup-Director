@@ -1,20 +1,20 @@
 //! Mockup Director desktop shell (Tauri v2).
 //!
-//! The whole app is the web UI in `../src`; the Rust side only provides:
+//! The whole app is the interface in `../src`; the Rust side only provides:
 //!  - the native dialog plugin (save / open panels),
-//!  - saving (`saves.rs`, `files.rs`): writes files made by the web UI (exports, project files) to
+//!  - saving (`saves.rs`, `files.rs`): writes files made by the page (rendered files, project files) to
 //!    a path the user chose in the native save panel, in chunks and atomically,
 //!  - project files to open, with their paths (`opened.rs`): `take_opened_files` for those the
-//!    operating system asked the app to open, `pick_project_files` for those picked in the open
+//!    system asked the app to open, `pick_project_files` for those picked in the open
 //!    dialog,
 //!  - a single app process: on Windows and Linux, launching the app again hands the new launch's
 //!    project files to the running app (which opens them in tabs) and brings its window forward;
 //!    on macOS the system itself sends them to the running app, as an event,
 //!  - a close watchdog (`closing.rs`): the window closes even when the page does not answer,
-//!  - the app's per-user folders (`folders.rs`): the data, log and web engine folders,
+//!  - the app's folders (`folders.rs`): the data, logs and web engine folders,
 //!  - the log (`log.rs`), with `write_log` for the page's entries, and a native message when the
 //!    app cannot start,
-//!  - on Linux, turning off WebKitGTK's DMA-BUF renderer, which leaves the window blank on many
+//!  - on Linux, disabling WebKitGTK's DMA-BUF renderer, which leaves the window blank on many
 //!    systems (`webkit.rs`).
 
 pub mod closing;
@@ -36,7 +36,7 @@ use std::path::{Path, PathBuf};
 use tauri::utils::config::WindowConfig;
 use tauri::{App, AppHandle, Emitter, Manager, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 
-/// Queues project files for the web UI and tells it they arrived.
+/// Queues project files for the page and tells it they arrived.
 fn hand_over(app: &AppHandle, paths: Vec<PathBuf>) {
     if paths.is_empty() {
         return;
@@ -53,6 +53,10 @@ fn hand_over(app: &AppHandle, paths: Vec<PathBuf>) {
 /// exits right away and passes its arguments (the first one is the program) and its working
 /// directory here.
 #[cfg(not(target_os = "macos"))]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the callback's signature is the one tauri_plugin_single_instance::init asks for"
+)]
 fn on_second_launch(app: &AppHandle, args: Vec<String>, cwd: String) {
     let paths = opened::project_paths(args.into_iter().skip(1), Path::new(&cwd));
     hand_over(app, paths);
@@ -157,13 +161,14 @@ pub fn run() {
     ));
     #[cfg(target_os = "linux")]
     match dmabuf {
-        webkit::DmabufRenderer::TurnOff => log::info(format_args!(
-            "Turned WebKitGTK's DMA-BUF renderer off ({}=1)",
+        webkit::DmabufRenderer::Disable => log::info(format_args!(
+            "Disabled WebKitGTK's DMA-BUF renderer ({}=1)",
             webkit::DISABLE_DMABUF_RENDERER
         )),
         webkit::DmabufRenderer::UserChoice(value) => log::info(format_args!(
-            "Left {} as it was set: {value:?}",
-            webkit::DISABLE_DMABUF_RENDERER
+            "Left {} as it was set: “{}”",
+            webkit::DISABLE_DMABUF_RENDERER,
+            value.display()
         )),
     }
     app.run(|app_handle, event| {
@@ -208,7 +213,7 @@ fn fail_to_start(what: &str, error: &tauri::Error, version: &str, log_dir: Optio
     std::process::exit(1)
 }
 
-const START_FAILURE_TITLE: &str = "Mockup Director cannot start";
+const START_FAILURE_TITLE: &str = "Mockup Director could not start";
 
 #[cfg(not(target_os = "linux"))]
 fn show_start_failure(text: &str) {

@@ -1,10 +1,11 @@
 /**
  * The builders the modal dialogs share: confirm, prompt, choice and a panel of their own content, used by the
- * recovery dialog, the Looks tab and the project actions. window.confirm/prompt are not reliable inside WKWebView
+ * recovery dialog, the Looks tab and the project commands. window.confirm/prompt are not reliable inside WKWebView
  * (the host must implement them), so we draw our own sheet-like dialogs.
  */
-import { h } from '../dom';
-import { log } from '../../platform/log';
+import { h } from '../dom.ts';
+import { trapFocus } from './focusTrap.ts';
+import { log } from '../../platform/log.ts';
 
 interface DialogOptions {
   title: string;
@@ -33,13 +34,20 @@ function openDialog<T>(
     const titleId = `dlg-${Math.random().toString(36).slice(2)}`;
     const defaultButton = buttons.find((b) => b.isDefault);
     const buttonEls = buttons.map((b) => {
-      const kind = b.danger ? ' btn-danger' : b.primary ? ' btn-primary' : '';
+      let kind = '';
+      if (b.danger) {
+        kind = ' btn-danger';
+      } else if (b.primary) {
+        kind = ' btn-primary';
+      }
       const el = h('button', {
         class: `btn${kind}`,
         text: b.label,
         attrs: { type: b === defaultButton ? 'submit' : 'button' },
       });
-      if (b !== defaultButton) el.addEventListener('click', () => close(b.result()));
+      if (b !== defaultButton) {
+        el.addEventListener('click', () => close(b.result()));
+      }
       return el;
     });
     const form = h(
@@ -56,7 +64,7 @@ function openDialog<T>(
     const backdrop = h('div', { class: 'modal-backdrop' }, form);
 
     const close = (result: T) => {
-      document.removeEventListener('keydown', onKey, true);
+      document.removeEventListener('keydown', onKey, { capture: true });
       backdrop.classList.remove('show');
       // Let clicks pass through while the fade-out runs.
       backdrop.classList.add('closing');
@@ -73,44 +81,33 @@ function openDialog<T>(
         e.preventDefault();
         e.stopPropagation();
         close(cancelResult);
-      } else if (e.key === 'Tab') {
-        // Simple focus trap.
-        const focusables = Array.from(form.querySelectorAll<HTMLElement>('button, input, select, textarea')).filter(
-          (x) => !x.hasAttribute('disabled'),
-        );
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        // Focus falls back to <body> when the body replaces the focused element: pull it back in.
-        if (!form.contains(document.activeElement)) {
-          e.preventDefault();
-          (e.shiftKey ? last : first).focus();
-        } else if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
+      } else if (e.key === 'Tab' && !trapFocus(form, e, (x) => !x.hasAttribute('disabled'))) {
+        return;
       }
       // Stop global shortcuts while the dialog is open.
       e.stopPropagation();
     };
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (defaultButton) close(defaultButton.result());
+      if (defaultButton) {
+        close(defaultButton.result());
+      }
     });
     backdrop.addEventListener('mousedown', (e) => {
-      if (e.target === backdrop) close(cancelResult);
+      if (e.target === backdrop) {
+        close(cancelResult);
+      }
     });
-    document.addEventListener('keydown', onKey, true);
+    document.addEventListener('keydown', onKey, { capture: true });
     document.body.appendChild(backdrop);
     requestAnimationFrame(() => backdrop.classList.add('show'));
     const input = form.querySelector<HTMLInputElement>('input');
     if (input) {
       input.focus();
       input.select();
-    } else (buttonEls[defaultButton ? buttons.indexOf(defaultButton) : buttonEls.length - 1] ?? form).focus();
+    } else {
+      (buttonEls[defaultButton ? buttons.indexOf(defaultButton) : buttonEls.length - 1] ?? form).focus();
+    }
   });
 }
 
@@ -149,7 +146,7 @@ export function promptDialog(
   const body = h('div', { class: 'dialog-field' }, h('label', { text: opts.label, attrs: { for: id } }), input);
   const value = () => {
     const v = input.value.trim();
-    return v.length ? v : null;
+    return v.length > 0 ? v : null;
   };
   return openDialog({ ...opts, body }, okCancel(opts, value, null), null);
 }

@@ -1,15 +1,15 @@
 /** The laptop's generic keyboard: the key rows, and all key caps merged into one geometry. */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { rrSlab } from './slabs';
+import { rrSlab } from './slabs.ts';
 
 /** Key widths per row in key units (each row = 15 u); the bottom row adds 3 u of arrow keys. */
 const KEY_ROWS: number[][] = [
-  Array<number>(14).fill(15 / 14),
-  [...Array<number>(13).fill(1), 2],
-  [1.5, ...Array<number>(12).fill(1), 1.5],
-  [1.75, ...Array<number>(11).fill(1), 2.25],
-  [2.25, ...Array<number>(10).fill(1), 2.75],
+  new Array<number>(14).fill(15 / 14),
+  [...new Array<number>(13).fill(1), 2],
+  [1.5, ...new Array<number>(12).fill(1), 1.5],
+  [1.75, ...new Array<number>(11).fill(1), 2.25],
+  [2.25, ...new Array<number>(10).fill(1), 2.75],
   [1, 1, 1, 1.25, 5.5, 1.25, 1],
 ];
 /** Height of the function-key row in key units. */
@@ -33,7 +33,7 @@ export function keyboardGeometry(
     const k = `${w.toFixed(2)}x${h.toFixed(2)}`;
     let g = cache.get(k);
     if (!g) {
-      g = rrSlab(0, 0, w, h, rCap, 0, keyH, 0.35, 3);
+      g = rrSlab({ cx: 0, cy: 0, w, h, r: rCap }, 0, keyH, 0.35, { curveSegments: 3 });
       g.rotateX(-Math.PI / 2); // lie flat, top face +Y
       cache.set(k, g);
     }
@@ -60,11 +60,11 @@ export function keyboardGeometry(
     zRow += hu * u;
   });
   const merged = mergeGeometries(parts, false) ?? new THREE.BufferGeometry();
-  parts.forEach((g) => {
+  for (const g of parts) {
     g.dispose();
-  });
-  cache.forEach((g) => {
+  }
+  for (const g of cache.values()) {
     g.dispose();
-  });
+  }
   return merged;
 }

@@ -1,6 +1,6 @@
 /** Formatting numbers for display, the decimals a step shows and parsing typed numbers. */
 import { describe, expect, it } from 'vitest';
-import { decimalsFor, formatNumber, parseNumber } from '../../src/ui/numbers';
+import { decimalsFor, formatNumber, parseNumber } from '../../src/ui/numbers.ts';
 
 describe('formatNumber', () => {
   it('uses a decimal point and the given number of decimals', () => {

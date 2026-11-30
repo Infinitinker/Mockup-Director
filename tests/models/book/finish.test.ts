@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { coverMaterial, finishOf, finishParam } from '../../../src/models/book/finish';
+import { coverMaterial, finishOf, finishParam } from '../../../src/models/book/finish.ts';
 
 describe('finishParam', () => {
   it('offers matte or gloss laminate and satin in the Material group', () => {

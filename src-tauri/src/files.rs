@@ -1,5 +1,5 @@
 //! Writing a file the user chose in the native save panel: checking its path, and writing it
-//! atomically, in as many chunks as the web UI sends.
+//! atomically, in as many chunks as the page sends.
 
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Write};
@@ -171,6 +171,11 @@ impl AtomicWrite {
     }
 
     #[cfg(not(unix))]
+    #[expect(
+        clippy::unused_self,
+        clippy::unnecessary_wraps,
+        reason = "the same signature as the Unix version, which uses both"
+    )]
     fn keep_permissions(&self) -> io::Result<()> {
         Ok(())
     }

@@ -4,23 +4,24 @@
  * layers, and inside ui/ through its parts, and the styles' entry imports each style file once.
  */
 import { describe, expect, it } from 'vitest';
+import { byText } from './byText.ts';
 
 /** The parts of Node's file system API the scan uses; the project has no type definitions for Node. */
 interface NodeFs {
-  existsSync(path: URL): boolean;
-  readFileSync(path: URL, encoding: 'utf8'): string;
+  existsSync: (path: URL) => boolean;
+  readFileSync: (path: URL, encoding: 'utf8') => string;
 }
 
 /** The part of Node's child process API the scan uses. */
 interface NodeChildProcess {
-  execFileSync(file: string, args: string[], options: { cwd: URL; encoding: 'utf8' }): string;
+  execFileSync: (file: string, args: string[], options: { cwd: URL; encoding: 'utf8' }) => string;
 }
 
 const { existsSync, readFileSync }: NodeFs = await import('node:fs' as string);
 const { execFileSync }: NodeChildProcess = await import('node:child_process' as string);
 
 const ROOT = new URL('../', import.meta.url);
-const SCANNED = /^(?:src\/.*\.(?:ts|css)|tests\/.*\.ts|tools\/.*\.mjs|src-tauri\/(?:src|tests)\/.*\.rs)$/;
+const SCANNED = /^(?:src\/.*\.(?:ts|css)|tests\/.*\.ts|tools\/.*\.mjs|src-tauri\/(?:src|tests)\/.*\.rs)$/u;
 
 /** Files git tracks or would track (untracked but not ignored), by path relative to the repository root. */
 const FILES = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
@@ -33,27 +34,31 @@ const FILES = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--
 /** Scanned source files by path, with forward slashes. */
 const SOURCES = new Map(FILES.map((path) => [path, readFileSync(new URL(path, ROOT), 'utf8')]));
 
-const COMMENT_LINE = /^\s*(?:\/\/[/!]?|\/\*+|\*(?!\/))(.*?)(?:\*\/)?\s*$/;
-const SEPARATOR_RUN = /^[-=\u2500-\u257F]{3,}|[-=\u2500-\u257F]{3,}$/;
+const COMMENT_LINE = /^\s*(?:\/\/[/!]?|\/\*+|\*(?!\/))(?<text>.*?)(?:\*\/)?\s*$/u;
+const SEPARATOR_RUN = /^[-=\u2500-\u257F]{3,}|[-=\u2500-\u257F]{3,}$/u;
 
 /**
  * Line numbers (from 1) of banner comments: comment lines whose text starts or ends with a run of three or more
  * dashes, equals signs or box-drawing characters.
  */
 function bannerLines(text: string): number[] {
-  return text.split(/\r?\n/).flatMap((line, i) => {
-    const comment = COMMENT_LINE.exec(line);
-    return comment && SEPARATOR_RUN.test(comment[1].trim()) ? [i + 1] : [];
+  return text.split(/\r?\n/u).flatMap((line, i) => {
+    const comment = COMMENT_LINE.exec(line)?.groups?.text;
+    return comment !== undefined && SEPARATOR_RUN.test(comment.trim()) ? [i + 1] : [];
   });
 }
 
 /** Whether the file opens with the header comment its language uses, after an optional shebang in tools. */
 function hasHeader(path: string, text: string): boolean {
-  const body = text.replace(/^\uFEFF/, '');
-  const start = (path.endsWith('.mjs') ? body.replace(/^#!.*\r?\n/, '') : body).trimStart();
-  if (path.endsWith('.rs')) return start.startsWith('//!');
-  if (path.endsWith('.css')) return start.startsWith('/*');
-  return /^\/\*\*(?!\/)/.test(start);
+  const body = text.replace(/^\uFEFF/u, '');
+  const start = (path.endsWith('.mjs') ? body.replace(/^#!.*\r?\n/u, '') : body).trimStart();
+  if (path.endsWith('.rs')) {
+    return start.startsWith('//!');
+  }
+  if (path.endsWith('.css')) {
+    return start.startsWith('/*');
+  }
+  return /^\/\*\*(?!\/)/u.test(start);
 }
 
 /**
@@ -67,9 +72,9 @@ const LAYERS: Record<string, number> = {
   models: 1,
   scene: 1,
   platform: 1, // imports only core: core is the one layer below it
-  export: 2,
+  render: 2,
   project: 3,
-  documents: 4,
+  tabs: 4,
   ui: 5,
   'main.ts': 6,
 };
@@ -78,16 +83,19 @@ const LAYERS: Record<string, number> = {
 const PLATFORM_USERS = ['ui', 'main.ts'];
 const LOG_MODULE = 'src/platform/log';
 
-const RELATIVE_IMPORT = /\b(?:from|import)\s*\(?\s*['"](\.{1,2}\/[^'"]+)['"]/g;
+const RELATIVE_IMPORT = /\b(?:from|import)\s*\(?\s*['"](?<spec>\.{1,2}\/[^'"]+)['"]/gu;
 
 /** The path relative to the repository root, without a `.ts` extension, that a relative import in `from` names. */
 function resolveImport(from: string, specifier: string): string {
   const parts = from.split('/').slice(0, -1);
   for (const part of specifier.split('/')) {
-    if (part === '..') parts.pop();
-    else if (part !== '.') parts.push(part);
+    if (part === '..') {
+      parts.pop();
+    } else if (part !== '.') {
+      parts.push(part);
+    }
   }
-  return parts.join('/').replace(/\.ts$/, '');
+  return parts.join('/').replace(/\.ts$/u, '');
 }
 
 /** The layer of a path under src/: its first folder, or the file itself at the top. */
@@ -104,28 +112,36 @@ function uiPartOf(path: string): string {
 
 /** Whether `from` importing the module at `to` (as resolveImport gives it) runs against the layer order. */
 function breaksLayers(from: string, to: string): boolean {
-  if (!to.startsWith('src/')) return false;
+  if (!to.startsWith('src/')) {
+    return false;
+  }
   const [source, target] = [layerOf(from), layerOf(to)];
   if (source === 'ui' && target === 'ui') {
     const [sourcePart, targetPart] = [uiPartOf(from), uiPartOf(to)];
     return sourcePart !== targetPart && UI_PARTS[targetPart] >= UI_PARTS[sourcePart];
   }
-  if (source === target || to === LOG_MODULE) return false;
-  if (target === 'platform') return !PLATFORM_USERS.includes(source);
+  if (source === target || to === LOG_MODULE) {
+    return false;
+  }
+  if (target === 'platform') {
+    return !PLATFORM_USERS.includes(source);
+  }
   return LAYERS[target] >= LAYERS[source];
 }
 
 /** The imports in a module that run against the layer order, as `path imports specifier`. */
 function layerBreaches(path: string, text: string): string[] {
   return [...text.matchAll(RELATIVE_IMPORT)]
-    .filter((match) => breaksLayers(path, resolveImport(path, match[1])))
-    .map((match) => `${path} imports ${match[1]}`);
+    .map((match) => match.groups?.spec ?? '')
+    .filter((spec) => breaksLayers(path, resolveImport(path, spec)))
+    .map((spec) => `${path} imports ${spec}`);
 }
 
 describe('the scan', () => {
   it('reads files from every scanned folder, with paths relative to the repository root', () => {
-    for (const folder of ['src/', 'tests/', 'tools/', 'src-tauri/src/', 'src-tauri/tests/'])
+    for (const folder of ['src/', 'tests/', 'tools/', 'src-tauri/src/', 'src-tauri/tests/']) {
       expect([...SOURCES.keys()].some((path) => path.startsWith(folder))).toBe(true);
+    }
     expect(SOURCES.has('tests/layout.test.ts')).toBe(true);
     expect(SOURCES.has('src/styles/index.css')).toBe(true);
     expect(SOURCES.has('src-tauri/src/main.rs')).toBe(true);
@@ -146,7 +162,9 @@ describe('the scan', () => {
       '/// ====== Section',
       ' *      front fore-edge; s = arc length ---- */',
     ];
-    for (const line of banners) expect(bannerLines(`const a = 1;\n${line}\nconst b = 2;\n`), line).toEqual([2]);
+    for (const line of banners) {
+      expect(bannerLines(`const a = 1;\n${line}\nconst b = 2;\n`), line).toEqual([2]);
+    }
   });
 
   it('leaves ordinary comments, diagrams and code alone', () => {
@@ -205,14 +223,14 @@ describe('the import order', () => {
   });
 
   it('knows which imports run against the layers', () => {
-    expect(breaksLayers('src/ui/app/index.ts', 'src/export/exporter')).toBe(false);
-    expect(breaksLayers('src/export/exporter.ts', 'src/ui/app')).toBe(true);
-    expect(breaksLayers('src/project/format.ts', 'src/documents/store')).toBe(true);
+    expect(breaksLayers('src/ui/app/index.ts', 'src/render/image')).toBe(false);
+    expect(breaksLayers('src/render/image.ts', 'src/ui/app')).toBe(true);
+    expect(breaksLayers('src/project/format.ts', 'src/tabs/store')).toBe(true);
     expect(breaksLayers('src/scene/stage/index.ts', 'src/models/params')).toBe(true);
     expect(breaksLayers('src/models/params.ts', 'src/scene/dispose')).toBe(true);
     expect(breaksLayers('src/models/box/slim.ts', 'src/models/geometry')).toBe(false);
     expect(breaksLayers('src/models/slots.ts', 'src/platform/log')).toBe(false);
-    expect(breaksLayers('src/export/exporter.ts', 'src/platform/files')).toBe(true);
+    expect(breaksLayers('src/render/image.ts', 'src/platform/files')).toBe(true);
     expect(breaksLayers('src/ui/app/index.ts', 'src/platform/files')).toBe(false);
     expect(breaksLayers('src/main.ts', 'src/platform/uncaught')).toBe(false);
     expect(breaksLayers('src/platform/storage.ts', 'src/core/types/project')).toBe(false);
@@ -226,10 +244,10 @@ describe('the import order', () => {
     expect(breaksLayers('src/ui/controls/progress.ts', 'src/ui/dom')).toBe(false);
     expect(breaksLayers('src/ui/dom.ts', 'src/ui/controls/progress')).toBe(true);
     expect(breaksLayers('src/ui/panels/scene/light.ts', 'src/ui/panels/model')).toBe(false);
-    expect(breaksLayers('src/ui/app/actions/projects.ts', 'src/ui/app/tabbar')).toBe(false);
+    expect(breaksLayers('src/ui/app/commands/projects.ts', 'src/ui/app/tabbar')).toBe(false);
     expect(breaksLayers('src/ui/dialogs/batch/index.ts', 'src/ui/controls/progress')).toBe(false);
-    expect(breaksLayers('src/ui/app/actions/exporting.ts', 'src/ui/dialogs/batch')).toBe(false);
-    expect(breaksLayers('src/ui/panels/export/index.ts', 'src/ui/app')).toBe(true);
+    expect(breaksLayers('src/ui/app/commands/rendering.ts', 'src/ui/dialogs/batch')).toBe(false);
+    expect(breaksLayers('src/ui/panels/render/index.ts', 'src/ui/app')).toBe(true);
   });
 
   it('finds static, multi-line, re-exported and dynamic imports', () => {
@@ -238,16 +256,16 @@ describe('the import order', () => {
       'import {',
       '  b,',
       "} from '../project/format';",
-      "export { c } from '../documents/store';",
+      "export { c } from '../tabs/store';",
       "const d = await import('../ui/app');",
       "import { e } from '../core/math';",
       "import * as THREE from 'three';",
     ].join('\n');
-    expect(layerBreaches('src/export/x.ts', text)).toEqual([
-      'src/export/x.ts imports ../ui/dom',
-      'src/export/x.ts imports ../project/format',
-      'src/export/x.ts imports ../documents/store',
-      'src/export/x.ts imports ../ui/app',
+    expect(layerBreaches('src/render/x.ts', text)).toEqual([
+      'src/render/x.ts imports ../ui/dom',
+      'src/render/x.ts imports ../project/format',
+      'src/render/x.ts imports ../tabs/store',
+      'src/render/x.ts imports ../ui/app',
     ]);
   });
 
@@ -273,29 +291,33 @@ describe('the import order', () => {
 describe('the styles', () => {
   const STYLES = 'src/styles/';
   const ENTRY = `${STYLES}index.css`;
-  const CSS_IMPORT = /@import\s+(?:url\(\s*)?["']([^"']+)["']/g;
+  const CSS_IMPORT = /@import\s+(?:url\(\s*)?["'](?<spec>[^"']+)["']/gu;
   const css = [...SOURCES].filter(([path]) => path.startsWith('src/') && path.endsWith('.css'));
-  const imports = css.flatMap(([path, text]) => [...text.matchAll(CSS_IMPORT)].map((match) => [path, match[1]]));
+  const imports = css.flatMap(([path, text]) =>
+    [...text.matchAll(CSS_IMPORT)].map((match) => [path, match.groups?.spec ?? '']),
+  );
 
   it('sit in src/styles/', () => {
     expect(css.map(([path]) => path).filter((path) => !path.startsWith(STYLES))).toEqual([]);
   });
 
   it('are imported only by index.css, each from its own folder', () => {
-    const stray = imports.filter(([path, spec]) => path !== ENTRY || !/^\.\/[^/]+\.css$/.test(spec));
+    const stray = imports.filter(([path, spec]) => path !== ENTRY || !/^\.\/[^/]+\.css$/u.test(spec));
     expect(stray.map(([path, spec]) => `${path} imports ${spec}`)).toEqual([]);
   });
 
   it('import every style file from index.css exactly once, and nothing else', () => {
-    const imported = imports.map(([, spec]) => `${STYLES}${spec.replace(/^\.\//, '')}`);
+    const imported = imports.map(([, spec]) => `${STYLES}${spec.replace(/^\.\//u, '')}`);
     const files = css.map(([path]) => path).filter((path) => path.startsWith(STYLES) && path !== ENTRY);
-    expect(imported.sort()).toEqual(files.sort());
+    expect(imported.sort(byText)).toEqual(files.sort(byText));
   });
 
   it('are imported only by main.ts, through index.css', () => {
     const cssImports = [...SOURCES]
       .filter(([path]) => path.endsWith('.ts'))
-      .flatMap(([path, text]) => [...text.matchAll(RELATIVE_IMPORT)].map((match) => `${path} imports ${match[1]}`))
+      .flatMap(([path, text]) =>
+        [...text.matchAll(RELATIVE_IMPORT)].map((match) => `${path} imports ${match.groups?.spec}`),
+      )
       .filter((line) => line.endsWith('.css'));
     expect(cssImports).toEqual(['src/main.ts imports ./styles/index.css']);
   });

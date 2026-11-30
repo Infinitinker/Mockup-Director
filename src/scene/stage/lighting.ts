@@ -9,9 +9,9 @@
  */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import type { LightSettings, SceneSettings } from '../../core/types/scene';
-import { finite } from '../../core/math';
-import { log } from '../../platform/log';
+import type { LightSettings, SceneSettings } from '../../core/types/scene.ts';
+import { finite } from '../../core/math.ts';
+import { log } from '../../platform/log.ts';
 
 const DEG = Math.PI / 180;
 
@@ -43,19 +43,21 @@ export class StudioLights {
   private readonly fillLight: THREE.HemisphereLight;
   private readonly lightDir = new THREE.Vector3(0, 1, 0);
 
+  private readonly renderer: THREE.WebGLRenderer;
+  private readonly scene: THREE.Scene;
+
   /** Adds the lights to `scene` and sets its environment. */
-  constructor(
-    private readonly renderer: THREE.WebGLRenderer,
-    private readonly scene: THREE.Scene,
-  ) {
+  constructor(renderer: THREE.WebGLRenderer, scene: THREE.Scene) {
+    this.renderer = renderer;
+    this.scene = scene;
     this.pmrem = new THREE.PMREMGenerator(renderer);
     this.buildEnvironment();
 
-    this.keyLight = new THREE.DirectionalLight(0xffffff, 1);
+    this.keyLight = new THREE.DirectionalLight(0xff_ff_ff, 1);
     this.keyLight.castShadow = false;
     scene.add(this.keyLight, this.keyLight.target);
     // Soft fill: neutral sky, slightly warm floor bounce.
-    this.fillLight = new THREE.HemisphereLight(0xffffff, 0xb9b4ac, 1);
+    this.fillLight = new THREE.HemisphereLight(0xff_ff_ff, 0xb9_b4_ac, 1);
     scene.add(this.fillLight);
   }
 
@@ -86,7 +88,7 @@ export class StudioLights {
       keyLight.color.set(s.light.color);
     } catch (e) {
       log.warn('The light color is not a color, so the light is white', e);
-      keyLight.color.set(0xffffff);
+      keyLight.color.set(0xff_ff_ff);
     }
     const key = keyIntensity(s.light);
     keyLight.intensity = key * KEY_SCALE;

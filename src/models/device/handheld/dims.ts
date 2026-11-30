@@ -2,10 +2,10 @@
  * The resolved dimensions of a phone or a tablet from its parameters, shared by the build and the
  * screen slot, and the screen's size in the chosen orientation.
  */
-import type { ParamValues } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { num, str } from '../../params';
-import { type DeviceSpec, GLASS_INSET } from './spec';
+import type { ParamValues } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { num, str } from '../../params.ts';
+import { type DeviceSpec, GLASS_INSET } from './spec.ts';
 
 export interface Dims {
   W: number;
@@ -42,8 +42,11 @@ export function resolveDims(spec: DeviceSpec, p: ParamValues): Dims {
     // Wide bezel (tablets): the camera sits in the bezel, otherwise it punches through the screen.
     const inBezel = bezel >= 2 * cr + 2.4;
     const fromEdge = inBezel ? bezel / 2 : bezel + cr + 2.6;
-    if (spec.camEdge === 'top') cam = { x: 0, y: H / 2 - fromEdge, r: cr, inScreen: !inBezel };
-    else cam = { x: W / 2 - fromEdge, y: 0, r: cr, inScreen: !inBezel };
+    if (spec.camEdge === 'top') {
+      cam = { x: 0, y: H / 2 - fromEdge, r: cr, inScreen: !inBezel };
+    } else {
+      cam = { x: W / 2 - fromEdge, y: 0, r: cr, inScreen: !inBezel };
+    }
   }
   return { W, H, T, r, bezel, sw, sh, sr, landscape, cam };
 }

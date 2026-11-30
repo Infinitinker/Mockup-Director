@@ -12,7 +12,7 @@ fn main() {
 /// On Windows, tauri-build compiles the app's resources (icon and application manifest) and links
 /// them into the app executable only. Test executables link the whole app too, including the
 /// dialog code that needs Common Controls v6, which Windows loads only for an executable whose
-/// manifest asks for it; without it they fail to start (STATUS_ENTRYPOINT_NOT_FOUND). So the same
+/// manifest asks for it; without it they fail to start (`STATUS_ENTRYPOINT_NOT_FOUND`). So the same
 /// resource file, `libresource.a` with the GNU toolchain the app is built with, is linked into the tests.
 fn link_windows_resource_into_tests() {
     if env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {

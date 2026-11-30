@@ -4,16 +4,16 @@
  * stitching has no flat spine), 'front' and 'back'.
  */
 import * as THREE from 'three';
-import type { ModelContext, ModelDefinition, ParamValues, PrintTemplate } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { icon } from '../../icon';
-import { bool, mmParam, num, str } from '../../params';
-import { makeCanvas, modelTexture } from '../../textures';
-import { colorParam, CUSTOM_HEIGHT, CUSTOM_WIDTH, G_DIM, G_LAY, G_MAT } from '../common';
-import { finishOf, finishParam, PAPER_FINISH, printedMat, solidMat } from '../finishes';
-import { BLEED, panelTemplate, TRIM } from '../templates';
-import { finishRoot } from './arrangement';
-import { MeshBuilder, type Vtx } from './meshBuilder';
+import type { ModelContext, ModelDefinition, ParamValues, PrintTemplate } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { icon } from '../../icon.ts';
+import { bool, mmParam, num, str } from '../../params.ts';
+import { makeCanvas, modelTexture } from '../../textures.ts';
+import { colorParam, CUSTOM_HEIGHT, CUSTOM_WIDTH, G_DIM, G_ARR, G_MAT } from '../common.ts';
+import { finishOf, finishParam, PAPER_FINISH, printedMat, solidMat } from '../finishes.ts';
+import { BLEED, panelTemplate, TRIM } from '../templates.ts';
+import { finishRoot } from './arrangement.ts';
+import { MeshBuilder, type Vtx } from './meshBuilder.ts';
 
 /** The label of the cover wrap's fold guide. */
 const FOLD = 'Fold line (spine)';
@@ -26,7 +26,9 @@ const BROCHURE_SIZES: Record<string, [number, number]> = {
 };
 function brochureDims(p: ParamValues): [number, number] {
   const size = str(p, 'size', 'a4');
-  if (size === 'custom') return [clamp(num(p, 'width', 210), 80, 350), clamp(num(p, 'height', 297), 80, 450)];
+  if (size === 'custom') {
+    return [clamp(num(p, 'width', 210), 80, 350), clamp(num(p, 'height', 297), 80, 450)];
+  }
   return BROCHURE_SIZES[size] ?? BROCHURE_SIZES.a4;
 }
 
@@ -45,7 +47,7 @@ function pagesOf(p: ParamValues): number {
 
 /** Closed thickness: pages / 2 leaves of the chosen paper. */
 function brochureThickness(p: ParamValues): number {
-  const caliper = (PAPERS[str(p, 'paper', '115')] ?? PAPERS['115']).caliper;
+  const { caliper } = PAPERS[str(p, 'paper', '115')] ?? PAPERS['115'];
   return (pagesOf(p) / 2) * caliper;
 }
 
@@ -85,7 +87,9 @@ function pageEdgeTexture(sheets: number, paper: string): THREE.CanvasTexture {
     g.fillStyle = `#${line.getHexString()}`;
     const band = canvas.height / sheets;
     // flipY: v = 0 is the canvas BOTTOM, so band i spans canvas y = H - (i + 1) * band ... H - i * band.
-    for (let i = 1; i < sheets; i++) g.fillRect(0, canvas.height - i * band - 0.75, canvas.width, 1.5);
+    for (let i = 1; i < sheets; i++) {
+      g.fillRect(0, canvas.height - i * band - 0.75, canvas.width, 1.5);
+    }
   }
   const tex = modelTexture(canvas);
   tex.anisotropy = 4;
@@ -155,8 +159,8 @@ export const brochureModel: ModelDefinition = {
       ],
       default: 'a4',
     },
-    mmParam('width', CUSTOM_WIDTH, 210, 80, 350, 1, G_DIM),
-    mmParam('height', CUSTOM_HEIGHT, 297, 80, 450, 1, G_DIM),
+    mmParam('width', CUSTOM_WIDTH, { default: 210, min: 80, max: 350, step: 1, group: G_DIM }),
+    mmParam('height', CUSTOM_HEIGHT, { default: 297, min: 80, max: 450, step: 1, group: G_DIM }),
     {
       id: 'pages',
       type: 'number',
@@ -186,10 +190,10 @@ export const brochureModel: ModelDefinition = {
       default: true,
     },
     {
-      id: 'layout',
+      id: 'arrangement',
       type: 'select',
       label: 'Arrangement',
-      group: G_LAY,
+      group: G_ARR,
       options: [
         { value: 'flat', label: 'Lying flat' },
         { value: 'standing', label: 'Standing' },
@@ -214,7 +218,9 @@ export const brochureModel: ModelDefinition = {
     const add = (x: number, z: number, nx: number, nz: number) => {
       const prev = sec[sec.length - 1];
       const s = prev ? prev.s + Math.hypot(x - prev.x, z - prev.z) : 0;
-      if (prev && s - prev.s < 1e-7) return;
+      if (prev && s - prev.s < 1e-7) {
+        return;
+      }
       sec.push({ x, z, nx, nz, s });
     };
     const ARC = 12; // even, so the spine apex is an exact vertex at s = S / 2
@@ -299,19 +305,19 @@ export const brochureModel: ModelDefinition = {
       blockB.strip(outer, inner);
     }
     // Fore-edge (+X): split at z = 0 so v = depth / (T/2) stays linear on each half.
-    const nx = new THREE.Vector3(1, 0, 0);
+    const foreEdgeNormal = new THREE.Vector3(1, 0, 0);
     for (const zs of [1, -1]) {
       blockB.quad(
-        { p: new THREE.Vector3(W / 2, 0, (zs * T) / 2), n: nx, uv: [0, 0] },
-        { p: new THREE.Vector3(W / 2, H, (zs * T) / 2), n: nx, uv: [1, 0] },
-        { p: new THREE.Vector3(W / 2, H, 0), n: nx, uv: [1, 1] },
-        { p: new THREE.Vector3(W / 2, 0, 0), n: nx, uv: [0, 1] },
+        { p: new THREE.Vector3(W / 2, 0, (zs * T) / 2), n: foreEdgeNormal, uv: [0, 0] },
+        { p: new THREE.Vector3(W / 2, H, (zs * T) / 2), n: foreEdgeNormal, uv: [1, 0] },
+        { p: new THREE.Vector3(W / 2, H, 0), n: foreEdgeNormal, uv: [1, 1] },
+        { p: new THREE.Vector3(W / 2, 0, 0), n: foreEdgeNormal, uv: [0, 1] },
       );
     }
     addMesh(blockB.build(), pageMat, 'pages');
 
     // Staples: two wire crowns along the spine, a quarter of the height from each end.
-    if (bool(p, 'staples', true)) {
+    if (bool(p, 'staples', { fallback: true })) {
       const rad = Math.min(0.24, T * 0.4);
       const len = Math.min(12, H * 0.12);
       const geo = new THREE.CylinderGeometry(rad, rad, len, 8, 1);
@@ -323,7 +329,7 @@ export const brochureModel: ModelDefinition = {
     }
 
     let out: THREE.Object3D = root;
-    if (str(p, 'layout', 'flat') !== 'standing') {
+    if (str(p, 'arrangement', 'flat') !== 'standing') {
       const flat = new THREE.Group();
       root.position.y = -H / 2;
       flat.add(root);

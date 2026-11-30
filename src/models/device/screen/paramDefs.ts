@@ -1,5 +1,5 @@
 /** The parameters the screenshot panel and the browser window share: size, shape, lean and finish. */
-import type { ParamDef } from '../../../core/types/model';
+import type { ParamDef } from '../../../core/types/model.ts';
 
 const G_DIM = 'Dimensions';
 const G_SHAPE = 'Shape & placement';

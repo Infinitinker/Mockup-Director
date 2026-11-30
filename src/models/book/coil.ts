@@ -4,14 +4,14 @@
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { clamp } from '../../core/math';
-import { holeCenter, type NoteGeom } from './notebookLayout';
+import { clamp } from '../../core/math.ts';
+import { holeCenter, type NoteGeom } from './notebookLayout.ts';
 
-const PI = Math.PI;
+const { PI } = Math;
 
 /** Wire colors: bare metal or powder-coated. */
 export function coilMaterial(color: string): THREE.MeshPhysicalMaterial {
-  if (color === 'black')
+  if (color === 'black') {
     return new THREE.MeshPhysicalMaterial({
       color: '#1b1b1e',
       metalness: 0.45,
@@ -19,7 +19,8 @@ export function coilMaterial(color: string): THREE.MeshPhysicalMaterial {
       clearcoat: 0.6,
       clearcoatRoughness: 0.2,
     });
-  if (color === 'white')
+  }
+  if (color === 'white') {
     return new THREE.MeshPhysicalMaterial({
       color: '#f1f1ef',
       metalness: 0.05,
@@ -27,6 +28,7 @@ export function coilMaterial(color: string): THREE.MeshPhysicalMaterial {
       clearcoat: 0.6,
       clearcoatRoughness: 0.2,
     });
+  }
   return new THREE.MeshPhysicalMaterial({ color: '#d5d8dd', metalness: 1, roughness: 0.26 });
 }
 
@@ -80,46 +82,51 @@ export function buildCoil(g: NoteGeom, material: THREE.Material): THREE.Mesh | n
       }
     }
     const wire = mergeGeometries(loops);
-    loops.forEach((l) => {
+    for (const l of loops) {
       l.dispose();
-    });
+    }
     ring.dispose();
-    if (!wire) return null;
+    if (!wire) {
+      return null;
+    }
     const m = new THREE.Mesh(wire, material);
     m.name = 'double-loop-wire';
     return m;
-  } else {
-    // One continuous coil: inside the book (between back and front hole, φ ∈ [-φf, φf]) the wire
-    // stays at its hole; on the way round the edge it advances by one pitch to the next hole.
-    // φ runs from -π to turns·2π + π: the extra half turn at each end threads the first back hole
-    // and the last front hole too and forms the crimped tails that bend round the binding edge
-    // (without them one hole at each end would stay empty).
-    const turns = g.positions.length - 1;
-    const a0 = g.positions[0];
-    const base = centerAt(0);
-    const phiStart = -PI;
-    const phiSpan = turns * 2 * PI + 2 * PI;
-    const curve = new FnCurve((t, out) => {
-      const phi = phiStart + t * phiSpan;
-      const k = clamp(Math.floor(phi / (2 * PI)), 0, turns - 1);
-      const psi = phi - k * 2 * PI;
-      let f: number;
-      if (psi <= phiF) f = 0;
-      else if (psi >= 2 * PI - phiF) f = 1;
-      else f = (psi - phiF) / (2 * PI - 2 * phiF);
-      const a = a0 + (k + f) * g.pitch;
-      return out
-        .copy(base)
-        .addScaledVector(along, a)
-        .addScaledVector(dIn, g.R * Math.cos(phi))
-        .addScaledVector(zAxis, g.R * Math.sin(phi));
-    });
-    const segs = (turns + 1) * 32;
-    // Dense arc-length table (the default 200 divisions is far too coarse for dozens of turns).
-    curve.arcLengthDivisions = segs * 2;
-    const tube = new THREE.TubeGeometry(curve, segs, g.rw, 6, false);
-    const coil = new THREE.Mesh(tube, material);
-    coil.name = 'coil';
-    return coil;
   }
+  // One continuous coil: inside the book (between back and front hole, φ ∈ [-φf, φf]) the wire
+  // stays at its hole; on the way round the edge it advances by one pitch to the next hole.
+  // φ runs from -π to turns·2π + π: the extra half turn at each end threads the first back hole
+  // and the last front hole too and forms the crimped tails that bend round the binding edge
+  // (without them one hole at each end would stay empty).
+  const turns = g.positions.length - 1;
+  const a0 = g.positions[0];
+  const base = centerAt(0);
+  const phiStart = -PI;
+  const phiSpan = turns * 2 * PI + 2 * PI;
+  const curve = new FnCurve((t, out) => {
+    const phi = phiStart + t * phiSpan;
+    const k = clamp(Math.floor(phi / (2 * PI)), 0, turns - 1);
+    const psi = phi - k * 2 * PI;
+    let f: number;
+    if (psi <= phiF) {
+      f = 0;
+    } else if (psi >= 2 * PI - phiF) {
+      f = 1;
+    } else {
+      f = (psi - phiF) / (2 * PI - 2 * phiF);
+    }
+    const a = a0 + (k + f) * g.pitch;
+    return out
+      .copy(base)
+      .addScaledVector(along, a)
+      .addScaledVector(dIn, g.R * Math.cos(phi))
+      .addScaledVector(zAxis, g.R * Math.sin(phi));
+  });
+  const segs = (turns + 1) * 32;
+  // Dense arc-length table (the default 200 divisions is far too coarse for dozens of turns).
+  curve.arcLengthDivisions = segs * 2;
+  const tube = new THREE.TubeGeometry(curve, segs, g.rw, 6, false);
+  const coil = new THREE.Mesh(tube, material);
+  coil.name = 'coil';
+  return coil;
 }

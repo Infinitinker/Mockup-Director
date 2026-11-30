@@ -1,27 +1,27 @@
 /**
- * Right sidebar: tabbed inspector (Artwork / Model / Scene / Export / Looks).
+ * Right sidebar: tabbed inspector (Artwork / Model / Scene / Render / Looks).
  */
-import { h } from '../dom';
-import { safeStorage } from '../../platform/storage';
-import type { AppContext, TabId } from '../context';
-import { createArtworkPanel } from '../panels/artwork';
-import { createModelPanel } from '../panels/model';
-import { createScenePanel } from '../panels/scene';
-import { createExportPanel } from '../panels/export';
-import { createLooksPanel } from '../panels/looks';
-import { getModel } from '../../models/registry';
-import { hasAny } from '../../documents/store';
+import { h } from '../dom.ts';
+import { safeStorage } from '../../platform/storage.ts';
+import type { AppContext, TabId } from '../context.ts';
+import { createArtworkPanel } from '../panels/artwork.ts';
+import { createModelPanel } from '../panels/model.ts';
+import { createScenePanel } from '../panels/scene/index.ts';
+import { createRenderPanel } from '../panels/render/index.ts';
+import { createLooksPanel } from '../panels/looks.ts';
+import { getModel } from '../../models/registry.ts';
+import { hasAny } from '../../tabs/store.ts';
 
 const TAB_KEY = 'mockup-director.ui.tab';
 const TABS: { id: TabId; label: string }[] = [
   { id: 'artwork', label: 'Artwork' },
   { id: 'model', label: 'Model' },
   { id: 'scene', label: 'Scene' },
-  { id: 'export', label: 'Export' },
+  { id: 'render', label: 'Render' },
   { id: 'looks', label: 'Looks' },
 ];
 
-export function createInspector(ctx: AppContext): { el: HTMLElement; show(tab: TabId): void } {
+export function createInspector(ctx: AppContext): { el: HTMLElement; show: (tab: TabId) => void } {
   const stored = safeStorage.get(TAB_KEY) as TabId | null;
   let active: TabId = TABS.some((x) => x.id === stored) ? (stored as TabId) : 'artwork';
 
@@ -33,7 +33,7 @@ export function createInspector(ctx: AppContext): { el: HTMLElement; show(tab: T
     artwork: createArtworkPanel(ctx).el,
     model: createModelPanel(ctx).el,
     scene: createScenePanel(ctx).el,
-    export: createExportPanel(ctx).el,
+    render: createRenderPanel(ctx).el,
     looks: createLooksPanel(ctx).el,
   };
   const buttons = new Map<TabId, HTMLButtonElement>();
@@ -49,11 +49,11 @@ export function createInspector(ctx: AppContext): { el: HTMLElement; show(tab: T
   const artworkBadge = () => {
     const s = ctx.store.state;
     const model = getModel(s.modelId);
-    const n = model.slots.filter((sl) => !!s.artwork[model.id]?.[sl.id]).length;
-    return model.slots.length ? `${n}/${model.slots.length}` : '';
+    const n = model.slots.filter((sl) => Boolean(s.artwork[model.id]?.[sl.id])).length;
+    return model.slots.length > 0 ? `${n}/${model.slots.length}` : '';
   };
 
-  const renderTabs = () => {
+  const refreshTabs = () => {
     tabBar.replaceChildren();
     tabBar.setAttribute('aria-label', 'Inspector');
     for (const tab of TABS) {
@@ -74,7 +74,9 @@ export function createInspector(ctx: AppContext): { el: HTMLElement; show(tab: T
   };
 
   tabBar.addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') {
+      return;
+    }
     e.preventDefault();
     const i = TABS.findIndex((x) => x.id === active);
     const next = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
@@ -103,8 +105,10 @@ export function createInspector(ctx: AppContext): { el: HTMLElement; show(tab: T
   };
 
   ctx.store.subscribe((e) => {
-    if (hasAny(e, 'model', 'artwork')) renderTabs();
+    if (hasAny(e, 'model', 'artwork')) {
+      refreshTabs();
+    }
   });
-  renderTabs();
+  refreshTabs();
   return { el, show };
 }

@@ -1,6 +1,6 @@
 /** Tests how the color control reads a typed hex color. */
 import { describe, expect, it } from 'vitest';
-import { normalizeHex } from '../../../src/ui/controls/color';
+import { normalizeHex } from '../../../src/ui/controls/color.ts';
 
 describe('normalizeHex', () => {
   it('lowercases a six-digit color, with or without the #', () => {

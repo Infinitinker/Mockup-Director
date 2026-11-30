@@ -94,6 +94,30 @@ jobs:
           archive: false
           if-no-files-found: error
 
+  # The app's code and the shipped libraries' sources under the MPL, LGPL or GPL, once the licenses are checked.
+  sources:
+    name: Source code
+    needs: version
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Node.js
+        uses: ./.github/actions/node
+      - name: Install
+        run: npm ci
+      - name: Licenses and notices
+        uses: ./.github/actions/notices
+      - name: Write the sources file
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: node tools/sources.mjs "$VERSION" dist-release
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dist-release/*-sources.zip
+          archive: false
+          if-no-files-found: error
+
   # No release is drafted while a dependency has an open security advisory.
   advisories:
     name: Advisories
@@ -101,7 +125,7 @@ jobs:
 
   draft:
     name: Draft the release
-    needs: [version, windows, macos, linux, notices, advisories]
+    needs: [version, windows, macos, linux, notices, sources, advisories]
     if: github.event_name == 'push'
     runs-on: ubuntu-26.04
     timeout-minutes: 15

@@ -22,10 +22,10 @@ import type {
   ParamValues,
   PrintTemplate,
   SelectParamDef,
-} from '../../core/types/model';
-import { placeOnGround } from '../geometry';
-import { icon } from '../icon';
-import { colorOf, num, str } from '../params';
+} from '../../core/types/model.ts';
+import { placeOnGround } from '../geometry.ts';
+import { icon } from '../icon.ts';
+import { colorOf, num, str } from '../params.ts';
 import {
   aspectOf,
   bandTemplate,
@@ -46,8 +46,8 @@ import {
   widthParam,
   BLEED_MM,
   type Finish,
-} from './common';
-import { FACE_INDEX, roundedBoxGeometry, type FaceId, type FaceUVMapper } from './roundedBox';
+} from './common.ts';
+import { FACE_INDEX, roundedBoxGeometry, type FaceId, type FaceUVMapper } from './roundedBox.ts';
 
 const DEFAULTS = { w: 180, h: 240, d: 40, cover: 67 } as const;
 
@@ -130,7 +130,10 @@ function baseTemplate(params: ParamValues): PrintTemplate {
 /** Lazily created solid material, shared by every face that uses it within one build. */
 function solid(finish: Finish, color: string): () => THREE.Material {
   let m: THREE.Material | null = null;
-  return () => (m ??= surfaceMaterial(finish, { color }));
+  return () => {
+    m ??= surfaceMaterial(finish, { color });
+    return m;
+  };
 }
 
 function buildSlimBox(ctx: ModelContext): THREE.Object3D {
@@ -155,7 +158,9 @@ function buildSlimBox(ctx: ModelContext): THREE.Object3D {
   const lidSidesMat = ctx.hasArtwork('lidSides') ? surfaceMaterial(finish, { map: ctx.getTexture('lidSides') }) : null;
   const sidesTpl = lidSidesTemplate(p);
   WALL_FACES.forEach((face, i) => {
-    if (lidSidesMat) lidUV[face] = regionMapper(sidesTpl, i);
+    if (lidSidesMat) {
+      lidUV[face] = regionMapper(sidesTpl, i);
+    }
     lidMats[FACE_INDEX[face]] = lidSidesMat ?? sidePlain();
   });
   // Underside of the lid: the narrow rim around the base – or the whole bottom of a full-telescope box.

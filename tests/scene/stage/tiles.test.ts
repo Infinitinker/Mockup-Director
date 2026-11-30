@@ -4,25 +4,25 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { renderLimits, renderSize, renderTiles } from '../../../src/scene/stage/tiles';
+import { renderLimits, renderSize, renderTiles } from '../../../src/scene/stage/tiles.ts';
 
 describe('renderLimits', () => {
   it('takes the smallest of the limits', () => {
-    expect(renderLimits(16384, 16384, [32768, 32768])).toEqual({ limit: 8192, tile: 2048 });
-    expect(renderLimits(4096, 16384, [16384, 8192])).toEqual({ limit: 4096, tile: 2048 });
-    expect(renderLimits(16384, 3000, [16384, 16384])).toEqual({ limit: 3000, tile: 2048 });
-    expect(renderLimits(16384, 16384, [1500, 1024])).toEqual({ limit: 8192, tile: 1024 });
+    expect(renderLimits(16_384, 16_384, [32_768, 32_768])).toEqual({ limit: 8192, tile: 2048 });
+    expect(renderLimits(4096, 16_384, [16_384, 8192])).toEqual({ limit: 4096, tile: 2048 });
+    expect(renderLimits(16_384, 3000, [16_384, 16_384])).toEqual({ limit: 3000, tile: 2048 });
+    expect(renderLimits(16_384, 16_384, [1500, 1024])).toEqual({ limit: 8192, tile: 1024 });
   });
 
   it('takes 4096 for a renderbuffer or viewport limit that WebGL does not report', () => {
-    expect(renderLimits(16384, Number.NaN, [16384, 16384])).toEqual({ limit: 4096, tile: 2048 });
-    expect(renderLimits(16384, undefined, [16384, 16384])).toEqual({ limit: 4096, tile: 2048 });
-    expect(renderLimits(16384, 16384, null)).toEqual({ limit: 8192, tile: 2048 });
-    expect(renderLimits(16384, 1000, null)).toEqual({ limit: 1000, tile: 1000 });
+    expect(renderLimits(16_384, Number.NaN, [16_384, 16_384])).toEqual({ limit: 4096, tile: 2048 });
+    expect(renderLimits(16_384, undefined, [16_384, 16_384])).toEqual({ limit: 4096, tile: 2048 });
+    expect(renderLimits(16_384, 16_384, null)).toEqual({ limit: 8192, tile: 2048 });
+    expect(renderLimits(16_384, 1000, null)).toEqual({ limit: 1000, tile: 1000 });
   });
 
   it('never gives a tile below 256', () => {
-    expect(renderLimits(16384, 100, [100, 100]).tile).toBe(256);
+    expect(renderLimits(16_384, 100, [100, 100]).tile).toBe(256);
   });
 });
 
@@ -39,7 +39,7 @@ describe('renderSize', () => {
   });
 
   it('never gives a side below 1', () => {
-    expect(renderSize(100000, 1, 4096)).toMatchObject({ width: 4096, height: 1 });
+    expect(renderSize(100_000, 1, 4096)).toMatchObject({ width: 4096, height: 1 });
   });
 });
 
@@ -50,8 +50,8 @@ describe('renderTiles', () => {
     const renderer = {
       domElement,
       setSize: (w: number, h: number, style?: boolean) => calls.push(`size ${w} ${h} ${style}`),
-      render: (_scene: THREE.Object3D, cam: THREE.Camera) => {
-        const view = (cam as THREE.PerspectiveCamera).view;
+      render: (_scene: THREE.Object3D, camera: THREE.Camera) => {
+        const { view } = camera as THREE.PerspectiveCamera;
         calls.push(`render ${view?.offsetX} ${view?.offsetY} ${view?.width} ${view?.height}`);
       },
     } as unknown as THREE.WebGLRenderer;
@@ -63,7 +63,13 @@ describe('renderTiles', () => {
     } as unknown as CanvasRenderingContext2D;
     const cam = new THREE.PerspectiveCamera();
 
-    renderTiles(renderer, new THREE.Scene(), cam, ctx, 5000, 3000, 2048, 10, -20);
+    renderTiles(renderer, new THREE.Scene(), cam, ctx, {
+      width: 5000,
+      height: 3000,
+      tile: 2048,
+      shiftX: 10,
+      shiftY: -20,
+    });
 
     const tiles: [number, number, number, number][] = [
       [0, 0, 2048, 2048],

@@ -17,7 +17,7 @@
  *  - All objects use layer 1 (excluded from the shadow capture camera).
  */
 import * as THREE from 'three';
-import type { ReflectionSettings } from '../core/types/scene';
+import type { ReflectionSettings } from '../core/types/scene.ts';
 
 export const REFLECTION_LAYER = 1;
 
@@ -89,7 +89,9 @@ export class Reflection {
   setModel(model: THREE.Object3D | null, modelHeight: number): void {
     this.clear();
     this.modelHeight = Math.max(modelHeight, 1e-3);
-    if (!model) return;
+    if (!model) {
+      return;
+    }
     model.updateMatrixWorld(true);
 
     const patched = new Map<THREE.Material, THREE.Material>();
@@ -130,7 +132,9 @@ export class Reflection {
               !(m as THREE.MeshStandardMaterial).alphaMap &&
               !m.alphaHash,
           );
-          if (!ok) return null;
+          if (!ok) {
+            return null;
+          }
           const side = mats[0]?.side ?? THREE.FrontSide;
           return this.depthMats[side] ?? this.depthMats[THREE.FrontSide];
         },
@@ -144,13 +148,14 @@ export class Reflection {
     this.content = content;
   }
 
-  update(settings: ReflectionSettings, visible: boolean): void {
+  update(settings: ReflectionSettings, { visible }: { visible: boolean }): void {
     const gap = Math.max(0, settings.gap);
     this.group.position.y = -gap;
     this.uniforms.uReflTop.value = -gap;
     this.uniforms.uReflFade.value = Math.max(settings.falloff, 1e-3) * this.modelHeight;
     this.uniforms.uReflOpacity.value = THREE.MathUtils.clamp(settings.opacity, 0, 1);
-    this.group.visible = visible && settings.enabled && settings.opacity > 0 && settings.falloff > 0 && !!this.content;
+    this.group.visible =
+      visible && settings.enabled && settings.opacity > 0 && settings.falloff > 0 && Boolean(this.content);
   }
 
   /** Height below the floor (mm, from y = -gap) where the reflection is still visible. */
@@ -160,14 +165,20 @@ export class Reflection {
 
   dispose(): void {
     this.clear();
-    for (const m of Object.values(this.depthMats)) m.dispose();
+    for (const m of Object.values(this.depthMats)) {
+      m.dispose();
+    }
   }
 
   private clear(): void {
-    if (this.content) this.group.remove(this.content);
+    if (this.content) {
+      this.group.remove(this.content);
+    }
     this.content = null;
     // Geometries are shared with the model – only our own materials are disposed.
-    for (const m of this.ownMaterials) m.dispose();
+    for (const m of this.ownMaterials) {
+      m.dispose();
+    }
     this.ownMaterials = [];
   }
 
@@ -206,8 +217,12 @@ export class Reflection {
     dst.quaternion.copy(src.quaternion);
     dst.scale.copy(src.scale);
     dst.matrixAutoUpdate = src.matrixAutoUpdate;
-    if (!src.matrixAutoUpdate) dst.matrix.copy(src.matrix);
-    for (const c of src.children) dst.add(this.cloneTree(c, material, renderOrder));
+    if (!src.matrixAutoUpdate) {
+      dst.matrix.copy(src.matrix);
+    }
+    for (const c of src.children) {
+      dst.add(this.cloneTree(c, material, renderOrder));
+    }
     return dst;
   }
 
@@ -217,7 +232,9 @@ export class Reflection {
     m.depthWrite = false;
     m.depthFunc = THREE.LessEqualDepth;
     // No transmission pass for the reflection (expensive, and invisible at this opacity).
-    if ((m as THREE.MeshPhysicalMaterial).isMeshPhysicalMaterial) (m as THREE.MeshPhysicalMaterial).transmission = 0;
+    if ((m as THREE.MeshPhysicalMaterial).isMeshPhysicalMaterial) {
+      (m as THREE.MeshPhysicalMaterial).transmission = 0;
+    }
     const u = this.uniforms;
     const srcHook = src.onBeforeCompile;
     const srcKey = src.customProgramCacheKey();

@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { discPose, type DiscPlacement } from '../../../src/models/composites/placement';
+import { discPose, type DiscPlacement } from '../../../src/models/composites/placement.ts';
 
 const PLACEMENTS: DiscPlacement[] = ['behind', 'front', 'flat'];
 
@@ -22,10 +22,11 @@ function rimPoints(bounds: THREE.Box3, placement: DiscPlacement, overhang: numbe
   const points: THREE.Vector3[] = [];
   for (let i = 0; i < 720; i++) {
     const a = (i / 720) * Math.PI * 2;
-    for (const h of [0, 1.2])
+    for (const h of [0, 1.2]) {
       points.push(
         new THREE.Vector3(60 * Math.cos(a), h, 60 * Math.sin(a)).applyQuaternion(pose.quaternion).add(pose.position),
       );
+    }
   }
   return points;
 }
@@ -45,9 +46,9 @@ function inside(box: THREE.Box3, p: THREE.Vector3): boolean {
 
 describe('discPose', () => {
   it('keeps the disc out of the case and on the floor for every placement, overhang and turn', () => {
-    for (const bounds of CASES)
-      for (const placement of PLACEMENTS)
-        for (const overhang of [0, 0.5, 1])
+    for (const bounds of CASES) {
+      for (const placement of PLACEMENTS) {
+        for (const overhang of [0, 0.5, 1]) {
           for (const turn of [-45, 0, 45]) {
             const points = rimPoints(bounds, placement, overhang, turn);
             const at = `${placement} ${overhang} ${turn}`;
@@ -56,6 +57,9 @@ describe('discPose', () => {
             expect(lowest, at).toBeGreaterThanOrEqual(-1e-6);
             expect(lowest, at).toBeLessThan(0.01);
           }
+        }
+      }
+    }
   });
 
   it('lays the disc flat for "flat", label up', () => {
@@ -72,11 +76,12 @@ describe('discPose', () => {
   });
 
   it('puts the right rim the overhang times the diameter past the case’s right edge', () => {
-    for (const placement of ['behind', 'front'] as const)
+    for (const placement of ['behind', 'front'] as const) {
       for (const overhang of [0, 0.45, 1]) {
         const right = Math.max(...rimPoints(CASES[0], placement, overhang, 0).map((p) => p.x));
         expect(right, `${placement} ${overhang}`).toBeCloseTo(67.5 + overhang * 120, 3);
       }
+    }
   });
 
   it('keeps the overhang between 0 and 1', () => {

@@ -10,7 +10,7 @@ use std::thread;
 
 use common::TempDir;
 use mockup_director_lib::error::ErrorKind;
-use mockup_director_lib::saves::OpenSaves;
+use mockup_director_lib::saves::{Existing, OpenSaves};
 
 #[test]
 fn saves_a_file_with_a_utf8_name_in_chunks() {
@@ -19,7 +19,7 @@ fn saves_a_file_with_a_utf8_name_in_chunks() {
     let target = dir.path().join("Okładka 1+1.png");
     let saves = OpenSaves::default();
 
-    let id = saves.open(&target, true).unwrap();
+    let id = saves.open(&target, Existing::Replace).unwrap();
     saves.write(id, b"first ").unwrap();
     saves.write(id, b"second").unwrap();
     saves.commit(id, 12).unwrap();
@@ -35,7 +35,7 @@ fn an_aborted_save_leaves_the_target_and_no_temporary_file() {
     fs::write(&target, b"old").unwrap();
     let saves = OpenSaves::default();
 
-    let id = saves.open(&target, true).unwrap();
+    let id = saves.open(&target, Existing::Replace).unwrap();
     saves.write(id, b"new").unwrap();
     saves.abort(id).unwrap();
 
@@ -47,12 +47,16 @@ fn an_aborted_save_leaves_the_target_and_no_temporary_file() {
 fn open_saves_get_different_ids() {
     let dir = TempDir::new("saves-ids");
     let saves = OpenSaves::default();
-    let first = saves.open(&dir.path().join("a.png"), true).unwrap();
-    let second = saves.open(&dir.path().join("a.png"), true).unwrap();
+    let first = saves
+        .open(&dir.path().join("a.png"), Existing::Replace)
+        .unwrap();
+    let second = saves
+        .open(&dir.path().join("a.png"), Existing::Replace)
+        .unwrap();
     assert_ne!(first, second);
     saves.abort(first).unwrap();
     saves.abort(second).unwrap();
-    assert!(dir.names().is_empty());
+    assert_eq!(dir.names(), [] as [String; 0]);
 }
 
 #[test]
@@ -62,7 +66,7 @@ fn refuses_an_existing_file_only_when_not_replacing() {
     fs::write(&existing, b"old").unwrap();
     let saves = OpenSaves::default();
 
-    let error = saves.open(&existing, false).unwrap_err();
+    let error = saves.open(&existing, Existing::Refuse).unwrap_err();
     assert_eq!(error.kind, ErrorKind::AlreadyExists);
     assert_eq!(error.path, existing.to_string_lossy());
     assert_eq!(fs::read(&existing).unwrap(), b"old");
@@ -70,13 +74,13 @@ fn refuses_an_existing_file_only_when_not_replacing() {
 
     // A file that is not there yet is created.
     let missing = dir.path().join("cover.png");
-    let id = saves.open(&missing, false).unwrap();
+    let id = saves.open(&missing, Existing::Refuse).unwrap();
     saves.write(id, b"new").unwrap();
     saves.commit(id, 3).unwrap();
     assert_eq!(fs::read(&missing).unwrap(), b"new");
 
     // Replacing, the existing file is opened as before.
-    let id = saves.open(&existing, true).unwrap();
+    let id = saves.open(&existing, Existing::Replace).unwrap();
     saves.write(id, b"new").unwrap();
     saves.commit(id, 3).unwrap();
     assert_eq!(fs::read(&existing).unwrap(), b"new");
@@ -88,23 +92,26 @@ fn checks_the_path_before_opening() {
     let dir = TempDir::new("saves-check");
     let saves = OpenSaves::default();
     assert_eq!(
-        saves.open(dir.path(), true).unwrap_err().kind,
+        saves.open(dir.path(), Existing::Replace).unwrap_err().kind,
         ErrorKind::NotAFile
     );
     assert_eq!(
-        saves.open(Path::new("export.png"), true).unwrap_err().kind,
+        saves
+            .open(Path::new("image.png"), Existing::Replace)
+            .unwrap_err()
+            .kind,
         ErrorKind::InvalidRequest
     );
-    assert!(dir.names().is_empty());
+    assert_eq!(dir.names(), [] as [String; 0]);
 }
 
 #[test]
 fn a_failed_commit_ends_the_save_and_names_the_file() {
     let dir = TempDir::new("saves-failed");
-    let target = dir.path().join("export.zip");
+    let target = dir.path().join("batch.zip");
     let saves = OpenSaves::default();
 
-    let id = saves.open(&target, true).unwrap();
+    let id = saves.open(&target, Existing::Replace).unwrap();
     // The target became a folder that holds a file while the file was written.
     fs::create_dir(&target).unwrap();
     fs::write(target.join("kept.txt"), b"kept").unwrap();
@@ -113,7 +120,7 @@ fn a_failed_commit_ends_the_save_and_names_the_file() {
     assert_eq!(error.path, target.to_string_lossy());
     assert_eq!(saves.abort(id).unwrap_err().kind, ErrorKind::InvalidRequest);
     assert_eq!(fs::read(target.join("kept.txt")).unwrap(), b"kept");
-    assert_eq!(dir.names(), ["export.zip"]);
+    assert_eq!(dir.names(), ["batch.zip"]);
 }
 
 #[test]
@@ -131,7 +138,9 @@ fn an_unknown_id_is_an_invalid_request() {
     assert_eq!(saves.abort(7).unwrap_err().kind, ErrorKind::InvalidRequest);
 
     // A committed save is no longer open.
-    let id = saves.open(&dir.path().join("cover.png"), true).unwrap();
+    let id = saves
+        .open(&dir.path().join("cover.png"), Existing::Replace)
+        .unwrap();
     saves.commit(id, 0).unwrap();
     assert_eq!(
         saves.write(id, b"x").unwrap_err().kind,
@@ -150,7 +159,7 @@ fn a_save_that_did_not_get_every_byte_is_refused() {
     fs::write(&target, b"old").unwrap();
     let saves = OpenSaves::default();
 
-    let id = saves.open(&target, true).unwrap();
+    let id = saves.open(&target, Existing::Replace).unwrap();
     saves.write(id, b"ne").unwrap();
     assert_eq!(
         saves.write(id, b"").unwrap_err().kind,
@@ -171,9 +180,11 @@ fn abort_all_drops_every_open_save() {
     let existing = dir.path().join("a.png");
     fs::write(&existing, b"old").unwrap();
     let saves = OpenSaves::default();
-    let first = saves.open(&existing, true).unwrap();
+    let first = saves.open(&existing, Existing::Replace).unwrap();
     saves.write(first, b"new").unwrap();
-    let second = saves.open(&dir.path().join("b.zip"), true).unwrap();
+    let second = saves
+        .open(&dir.path().join("b.zip"), Existing::Replace)
+        .unwrap();
 
     saves.abort_all();
 
@@ -193,12 +204,12 @@ fn no_save_opens_after_abort_all() {
 
     assert_eq!(
         saves
-            .open(&dir.path().join("cover.png"), true)
+            .open(&dir.path().join("cover.png"), Existing::Replace)
             .unwrap_err()
             .kind,
         ErrorKind::InvalidRequest
     );
-    assert!(dir.names().is_empty());
+    assert_eq!(dir.names(), [] as [String; 0]);
 }
 
 /// Sets its flag when dropped, also while a failed assertion unwinds.
@@ -216,7 +227,7 @@ fn abort_all_drops_a_save_whose_chunk_is_being_written() {
     let existing = dir.path().join("batch.zip");
     fs::write(&existing, b"old").unwrap();
     let saves = OpenSaves::default();
-    let id = saves.open(&existing, true).unwrap();
+    let id = saves.open(&existing, Existing::Replace).unwrap();
     let chunk = vec![7u8; 1024 * 1024];
     let stop = AtomicBool::new(false);
     let (saves, chunk, stop) = (&saves, &chunk, &stop);

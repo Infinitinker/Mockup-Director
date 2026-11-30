@@ -1,5 +1,5 @@
 /**
- * Product box printed from ONE image: the classic cross-shaped net (dieline).
+ * Product box printed from ONE artwork file: its dieline, the classic cross-shaped net.
  *
  *            +-------+
  *            |  Top  |                      Top flap above the front (its bottom edge = front top edge),
@@ -10,8 +10,14 @@
  *            +-------+
  */
 import * as THREE from 'three';
-import type { ModelContext, ModelDefinition, ParamValues, PrintTemplate, TemplateRegion } from '../../core/types/model';
-import { icon } from '../icon';
+import type {
+  ModelContext,
+  ModelDefinition,
+  ParamValues,
+  PrintTemplate,
+  TemplateRegion,
+} from '../../core/types/model.ts';
+import { icon } from '../icon.ts';
 import {
   aspectOf,
   bevelParam,
@@ -28,8 +34,8 @@ import {
   surfaceMaterial,
   widthParam,
   BLEED_MM,
-} from './common';
-import { roundedBoxGeometry, type FaceId, type FaceUVMapper } from './roundedBox';
+} from './common.ts';
+import { roundedBoxGeometry, type FaceId, type FaceUVMapper } from './roundedBox.ts';
 
 const DEFAULTS = { w: 135, h: 190, d: 40 } as const;
 
@@ -77,7 +83,7 @@ function buildDielineBox(ctx: ModelContext): THREE.Object3D {
 
   const geo = roundedBoxGeometry({ width: W, height: H, depth: D, radius: edgeRadius(p, W, H, D), uv });
   // One material for all faces (a non-array material draws the whole geometry, groups are ignored).
-  const mesh = new THREE.Mesh(geo, surfaceMaterial(finishOf(p), { map: ctx.getTexture('net') }));
+  const mesh = new THREE.Mesh(geo, surfaceMaterial(finishOf(p), { map: ctx.getTexture('dieline') }));
   mesh.name = 'box-dieline';
   mesh.position.y = H / 2;
   mesh.castShadow = true;
@@ -92,16 +98,16 @@ export const dielineBoxModel: ModelDefinition = {
   id: 'box-dieline',
   category: 'box',
   name: 'Box – dieline (one artwork file)',
-  description: 'The same box, with all artwork in one file: a cross-shaped net.',
+  description: 'The same box, with all its artwork in one file: its dieline.',
   icon: icon(
     '<path d="M8 24 H16 V16 H32 V24 H56 V40 H32 V48 H16 V40 H8 Z"/>' +
       '<path d="M16 24 V40 M32 24 V40 M40 24 V40 M16 24 H32 M16 40 H32" stroke-width="2" stroke-dasharray="2.5 3"/>',
   ),
   slots: [
     {
-      id: 'net',
-      label: 'Box net',
-      hint: 'A cross-shaped net: left | front | right | back in one row, with the top above the front and the bottom below it. Download the template for the exact sizes.',
+      id: 'dieline',
+      label: 'Dieline',
+      hint: 'The dieline: left | front | right | back in one row, with the top above the front and the bottom below it. The print template has the exact sizes.',
       aspect: aspectOf(netTemplate(DEFAULTS.w, DEFAULTS.h, DEFAULTS.d, BLEED_MM)),
       template: templateFor,
     },

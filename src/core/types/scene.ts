@@ -1,6 +1,6 @@
 /**
  * The scene and the stage contract: the camera, light, shadow, reflection and preview background of a project,
- * and what the stage that shows them offers (`StageAPI`: showing a model, rendering stills, turntable sessions).
+ * and what the stage that shows them offers (`StageAPI`: showing a model, rendering images, animation sessions).
  * Angles follow the 3D conventions in `./model.ts` (yaw 0 = front, + = toward +X; pitch + = from above).
  */
 import type * as THREE from 'three';
@@ -56,7 +56,7 @@ export interface ReflectionSettings {
 }
 
 export interface BackgroundSettings {
-  /** Preview background. Exports may still be transparent (see ExportSettings.background). */
+  /** Preview background. Renders may still be transparent (see RenderSettings.background). */
   mode: 'transparent' | 'color' | 'gradient';
   color: string;
   color2: string;
@@ -70,6 +70,10 @@ export interface SceneSettings {
   background: BackgroundSettings;
 }
 
+/**
+ * The options of one `renderToCanvas` call: the size and transparency the image render works out
+ * for one image from the project's `RenderSettings`. Nothing keeps them.
+ */
 export interface RenderOptions {
   width: number;
   height: number;
@@ -80,26 +84,26 @@ export interface RenderOptions {
 /** Implemented by src/scene/stage/index.ts */
 export interface StageAPI {
   /** Show a model (the stage takes ownership and disposes the previous one with disposeObject). */
-  setModel(object: THREE.Object3D | null): void;
-  applySettings(settings: SceneSettings): void;
+  setModel: (object: THREE.Object3D | null) => void;
+  applySettings: (settings: SceneSettings) => void;
   /** Subscribe to camera changes made by mouse/trackpad interaction in the viewport. */
-  onCameraChange(cb: (camera: CameraSettings) => void): () => void;
+  onCameraChange: (cb: (camera: CameraSettings) => void) => () => void;
   /**
    * Render the current model + effects off-screen at an exact pixel size, framed to fit
    * the whole composition (model, reflection, shadow), and return a 2D canvas with the pixels.
    * Must restore the on-screen viewport afterwards. Throws an error whose message is meant for the
    * user when it cannot render (no WebGL, lost GPU context, no 2D canvas).
    */
-  renderToCanvas(options: RenderOptions): HTMLCanvasElement;
+  renderToCanvas: (options: RenderOptions) => HTMLCanvasElement;
   /**
-   * OPTIONAL (animation export): start a turntable render session with ONE fixed framing that fits
+   * OPTIONAL (animation render): start an animation render session with ONE fixed framing that fits
    * the union of all frames (the composition never jumps, breathes or gets cropped). The on-screen
-   * viewport is frozen until `end()` is called; renderToCanvas() keeps its still-export behavior.
+   * viewport is frozen until `end()` is called; renderToCanvas() keeps its image-render behavior.
    */
-  beginAnimation?(options: AnimationFramingOptions): AnimationRenderSession;
+  beginAnimation?: (options: AnimationFramingOptions) => AnimationRenderSession;
   /** Call when the viewport container is resized (the stage may also observe it itself). */
-  resize(): void;
-  dispose(): void;
+  resize: () => void;
+  dispose: () => void;
 }
 
 /** Options of StageAPI.beginAnimation(). */
@@ -116,14 +120,14 @@ export interface AnimationFramingOptions {
   useViewZoomPan?: boolean;
 }
 
-/** A running turntable render session (see StageAPI.beginAnimation). */
+/** A running animation render session (see StageAPI.beginAnimation). */
 export interface AnimationRenderSession {
   readonly frameCount: number;
   /**
    * Render frame `index` TRANSPARENTLY into `target` (resized to the session size if needed).
    * Throws when the stage changed (model replaced, WebGL context lost) since the session began.
    */
-  renderFrame(index: number, target: HTMLCanvasElement): void;
+  renderFrame: (index: number, target: HTMLCanvasElement) => void;
   /** Restore the on-screen viewport. Idempotent – always call it (try/finally). */
-  end(): void;
+  end: () => void;
 }

@@ -2,9 +2,9 @@
  * The keep case's printed insert: its artwork slots (the cover wrap, or the separate front, spine
  * and back) with their print templates.
  */
-import type { ImageSlotDef, ParamValues, PrintTemplate } from '../../../core/types/model';
-import { round1 } from '../../../core/math';
-import { BLEED, SPECS, thicknessOf, type KeepCaseVariant } from './specs';
+import type { SlotDef, ParamValues, PrintTemplate } from '../../../core/types/model.ts';
+import { round1 } from '../../../core/math.ts';
+import { BLEED, SPECS, thicknessOf, type KeepCaseVariant } from './specs.ts';
 
 const TRIM = 'Trim line';
 const FOLD = 'Fold line';
@@ -53,14 +53,14 @@ function panelTemplate(w: number, h: number, label: string): PrintTemplate {
   };
 }
 
-export function makeSlots(variant: KeepCaseVariant): ImageSlotDef[] {
+export function makeSlots(variant: KeepCaseVariant): SlotDef[] {
   const spec = SPECS[variant];
-  const t0 = parseFloat(spec.defaultThickness);
+  const t0 = Number.parseFloat(spec.defaultThickness);
   const pw = spec.panelWidth;
   const hi = spec.insertHeight;
   const wrapW = 2 * pw + t0;
   // The thickness options are whole millimeters ("14 / 9 / 7"), so the list has no decimal point.
-  const spines = spec.thicknessOptions.map((o) => String(parseFloat(o.value))).join(' / ');
+  const spines = spec.thicknessOptions.map((o) => String(Number.parseFloat(o.value))).join(' / ');
   const onlyIfNoCover = 'Used only when “Cover wrap” has no artwork.';
   return [
     {

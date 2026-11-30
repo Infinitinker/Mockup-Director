@@ -1,10 +1,10 @@
 /**
  * Preview background (CSS on the viewport wrapper) and the identical 2D-canvas version used for
- * non-transparent exports. The WebGL canvas itself is always transparent.
+ * non-transparent renders. The WebGL canvas itself is always transparent.
  */
-import type { BackgroundSettings } from '../core/types/scene';
+import type { BackgroundSettings } from '../core/types/scene.ts';
 
-const HEX = /^#[0-9a-f]{6}$/i;
+const HEX = /^#[0-9a-f]{6}$/iu;
 const safe = (c: string, fallback: string) => (HEX.test(c) ? c : fallback);
 
 /** Radial gradient center (fractions of width / height) – a soft studio "spot" slightly above center. */

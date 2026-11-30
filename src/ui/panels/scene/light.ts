@@ -2,15 +2,15 @@
  * The Scene tab's Light section: the light preset, direction, elevation, intensity, ambient and environment light,
  * and the light's color.
  */
-import type { LightSettings } from '../../../core/types/scene';
-import { LIGHT_PRESETS } from '../../../scene/lightPresets';
-import type { AppContext } from '../../context';
-import type { AddControl } from '../../controls';
-import { colorControl } from '../../controls/color';
-import { numberControl } from '../../controls/number';
-import { section } from '../../controls/section';
-import { selectControl } from '../../controls/select';
-import { sceneOf, updateScene } from './settings';
+import type { LightSettings } from '../../../core/types/scene.ts';
+import { LIGHT_PRESETS } from '../../../scene/lightPresets.ts';
+import type { AppContext } from '../../context.ts';
+import type { AddControl } from '../../controls/index.ts';
+import { colorControl } from '../../controls/color.ts';
+import { numberControl } from '../../controls/number.ts';
+import { section } from '../../controls/section.ts';
+import { selectControl } from '../../controls/select.ts';
+import { sceneOf, updateScene } from './settings.ts';
 
 /** The select's value when the light is none of the presets; never saved. */
 const CUSTOM = '__custom';
@@ -42,18 +42,26 @@ export function lightSection(ctx: AppContext, add: AddControl): HTMLElement {
         get: () => LIGHT_PRESETS.find((p) => lightEquals(p.light, sceneOf(ctx).light))?.id ?? CUSTOM,
         set: (id) => {
           const p = LIGHT_PRESETS.find((x) => x.id === id);
-          if (!p) return;
+          if (!p) {
+            return;
+          }
           updateScene(ctx, (s) => {
             s.light = { ...p.light };
-            if (p.shadow) s.shadow = { ...s.shadow, ...p.shadow };
-            if (p.reflection) s.reflection = { ...s.reflection, ...p.reflection };
+            if (p.shadow) {
+              s.shadow = { ...s.shadow, ...p.shadow };
+            }
+            if (p.reflection) {
+              s.reflection = { ...s.reflection, ...p.reflection };
+            }
           });
         },
       }),
     ).el,
   );
   const light = <K extends keyof LightSettings>(k: K, v: LightSettings[K]) =>
-    updateScene(ctx, (s) => (s.light = { ...s.light, [k]: v }));
+    updateScene(ctx, (s) => {
+      s.light = { ...s.light, [k]: v };
+    });
   lightChildren.push(
     add(
       numberControl({

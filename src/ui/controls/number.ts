@@ -2,10 +2,10 @@
  * The number control: the label and a number field on top, a slider below. Typed values may have a wider range
  * than the slider.
  */
-import { clamp } from '../../core/math';
-import { h, nextId } from '../dom';
-import { decimalsFor, formatNumber, parseNumber } from '../numbers';
-import type { Control } from './index';
+import { clamp } from '../../core/math.ts';
+import { h, nextId } from '../dom.ts';
+import { decimalsFor, formatNumber, parseNumber } from '../numbers.ts';
+import type { Control } from './index.ts';
 
 interface NumberOpts {
   label: string;
@@ -22,9 +22,9 @@ interface NumberOpts {
   inputMin?: number;
   inputMax?: number;
   title?: string;
-  get(): number;
-  set(v: number): void;
-  disabled?(): boolean;
+  get: () => number;
+  set: (v: number) => void;
+  disabled?: () => boolean;
 }
 
 export function numberControl(o: NumberOpts): Control {
@@ -66,7 +66,9 @@ export function numberControl(o: NumberOpts): Control {
     const dv = v * factor;
     range.value = String(clamp(dv, dMin, dMax));
     updateFill(dv);
-    if (document.activeElement !== field) field.value = formatNumber(dv, decimals);
+    if (document.activeElement !== field) {
+      field.value = formatNumber(dv, decimals);
+    }
   };
   const commit = (dv: number) => {
     const clamped = clamp(dv, iMin, iMax);
@@ -82,8 +84,11 @@ export function numberControl(o: NumberOpts): Control {
   });
   field.addEventListener('change', () => {
     const n = parseNumber(field.value);
-    if (n === null) show(o.get());
-    else commit(n);
+    if (n === null) {
+      show(o.get());
+    } else {
+      commit(n);
+    }
   });
   field.addEventListener('blur', () => show(o.get()));
   field.addEventListener('keydown', (e) => {

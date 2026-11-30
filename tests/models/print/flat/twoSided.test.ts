@@ -4,9 +4,9 @@
  * it.
  */
 import { describe, expect, it } from 'vitest';
-import type { ParamValues } from '../../../../src/core/types/model';
-import { resolveTemplate } from '../../../../src/models/slots';
-import { orientationParam, trimSizeOf, twoSidedSlots } from '../../../../src/models/print/flat/twoSided';
+import type { ParamValues } from '../../../../src/core/types/model.ts';
+import { resolveTemplate } from '../../../../src/models/slots.ts';
+import { orientationParam, trimSizeOf, twoSidedSlots } from '../../../../src/models/print/flat/twoSided.ts';
 
 const SIZES: Record<string, [number, number]> = { a6: [105, 148], a5: [148, 210] };
 const size = (p: ParamValues) => trimSizeOf(p, SIZES, 'a5', 'portrait', [50, 500]);

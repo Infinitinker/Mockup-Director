@@ -4,17 +4,17 @@
  * curved, built like the screenshot panel (see screenshot.ts).
  */
 import * as THREE from 'three';
-import type { ModelContext, ModelDefinition } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { icon } from '../../icon';
-import { num, str } from '../../params';
-import { addBody, EDGE_ROUND_MAX, finishPanel, type PanelDims } from './assembly';
-import { bendGeometry, bendOf } from './bend';
-import { columnXs, cornerDrop, faceStrip } from './faces';
-import { artMaterial, bodyMaterial, finishOf } from './finishes';
-import { commonParams, finishParams, widthParam } from './paramDefs';
-import { DEFAULT_ASPECT, imageAspect, screenSlot } from './slot';
-import { chromeTexture, PALETTES } from './titleBar';
+import type { ModelContext, ModelDefinition } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { icon } from '../../icon.ts';
+import { num, str } from '../../params.ts';
+import { addBody, EDGE_ROUND_MAX, finishPanel, type PanelDims } from './assembly.ts';
+import { bendGeometry, bendOf } from './bend.ts';
+import { columnXs, cornerDrop, faceStrip } from './faces.ts';
+import { artMaterial, bodyMaterial, finishOf } from './finishes.ts';
+import { commonParams, finishParams, widthParam } from './paramDefs.ts';
+import { DEFAULT_ASPECT, imageAspect, screenSlot } from './slot.ts';
+import { chromeTexture, PALETTES } from './titleBar.ts';
 
 const G_WIN = 'Window';
 
@@ -58,11 +58,8 @@ function buildBrowser(ctx: ModelContext): THREE.Object3D {
   // v bottom -> top seen from +Z -> upright, not mirrored.
   const barGeo = faceStrip(
     xs,
-    (x) => top - cornerDrop(x, hw, rc),
-    () => split,
-    0,
-    1,
-    [-hw, split, hw, top],
+    { top: (x) => top - cornerDrop(x, hw, rc), bottom: () => split },
+    { z: 0, facing: 'front', uvRect: [-hw, split, hw, top] },
   );
   bendGeometry(barGeo, rho);
   const barTex = chromeTexture(2 * hw, barH, pal, str(p, 'buttons', 'color'), str(p, 'address', 'example.com'));
@@ -74,11 +71,8 @@ function buildBrowser(ctx: ModelContext): THREE.Object3D {
   // u left -> right, v bottom -> top seen from +Z -> upright, not mirrored.
   const contentGeo = faceStrip(
     xs,
-    () => split,
-    (x) => bot + cornerDrop(x, hw, rc),
-    0,
-    1,
-    [-hw, bot, hw, split],
+    { top: () => split, bottom: (x) => bot + cornerDrop(x, hw, rc) },
+    { z: 0, facing: 'front', uvRect: [-hw, bot, hw, split] },
   );
   bendGeometry(contentGeo, rho);
   const content = new THREE.Mesh(contentGeo, artMaterial(ctx.getTexture('screen'), finish, glow));

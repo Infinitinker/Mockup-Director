@@ -382,7 +382,7 @@ exports[`saved ids > match the snapshot 1`] = `
       },
     },
     "slots": [
-      "net",
+      "dieline",
     ],
   },
   "box-disc": {
@@ -1562,6 +1562,13 @@ exports[`saved ids > match the snapshot 1`] = `
   "print-brochure": {
     "category": "print",
     "params": {
+      "arrangement": {
+        "kind": "select",
+        "options": [
+          "flat",
+          "standing",
+        ],
+      },
       "finish": {
         "kind": "select",
         "options": [
@@ -1575,13 +1582,6 @@ exports[`saved ids > match the snapshot 1`] = `
         "max": 450,
         "min": 80,
         "step": 1,
-      },
-      "layout": {
-        "kind": "select",
-        "options": [
-          "flat",
-          "standing",
-        ],
       },
       "pages": {
         "kind": "number",
@@ -1630,6 +1630,15 @@ exports[`saved ids > match the snapshot 1`] = `
   "print-business-card": {
     "category": "print",
     "params": {
+      "arrangement": {
+        "kind": "select",
+        "options": [
+          "flat",
+          "leaning",
+          "pair",
+          "stack",
+        ],
+      },
       "cornerRadius": {
         "kind": "number",
         "max": 6,
@@ -1649,15 +1658,6 @@ exports[`saved ids > match the snapshot 1`] = `
         "max": 150,
         "min": 30,
         "step": 0.5,
-      },
-      "layout": {
-        "kind": "select",
-        "options": [
-          "flat",
-          "leaning",
-          "pair",
-          "stack",
-        ],
       },
       "orientation": {
         "kind": "select",
@@ -1705,6 +1705,14 @@ exports[`saved ids > match the snapshot 1`] = `
   "print-flyer": {
     "category": "print",
     "params": {
+      "arrangement": {
+        "kind": "select",
+        "options": [
+          "flat",
+          "leaning",
+          "pair",
+        ],
+      },
       "bend": {
         "kind": "number",
         "max": 100,
@@ -1724,14 +1732,6 @@ exports[`saved ids > match the snapshot 1`] = `
         "max": 500,
         "min": 50,
         "step": 1,
-      },
-      "layout": {
-        "kind": "select",
-        "options": [
-          "flat",
-          "leaning",
-          "pair",
-        ],
       },
       "orientation": {
         "kind": "select",
@@ -1842,6 +1842,15 @@ exports[`saved ids > match the snapshot 1`] = `
   "print-plastic-card": {
     "category": "print",
     "params": {
+      "arrangement": {
+        "kind": "select",
+        "options": [
+          "flat",
+          "leaning",
+          "pair",
+          "stack",
+        ],
+      },
       "chip": {
         "kind": "select",
         "options": [
@@ -1859,15 +1868,6 @@ exports[`saved ids > match the snapshot 1`] = `
           "gloss",
           "matte",
           "satin",
-        ],
-      },
-      "layout": {
-        "kind": "select",
-        "options": [
-          "flat",
-          "leaning",
-          "pair",
-          "stack",
         ],
       },
       "magstripe": {
@@ -1888,6 +1888,14 @@ exports[`saved ids > match the snapshot 1`] = `
   "print-postcard": {
     "category": "print",
     "params": {
+      "arrangement": {
+        "kind": "select",
+        "options": [
+          "flat",
+          "leaning",
+          "pair",
+        ],
+      },
       "backPattern": {
         "kind": "boolean",
       },
@@ -1910,14 +1918,6 @@ exports[`saved ids > match the snapshot 1`] = `
         "max": 300,
         "min": 60,
         "step": 0.5,
-      },
-      "layout": {
-        "kind": "select",
-        "options": [
-          "flat",
-          "leaning",
-          "pair",
-        ],
       },
       "orientation": {
         "kind": "select",

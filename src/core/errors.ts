@@ -5,7 +5,7 @@
 
 /**
  * An error whose message is written for the user, in user terms: what happened, then what to do
- * ("Not enough memory to load an image this large. Choose a smaller image."). The interface shows
+ * ("Not enough memory to load artwork this large. Choose a smaller artwork file."). The interface shows
  * the message as it is.
  */
 export class UserError extends Error {

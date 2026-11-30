@@ -4,7 +4,7 @@
  * negative = from the left, positive = from the right, 180 = from behind); elevation is the
  * angle above the floor. See stage/lighting.ts for how the values map to the actual lights.
  */
-import type { LightSettings, ReflectionSettings, ShadowSettings } from '../core/types/scene';
+import type { LightSettings, ReflectionSettings, ShadowSettings } from '../core/types/scene.ts';
 
 interface LightPreset {
   id: string;

@@ -64,7 +64,7 @@ jobs:
       # The app in src-tauri/target/release, with WebView2Loader.dll and the license texts
       # (bundle.resources in tauri.conf.json) next to it.
       - name: Build the app
-        run: npm run tauri build
+        run: npm run tauri build -- -- --locked
 
       - name: Install Inno Setup
         shell: pwsh
@@ -81,7 +81,7 @@ jobs:
       - name: Build the installer
         run: npm run installer
 
-      # The release binary embeds the whole web UI, so it also runs without installing. It needs the
+      # The release binary embeds the whole interface, so it also runs without installing. It needs the
       # Microsoft Edge WebView2 runtime (part of Windows 10 and 11) and, as a GNU build,
       # WebView2Loader.dll next to it, so the ZIP holds both.
       - name: Name the release files
@@ -109,8 +109,9 @@ jobs:
             "Windows 10 or 11 (64-bit) with Microsoft Edge WebView2 is needed; it comes with Windows." \
             "The app is not signed: if SmartScreen stops it, click More info, then Run anyway." \
             "" \
-            "Mockup Director is under the MIT license (LICENSE.txt). The licenses of the libraries" \
-            "it contains are in THIRD-PARTY-NOTICES.txt." \
+            "Mockup Director is free software under the GPL-3.0-or-later (LICENSE.txt). The licenses" \
+            "of the libraries it contains are in THIRD-PARTY-NOTICES.txt. The source code of each" \
+            "version is in its release, as MockupDirector-$version-sources.zip." \
             "" \
             "Source and help: https://github.com/${{ github.repository }}" \
             "Built from commit $GITHUB_SHA." > "$folder/README.txt"

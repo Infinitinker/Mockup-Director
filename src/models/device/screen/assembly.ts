@@ -3,10 +3,10 @@
  * and placing on the floor.
  */
 import * as THREE from 'three';
-import { clamp } from '../../../core/math';
-import { castShadows, placeOnGround } from '../../geometry';
-import { bendGeometry } from './bend';
-import { columnXs, cornerDrop, faceStrip, sideWall } from './faces';
+import { clamp } from '../../../core/math.ts';
+import { castShadows, placeOnGround } from '../../geometry.ts';
+import { bendGeometry } from './bend.ts';
+import { columnXs, cornerDrop, faceStrip, sideWall } from './faces.ts';
 
 /** Maximum radius of the rounded long edges (front face -> side wall), mm. */
 export const EDGE_ROUND_MAX = 1.5;
@@ -42,21 +42,21 @@ export function addBody(
   const top = (x: number) => hh - cornerDrop(x, hw, rc);
   const bot = (x: number) => -hh + cornerDrop(x, hw, rc);
 
-  const wall = sideWall(d.W / 2, d.H / 2, d.r, d.t, d.e, d.midSegs);
+  const wall = sideWall({ halfW: d.W / 2, halfH: d.H / 2, r: d.r, t: d.t, e: d.e }, { midSegments: d.midSegs });
   bendGeometry(wall, d.rho);
   const wallMesh = new THREE.Mesh(wall, bodyMat);
   wallMesh.name = 'panel-edge';
   group.add(wallMesh);
 
   // Back: solid color only (seen from behind; UVs unused).
-  const back = faceStrip(xs, top, bot, -d.t, -1, [-hw, -hh, hw, hh]);
+  const back = faceStrip(xs, { top, bottom: bot }, { z: -d.t, facing: 'back', uvRect: [-hw, -hh, hw, hh] });
   bendGeometry(back, d.rho);
   const backMesh = new THREE.Mesh(back, bodyMat);
   backMesh.name = 'panel-back';
   group.add(backMesh);
 
   if (frontMat) {
-    const front = faceStrip(xs, top, bot, 0, 1, [-hw, -hh, hw, hh]);
+    const front = faceStrip(xs, { top, bottom: bot }, { z: 0, facing: 'front', uvRect: [-hw, -hh, hw, hh] });
     bendGeometry(front, d.rho);
     const frontMesh = new THREE.Mesh(front, frontMat);
     frontMesh.name = 'panel-frame';

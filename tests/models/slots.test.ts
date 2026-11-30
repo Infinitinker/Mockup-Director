@@ -5,10 +5,10 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
-import { defaultParams } from '../../src/core/defaults';
-import type { ImageSlotDef, ModelDefinition, PrintTemplate } from '../../src/core/types/model';
-import type { Artwork } from '../../src/core/types/project';
-import { MODELS } from '../../src/models/registry';
+import { defaultParams } from '../../src/core/defaults.ts';
+import type { SlotDef, ModelDefinition, PrintTemplate } from '../../src/core/types/model.ts';
+import type { Artwork } from '../../src/core/types/project.ts';
+import { MODELS } from '../../src/models/registry.ts';
 import {
   ASPECT_TOLERANCE,
   aspectMismatch,
@@ -17,9 +17,9 @@ import {
   resolveTemplate,
   slotFor,
   slotTexture,
-} from '../../src/models/slots';
+} from '../../src/models/slots.ts';
 
-const slot = (overrides: Partial<ImageSlotDef> = {}): ImageSlotDef => ({
+const slot = (overrides: Partial<SlotDef> = {}): SlotDef => ({
   id: 'front',
   label: 'Front',
   aspect: 0.5,
@@ -36,7 +36,9 @@ const BROKEN = slot({
 describe('slotFor', () => {
   it('finds the slot of the model by its id', () => {
     for (const model of MODELS) {
-      for (const s of model.slots) expect(slotFor(model, s.id)).toBe(s);
+      for (const s of model.slots) {
+        expect(slotFor(model, s.id)).toBe(s);
+      }
     }
   });
 
@@ -74,7 +76,9 @@ describe('resolveTemplate', () => {
     for (const model of MODELS) {
       const params = defaultParams(model);
       for (const s of model.slots) {
-        if (!s.template) continue;
+        if (!s.template) {
+          continue;
+        }
         const t = resolveTemplate(s, params);
         expect(t, `${model.id}/${s.id}`).not.toBeNull();
         expect(t?.widthMm).toBeGreaterThan(0);
@@ -187,8 +191,10 @@ describe('slotTexture', () => {
   });
 
   it('never crops a device screen: its model fits artwork itself', () => {
-    for (const m of MODELS.filter((m) => m.category === 'device')) {
-      for (const s of m.slots) expect(s.anyAspect || s.fitsArtwork, `${m.id}/${s.id}`).toBe(true);
+    for (const m of MODELS.filter((candidate) => candidate.category === 'device')) {
+      for (const s of m.slots) {
+        expect(s.anyAspect || s.fitsArtwork, `${m.id}/${s.id}`).toBe(true);
+      }
     }
   });
 });
