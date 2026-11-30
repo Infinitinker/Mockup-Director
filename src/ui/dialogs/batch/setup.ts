@@ -4,7 +4,7 @@
  */
 import type { ModelDefinition } from '../../../core/types/model.ts';
 import type { RenderSettings } from '../../../core/types/render.ts';
-import { ARTWORK_ACCEPT } from '../../../core/images.ts';
+import { ARTWORK_ACCEPT, isArtworkFile } from '../../../core/images.ts';
 import { getModel } from '../../../models/registry.ts';
 import { VIEW_PRESETS } from '../../../scene/views.ts';
 import { IMAGE_FORMAT_LABEL, supportsWebpEncoding } from '../../../render/formats.ts';
@@ -18,7 +18,7 @@ import { ICONS } from '../../icons.ts';
 import { textButton } from '../../controls/buttons.ts';
 import { segmentedControl } from '../../controls/segmented.ts';
 import { selectControl } from '../../controls/select.ts';
-import { addUnique, defaultSlot, isArtworkFile, isProjectFile, selection, storeMode } from './selection.ts';
+import { addUnique, defaultSlot, isProjectFile, selection, storeMode } from './selection.ts';
 
 /** The mode and the slot that varies, which the setup phase and the dialog both change. */
 export interface SetupChoice {

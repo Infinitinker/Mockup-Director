@@ -9,6 +9,7 @@ import { hasAny } from '../../tabs/store.ts';
 import { isProjectFileName } from '../../project/format.ts';
 import type { BackgroundSettings, CameraSettings } from '../../core/types/scene.ts';
 import { applyCssBackground } from '../../scene/background.ts';
+import { isArtworkFile } from '../../core/images.ts';
 import type { Control } from '../controls/index.ts';
 import { segmentedControl } from '../controls/segmented.ts';
 
@@ -28,12 +29,6 @@ function applyPreviewBackground(el: HTMLElement, bg: BackgroundSettings): void {
   applyCssBackground(el, bg);
 }
 
-/** The extensions of the image files the artwork takes, for files that come without a type. */
-const IMAGE_EXTENSION = /\.(?:png|jpe?g|webp|gif|bmp|tiff?|avif|heic|svg)$/iu;
-
-function isImageFile(f: File): boolean {
-  return f.type.startsWith('image/') || IMAGE_EXTENSION.test(f.name);
-}
 function isProjectFile(f: File): boolean {
   return isProjectFileName(f.name);
 }
@@ -125,7 +120,7 @@ export function openDropped(ctx: Pick<AppContext, 'commands'>, files: File[]): v
     void ctx.commands.openProject(project);
     return;
   }
-  const artwork = files.filter(isImageFile);
+  const artwork = files.filter(isArtworkFile);
   if (artwork.length > 0) {
     void ctx.commands.assignArtwork(artwork);
   }

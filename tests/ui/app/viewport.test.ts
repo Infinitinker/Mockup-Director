@@ -26,7 +26,7 @@ describe('openDropped', () => {
 
   it('puts the image files into the slots, known by their type or their extension', () => {
     const { ctx, commands } = fakeCommands();
-    const images = [file('a.png', 'image/png'), file('b.JPEG'), file('c.heic'), file('d.svg')];
+    const images = [file('a.png', 'image/png'), file('b.JPEG'), file('c.heic'), file('d.heif'), file('e.svg')];
     openDropped(ctx, [...images, file('notes.txt', 'text/plain')]);
     expect(commands.assignArtwork.mock.calls).toEqual([[images]]);
     expect(commands.openProject).not.toHaveBeenCalled();

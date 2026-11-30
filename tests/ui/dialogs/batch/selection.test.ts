@@ -1,7 +1,7 @@
 /**
- * Tests what the batch dialog remembers in src/ui/dialogs/batch/selection.ts: the stored mode, which files it takes,
- * adding files without duplicates, taking dropped or picked files and the mode they switch to, the slot it suggests,
- * and the request it makes of the selection.
+ * Tests what the batch dialog remembers in src/ui/dialogs/batch/selection.ts: the stored mode, which project files
+ * it takes, adding files without duplicates, taking dropped or picked files and the mode they switch to, the slot it
+ * suggests, and the request it makes of the selection.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { VIEW_PRESETS } from '../../../../src/scene/views.ts';
@@ -9,7 +9,6 @@ import {
   addUnique,
   batchRequest,
   defaultSlot,
-  isArtworkFile,
   isProjectFile,
   selection,
   storeMode,
@@ -59,30 +58,7 @@ describe('the stored mode', () => {
   });
 });
 
-describe('the files it takes', () => {
-  it('takes artwork by its type or its extension', () => {
-    expect(isArtworkFile(file('scan.txt', 0, 1, 'image/png'))).toBe(true);
-    for (const name of [
-      'a.png',
-      'a.JPG',
-      'a.jpeg',
-      'a.webp',
-      'a.gif',
-      'a.svg',
-      'a.avif',
-      'a.heic',
-      'a.heif',
-      'a.bmp',
-    ]) {
-      expect(isArtworkFile(file(name)), name).toBe(true);
-    }
-    expect(isArtworkFile(file('a.tif'))).toBe(true);
-    expect(isArtworkFile(file('a.TIFF'))).toBe(true);
-    for (const name of ['a.txt', 'a.pdf', 'a.png.txt', 'png']) {
-      expect(isArtworkFile(file(name)), name).toBe(false);
-    }
-  });
-
+describe('isProjectFile', () => {
   it('takes project files by their extension', () => {
     expect(isProjectFile(file('a.mdproj'))).toBe(true);
     expect(isProjectFile(file('a.MDPROJ'))).toBe(true);

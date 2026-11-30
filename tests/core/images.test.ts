@@ -4,13 +4,15 @@
  * drawn), with messages that name the file, its size and the limit; every failure to read a file or make its data URL
  * is a UserError, with texts that fit a batch render as well; one image is loaded at a time; and the steps that
  * downscale an image never make a canvas side longer than the engines can draw; and the cropped copies of an
- * artwork's texture, which are kept and freed with it. Node decodes no image: the decoders are stand-ins here.
+ * artwork's texture, which are kept and freed with it; and which files may be artwork, and what a file picker offers
+ * for it. Node decodes no image: the decoders are stand-ins here.
  */
 import * as THREE from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UserError } from '../../src/core/errors.ts';
 import type { Artwork } from '../../src/core/types/project.ts';
 import {
+  ARTWORK_ACCEPT,
   MAX_ARTWORK_BYTES,
   MAX_ARTWORK_PIXELS,
   checkArtworkBytes,
@@ -19,6 +21,7 @@ import {
   croppedTexture,
   disposeArtwork,
   downscaleSteps,
+  isArtworkFile,
   loadArtworkDataUrl,
   loadArtworkFile,
 } from '../../src/core/images.ts';
@@ -72,6 +75,37 @@ async function rejectionOf(promise: Promise<unknown>): Promise<unknown> {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+describe('isArtworkFile', () => {
+  const file = (name: string, type = '') => new File([], name, { type });
+
+  it('takes artwork by its type or its extension', () => {
+    expect(isArtworkFile(file('scan.txt', 'image/png'))).toBe(true);
+    for (const name of [
+      'a.png',
+      'a.JPG',
+      'a.jpeg',
+      'a.webp',
+      'a.gif',
+      'a.svg',
+      'a.avif',
+      'a.heic',
+      'a.heif',
+      'a.bmp',
+    ]) {
+      expect(isArtworkFile(file(name)), name).toBe(true);
+    }
+    expect(isArtworkFile(file('a.tif'))).toBe(true);
+    expect(isArtworkFile(file('a.TIFF'))).toBe(true);
+    for (const name of ['a.txt', 'a.pdf', 'a.png.txt', 'png']) {
+      expect(isArtworkFile(file(name)), name).toBe(false);
+    }
+  });
+
+  it('is what the file pickers offer for artwork', () => {
+    expect(ARTWORK_ACCEPT).toBe('image/*,.png,.jpg,.jpeg,.webp,.gif,.svg,.avif,.heic,.heif,.bmp,.tif,.tiff');
+  });
 });
 
 describe('checkArtworkBytes', () => {

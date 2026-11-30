@@ -70,8 +70,33 @@ const MAX_TEXTURE_SIZE = 4096;
 /** SVGs are rasterized so their longest side is this many px (unless that exceeds the texture cap). */
 const SVG_RASTER_SIZE = 3072;
 
-/** File extensions / MIME types we try to decode (the engine decides what actually works). */
-export const ARTWORK_ACCEPT = 'image/*,.png,.jpg,.jpeg,.webp,.gif,.svg,.avif,.heic,.heif,.bmp,.tif,.tiff';
+/** The extensions of the image files we try to decode (the engine decides what actually works). */
+const ARTWORK_EXTENSIONS = new Set([
+  'png',
+  'jpg',
+  'jpeg',
+  'webp',
+  'gif',
+  'svg',
+  'avif',
+  'heic',
+  'heif',
+  'bmp',
+  'tif',
+  'tiff',
+]);
+
+/** The file types a file picker offers for artwork: any image, and the artwork extensions. */
+export const ARTWORK_ACCEPT = ['image/*', ...[...ARTWORK_EXTENSIONS].map((e) => `.${e}`)].join(',');
+
+/** Whether `file` may be artwork: its type is an image, or, for a file without one, its extension is an artwork's. */
+export function isArtworkFile(file: Pick<File, 'name' | 'type'>): boolean {
+  if (file.type.startsWith('image/')) {
+    return true;
+  }
+  const dot = file.name.lastIndexOf('.');
+  return dot >= 0 && ARTWORK_EXTENSIONS.has(file.name.slice(dot + 1).toLowerCase());
+}
 
 /**
  * Decode an image File into an Artwork (sRGB texture, keeps the data URL). Throws a UserError when the file cannot

@@ -3,6 +3,7 @@
  */
 import type { ModelDefinition, SlotDef } from '../../core/types/model.ts';
 import type { Artwork } from '../../core/types/project.ts';
+import { isArtworkFile } from '../../core/images.ts';
 import { getModel } from '../../models/registry.ts';
 import type { AppContext } from '../context.ts';
 import { formatNumber } from '../numbers.ts';
@@ -16,8 +17,6 @@ import { log } from '../../platform/log.ts';
 /** Small cached thumbnails (data URLs of a downscaled copy) so refreshes don't decode huge images. */
 const thumbCache = new WeakMap<Artwork, string>();
 const THUMB = 240;
-/** The extensions of the image files the artwork takes, for files that come without a type. */
-const IMAGE_EXTENSION = /\.(?:png|jpe?g|webp|gif|bmp|tiff?|avif|heic|svg)$/iu;
 
 function thumbnailFor(a: Artwork): string {
   const hit = thumbCache.get(a);
@@ -168,9 +167,7 @@ function acceptCardDrops(cardEl: HTMLElement, onDrop: (file: File | undefined) =
     e.stopPropagation();
     depth = 0;
     cardEl.classList.remove('drop-target');
-    onDrop(
-      Array.from(e.dataTransfer?.files ?? []).find((f) => f.type.startsWith('image/') || IMAGE_EXTENSION.test(f.name)),
-    );
+    onDrop(Array.from(e.dataTransfer?.files ?? []).find(isArtworkFile));
   });
 }
 
