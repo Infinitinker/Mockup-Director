@@ -6,17 +6,12 @@
  */
 import * as THREE from 'three';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import type {
-  ModelDefinition,
-  NumberParamDef,
-  ParamDef,
-  ParamValues,
-  PrintTemplate,
-} from '../../src/core/types/model.ts';
+import type { ModelDefinition, ParamDef, ParamValues, PrintTemplate } from '../../src/core/types/model.ts';
 import { MODELS, getModel } from '../../src/models/registry.ts';
 import { disposeObject } from '../../src/scene/dispose.ts';
 import { seededRandom } from '../random.ts';
 import { artworkTexture, fakeModelContext, stubCanvasDocument, textureState } from './fakeContext.ts';
+import { numberParams, type ParamSet, paramValues, selectChoices } from './paramSets.ts';
 import { byText } from '../byText.ts';
 
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
@@ -79,44 +74,12 @@ const FRONT_EXCEPTIONS: Record<string, { axis: 'y'; reason: string }> = {
  */
 const FACING = 0.9;
 
-type ParamSet = 'defaults' | 'all at min' | 'all at max';
-
-function numberParams(model: ModelDefinition): NumberParamDef[] {
-  return model.params.filter((p): p is NumberParamDef => p.type === 'number');
-}
-
-function paramValues(model: ModelDefinition, set: ParamSet): ParamValues {
-  const out: ParamValues = {};
-  for (const p of model.params) {
-    out[p.id] = p.default;
-  }
-  if (set === 'defaults') {
-    return out;
-  }
-  for (const p of numberParams(model)) {
-    out[p.id] = set === 'all at min' ? p.min : p.max;
-  }
-  return out;
-}
-
 /** For each number parameter, the defaults with that parameter at its min and at its max. */
 function singleLimits(model: ModelDefinition): [string, ParamValues][] {
   return numberParams(model).flatMap((p): [string, ParamValues][] => [
     [`${p.id} at min`, { ...paramValues(model, 'defaults'), [p.id]: p.min }],
     [`${p.id} at max`, { ...paramValues(model, 'defaults'), [p.id]: p.max }],
   ]);
-}
-
-/** For each option of each select parameter, the defaults with that parameter set to it. */
-function selectChoices(model: ModelDefinition): [string, ParamValues][] {
-  return model.params.flatMap((p): [string, ParamValues][] =>
-    p.type === 'select'
-      ? p.options.map((o): [string, ParamValues] => [
-          `${p.id} ${o.value}`,
-          { ...paramValues(model, 'defaults'), [p.id]: o.value },
-        ])
-      : [],
-  );
 }
 
 /** Valid values for every parameter: numbers on their step grid, any option, any switch state. */

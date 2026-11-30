@@ -136,13 +136,13 @@ Now change it into the model you have in mind. A few things to try, saving after
 The project checks every model automatically. Before you send yours, run the same checks on your computer. Stop the app with Ctrl+C first, or open a second terminal in the same folder.
 
 1. In `README.md`, near the top, raise the number in "Shows your artwork on … models" by one. A check compares it with the list of models.
-2. The tests keep a record of the names that project files save. Add your model to it:
+2. The tests keep a record of the names that project files save, and of what each model builds. Add your model to it:
 
    ```bash
    npm test -- tests/models -u
    ```
 
-   In the summary at the end, the `Snapshots` line says `2 updated`. The folder goes before `-u`: after it, it would be taken as part of `-u`, and every snapshot of the project would be updated.
+   In the summary at the end, the `Snapshots` line counts 1 written and 2 updated. The folder goes before `-u`: after it, it would be taken as part of `-u`, and every snapshot of the project would be updated.
 3. Let the project lay out your code the way all its files are laid out:
 
    ```bash
