@@ -221,7 +221,7 @@
       }
     },
     {
-      // noBitwiseOperators: they read and write PNG, GIF, WebP, ZIP and image headers, pack bits, and hash a model's geometry.
+      // noBitwiseOperators: they read and write PNG, GIF, WebP, ZIP and image headers, pack bits, and hash what tests pin by snapshot.
       "includes": [
         "src/core/imageSize.ts",
         "src/render/animation/gif.ts",
@@ -247,7 +247,7 @@
         "tests/render/pngChunks.ts",
         "tests/render/zip.test.ts",
         "tests/models/book/pageEdges.test.ts",
-        "tests/models/geometry.test.ts",
+        "tests/hash.ts",
         "tests/random.ts",
         "tests/scene/framing.test.ts"
       ],

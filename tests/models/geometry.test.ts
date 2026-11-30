@@ -9,47 +9,13 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { ModelDefinition, ParamValues } from '../../src/core/types/model.ts';
 import { MODELS } from '../../src/models/registry.ts';
 import { disposeObject } from '../../src/scene/dispose.ts';
+import { fnvHash } from '../hash.ts';
 import { fakeModelContext, stubCanvasDocument } from './fakeContext.ts';
 import { paramValues, selectChoices } from './paramSets.ts';
 
 /** Positions are compared to a thousandth of a millimeter, normals and UVs to a ten-thousandth. */
 const POSITION_SCALE = 1000;
 const DIRECTION_SCALE = 10_000;
-
-/** FNV-1a's 32-bit prime and two offset bases, for two hashes of the same input that together give 64 bits. */
-const FNV_PRIME = 0x01_00_01_93;
-const FNV_BASES = [0x81_1c_9d_c5, 0x05_0c_5d_1f] as const;
-
-/** A 64-bit FNV-1a hash of integers and text, fed in order, as 16 hex digits. */
-function geometryHash(): {
-  add: (values: Iterable<number>) => void;
-  addText: (text: string) => void;
-  hex: () => string;
-} {
-  const state: number[] = [...FNV_BASES];
-  const addWord = (word: number) => {
-    for (let lane = 0; lane < state.length; lane++) {
-      let h = state[lane];
-      for (let shift = 0; shift < 32; shift += 8) {
-        h = Math.imul(h ^ ((word >>> shift) & 0xff), FNV_PRIME);
-      }
-      state[lane] = h;
-    }
-  };
-  return {
-    add: (values) => {
-      for (const v of values) {
-        addWord(v | 0);
-      }
-    },
-    addText: (text) => {
-      for (const ch of text) {
-        addWord(ch.codePointAt(0) ?? 0);
-      }
-    },
-    hex: () => state.map((h) => (h >>> 0).toString(16).padStart(8, '0')).join(''),
-  };
-}
 
 /** `v` rounded to `scale`, with no negative zero, so that the same geometry always hashes the same. */
 function rounded(v: number, scale: number): number {
@@ -104,7 +70,7 @@ function meshNumbers(mesh: THREE.Mesh): number[] {
 function geometryOf(model: ModelDefinition, params: ParamValues, options: { withArtwork: boolean }): string {
   const root = model.build(fakeModelContext(model, params, options).ctx);
   root.updateMatrixWorld(true);
-  const hash = geometryHash();
+  const hash = fnvHash();
   let meshes = 0;
   let vertices = 0;
   root.traverse((o) => {

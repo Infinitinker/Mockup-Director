@@ -7,34 +7,8 @@
 import { describe, expect, it } from 'vitest';
 import { GifAnimationEncoder, type GifEncoderOptions } from '../../../src/render/animation/gif.ts';
 import { randomInt, seededRandom } from '../../random.ts';
+import { BLUE, CLEAR, DARK, encode, frame, GREEN, inside, LIGHT, opaque, RED, type Rgb } from './gifFrames.ts';
 import { type GifFile, type GifImage, readGif } from './gifReader.ts';
-
-type Rgba = readonly [number, number, number, number];
-type Rgb = readonly [number, number, number];
-
-/** Colors that land in different histogram bins and are far enough apart to come back exactly. */
-const LIGHT: Rgb = [240, 240, 240];
-const RED: Rgb = [200, 40, 40];
-const GREEN: Rgb = [40, 200, 40];
-const BLUE: Rgb = [40, 40, 200];
-const DARK: Rgb = [16, 16, 16];
-
-const opaque = (c: Rgb): Rgba => [c[0], c[1], c[2], 255];
-const CLEAR: Rgba = [0, 0, 0, 0];
-
-/** An RGBA frame filled by `pixel`. */
-function frame(width: number, height: number, pixel: (x: number, y: number) => Rgba): Uint8ClampedArray {
-  const out = new Uint8ClampedArray(width * height * 4);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      out.set(pixel(x, y), (y * width + x) * 4);
-    }
-  }
-  return out;
-}
-
-const inside = (x: number, y: number, left: number, top: number, size: number) =>
-  x >= left && x < left + size && y >= top && y < top + size;
 
 /** What a viewer should show for an input frame: alpha below the threshold is see-through, the rest is opaque over the matte. */
 function expected(rgba: Uint8ClampedArray, matte: Rgb, threshold = 128): Uint8ClampedArray {
@@ -111,23 +85,6 @@ function meanError(a: Uint8ClampedArray, b: Uint8ClampedArray): number {
     count += 3;
   }
   return sum / count;
-}
-
-async function encode(
-  options: GifEncoderOptions,
-  frames: readonly Uint8ClampedArray[],
-  delays: readonly number[],
-  samples: readonly Uint8ClampedArray[] = [],
-): Promise<{ bytes: Uint8Array; blob: Blob }> {
-  const encoder = new GifAnimationEncoder(options);
-  for (const s of samples) {
-    encoder.addPaletteSample(s);
-  }
-  frames.forEach((f, i) => {
-    encoder.addFrame(f, delays[i]);
-  });
-  const blob = encoder.finish();
-  return { bytes: new Uint8Array(await blob.arrayBuffer()), blob };
 }
 
 const netscapeLoop = (gif: GifFile) => {

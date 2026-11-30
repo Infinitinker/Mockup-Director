@@ -176,9 +176,10 @@ src/
                 inspector and the keyboard shortcuts
                 (shortcuts.ts)
 tests/          unit tests (Vitest, config in vitest.config.ts); their folders mirror src/ and tools/;
-                shared test data in fixtures.ts, a seeded random generator in random.ts, the checks
-                of header and banner comments, of the import order and of the styles' imports in
-                layout.test.ts, the check of the README's number of models in readme.test.ts, and the
+                shared test data in fixtures.ts, a seeded random generator in random.ts, the hash
+                of what tests pin by snapshot in hash.ts, the checks of header and banner comments, of
+                the import order and of the styles' imports in layout.test.ts, the check of the
+                README's number of models in readme.test.ts, and the
                 checks of tauri.conf.json against package.json and LICENSE, of the one license
                 (GPL-3.0-or-later) in package.json, Cargo.toml and LICENSE, and of each build's
                 identifier and data folder in tauriConfig.test.ts;

@@ -1,0 +1,25 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the bytes GifAnimationEncoder writes > writes the file in the snapshot for a gradient with Floyd–Steinberg dithering, a palette per frame 1`] = `"6260 bytes, 892a520b29eef511"`;
+
+exports[`the bytes GifAnimationEncoder writes > writes the file in the snapshot for a gradient with Floyd–Steinberg dithering, global palette from samples 1`] = `"4093 bytes, 81239c331d8f2f29"`;
+
+exports[`the bytes GifAnimationEncoder writes > writes the file in the snapshot for a gradient with ordered dithering, global palette from samples 1`] = `"4344 bytes, 4895e7d76e53b36d"`;
+
+exports[`the bytes GifAnimationEncoder writes > writes the file in the snapshot for a gradient without dithering, global palette from samples 1`] = `"3144 bytes, 66251a33379a22a9"`;
+
+exports[`the bytes GifAnimationEncoder writes > writes the file in the snapshot for a single 2 × 2 frame 1`] = `"47 49 46 38 39 61 02 00 02 00 f1 00 00 28 28 c8 c8 28 28 00 00 00 00 00 00 21 ff 0b 4e 45 54 53 43 41 50 45 32 2e 30 03 01 00 00 00 21 f9 04 04 0a 00 00 00 2c 00 00 00 00 02 00 02 00 00 02 03 0c 10 05 00 3b"`;
+
+exports[`the bytes GifAnimationEncoder writes > writes the file in the snapshot for a square that moves and changes a pixel, global palette, three loops 1`] = `"158 bytes, 8029b22c034a72b6"`;
+
+exports[`the bytes GifAnimationEncoder writes > writes the file in the snapshot for a transparent sprite over a dark matte at threshold 200, global palette 1`] = `"123 bytes, 326d1bf9b5198883"`;
+
+exports[`the bytes GifAnimationEncoder writes > writes the file in the snapshot for a transparent sprite, a palette per frame 1`] = `"139 bytes, 23d00ca574faa97f"`;
+
+exports[`the bytes GifAnimationEncoder writes > writes the file in the snapshot for a transparent sprite, global palette 1`] = `"127 bytes, f4e54cccb08d75f6"`;
+
+exports[`the bytes GifAnimationEncoder writes > writes the file in the snapshot for no frames 1`] = `"39 bytes, eb283d619998339b"`;
+
+exports[`the bytes GifAnimationEncoder writes > writes the file in the snapshot for noise that fills the LZW table, a palette per frame 1`] = `"13379 bytes, 0cc91567709124bd"`;
+
+exports[`the bytes GifAnimationEncoder writes > writes the file in the snapshot for stripes and a checkerboard, a palette per frame 1`] = `"118 bytes, 3ec9bbc73eac5d9d"`;
