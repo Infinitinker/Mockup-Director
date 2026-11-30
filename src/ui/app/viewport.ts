@@ -119,7 +119,7 @@ function dropCard(): HTMLElement {
 }
 
 /** Opens a dropped project file, or else puts the dropped image files into the model's slots. */
-function openDropped(ctx: AppContext, files: File[]): void {
+export function openDropped(ctx: Pick<AppContext, 'commands'>, files: File[]): void {
   const project = files.find(isProjectFile);
   if (project) {
     void ctx.commands.openProject(project);
@@ -132,7 +132,7 @@ function openDropped(ctx: AppContext, files: File[]): void {
 }
 
 /** Takes files dropped on `el`, which has the class `dragging` while files are dragged over it. */
-function acceptFileDrops(el: HTMLElement, onDrop: (files: File[]) => void): void {
+export function acceptFileDrops(el: HTMLElement, onDrop: (files: File[]) => void): void {
   let dragDepth = 0;
   const hasFiles = (e: DragEvent) =>
     e.dataTransfer !== null && Array.from(e.dataTransfer.types || []).includes('Files');

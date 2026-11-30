@@ -29,7 +29,7 @@ export function tabLabel(tab: TabInfo): string {
 }
 
 /** The tab that a key moves the focus to from the tab at index `i` of `ids`, if it is such a key. */
-function focusTarget(key: string, ids: string[], i: number): string | undefined {
+export function focusTarget(key: string, ids: string[], i: number): string | undefined {
   const targets: Record<string, string | undefined> = {
     ArrowRight: ids[(i + 1) % ids.length],
     ArrowLeft: ids[(i - 1 + ids.length) % ids.length],
@@ -100,7 +100,10 @@ interface MiddleClickHandlers {
  * Closing tabs with the middle button: a tab closes when the button is pressed and released over it. `cancel`
  * forgets a press, for a release anywhere else.
  */
-function middleClickClose(opts: TabBarOptions): { on: (tabId: string) => MiddleClickHandlers; cancel: () => void } {
+export function middleClickClose(opts: Pick<TabBarOptions, 'onClose' | 'busy'>): {
+  on: (tabId: string) => MiddleClickHandlers;
+  cancel: () => void;
+} {
   /** The tab a middle-button press started on. */
   let middlePressed: string | null = null;
   return {
@@ -131,7 +134,7 @@ function middleClickClose(opts: TabBarOptions): { on: (tabId: string) => MiddleC
 }
 
 /** Scrolls the strip (and only the strip) so `item` is fully visible. */
-function revealInStrip(list: HTMLElement, item: HTMLElement): void {
+export function revealInStrip(list: HTMLElement, item: HTMLElement): void {
   // A little room on both sides keeps the focus ring visible.
   const left = item.offsetLeft - 4;
   const right = item.offsetLeft + item.offsetWidth + 4;
