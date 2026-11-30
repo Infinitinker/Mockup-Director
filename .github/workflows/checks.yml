@@ -107,7 +107,7 @@ jobs:
       matrix:
         include:
           - name: Windows
-            os: windows-latest
+            os: windows-2025
           - name: Linux
             os: ubuntu-26.04
           - name: macOS
