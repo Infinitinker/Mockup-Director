@@ -12,10 +12,11 @@ How a release of Mockup Director is built and published. Setting up from source 
 
 The `Release` workflow (`.github/workflows/release.yml`) checks the version and calls the build of each system the release covers:
 
-1. Raise the version.
-2. Before tagging, run the `Release` workflow by hand on `dev`, with **Run workflow** on its page in the **Actions** tab: it does everything but the draft, so a change to the workflows shows up before the tag does, and keeps the files on the run’s page.
-3. Merge `dev` into `main` with a pull request, then tag the merge commit on `main` with `v<version>`, where `<version>` is the new version, and push the tag. The workflow builds the files, records where each was built (a provenance attestation, which `gh attestation verify <file> --repo Infinitinker/Mockup-Director` checks), and drafts the release’s page with the files and their checksums. A tag that differs from the version, or a release’s tag that is not on `main`, fails before anything is built.
-4. On the draft, write the release notes for users and check the files, then publish it.
+1. Refresh the pinned toolchains in a `build:` commit of their own, as [development.md](development.md) says, and check the security notices of what they hold.
+2. Raise the version.
+3. Before tagging, run the `Release` workflow by hand on `dev`, with **Run workflow** on its page in the **Actions** tab: it does everything but the draft, so a change to the workflows shows up before the tag does, and keeps the files on the run’s page.
+4. Merge `dev` into `main` with a pull request, then tag the merge commit on `main` with `v<version>`, where `<version>` is the new version, and push the tag. The workflow builds the files, records where each was built (a provenance attestation, which `gh attestation verify <file> --repo Infinitinker/Mockup-Director` checks), and drafts the release’s page with the files and their checksums. A tag that differs from the version, or a release’s tag that is not on `main`, fails before anything is built.
+5. On the draft, write the release notes for users and check the files, then publish it.
 
 <!-- shared-end -->
 
