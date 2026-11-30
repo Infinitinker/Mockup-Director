@@ -247,6 +247,8 @@ src-tauri/      the Tauri v2 shell (Rust): main.rs starts lib.rs, which sets up 
   release-files/     downloads a build's files and checks them (tools/release.mjs), for the builds
 index.html                  the page Vite builds the app from
 package.json                the npm package, its scripts and dependencies, and the app's version
+rust-toolchain.toml         the Rust release, its components (clippy, rustfmt) and the two macOS
+                            targets; rustup installs it (development.md, Pinned toolchains)
 vite.config.ts              the build: port 1420 for development, Safari 15 as the target, and the
                             e2e mode for the test build (written to dist-e2e/)
 tsconfig.json, biome.jsonc  TypeScript settings, and the linter and formatter (Biome)
