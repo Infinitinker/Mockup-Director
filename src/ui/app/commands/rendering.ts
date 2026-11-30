@@ -14,7 +14,7 @@ import { saveBlob } from '../../../platform/files.ts';
 import { openBatchDialog } from '../../dialogs/batch/index.ts';
 import type { CommandContext, Commands } from '../../context.ts';
 import { nextFrame } from '../../dom.ts';
-import { errorMessage, logShownError } from '../../errors.ts';
+import { showError } from '../../errors.ts';
 import { notify } from '../../toast.ts';
 
 type RenderCommands = Pick<Commands, 'renderImage' | 'renderAnimation' | 'cancelAnimation' | 'openBatchRender'>;
@@ -92,8 +92,7 @@ export function createRenderCommands({
           notify.success('Image rendered', saved);
         }
       } catch (e) {
-        logShownError('The image could not be rendered', e);
-        notify.error('The image could not be rendered', errorMessage(e));
+        showError('The image could not be rendered', e);
       } finally {
         renderBusy.set(false);
       }
@@ -136,8 +135,7 @@ export function createRenderCommands({
         if (isAnimationCanceled(e)) {
           notify.info('Animation rendering canceled');
         } else {
-          logShownError('The animation could not be rendered', e);
-          notify.error('The animation could not be rendered', errorMessage(e));
+          showError('The animation could not be rendered', e);
         }
       } finally {
         animationAbort = null;

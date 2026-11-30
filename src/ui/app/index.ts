@@ -18,7 +18,7 @@ import { createProjectCommands } from './commands/projects.ts';
 import { createViewCommands } from './commands/view.ts';
 import type { Commands, AppContext, TabId } from '../context.ts';
 import { Signal, h } from '../dom.ts';
-import { errorMessage, logShownError } from '../errors.ts';
+import { errorMessage, showError } from '../errors.ts';
 import { createGallery } from './gallery.ts';
 import { createInspector } from './inspector.ts';
 import { createPreview } from './preview.ts';
@@ -138,8 +138,7 @@ export function startApp(root: HTMLElement): void {
     void handleOpenedFiles(
       (projects) => void openProjectFiles(projects),
       (e) => {
-        logShownError('Could not open the project', e);
-        notify.error('Could not open the project', errorMessage(e));
+        showError('Could not open the project', e);
       },
     );
   });

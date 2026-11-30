@@ -17,7 +17,7 @@ import { PROJECT_EXT, readProjectToRender } from '../../../project/format.ts';
 import { saveBlob } from '../../../platform/files.ts';
 import type { AppContext } from '../../context.ts';
 import { append, type Child, h, nextFrame, nextId } from '../../dom.ts';
-import { errorMessage, logShownError } from '../../errors.ts';
+import { errorMessage, logShownError, showError } from '../../errors.ts';
 import { textButton } from '../../controls/buttons.ts';
 import { notify } from '../../toast.ts';
 import {
@@ -177,8 +177,7 @@ async function saveZip(images: ZipWriter): Promise<ZipWrite> {
     }
     return name ? { kind: 'written', name } : { kind: 'canceled' };
   } catch (e) {
-    logShownError('Could not write the ZIP file', e);
-    notify.error('Could not write the ZIP file', errorMessage(e));
+    showError('Could not write the ZIP file', e);
     return { kind: 'failed' };
   }
 }

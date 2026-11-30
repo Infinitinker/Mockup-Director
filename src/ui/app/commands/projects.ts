@@ -18,7 +18,7 @@ import {
 } from '../../../project/format.ts';
 import type { CommandContext, Commands } from '../../context.ts';
 import { choiceDialog } from '../../dialogs/modal.ts';
-import { errorMessage, logShownError } from '../../errors.ts';
+import { errorMessage, logShownError, showError } from '../../errors.ts';
 import { tabLabel } from '../tabbar.ts';
 import { heldByAnotherTab, tabHolding } from '../tabFiles.ts';
 import { notify } from '../../toast.ts';
@@ -188,8 +188,7 @@ export function createProjectCommands(ctx: ProjectContext): ProjectCommands {
       notify.success('Project saved', saved.name);
       return true;
     } catch (e) {
-      logShownError('Could not save the project', e);
-      notify.error('Could not save the project', errorMessage(e));
+      showError('Could not save the project', e);
       return false;
     }
   };

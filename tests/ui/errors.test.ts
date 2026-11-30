@@ -1,11 +1,24 @@
 /**
  * What the interface says about an error (`errorMessage`): a UserError's own message, a general
- * message with the raw text as detail for anything else.
+ * message with the raw text as detail for anything else; and `showError`, which toasts and logs it.
  */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UserError } from '../../src/core/errors.ts';
+import { log } from '../../src/platform/log.ts';
 import { NewerLooksError } from '../../src/project/looks.ts';
-import { errorMessage } from '../../src/ui/errors.ts';
+import { errorMessage, showError } from '../../src/ui/errors.ts';
+import { notify } from '../../src/ui/toast.ts';
+
+vi.mock('../../src/ui/toast', () => ({
+  notify: { error: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn() },
+}));
+vi.mock('../../src/platform/log', () => ({
+  log: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+}));
+
+afterEach(() => {
+  vi.clearAllMocks();
+});
 
 const unexpected = (detail: string): string =>
   `Something unexpected went wrong: ${detail}. If it keeps happening, report it at github.com/Infinitinker/Mockup-Director/issues.`;
@@ -52,5 +65,26 @@ describe('errorMessage', () => {
     const cyclic: Record<string, unknown> = {};
     cyclic.self = cyclic;
     expect(errorMessage(cyclic)).toBe(unexpected('[object Object]'));
+  });
+});
+
+describe('showError', () => {
+  it('toasts a UserError with its message and logs it as a warning, under one title', () => {
+    const e = new UserError('The file “x.png” is damaged. Choose another file.');
+    showError('Could not load “x.png”', e);
+    expect(notify.error).toHaveBeenCalledWith(
+      'Could not load “x.png”',
+      'The file “x.png” is damaged. Choose another file.',
+    );
+    expect(log.warn).toHaveBeenCalledWith('Could not load “x.png”', e);
+    expect(log.error).not.toHaveBeenCalled();
+  });
+
+  it('toasts any other error with the general message and logs it as an error', () => {
+    const e = new TypeError('x is undefined');
+    showError('Could not save the project', e);
+    expect(notify.error).toHaveBeenCalledWith('Could not save the project', unexpected('x is undefined'));
+    expect(log.error).toHaveBeenCalledWith('Could not save the project', e);
+    expect(log.warn).not.toHaveBeenCalled();
   });
 });

@@ -14,8 +14,7 @@ import { createStage } from '../../scene/stage/index.ts';
 import { cameraEquals, normalizeCamera } from '../../scene/camera.ts';
 import type { Store } from '../../tabs/store.ts';
 import { frameCoalescer } from '../dom.ts';
-import { errorMessage, logShownError } from '../errors.ts';
-import { notify } from '../toast.ts';
+import { showError } from '../errors.ts';
 import { log } from '../../platform/log.ts';
 import type { Preview } from '../context.ts';
 
@@ -49,10 +48,10 @@ function createNullStage(): StageAPI {
 }
 
 /**
- * Creates the preview in `host`. When the stage cannot be created, `showError` gets the message for the user and
+ * Creates the preview in `host`. When the stage cannot be created, `showUnavailable` gets the message for the user and
  * the stand-in takes its place.
  */
-export function createPreview(store: Store, host: HTMLElement, showError: (message: string) => void): Preview {
+export function createPreview(store: Store, host: HTMLElement, showUnavailable: (message: string) => void): Preview {
   /**
    * While an animation renders, the stage must keep its model (the frames are rendered from it):
    * rebuilds requested meanwhile are deferred and run right after the render.
@@ -71,7 +70,7 @@ export function createPreview(store: Store, host: HTMLElement, showError: (messa
   } catch (e) {
     log.error('Cannot create the 3D preview', e);
     stage = createNullStage();
-    showError(
+    showUnavailable(
       'The 3D preview is not available: WebGL does not work on this computer. Update the graphics drivers, then restart Mockup Director.',
     );
   }
@@ -94,8 +93,7 @@ export function createPreview(store: Store, host: HTMLElement, showError: (messa
     try {
       stage.setModel(model.build(ctx));
     } catch (e) {
-      logShownError(`Could not build model “${model.name}”`, e);
-      notify.error(`Could not build model “${model.name}”`, errorMessage(e));
+      showError(`Could not build model “${model.name}”`, e);
     }
   });
   const applyScene = frameCoalescer(() => {
@@ -105,8 +103,7 @@ export function createPreview(store: Store, host: HTMLElement, showError: (messa
     try {
       stage.applySettings(store.state.scene);
     } catch (e) {
-      logShownError('Could not apply the scene settings', e);
-      notify.error('Could not apply the scene settings', errorMessage(e));
+      showError('Could not apply the scene settings', e);
     }
   });
 

@@ -13,12 +13,11 @@ import { PROJECT_EXT } from '../../../project/format.ts';
 import { pickFiles } from '../../../platform/files.ts';
 import type { AppContext } from '../../context.ts';
 import { h, nextId, type Child } from '../../dom.ts';
-import { errorMessage, logShownError } from '../../errors.ts';
+import { showError } from '../../errors.ts';
 import { ICONS } from '../../icons.ts';
 import { textButton } from '../../controls/buttons.ts';
 import { segmentedControl } from '../../controls/segmented.ts';
 import { selectControl } from '../../controls/select.ts';
-import { notify } from '../../toast.ts';
 import { addUnique, defaultSlot, isArtworkFile, isProjectFile, selection, storeMode } from './selection.ts';
 
 /** The mode and the slot that varies, which the setup phase and the dialog both change. */
@@ -119,8 +118,7 @@ async function pickInto(kind: FileKind, refresh: () => void): Promise<void> {
     selection[key] = addUnique(selection[key], files);
     refresh();
   } catch (e) {
-    logShownError('Could not pick the file', e);
-    notify.error('Could not pick the file', errorMessage(e));
+    showError('Could not pick the file', e);
   }
 }
 

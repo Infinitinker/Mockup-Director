@@ -6,7 +6,7 @@ import type { Look } from '../../core/types/project.ts';
 import { UserError } from '../../core/errors.ts';
 import type { AppContext } from '../context.ts';
 import { h, nextId } from '../dom.ts';
-import { errorMessage, logShownError } from '../errors.ts';
+import { errorMessage, logShownError, showError } from '../errors.ts';
 import { ICONS } from '../icons.ts';
 import { iconButton } from '../controls/buttons.ts';
 import { section } from '../controls/section.ts';
@@ -241,8 +241,7 @@ async function saveLooksFile(looks: Look[]): Promise<void> {
       notify.success('Saved', saved);
     }
   } catch (e) {
-    logShownError('Could not save the looks file', e);
-    notify.error('Could not save the looks file', errorMessage(e));
+    showError('Could not save the looks file', e);
   }
 }
 
@@ -371,8 +370,7 @@ export function createLooksPanel(ctx: AppContext): { el: HTMLElement } {
       refresh();
       notify.success(`Loaded looks: ${imported.length}`);
     } catch (e) {
-      logShownError('Could not load looks', e);
-      notify.error('Could not load looks', errorMessage(e));
+      showError('Could not load looks', e);
     }
   };
 

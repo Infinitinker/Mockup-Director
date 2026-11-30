@@ -1,9 +1,10 @@
 /**
- * How the interface reports an error: the message it shows for any error, and the log entry
- * written when it shows one.
+ * How the interface reports an error: the message it shows for any error, the log entry written
+ * when it shows one, and both at once for an error toast.
  */
 import { UserError } from '../core/errors.ts';
 import { log } from '../platform/log.ts';
+import { notify } from './toast.ts';
 
 /** The periods that end a message. */
 const TRAILING_PERIODS = /\.+$/u;
@@ -43,4 +44,10 @@ export function logShownError(title: string, e: unknown): void {
   } else {
     log.error(title, e);
   }
+}
+
+/** Shows an error toast titled `title` with the message of `e`, and logs it under the same title. */
+export function showError(title: string, e: unknown): void {
+  logShownError(title, e);
+  notify.error(title, errorMessage(e));
 }

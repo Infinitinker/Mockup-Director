@@ -13,7 +13,7 @@ import { renderTemplateDetailed } from '../../../render/templates/index.ts';
 import { templateFileName } from '../../../render/fileNames.ts';
 import { pickFiles, saveBlob } from '../../../platform/files.ts';
 import type { CommandContext, Commands } from '../../context.ts';
-import { errorMessage, logShownError } from '../../errors.ts';
+import { showError } from '../../errors.ts';
 import { notify } from '../../toast.ts';
 
 type ArtworkCommands = Pick<Commands, 'assignArtwork' | 'pickArtworkFor' | 'removeArtwork' | 'renderTemplateFile'>;
@@ -28,12 +28,6 @@ interface SlotFile {
 /** A decoded file for a slot. */
 interface LoadedFile extends SlotFile {
   art: Artwork;
-}
-
-/** Shows an error toast with the title `title` and the message of `e`, and logs it. */
-function showFailure(title: string, e: unknown): void {
-  logShownError(title, e);
-  notify.error(title, errorMessage(e));
 }
 
 /**
@@ -106,7 +100,7 @@ async function decodeFiles(pairs: SlotFile[]): Promise<LoadedFile[]> {
     try {
       loaded.push({ ...pair, art: await loadArtworkFile(pair.file) });
     } catch (e) {
-      showFailure(`Could not load “${pair.file.name}”`, e);
+      showError(`Could not load “${pair.file.name}”`, e);
     }
   }
   return loaded;
@@ -130,7 +124,7 @@ function fittingArtwork(target: ProjectState, modelId: string, loaded: LoadedFil
       checkArtworkFits(artwork, modelId, slotId, art);
     } catch (e) {
       disposeArtwork(art);
-      showFailure(`Could not add “${file.name}”`, e);
+      showError(`Could not add “${file.name}”`, e);
       continue;
     }
     own[slotId] = art;
@@ -203,8 +197,7 @@ export function createArtworkCommands({
           await commands.assignArtwork(files.slice(0, 1), [slotId]);
         }
       } catch (e) {
-        logShownError('Could not pick the file', e);
-        notify.error('Could not pick the file', errorMessage(e));
+        showError('Could not pick the file', e);
       }
     },
 
@@ -240,8 +233,7 @@ export function createArtworkCommands({
           notify.success('Print template rendered', saved);
         }
       } catch (e) {
-        logShownError('The print template could not be rendered', e);
-        notify.error('The print template could not be rendered', errorMessage(e));
+        showError('The print template could not be rendered', e);
       }
     },
   };
