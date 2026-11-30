@@ -4,7 +4,7 @@
  * dependencies through what packages provide, writing and reading the list, its URLs, and comparing it
  * with the installed packages.
  */
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -198,6 +198,16 @@ describe('write', () => {
       'Not a root of the list: mingw-w64-x86_64-gcc.',
     );
     expect(() => write(list, root, { decompress })).toThrow('The list has no roots: name one with --add.');
+  });
+
+  it('refuses a root that is only provided by another package, or has a version constraint', () => {
+    expect(() => write(list, root, { add: ['cc-libs'], decompress })).toThrow(
+      "Not the name of a package in MSYS2's MINGW64 package database: mingw-w64-x86_64-cc-libs.",
+    );
+    expect(() => write(list, root, { add: ['gcc>=16'], decompress })).toThrow(
+      "Not the name of a package in MSYS2's MINGW64 package database: mingw-w64-x86_64-gcc>=16.",
+    );
+    expect(existsSync(list)).toBe(false);
   });
 
   it('refuses a line that is not a package', () => {

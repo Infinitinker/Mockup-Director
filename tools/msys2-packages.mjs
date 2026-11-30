@@ -554,7 +554,9 @@ export function listText(packages, roots, date) {
 }
 
 /**
- * Writes the list again from MSYS2's MINGW64 package database, with roots added or removed.
+ * Writes the list again from MSYS2's MINGW64 package database, with roots added or removed. An added
+ * root must be a package's own name: only those are marked as roots in the list, so a name another
+ * package provides, or one with a version constraint, would be lost on the next write.
  * @param {string} path
  * @param {string} msys2Root
  * @param {{ add?: string[], remove?: string[], decompress?: Decompress }} [options]
@@ -566,6 +568,13 @@ export function write(path, msys2Root, { add = [], remove = [], decompress = zst
   if (missing.length > 0) {
     throw new PackageError(`Not a root of the list: ${missing.sort(compareText).join(', ')}.`);
   }
+  const database = available(msys2Root, decompress);
+  const unknown = add.map(fullName).filter((root) => !database.has(root));
+  if (unknown.length > 0) {
+    throw new PackageError(
+      `Not the name of a package in MSYS2's MINGW64 package database: ${unknown.sort(compareText).join(', ')}. Name the package itself, without a version.`,
+    );
+  }
   for (const root of add) {
     roots.add(fullName(root));
   }
@@ -575,7 +584,7 @@ export function write(path, msys2Root, { add = [], remove = [], decompress = zst
   if (roots.size === 0) {
     throw new PackageError('The list has no roots: name one with --add.');
   }
-  const packages = closure(available(msys2Root, decompress), [...roots].sort(compareText));
+  const packages = closure(database, [...roots].sort(compareText));
   writeFileSync(path, listText(packages, roots, databaseDate(msys2Root)));
   return packages;
 }
