@@ -313,7 +313,7 @@ npm run e2e:build
 npm run screenshots
 ```
 
-Take them again when the interface they show changes, and keep the README's descriptions of them (the `alt` texts) in step. To change what a shot shows, edit its entry in `SHOTS`; to change the artwork, edit the SVG files, whose sizes follow each slot's print template with the model's default settings (the size is in the comment at the top of each file).
+Take them again when the interface they show changes, and keep the descriptions of them (the `alt` texts) in `README.md` and `README.pl.md` in step. To change what a shot shows, edit its entry in `SHOTS`; to change the artwork, edit the SVG files, whose sizes follow each slot's print template with the model's default settings (the size is in the comment at the top of each file).
 
 ## The app icon
 

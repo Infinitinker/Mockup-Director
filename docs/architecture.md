@@ -179,7 +179,7 @@ tests/          unit tests (Vitest, config in vitest.config.ts); their folders m
                 shared test data in fixtures.ts, a seeded random generator in random.ts, the hash
                 of what tests pin by snapshot in hash.ts, the checks of header and banner comments, of
                 the import order and of the styles' imports in layout.test.ts, the check of the
-                README's number of models in readme.test.ts, and the
+                READMEs' number of models in readme.test.ts, and the
                 checks of tauri.conf.json against package.json and LICENSE, of the one license
                 (GPL-3.0-or-later) in package.json, Cargo.toml and LICENSE, and of each build's
                 identifier and data folder in tauriConfig.test.ts;
@@ -283,7 +283,7 @@ tools/msys2-packages.mjs    keeps tools/msys2-packages.txt from MSYS2's package 
 tools/draw-icon.mjs         draws the app icon and writes the icon files in use: src-tauri/icons/,
                             src/ui/app-logo.svg and docs/images/icon.png (npm run icons)
 start.bat, start.sh         run the desktop app from source (npm run app:dev), see docs/development.md
-README.md                   for users
+README.md, README.pl.md     for users, in English and in Polish
 CONTRIBUTING.md, SECURITY.md how to contribute, and how to report a security problem
 docs/                       this documentation
 docs/images/                the README's screenshots (the app at 1440 × 900, written by npm run

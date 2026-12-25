@@ -17,6 +17,8 @@
   <img src="https://img.shields.io/badge/works-offline-2ea44f" alt="Works offline">
 </p>
 
+English · [Polski](README.pl.md)
+
 Mockup Director turns flat artwork into a picture of the finished product: drop your artwork on a box, a DVD case, a book cover, a business card or a laptop screen, set the light, and render a photorealistic image, a turning animation, or a whole series at once. It is free and open source, runs on Windows, macOS and Linux, and works offline.
 
 <p align="center">

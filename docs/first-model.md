@@ -135,7 +135,7 @@ Now change it into the model you have in mind. A few things to try, saving after
 
 The project checks every model automatically. Before you send yours, run the same checks on your computer. Stop the app with Ctrl+C first, or open a second terminal in the same folder.
 
-1. In `README.md`, near the top, raise the number in "Shows your artwork on … models" by one. A check compares it with the list of models.
+1. Near the top of `README.md`, raise the number in "Shows your artwork on … models" by one, and in `README.pl.md`, the README in Polish, the number in "Pokazuje Twoją grafikę na … modelach". A check compares both with the list of models.
 2. The tests keep a record of the names that project files save, and of what each model builds. Add your model to it:
 
    ```bash
