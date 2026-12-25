@@ -8,7 +8,7 @@ Thank you for helping! New models are the most welcome contributions; fixes, ide
 - **Found a security problem?** Report it privately, as [SECURITY.md](SECURITY.md) describes, not in an issue.
   <!-- shared-end -->
 
-Everything in the project is written in English: code, comments, documentation, commit messages and the interface. Models stay generic: no third-party names, logos, artwork or shapes that copy a real product. Contributions are accepted under the project's license, the [GPL-3.0-or-later](LICENSE).
+Everything in the project but the Polish README is written in English: code, comments, documentation, commit messages and the interface. Models stay generic: no third-party names, logos, artwork or shapes that copy a real product. Contributions are accepted under the project's license, the [GPL-3.0-or-later](LICENSE).
 
 ## Contributing a model
 

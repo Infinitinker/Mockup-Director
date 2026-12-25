@@ -13,7 +13,8 @@ Code written before these rules is being brought in line with them, stage by sta
 ## Language and naming
 
 <!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
-- Everything is written in English: code, comments, docs, commit messages, CI and the interface. Other languages appear only as deliberate data, such as test data.
+- Code, comments, developer docs, commit messages and CI are in English. Other languages appear only as data the product handles, in the README’s other languages, and in interface texts, kept apart from the code in one catalog per language.
+- `README.md` is in English and `README.pl.md` in Polish, with the same sections, each linking to the other. A change to one changes the other in the same commit.
 - American spelling: color, center, gray, canceled, behavior, initialize, license (the noun too), millimeter. “Dialogue” stays for spoken lines; “dialog” is a window.
 - The interface’s texts follow the rules in `docs/interface-texts.md`.
 - Each concept has one name, used in the interface, the code, file names, storage keys, the docs and commit messages: the terms in `docs/terms.md`.
@@ -38,7 +39,10 @@ Code written before these rules is being brought in line with them, stage by sta
 - Model, slot and parameter ids and the values of select options are saved in project files: never rename them for style. Before 1.0.0 one is renamed only when its term in `docs/terms.md` changes, in a breaking change; from 1.0.0 on, never.
 
 <!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
-- Commits follow Conventional Commits. The types `build`, `ci` and `docs` take no scope; the others name the part they change, from the list below, and leave the scope out when the change spans more than one part.
+- Commits follow Conventional Commits 1.0.0, with a subject of at most 72 characters. `feat`, `fix`, `perf` and `refactor` name the part they change, from the list below, and the other types may. A change that spans several parts names the main one.
+- Every commit has a body. It opens with a sentence on what changed and why; when the change has several parts, they follow as bullets. Unrelated changes are separate commits. A breaking change has `!` in its subject and a `BREAKING-CHANGE: <what users must do>` footer.
+- Before a commit, read `git status --short` in full and add only the files you changed, by name. Leave a change someone else made alone, and tell them.
+- Any branch beside `main` and `dev` is a short-lived `<scope>-<topic>`, deleted once merged.
 <!-- shared-end -->
 
 - Commit scopes: `core`, `tabs`, `render`, `models`, `platform`, `project`, `scene`, `styles`, `ui`, `shell`, `release`, as in `feat(models): add a vinyl sleeve`. `shell` is the Rust side in `src-tauri/`.
@@ -50,6 +54,7 @@ Code written before these rules is being brought in line with them, stage by sta
 
 <!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
 - Write code, docs and commit history as if strangers will read them: no real names, personal paths, secrets or machine-specific settings anywhere in the repository or its history.
+- A secret that reaches a commit, even one not pushed, is replaced at once: cleaning the history alone is never enough.
 <!-- shared-end -->
 
 ## Principles
@@ -61,6 +66,7 @@ The goal is clean code, modularity, portability, and that anyone can make a conv
 <!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
 - Small modules with one job each. Every module opens with a doc comment saying what that job is. If a file needs a section comment to separate unrelated parts, split it.
 - No dead code, commented-out code or speculative abstractions. Shared code is built from the cases that exist, never for imagined ones.
+- A package replaces hand-written code it already does well, and nothing is added for what the language, the framework or a present dependency gives. A package is used as its documentation shows. The owner approves each new dependency, proposed with what it saves.
 <!-- shared-end -->
 
 - A module's doc comment is `/** */` in TypeScript and JavaScript, `//!` in Rust and `/* */` in CSS.
