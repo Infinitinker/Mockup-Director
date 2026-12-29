@@ -50,12 +50,17 @@
     "webdriverio": "^10.2.0"
   },
   "overrides": {
+    "cheerio": {
+      "css-what": "^8.1.0",
+      "parse5": "^8.1.1",
+      "parse5-parser-stream": "^8.1.1"
+    },
     "mocha": {
-      "glob": "^14.0.5",
-      "minimatch": "^11.0.5"
+      "glob": "^14.0.6",
+      "minimatch": "^11.0.10"
     },
     "readdir-glob": {
-      "minimatch": "^11.0.5"
+      "minimatch": "^11.0.10"
     }
   }
 }
