@@ -3649,8 +3649,8 @@ SOFTWARE.
 ### MIT License
 
 Used by:
-- zbus 5.19.0: https://github.com/z-galaxy/zbus/
-- zbus_macros 5.19.0: https://github.com/z-galaxy/zbus/
+- zbus 5.19.1: https://github.com/z-galaxy/zbus/
+- zbus_macros 5.19.1: https://github.com/z-galaxy/zbus/
 - zbus_names 4.3.5: https://github.com/z-galaxy/zbus/
 - zvariant 5.15.1: https://github.com/z-galaxy/zbus/
 - zvariant_derive 5.15.1: https://github.com/z-galaxy/zbus/
@@ -3964,7 +3964,7 @@ DEALINGS IN THE SOFTWARE.
 ### MIT License
 
 Used by:
-- field-offset 0.3.6: https://github.com/Diggsey/rust-field-offset
+- field-offset 0.3.8: https://github.com/Diggsey/rust-field-offset
 
 ```
 MIT License
@@ -5003,7 +5003,7 @@ Used by:
 - once_cell 1.21.4: https://github.com/matklad/once_cell
 - ordered-stream 0.2.0: https://github.com/danieldg/ordered-stream
 - parking 2.2.1: https://github.com/smol-rs/parking
-- pin-project-lite 0.2.17: https://github.com/taiki-e/pin-project-lite
+- pin-project-lite 0.2.19: https://github.com/taiki-e/pin-project-lite
 - piper 0.2.5: https://github.com/smol-rs/piper
 - polling 3.11.0: https://github.com/smol-rs/polling
 - proc-macro-crate 1.3.1: https://github.com/bkchr/proc-macro-crate
@@ -5014,11 +5014,11 @@ Used by:
 - rustix 1.1.6: https://github.com/bytecodealliance/rustix
 - semver 1.0.28: https://github.com/dtolnay/semver
 - serde-untagged 0.1.9: https://github.com/dtolnay/serde-untagged
-- serde 1.0.229: https://github.com/serde-rs/serde
-- serde_core 1.0.229: https://github.com/serde-rs/serde
-- serde_derive 1.0.229: https://github.com/serde-rs/serde
+- serde 1.0.230: https://github.com/serde-rs/serde
+- serde_core 1.0.230: https://github.com/serde-rs/serde
+- serde_derive 1.0.230: https://github.com/serde-rs/serde
 - serde_derive_internals 0.29.1: https://github.com/serde-rs/serde
-- serde_json 1.0.154: https://github.com/serde-rs/json
+- serde_json 1.0.157: https://github.com/serde-rs/json
 - serde_repr 0.1.21: https://github.com/dtolnay/serde-repr
 - servo_arc 0.4.3: https://github.com/servo/stylo
 - syn 1.0.109: https://github.com/dtolnay/syn
