@@ -244,6 +244,15 @@
   align-items: center;
   gap: 6px;
 }
+/* The question before a copy is deleted: a line of its own, so a long name fits beside the buttons. */
+.recovery-actions.is-confirming {
+  flex-basis: 100%;
+}
+.recovery-confirm {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .recovery-status {
   flex-basis: 100%;
   font-size: 11.5px;

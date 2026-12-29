@@ -73,6 +73,7 @@ function copyRow(copy: KeptCopy, { forget, open, refuse }: CopyCommands): HTMLLI
   const detailId = `${rowId}-detail`;
   const confirmId = `${rowId}-confirm`;
   const describedBy = `${nameId} ${detailId}`;
+  const name = copy.name || 'Untitled';
   const actions = h('div', { class: 'recovery-actions' });
   const status = h('div', { class: 'recovery-status', attrs: { 'aria-live': 'polite' } });
   const row = h(
@@ -81,7 +82,7 @@ function copyRow(copy: KeptCopy, { forget, open, refuse }: CopyCommands): HTMLLI
     h(
       'div',
       { class: 'recovery-info' },
-      h('div', { class: 'recovery-name', text: copy.name || 'Untitled', attrs: { id: nameId } }),
+      h('div', { class: 'recovery-name', text: name, attrs: { id: nameId } }),
       h('div', { class: 'recovery-detail', text: detailText(copy), attrs: { id: detailId } }),
     ),
     actions,
@@ -101,6 +102,7 @@ function copyRow(copy: KeptCopy, { forget, open, refuse }: CopyCommands): HTMLLI
   /** Leaves the row without buttons; focus moves to the dialog's own button. */
   const finish = (text: string) => {
     clear(actions);
+    actions.classList.remove('is-confirming');
     showStatus(text);
     row.closest('.dialog')?.querySelector<HTMLButtonElement>('.dialog-actions .btn')?.focus();
   };
@@ -110,6 +112,7 @@ function copyRow(copy: KeptCopy, { forget, open, refuse }: CopyCommands): HTMLLI
     const save = rowButton('Save to file…', describedBy, () => void saveToFile());
     const del = rowButton('Delete…', describedBy, showConfirm);
     clear(actions);
+    actions.classList.remove('is-confirming');
     append(actions, openButton, save, del);
     if (focus) {
       (focus === 'open' ? (openButton ?? save) : del).focus();
@@ -117,12 +120,17 @@ function copyRow(copy: KeptCopy, { forget, open, refuse }: CopyCommands): HTMLLI
   };
   const showConfirm = () => {
     clear(status);
-    const note = h('span', { class: 'recovery-confirm', text: 'This cannot be undone.', attrs: { id: confirmId } });
-    const confirm = rowButton('Delete for good', `${nameId} ${confirmId}`, () => void deleteCopy(), { danger: true });
+    const question = h('span', {
+      class: 'recovery-confirm',
+      text: `Delete the copy of “${name}”? This cannot be undone.`,
+      attrs: { id: confirmId },
+    });
+    const confirm = rowButton('Delete for good', confirmId, () => void deleteCopy(), { danger: true });
     clear(actions);
+    actions.classList.add('is-confirming');
     append(
       actions,
-      note,
+      question,
       rowButton('Cancel', describedBy, () => showChoices('delete')),
       confirm,
     );

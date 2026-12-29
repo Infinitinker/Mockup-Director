@@ -46,11 +46,12 @@ export function createInspector(ctx: AppContext): { el: HTMLElement; show: (tab:
     body.appendChild(panel);
   }
 
+  /** The counter after the Artwork tab's name: “(2/6)”, the slots with artwork of all the model's slots. */
   const artworkBadge = () => {
     const s = ctx.store.state;
     const model = getModel(s.modelId);
     const n = model.slots.filter((sl) => Boolean(s.artwork[model.id]?.[sl.id])).length;
-    return model.slots.length > 0 ? `${n}/${model.slots.length}` : '';
+    return model.slots.length > 0 ? `(${n}/${model.slots.length})` : '';
   };
 
   const refreshTabs = () => {

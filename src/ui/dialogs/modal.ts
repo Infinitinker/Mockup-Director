@@ -10,8 +10,8 @@ import { log } from '../../platform/log.ts';
 interface DialogOptions {
   title: string;
   message?: string;
-  okLabel?: string;
-  cancelLabel?: string;
+  /** The button that does it, named for what it does: “Delete”, never “OK”. */
+  okLabel: string;
   danger?: boolean;
 }
 
@@ -111,11 +111,11 @@ function openDialog<T>(
   });
 }
 
-/** Cancel and OK buttons; OK is the default. */
+/** Cancel, and the button that does what the dialog asks about, which is the default. */
 function okCancel<T>(opts: DialogOptions, ok: () => T, cancel: T): DialogButton<T>[] {
   return [
-    { label: opts.cancelLabel ?? 'Cancel', result: () => cancel },
-    { label: opts.okLabel ?? 'OK', primary: !opts.danger, danger: opts.danger, isDefault: true, result: ok },
+    { label: 'Cancel', result: () => cancel },
+    { label: opts.okLabel, primary: !opts.danger, danger: opts.danger, isDefault: true, result: ok },
   ];
 }
 

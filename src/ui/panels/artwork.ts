@@ -136,7 +136,7 @@ function aspectWarning(slot: SlotDef, model: ModelDefinition, asset: Artwork, ex
       ? 'Artwork fit in the Model tab says whether it is cropped or stretched'
       : 'its center is shown, cropped to fit the screen';
   }
-  return `The artwork's aspect ratio (${formatNumber(asset.width / asset.height, 3)}) differs from the expected one (${exp}) by more than 3%: ${shown}.`;
+  return `The artwork’s aspect ratio (${formatNumber(asset.width / asset.height, 3)}) differs from the expected one (${exp}) by more than 3%: ${shown}.`;
 }
 
 /** Takes an image file dropped directly onto a card, marking the card while files are dragged over it. */
