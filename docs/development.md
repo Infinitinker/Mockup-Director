@@ -124,6 +124,16 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --locked -- -D w
 
 Clippy checks with its pedantic lints too, which `[lints.clippy]` in `src-tauri/Cargo.toml` turns on; the lints turned off are named there with their reasons. `src-tauri/clippy.toml` lists the product names its doc check accepts.
 
+Before a commit, run only the tests of what the change touches, such as one file of unit tests or one of Rust tests; the full set runs in CI. When some fail, fix them all first, then repeat only those.
+
+```bash
+npx vitest run tests/tabs/store.test.ts
+```
+
+```bash
+cargo test --manifest-path src-tauri/Cargo.toml --test files
+```
+
 The **Checks** workflow (`.github/workflows/checks.yml`) runs all of these for every push to `main` and `dev` and for every pull request, in a few minutes: `Lint` (Biome and rustfmt), `Web` (type-check, build, unit tests), `Licenses`, `Release safety` (release builds carry no test code, see [End-to-end tests](#end-to-end-tests)), and clippy and the Rust tests on three systems, `Windows Rust checks` (with MSYS2's listed packages and the GNU toolchain), `Linux Rust checks` and `macOS Rust checks`. The Rust code differs per system and clippy and the tests only see the code of the system they run on, hence three runs. Once a month Dependabot opens a pull request to `dev` with new versions of the actions the workflows and the shared actions in `.github/actions/` use (`.github/dependabot.yml`).
 
 The security advisories of the dependencies, the npm registry's for the npm packages and the [RustSec](https://rustsec.org/) database's for the Rust crates:
