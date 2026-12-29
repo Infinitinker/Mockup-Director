@@ -61,10 +61,11 @@ jobs:
           apt-get install -y --no-install-recommends \
             ca-certificates git curl wget file xz-utils pkg-config build-essential
       # The bare container has no rustup, which the runners bring. This installs rustup alone, checked
-      # against its SHA-256; the rust action then installs the release rust-toolchain.toml names.
+      # against its SHA-256; the rust action then installs the release rust-toolchain.toml names. The file
+      # must be named rustup-init: rustup tells by its name that it is to install itself.
       - name: Install rustup
         run: |
-          init="$RUNNER_TEMP/rustup-installer"
+          init="$RUNNER_TEMP/rustup-init"
           curl --proto '=https' --tlsv1.2 -sSfo "$init" \
             "https://static.rust-lang.org/rustup/archive/$RUSTUP_VERSION/x86_64-unknown-linux-gnu/rustup-init" \
             && echo "$RUSTUP_INIT_SHA256  $init" | sha256sum -c - \
