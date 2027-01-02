@@ -37,19 +37,30 @@ export class Profile {
   lineTo(x: number, z: number): this {
     const p = this.nodes[this.nodes.length - 1];
     const len = Math.hypot(x - p.x, z - p.z);
-    if (len < 1e-9) this.push(x, z, p.nx, p.nz);
-    else this.push(x, z, -(z - p.z) / len, (x - p.x) / len);
+    if (len < 1e-9) {
+      this.push(x, z, p.nx, p.nz);
+    } else {
+      this.push(x, z, -(z - p.z) / len, (x - p.x) / len);
+    }
     return this;
   }
 
   /**
-   * Circular arc around (cx, cz) from angle a0 to a1 (segs + 1 nodes, the first one is the arc
-   * start). Convex arcs (center inside the material) have radial normals; concave ones (center
+   * Circular arc around (cx, cz) from angle `from` to `to` (segments + 1 nodes, the first one is the
+   * arc start). Convex arcs (center inside the material) have radial normals; concave ones (center
    * outside) point toward the center. A convex arc whose offset radius became negative (offset
    * deeper than its radius) collapses into the sharp corner where its two offset tangents meet.
    * Returns the index of the arc's first node.
    */
-  arc(cx: number, cz: number, r: number, a0: number, a1: number, segs: number, concave = false): number {
+  arc(
+    { cx, cz, r }: { cx: number; cz: number; r: number },
+    {
+      from: a0,
+      to: a1,
+      segments: segs,
+      concave = false,
+    }: { from: number; to: number; segments: number; concave?: boolean },
+  ): number {
     const first = this.nodes.length;
     const sign = concave ? -1 : 1;
     let corner: [number, number] | null = null;
@@ -67,8 +78,11 @@ export class Profile {
       const s = Math.sin(t);
       const x = corner ? corner[0] : cx + r * c;
       const z = corner ? corner[1] : cz + r * s;
-      if (this.nodes.length === 0) this.nodes.push({ x, z, nx: c * sign, nz: s * sign, s: 0 });
-      else this.push(x, z, c * sign, s * sign);
+      if (this.nodes.length === 0) {
+        this.nodes.push({ x, z, nx: c * sign, nz: s * sign, s: 0 });
+      } else {
+        this.push(x, z, c * sign, s * sign);
+      }
     }
     return first;
   }
@@ -81,6 +95,7 @@ export class MeshBuilder {
   private readonly uv: number[] = [];
   private readonly idx: number[] = [];
 
+  // biome-ignore lint/complexity/useMaxParams: called once per vertex while a model is built; an object per call would allocate in that loop
   vert(x: number, y: number, z: number, nx: number, ny: number, nz: number, u: number, v: number): number {
     this.pos.push(x, y, z);
     this.nor.push(nx, ny, nz);
@@ -103,8 +118,11 @@ export class MeshBuilder {
     const rx = N[a * 3] + N[b * 3] + N[c * 3];
     const ry = N[a * 3 + 1] + N[b * 3 + 1] + N[c * 3 + 1];
     const rz = N[a * 3 + 2] + N[b * 3 + 2] + N[c * 3 + 2];
-    if (fx * rx + fy * ry + fz * rz < 0) this.idx.push(a, c, b);
-    else this.idx.push(a, b, c);
+    if (fx * rx + fy * ry + fz * rz < 0) {
+      this.idx.push(a, c, b);
+    } else {
+      this.idx.push(a, b, c);
+    }
   }
 
   quad(a: number, b: number, c: number, d: number): void {
@@ -129,25 +147,25 @@ export class MeshBuilder {
 }
 
 /**
- * Vertical ribbon through the profile nodes from y0 to y1. `sign` = -1 makes it face inwards
- * (normals flipped). uvAt(i) returns the u of node i; v(y) the texture v of a height.
+ * Vertical ribbon through the profile nodes from y0 to y1. `inward` makes it face against the node
+ * normals. u(i) returns the texture u of node i; v(y) the texture v of a height.
  */
 export function addRibbon(
   mb: MeshBuilder,
   nodes: PNode[],
-  y0: number,
-  y1: number,
-  sign: 1 | -1,
-  uAt: (i: number) => number,
-  v: (y: number) => number,
+  { y0, y1 }: { y0: number; y1: number },
+  { u: uAt, v, inward = false }: { u: (i: number) => number; v: (y: number) => number; inward?: boolean },
 ): void {
+  const sign = inward ? -1 : 1;
   let prev = -1;
   for (let i = 0; i < nodes.length; i++) {
     const n = nodes[i];
     const u = uAt(i);
     const a = mb.vert(n.x, y0, n.z, n.nx * sign, 0, n.nz * sign, u, v(y0));
     mb.vert(n.x, y1, n.z, n.nx * sign, 0, n.nz * sign, u, v(y1));
-    if (prev >= 0) mb.quad(prev, a, a + 1, prev + 1);
+    if (prev >= 0) {
+      mb.quad(prev, a, a + 1, prev + 1);
+    }
     prev = a;
   }
 }

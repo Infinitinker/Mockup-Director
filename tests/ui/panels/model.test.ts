@@ -1,7 +1,7 @@
 /** Tests how the Model tab puts the parameters into sections and picks the control of a select parameter. */
 import { describe, expect, it } from 'vitest';
-import type { ParamDef } from '../../../src/core/types/model';
-import { fitsSegmented, groupParams } from '../../../src/ui/panels/model';
+import type { ParamDef } from '../../../src/core/types/model.ts';
+import { fitsSegmented, groupParams } from '../../../src/ui/panels/model.ts';
 
 const param = (id: string, group?: string): ParamDef => ({
   id,

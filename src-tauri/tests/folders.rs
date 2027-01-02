@@ -46,7 +46,7 @@ fn has_no_data_folder_without_a_local_data_root() {
 }
 
 #[test]
-fn places_the_log_folder_where_the_system_keeps_logs() {
+fn places_the_logs_folder_where_the_system_keeps_logs() {
     let root = if cfg!(windows) {
         PathBuf::from(r"C:\Users\someone\AppData\Local")
     } else if cfg!(target_os = "macos") {
@@ -65,8 +65,8 @@ fn places_the_log_folder_where_the_system_keeps_logs() {
 }
 
 #[test]
-fn finds_the_system_log_folder() {
-    let root = system_log_root().expect("the system's log folder");
+fn finds_the_system_logs_folder() {
+    let root = system_log_root().expect("the system's logs folder");
     assert!(root.is_absolute(), "{}", root.display());
     if cfg!(target_os = "macos") {
         assert!(root.ends_with("Library/Logs"), "{}", root.display());

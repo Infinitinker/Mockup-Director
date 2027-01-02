@@ -4,24 +4,35 @@
  */
 import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { clamp } from '../../../core/math';
-import type { PlasticDef } from './specs';
+import { clamp } from '../../../core/math.ts';
+import type { PlasticDef } from './specs.ts';
 
-/** Rectangle with circular corners (separate radius for top and bottom corners). */
-export function roundedRect(x0: number, y0: number, x1: number, y1: number, rTop: number, rBot: number): THREE.Shape {
+/** Rectangle [x0, x1] × [y0, y1] with circular corners (separate radius for top and bottom corners). */
+export function roundedRect(
+  { x: [x0, x1], y: [y0, y1] }: { x: [number, number]; y: [number, number] },
+  { top: rTop, bottom: rBot }: { top: number; bottom: number },
+): THREE.Shape {
   const lim = Math.min(x1 - x0, y1 - y0) / 2 - 1e-3;
   const rt = clamp(rTop, 0, lim);
   const rb = clamp(rBot, 0, lim);
   const s = new THREE.Shape();
   s.moveTo(x0 + rb, y0);
   s.lineTo(x1 - rb, y0);
-  if (rb > 0) s.absarc(x1 - rb, y0 + rb, rb, -Math.PI / 2, 0, false);
+  if (rb > 0) {
+    s.absarc(x1 - rb, y0 + rb, rb, -Math.PI / 2, 0, false);
+  }
   s.lineTo(x1, y1 - rt);
-  if (rt > 0) s.absarc(x1 - rt, y1 - rt, rt, 0, Math.PI / 2, false);
+  if (rt > 0) {
+    s.absarc(x1 - rt, y1 - rt, rt, 0, Math.PI / 2, false);
+  }
   s.lineTo(x0 + rt, y1);
-  if (rt > 0) s.absarc(x0 + rt, y1 - rt, rt, Math.PI / 2, Math.PI, false);
+  if (rt > 0) {
+    s.absarc(x0 + rt, y1 - rt, rt, Math.PI / 2, Math.PI, false);
+  }
   s.lineTo(x0, y0 + rb);
-  if (rb > 0) s.absarc(x0 + rb, y0 + rb, rb, Math.PI, Math.PI * 1.5, false);
+  if (rb > 0) {
+    s.absarc(x0 + rb, y0 + rb, rb, Math.PI, Math.PI * 1.5, false);
+  }
   return s;
 }
 

@@ -23,7 +23,9 @@ export function columnXs(halfW: number, rc: number, midSegs: number): number[] {
     const th = Math.PI - (Math.PI / 2) * (segs ? i / segs : 1);
     xs.push(-cx + rc * Math.cos(th));
   }
-  for (let j = 1; j < midSegs; j++) xs.push(-cx + (2 * cx * j) / midSegs);
+  for (let j = 1; j < midSegs; j++) {
+    xs.push(-cx + (2 * cx * j) / midSegs);
+  }
   for (let i = 0; i <= segs; i++) {
     const th = (Math.PI / 2) * (1 - (segs ? i / segs : 1));
     xs.push(cx + rc * Math.cos(th));
@@ -35,24 +37,24 @@ export function columnXs(halfW: number, rc: number, midSegs: number): number[] {
 /** How far a rounded corner of radius rc pulls the top/bottom edge in at column x. */
 export function cornerDrop(x: number, halfW: number, rc: number): number {
   const dx = Math.abs(x) - (halfW - rc);
-  if (rc <= 1e-6 || dx <= 0) return 0;
+  if (rc <= 1e-6 || dx <= 0) {
+    return 0;
+  }
   return rc - Math.sqrt(Math.max(0, rc * rc - dx * dx));
 }
 
 /**
- * A flat face as one strip of columns at depth z. `facing` 1 = normal +Z (front), -1 = -Z (back).
- * UVs: u = 0..1 left -> right and v = 0..1 bottom -> top over `uvRect` [x0, y0, x1, y1] as seen
- * from +Z, so a front face shows the image upright and NOT mirrored. (Back faces only carry a
- * solid color, their UVs are unused.)
+ * A flat face as one strip of columns at depth z, between the `top` and `bottom` edges. `facing`
+ * 'front' = normal +Z, 'back' = -Z. UVs: u = 0..1 left -> right and v = 0..1 bottom -> top over
+ * `uvRect` [x0, y0, x1, y1] as seen from +Z, so a front face shows the image upright and NOT
+ * mirrored. (Back faces only carry a solid color, their UVs are unused.)
  */
 export function faceStrip(
   xs: number[],
-  yTop: (x: number) => number,
-  yBot: (x: number) => number,
-  z: number,
-  facing: 1 | -1,
-  uvRect: [number, number, number, number],
+  { top: yTop, bottom: yBot }: { top: (x: number) => number; bottom: (x: number) => number },
+  { z, facing: side, uvRect }: { z: number; facing: 'front' | 'back'; uvRect: [number, number, number, number] },
 ): THREE.BufferGeometry {
+  const facing = side === 'front' ? 1 : -1;
   const n = xs.length;
   const pos = new Float32Array(n * 6);
   const nor = new Float32Array(n * 6);
@@ -74,8 +76,11 @@ export function faceStrip(
     const t0 = b0 + 1;
     const b1 = b0 + 2;
     const t1 = b0 + 3;
-    if (facing > 0) idx.push(b0, b1, t1, b0, t1, t0);
-    else idx.push(b0, t1, b1, b0, t0, t1);
+    if (facing > 0) {
+      idx.push(b0, b1, t1, b0, t1, t0);
+    } else {
+      idx.push(b0, t1, b1, b0, t0, t1);
+    }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -85,26 +90,27 @@ export function faceStrip(
   return g;
 }
 
+/** A point of a panel's outline with its outward 2D normal. */
+interface LoopPt {
+  x: number;
+  y: number;
+  nx: number;
+  ny: number;
+}
+
+/** A ring of the edge profile: inward offset o, depth z, normal = (n2D·c, s). */
+interface ProfileRing {
+  o: number;
+  z: number;
+  c: number;
+  s: number;
+}
+
 /**
- * Side wall of a rounded-rectangle panel (outer size 2·halfW × 2·halfH, corner radius r,
- * thickness t) with half-round-ish long edges of radius e. The outline loop runs counter-
- * clockwise seen from +Z; each loop point is swept through the edge profile from the front
- * (z = 0, inset e) to the back (z = -t, inset e), meeting the front/back faces exactly.
+ * The outline of a rounded rectangle (half sizes halfW × halfH, corner radius r), counter-clockwise
+ * seen from +Z, with `midSegs` pieces along each long side.
  */
-export function sideWall(
-  halfW: number,
-  halfH: number,
-  r: number,
-  t: number,
-  e: number,
-  midSegs: number,
-): THREE.BufferGeometry {
-  interface LoopPt {
-    x: number;
-    y: number;
-    nx: number;
-    ny: number;
-  }
+function outlineLoop(halfW: number, halfH: number, r: number, midSegs: number): LoopPt[] {
   const loop: LoopPt[] = [];
   const cx = halfW - r;
   const cy = halfH - r;
@@ -118,7 +124,9 @@ export function sideWall(
     }
   };
   const line = (xa: number, xb: number, y: number, ny: number) => {
-    for (let j = 1; j < midSegs; j++) loop.push({ x: xa + ((xb - xa) * j) / midSegs, y, nx: 0, ny });
+    for (let j = 1; j < midSegs; j++) {
+      loop.push({ x: xa + ((xb - xa) * j) / midSegs, y, nx: 0, ny });
+    }
   };
   arc(cx, -cy, -Math.PI / 2, 0);
   arc(cx, cy, 0, Math.PI / 2);
@@ -126,28 +134,37 @@ export function sideWall(
   arc(-cx, cy, Math.PI / 2, Math.PI);
   arc(-cx, -cy, Math.PI, (3 * Math.PI) / 2);
   line(-cx, cx, -halfH, -1);
+  return loop;
+}
 
-  /** Profile rings: inward offset o, depth z, normal = (n2D·c, s). */
-  const prof: { o: number; z: number; c: number; s: number }[] = [];
+/** The edge profile from the front (z = 0) to the back (z = -t): straight below e = 0.01, else rounded with radius e. */
+function edgeProfile(t: number, e: number): ProfileRing[] {
   if (e < 0.01) {
-    prof.push({ o: 0, z: 0, c: 1, s: 0 }, { o: 0, z: -t, c: 1, s: 0 });
-  } else {
-    for (let k = 0; k <= PROFILE_SEGS; k++) {
-      const b = Math.PI / 2 - (Math.PI / 2) * (k / PROFILE_SEGS);
-      prof.push({ o: e * (1 - Math.cos(b)), z: -e + e * Math.sin(b), c: Math.cos(b), s: Math.sin(b) });
-    }
-    const straight = t - 2 * e > 0.01;
-    for (let k = straight ? 0 : 1; k <= PROFILE_SEGS; k++) {
-      const b = -(Math.PI / 2) * (k / PROFILE_SEGS);
-      prof.push({ o: e * (1 - Math.cos(b)), z: -(t - e) + e * Math.sin(b), c: Math.cos(b), s: Math.sin(b) });
-    }
+    return [
+      { o: 0, z: 0, c: 1, s: 0 },
+      { o: 0, z: -t, c: 1, s: 0 },
+    ];
   }
+  const prof: ProfileRing[] = [];
+  for (let k = 0; k <= PROFILE_SEGS; k++) {
+    const b = Math.PI / 2 - (Math.PI / 2) * (k / PROFILE_SEGS);
+    prof.push({ o: e * (1 - Math.cos(b)), z: -e + e * Math.sin(b), c: Math.cos(b), s: Math.sin(b) });
+  }
+  const straight = t - 2 * e > 0.01;
+  for (let k = straight ? 0 : 1; k <= PROFILE_SEGS; k++) {
+    const b = -(Math.PI / 2) * (k / PROFILE_SEGS);
+    prof.push({ o: e * (1 - Math.cos(b)), z: -(t - e) + e * Math.sin(b), c: Math.cos(b), s: Math.sin(b) });
+  }
+  return prof;
+}
 
-  const L_ = loop.length;
+/** Each point of the closed loop swept through the profile, the rings joined into quads. */
+function sweepGeometry(loop: LoopPt[], prof: ProfileRing[]): THREE.BufferGeometry {
+  const loopLength = loop.length;
   const R = prof.length;
-  const pos = new Float32Array(L_ * R * 3);
-  const nor = new Float32Array(L_ * R * 3);
-  for (let i = 0; i < L_; i++) {
+  const pos = new Float32Array(loopLength * R * 3);
+  const nor = new Float32Array(loopLength * R * 3);
+  for (let i = 0; i < loopLength; i++) {
     const p = loop[i];
     for (let k = 0; k < R; k++) {
       const q = prof[k];
@@ -157,8 +174,8 @@ export function sideWall(
     }
   }
   const idx: number[] = [];
-  for (let i = 0; i < L_; i++) {
-    const j = (i + 1) % L_;
+  for (let i = 0; i < loopLength; i++) {
+    const j = (i + 1) % loopLength;
     for (let k = 0; k < R - 1; k++) {
       const a = i * R + k;
       const b = j * R + k;
@@ -172,4 +189,18 @@ export function sideWall(
   g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
   g.setIndex(idx);
   return g;
+}
+
+/**
+ * Side wall of a rounded-rectangle panel (outer size 2·halfW × 2·halfH, corner radius r,
+ * thickness t) with half-round-ish long edges of radius e. The outline loop runs counter-
+ * clockwise seen from +Z; each loop point is swept through the edge profile from the front
+ * (z = 0, inset e) to the back (z = -t, inset e), meeting the front/back faces exactly. The long
+ * sides have `midSegments` pieces, as the faces' columns do.
+ */
+export function sideWall(
+  { halfW, halfH, r, t, e }: { halfW: number; halfH: number; r: number; t: number; e: number },
+  { midSegments }: { midSegments: number },
+): THREE.BufferGeometry {
+  return sweepGeometry(outlineLoop(halfW, halfH, r, midSegments), edgeProfile(t, e));
 }

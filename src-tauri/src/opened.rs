@@ -1,19 +1,19 @@
-//! Project files the operating system asks the app to open: a double-clicked `.mdproj` file, or
+//! Project files the system asks the app to open: a double-clicked `.mdproj` file, or
 //! "Open with". Windows and Linux pass them as command-line arguments when the app starts (there a
 //! second launch hands its arguments to the running app, see `lib.rs`); macOS sends them as an
 //! event, at start-up and while the app is running.
 //!
-//! The paths are queued here and the web UI takes them with the `take_opened_files` command: at
+//! The paths are queued here and the page takes them with the `take_opened_files` command: at
 //! start-up, and whenever the `files-opened` event says more arrived. Only the queued paths can be
 //! read this way, so the command cannot be used to read any other file.
 //!
 //! The project files the user picks with Open… are read here too: `pick_project_files` shows the
 //! open dialog and reads only the files picked in it. Each file is handed out with its path, so the
-//! web UI can save the project back to it.
+//! page can save the project back to it.
 
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{Mutex, PoisonError};
 
 use tauri::Manager;
 use tauri_plugin_dialog::DialogExt;
@@ -23,7 +23,7 @@ use crate::error::{CommandError, ErrorKind};
 /// The extension of project files (`PROJECT_EXT` in `src/project/format.ts`).
 pub const PROJECT_EXTENSION: &str = "mdproj";
 
-/// Emitted to the web UI when files arrive while the app is running: from macOS, or (on Windows and
+/// Emitted to the page when files arrive while the app is running: from macOS, or (on Windows and
 /// Linux) from a second launch of the app, which hands its arguments over and exits.
 pub const FILES_OPENED_EVENT: &str = "files-opened";
 
@@ -49,7 +49,7 @@ where
         .collect()
 }
 
-/// Paths waiting for the web UI.
+/// Paths waiting for the page.
 #[derive(Default)]
 pub struct OpenedFiles(Mutex<Vec<PathBuf>>);
 
@@ -57,12 +57,12 @@ impl OpenedFiles {
     pub fn push(&self, paths: Vec<PathBuf>) {
         self.0
             .lock()
-            .unwrap_or_else(|e| e.into_inner())
+            .unwrap_or_else(PoisonError::into_inner)
             .extend(paths);
     }
 
     pub fn take(&self) -> Vec<PathBuf> {
-        std::mem::take(&mut *self.0.lock().unwrap_or_else(|e| e.into_inner()))
+        std::mem::take(&mut *self.0.lock().unwrap_or_else(PoisonError::into_inner))
     }
 }
 
@@ -71,7 +71,7 @@ pub struct OpenedFile {
     /// The file name, e.g. "Box.mdproj".
     pub name: String,
     /// The full path, to save the project back to; none when the path is not valid Unicode, which
-    /// the web UI could not hand back unchanged.
+    /// the page could not hand back unchanged.
     pub path: Option<String>,
     /// The file's text (a project file is JSON).
     pub contents: String,
@@ -121,7 +121,7 @@ pub fn read_all(paths: Vec<PathBuf>) -> OpenedBatch {
     batch
 }
 
-/// Hands the queued project files to the web UI (and forgets them). An async command, so the
+/// Hands the queued project files to the page (and forgets them). An async command, so the
 /// files (which can be tens of megabytes with embedded artwork) are read off the main thread.
 #[tauri::command]
 pub async fn take_opened_files(app: tauri::AppHandle) -> OpenedBatch {

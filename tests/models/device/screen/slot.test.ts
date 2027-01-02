@@ -5,10 +5,10 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import type { ModelContext } from '../../../../src/core/types/model';
-import { DEFAULT_ASPECT, imageAspect, screenSlot } from '../../../../src/models/device/screen/slot';
+import type { ModelContext } from '../../../../src/core/types/model.ts';
+import { DEFAULT_ASPECT, imageAspect, screenSlot } from '../../../../src/models/device/screen/slot.ts';
 
-function context(image: unknown, hasArtwork = true): ModelContext {
+function context(image: unknown, { hasArtwork = true }: { hasArtwork?: boolean } = {}): ModelContext {
   const texture = new THREE.Texture(image);
   return { params: {}, getTexture: () => texture, hasArtwork: () => hasArtwork };
 }
@@ -22,7 +22,7 @@ describe('screenSlot', () => {
 
 describe('imageAspect', () => {
   it('gives the fallback without artwork or without a size', () => {
-    expect(imageAspect(context({ width: 2000, height: 1000 }, false), 'screen', 1.6)).toBe(1.6);
+    expect(imageAspect(context({ width: 2000, height: 1000 }, { hasArtwork: false }), 'screen', 1.6)).toBe(1.6);
     expect(imageAspect(context({ width: 0, height: 1000 }), 'screen', 1.6)).toBe(1.6);
   });
 

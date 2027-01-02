@@ -74,7 +74,10 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 [CustomMessages]
 ; FmtMessage fills in %1; %n is a line break.
 ProjectFile=Mockup Director project
-DeleteData=Also delete your Mockup Director looks, settings, open tabs and log? Your projects stay where you saved them.%n%n%1
+DeleteData=Also delete your Mockup Director looks, settings, open tabs and log?
+DeleteDataNote=Your projects stay where you saved them.%n%n%1
+DeleteDataButton=Delete data
+KeepDataButton=Keep data
 DataNotDeleted=Some files in %1 could not be deleted. Delete the folder yourself.
 WebView2Title=Microsoft Edge WebView2
 WebView2Text=Mockup Director needs Microsoft Edge WebView2, which this computer does not have yet. Setup downloads and installs it.
@@ -186,6 +189,15 @@ begin
     RegDeleteValue(HKA, 'Software\Classes\{#ProjectExtension}', '');
 end;
 
+// Asks whether to delete the user's data in Folder. Enter presses the first button of a task dialog, and
+// Inno Setup lets no other be the default, so keeping comes first, as Yes, and only No deletes. The
+// uninstall goes on either way, so there is no Cancel: Esc does nothing.
+function WantsDataDeleted(Folder: String): Boolean;
+begin
+  Result := TaskDialogMsgBox(CustomMessage('DeleteData'), FmtMessage(CustomMessage('DeleteDataNote'), [Folder]),
+    mbConfirmation, MB_YESNO, [CustomMessage('KeepDataButton'), CustomMessage('DeleteDataButton')], 0) = IDNO;
+end;
+
 // The uninstaller removes the program folder; the user's own data is removed only if they say so,
 // and only for an install of their own: an all-users uninstall runs as an administrator, whose
 // folder may not be the one of the user who asked, and leaves each user's data alone.
@@ -198,9 +210,7 @@ begin
   if (CurUninstallStep = usPostUninstall) and not UninstallSilent and not IsAdminInstallMode then
   begin
     UserData := ExpandConstant('{localappdata}\{#DataFolder}');
-    if DirExists(UserData) and
-       (MsgBox(FmtMessage(CustomMessage('DeleteData'), [UserData]), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES) and
-       not DelTree(UserData, True, True, True) then
+    if DirExists(UserData) and WantsDataDeleted(UserData) and not DelTree(UserData, True, True, True) then
       MsgBox(FmtMessage(CustomMessage('DataNotDeleted'), [UserData]), mbError, MB_OK);
   end;
 end;

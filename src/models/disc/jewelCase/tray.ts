@@ -3,9 +3,9 @@
  * and the center rosette).
  */
 import * as THREE from 'three';
-import { clearPlastic, solidPlastic } from '../../materials';
-import { CX, CY, type Layout } from './layout';
-import { boxGeo, cornerShape } from './shapes';
+import { clearPlastic, solidPlastic } from '../../materials.ts';
+import { CX, CY, type Layout } from './layout.ts';
+import { boxGeo, cornerShape } from './shapes.ts';
 
 export function trayMaterial(color: string): THREE.MeshPhysicalMaterial {
   switch (color) {
@@ -30,17 +30,15 @@ export function trayMaterial(color: string): THREE.MeshPhysicalMaterial {
 }
 
 /**
- * CD tray: solid block up to the recess floor, a rim with the Ø 121.2 disc recess, and the
- * center rosette (hub ring + teeth that grip the 15 mm hole).
+ * CD tray over the rectangle [x0, x1] × [y0, y1]: solid block up to the recess floor, a rim with
+ * the Ø 121.2 disc recess, and the center rosette (hub ring + teeth that grip the 15 mm hole). Its
+ * meshes are drawn in `renderOrder` among the transparent parts.
  */
 export function buildTray(
   mat: THREE.Material,
-  x0: number,
-  x1: number,
-  y0: number,
-  y1: number,
+  { x: [x0, x1], y: [y0, y1] }: { x: [number, number]; y: [number, number] },
   lay: Layout,
-  transparentOrder: number,
+  { renderOrder: transparentOrder }: { renderOrder: number },
 ): THREE.Group {
   const g = new THREE.Group();
   g.name = 'tray';
@@ -49,7 +47,7 @@ export function buildTray(
     m.renderOrder = transparentOrder;
     g.add(m);
   };
-  add(boxGeo(x0, x1, y0, y1, lay.trayBack, lay.trayFloor));
+  add(boxGeo({ x: [x0, x1], y: [y0, y1], z: [lay.trayBack, lay.trayFloor] }));
 
   const rimShape = cornerShape(x0, x1, y0, y1, [0.6, 0.6, 0.6, 0.6]);
   const hole = new THREE.Path();

@@ -3,14 +3,19 @@
  * and bytes in a data URL. The tests pin today's behavior, quirks included.
  */
 import { describe, expect, it } from 'vitest';
-import { parseDataUrl, sniffMime } from '../../src/core/mime';
+import { parseDataUrl, sniffMime } from '../../src/core/mime.ts';
 
 /** Bytes from numbers and ASCII strings, in order. */
 function bytes(...parts: (number | string)[]): Uint8Array {
   const out: number[] = [];
   for (const p of parts) {
-    if (typeof p === 'number') out.push(p);
-    else for (const c of p) out.push(c.charCodeAt(0));
+    if (typeof p === 'number') {
+      out.push(p);
+    } else {
+      for (const c of p) {
+        out.push(c.charCodeAt(0));
+      }
+    }
   }
   return new Uint8Array(out);
 }

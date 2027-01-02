@@ -4,10 +4,10 @@
  * size, and the slots and params every variant gets.
  */
 import { describe, expect, it } from 'vitest';
-import type { ParamValues } from '../../../../src/core/types/model';
-import { bifoldModel } from '../../../../src/models/print/folded/bifold';
-import { greetingCardModel } from '../../../../src/models/print/folded/greetingCard';
-import { resolveTemplate, slotFor } from '../../../../src/models/slots';
+import type { ParamValues } from '../../../../src/core/types/model.ts';
+import { bifoldModel } from '../../../../src/models/print/folded/bifold.ts';
+import { greetingCardModel } from '../../../../src/models/print/folded/greetingCard.ts';
+import { resolveTemplate, slotFor } from '../../../../src/models/slots.ts';
 
 const template = (slotId: string, params: ParamValues) => resolveTemplate(slotFor(greetingCardModel, slotId), params);
 

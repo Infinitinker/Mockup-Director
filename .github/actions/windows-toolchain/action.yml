@@ -1,41 +1,60 @@
-# Sets up the toolchain the app is built with on Windows: MSYS2 (MINGW64) and Rust's GNU toolchain,
-# not Microsoft's C++ tools. It is the toolchain of a developer's machine (docs/development.md), and
+# Sets up the toolchain the app is built with on Windows: MSYS2 (MINGW64) with exactly the packages
+# tools/msys2-packages.txt pins, and Rust's GNU host, not Microsoft's C++ tools. It is the toolchain of a developer's machine (docs/development.md), and
 # Tauri supports only MSVC officially, so the builds and checks also cover what a GNU build could get
 # wrong. A GNU build loads WebView2Loader.dll at run time instead of linking it in, which is why the
 # Windows build (build-windows.yml) ships the DLL with the app. Used by the Windows jobs of checks.yml,
-# e2e.yml and build-windows.yml.
+# e2e.yml and build-windows.yml, before the rust action, which then installs the GNU build of the
+# release rust-toolchain.toml names. Needs a checkout and the node action first:
+# tools/msys2-packages.mjs gives the packages' URLs and checks the result.
 name: Windows toolchain
-description: Installs MSYS2 (MINGW64) with gcc and makes Rust's stable GNU toolchain the default.
-
-inputs:
-  components:
-    description: Rust components to install with the toolchain, comma-separated (for example clippy).
-    required: false
-    default: ''
+description: Installs MSYS2 (MINGW64) with the packages tools/msys2-packages.txt pins and makes Rust's GNU host the default.
 
 runs:
   using: composite
   steps:
-    # gcc links the app, windres compiles its icon and manifest.
+    # An exact release, since a moving tag would also move the msys base and its keyring. No packages
+    # through its own inputs, which would install the newest versions in the base's database, not the
+    # list's.
     - id: msys2
-      uses: msys2/setup-msys2@v2
+      uses: msys2/setup-msys2@v2.34.0
       with:
         msystem: MINGW64
-        install: mingw-w64-x86_64-gcc
+        update: false
+        cache: false
+
+    - name: Cache the packages' files
+      uses: actions/cache@v6
+      with:
+        path: ${{ steps.msys2.outputs.msys2-location }}/var/cache/pacman/pkg
+        key: msys2-mingw64-${{ hashFiles('tools/msys2-packages.txt') }}
+
+    - name: List the packages' URLs
+      shell: bash
+      run: node tools/msys2-packages.mjs urls > "$RUNNER_TEMP/msys2-urls.txt"
+
+    # gcc links the app, windres (from binutils) compiles its icon and manifest. Every file in one
+    # transaction, so pacman resolves the dependencies among them; it checks each file's signature, and
+    # takes a file the cache already holds from there.
+    - name: Install the pinned packages
+      shell: msys2 {0}
+      run: pacman -U --noconfirm $(tr -d '\r' < "$(cygpath -u "$RUNNER_TEMP")/msys2-urls.txt")
+
+    - name: Check the installed packages against the list
+      shell: bash
+      env:
+        MSYS2_ROOT: ${{ steps.msys2.outputs.msys2-location }}
+      run: node tools/msys2-packages.mjs check --exact
 
     # Ahead of other MinGW copies on the runner, such as Strawberry Perl's.
     - name: Put MINGW64 on the PATH
       shell: bash
       run: echo "${{ steps.msys2.outputs.msys2-location }}/mingw64/bin" >> "$GITHUB_PATH"
 
-    # The GNU toolchain as the host toolchain, so the build scripts are built with it too: a GNU
-    # target on the runner's default MSVC toolchain would still use Microsoft's linker.
-    - name: Install the GNU toolchain
+    # The GNU host as the default, so the toolchain rustup installs is the GNU one and the build
+    # scripts are built with it too: a GNU target on the runner's default MSVC host would still use
+    # Microsoft's linker.
+    - name: Make the GNU host the default
       shell: bash
-      env:
-        COMPONENTS: ${{ inputs.components }}
       run: |
-        rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal ${COMPONENTS:+--component "$COMPONENTS"} --no-self-update
-        rustup default stable-x86_64-pc-windows-gnu
-        rustc -vV
+        rustup set default-host x86_64-pc-windows-gnu
         which gcc windres

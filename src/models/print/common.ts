@@ -2,21 +2,27 @@
  * Parameter pieces every print model shares: the group headings, the paper thickness and color
  * parameters, and the labels of a custom size.
  */
-import type { ParamDef } from '../../core/types/model';
+import type { ParamDef } from '../../core/types/model.ts';
 
 /** Parameter group headings. */
 export const G_DIM = 'Dimensions';
 export const G_MAT = 'Material';
-export const G_LAY = 'Layout';
+export const G_ARR = 'Arrangement';
 
 /** The thickness of the paper or card, mm. */
-export function thicknessParam(
-  def: number,
-  min: number,
-  max: number,
-  step: number,
+export function thicknessParam({
+  default: def,
+  min,
+  max,
+  step,
   label = 'Paper thickness',
-): ParamDef {
+}: {
+  default: number;
+  min: number;
+  max: number;
+  step: number;
+  label?: string;
+}): ParamDef {
   return { id: 'thickness', type: 'number', label, group: G_MAT, min, max, step, default: def, unit: 'mm' };
 }
 

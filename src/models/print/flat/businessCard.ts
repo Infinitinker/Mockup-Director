@@ -3,16 +3,23 @@
  * leaning, stacked or front and back side by side. Slots 'front' (primary) and 'back'.
  */
 import type * as THREE from 'three';
-import type { ModelContext, ModelDefinition, ParamValues } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { icon } from '../../icon';
-import { mmParam, num, str } from '../../params';
-import { colorParam, CUSTOM_HEIGHT, CUSTOM_WIDTH, G_DIM, thicknessParam } from '../common';
-import { edgeMat, finishOf, finishParam, PAPER_FINISH, printedMat, solidMat } from '../finishes';
-import { trimRect } from '../templates';
-import { arrange, CARD_LAYOUTS, finishRoot, layoutOf, layoutParam, stackCountParam } from './arrangement';
-import { flatSheetGeometries, type SheetMaterials, sheetMeshes } from './sheet';
-import { orientationParam, trimSizeOf, twoSidedSlots } from './twoSided';
+import type { ModelContext, ModelDefinition, ParamValues } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { icon } from '../../icon.ts';
+import { mmParam, num, str } from '../../params.ts';
+import { colorParam, CUSTOM_HEIGHT, CUSTOM_WIDTH, G_DIM, thicknessParam } from '../common.ts';
+import { edgeMat, finishOf, finishParam, PAPER_FINISH, printedMat, solidMat } from '../finishes.ts';
+import { trimRect } from '../templates.ts';
+import {
+  arrange,
+  CARD_ARRANGEMENTS,
+  finishRoot,
+  arrangementOf,
+  arrangementParam,
+  stackCountParam,
+} from './arrangement.ts';
+import { flatSheetGeometries, type SheetMaterials, sheetMeshes } from './sheet.ts';
+import { orientationParam, trimSizeOf, twoSidedSlots } from './twoSided.ts';
 
 /** Landscape trim sizes, mm. */
 const BC_SIZES: Record<string, [number, number]> = {
@@ -48,13 +55,13 @@ export const businessCardModel: ModelDefinition = {
       default: '90x50',
     },
     orientationParam('landscape'),
-    mmParam('width', CUSTOM_WIDTH, 90, 30, 150, 0.5, G_DIM),
-    mmParam('height', CUSTOM_HEIGHT, 50, 30, 150, 0.5, G_DIM),
-    mmParam('cornerRadius', 'Corner radius', 0, 0, 6, 0.5, G_DIM),
-    thicknessParam(0.4, 0.3, 0.8, 0.05),
+    mmParam('width', CUSTOM_WIDTH, { default: 90, min: 30, max: 150, step: 0.5, group: G_DIM }),
+    mmParam('height', CUSTOM_HEIGHT, { default: 50, min: 30, max: 150, step: 0.5, group: G_DIM }),
+    mmParam('cornerRadius', 'Corner radius', { default: 0, min: 0, max: 6, step: 0.5, group: G_DIM }),
+    thicknessParam({ default: 0.4, min: 0.3, max: 0.8, step: 0.05 }),
     finishParam('matte', 'Finish'),
     colorParam('paperColor', 'Paper color (edges, empty back)', '#f7f6f2'),
-    layoutParam(CARD_LAYOUTS, 'flat'),
+    arrangementParam(CARD_ARRANGEMENTS, 'flat'),
     stackCountParam,
   ],
   defaultCamera: { yaw: 18, pitch: 38, fov: 24 },
@@ -66,7 +73,7 @@ export const businessCardModel: ModelDefinition = {
     const f = finishOf(p, PAPER_FINISH, 'matte');
     const paper = str(p, 'paperColor', '#f7f6f2');
     const rect = trimRect(w, h);
-    const geos = flatSheetGeometries(w, h, t, r, rect, rect);
+    const geos = flatSheetGeometries({ w, h, t, r }, { front: rect, back: rect });
     const mats: SheetMaterials = {
       front: printedMat(ctx.getTexture('front'), f),
       back: ctx.hasArtwork('back') ? printedMat(ctx.getTexture('back'), f) : solidMat(paper, f),
@@ -74,11 +81,9 @@ export const businessCardModel: ModelDefinition = {
     };
     const root = arrange(
       () => sheetMeshes(geos, mats),
-      layoutOf(p, CARD_LAYOUTS, 'flat'),
-      w,
-      h,
-      t,
-      num(p, 'stackCount', 6),
+      arrangementOf(p, CARD_ARRANGEMENTS, 'flat'),
+      { w, h, t },
+      { count: num(p, 'stackCount', 6) },
     );
     return finishRoot(root, 'Business card');
   },

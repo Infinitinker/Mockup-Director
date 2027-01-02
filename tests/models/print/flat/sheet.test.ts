@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { bentSheetGeometries, flatSheetGeometries, sheetMeshes } from '../../../../src/models/print/flat/sheet';
+import { bentSheetGeometries, flatSheetGeometries, sheetMeshes } from '../../../../src/models/print/flat/sheet.ts';
 
 const RECT: [number, number, number, number] = [0.1, 0.2, 0.9, 0.8];
 
@@ -23,11 +23,13 @@ function vertices(geo: THREE.BufferGeometry): { x: number; y: number; z: number;
 }
 
 describe('flatSheetGeometries', () => {
-  const geos = flatSheetGeometries(90, 50, 0.4, 0, RECT, RECT);
+  const geos = flatSheetGeometries({ w: 90, h: 50, t: 0.4, r: 0 }, { front: RECT, back: RECT });
 
   it('puts the front at z = +t/2 and maps its corners onto the trim rectangle', () => {
     const front = vertices(geos.front);
-    for (const p of front) expect(p.z).toBeCloseTo(0.2, 6);
+    for (const p of front) {
+      expect(p.z).toBeCloseTo(0.2, 6);
+    }
     const left = front.find((p) => p.x === -45 && p.y === -25);
     const right = front.find((p) => p.x === 45 && p.y === 25);
     expect(left?.u).toBeCloseTo(0.1, 6);
@@ -38,7 +40,9 @@ describe('flatSheetGeometries', () => {
 
   it('turns the back like a page: at z = -t/2, u grows toward -x, v toward +y', () => {
     const back = vertices(geos.back);
-    for (const p of back) expect(p.z).toBeCloseTo(-0.2, 6);
+    for (const p of back) {
+      expect(p.z).toBeCloseTo(-0.2, 6);
+    }
     const atRight = back.find((p) => Math.abs(p.x - 45) < 1e-6 && Math.abs(p.y + 25) < 1e-6);
     const atLeft = back.find((p) => Math.abs(p.x + 45) < 1e-6 && Math.abs(p.y - 25) < 1e-6);
     expect(atRight?.u).toBeCloseTo(0.1, 6);
@@ -58,13 +62,15 @@ describe('flatSheetGeometries', () => {
 
 describe('bentSheetGeometries', () => {
   it('is flat without a bend', () => {
-    const geos = bentSheetGeometries(148, 210, 0.12, 0, RECT, RECT);
-    for (const p of vertices(geos.front)) expect(p.z).toBeCloseTo(0.06, 6);
+    const geos = bentSheetGeometries({ w: 148, h: 210, t: 0.12, bend: 0 }, { front: RECT, back: RECT });
+    for (const p of vertices(geos.front)) {
+      expect(p.z).toBeCloseTo(0.06, 6);
+    }
   });
 
   it('bends along the long edge, keeping its length and lifting the ends toward +Z', () => {
     const t = 0.12;
-    const geos = bentSheetGeometries(148, 210, t, 1, RECT, RECT);
+    const geos = bentSheetGeometries({ w: 148, h: 210, t, bend: 1 }, { front: RECT, back: RECT });
     const front = vertices(geos.front);
     const column = front.filter((p) => p.x === -74).sort((a, b) => a.v - b.v);
     let length = 0;
@@ -82,7 +88,7 @@ describe('bentSheetGeometries', () => {
 
 describe('sheetMeshes', () => {
   it('makes the front, back and edge meshes from shared geometries and materials', () => {
-    const geos = flatSheetGeometries(10, 10, 1, 0, RECT, RECT);
+    const geos = flatSheetGeometries({ w: 10, h: 10, t: 1, r: 0 }, { front: RECT, back: RECT });
     const mat = new THREE.MeshBasicMaterial();
     const g = sheetMeshes(geos, { front: mat, back: mat, edge: mat });
     expect(g.children.map((c) => c.name)).toEqual(['front', 'back', 'edge']);

@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { artMaterial, bodyMaterial, finishOf } from '../../../../src/models/device/screen/finishes';
+import { artMaterial, bodyMaterial, finishOf } from '../../../../src/models/device/screen/finishes.ts';
 
 describe('finishOf', () => {
   it('reads the finish, a glossy screen for anything unknown', () => {

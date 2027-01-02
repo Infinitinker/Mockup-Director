@@ -3,11 +3,11 @@
  * localStorage under 'mockup-director.looks', in the same shape as the looks file, and are written
  * back only while the stored value could be read; a few built-in looks ship with the app.
  */
-import type { KeyValueStorage, Look, LooksFile } from '../core/types/project';
-import type { CameraSettings, SceneSettings } from '../core/types/scene';
-import { DEFAULT_SCENE, cloneScene } from '../core/defaults';
-import { UserError } from '../core/errors';
-import { isPlain, sanitizeScene } from './sanitize';
+import type { KeyValueStorage, Look, LooksFile } from '../core/types/project.ts';
+import type { CameraSettings, SceneSettings } from '../core/types/scene.ts';
+import { DEFAULT_SCENE, cloneScene } from '../core/defaults.ts';
+import { UserError } from '../core/errors.ts';
+import { isPlain, sanitizeScene } from './sanitize.ts';
 
 export const LOOKS_KEY = 'mockup-director.looks';
 
@@ -17,7 +17,7 @@ export const LOOKS_VERSION = 1;
 /** The longest name a look can have. */
 export const MAX_LOOK_NAME = 80;
 
-/** The name the looks file is exported under. */
+/** The name the looks file is saved under. */
 export const LOOKS_FILE_NAME = 'mockup-director-looks.json';
 
 interface BuiltinLook {
@@ -27,8 +27,7 @@ interface BuiltinLook {
 }
 
 const base = (): Omit<SceneSettings, 'camera'> => {
-  const { camera: _c, ...rest } = cloneScene(DEFAULT_SCENE);
-  void _c;
+  const { camera, ...rest } = cloneScene(DEFAULT_SCENE);
   return rest;
 };
 
@@ -81,31 +80,37 @@ export const BUILTIN_LOOKS: BuiltinLook[] = [
   },
 ];
 
-/**
- * A value that is not a looks file, or one this version cannot read. Its message is for the user;
- * `newer` is set when the looks come from a newer version.
- */
+/** A value that is not a looks file, or one this version cannot read. Its message is for the user. */
 export class LooksError extends UserError {
-  constructor(
-    message: string,
-    readonly newer = false,
-  ) {
-    super(message);
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
     this.name = 'LooksError';
+  }
+}
+
+/** Looks from a newer version: this version cannot read them, but an update can. */
+export class NewerLooksError extends LooksError {
+  constructor(message: string) {
+    super(message);
+    this.name = 'NewerLooksError';
   }
 }
 
 /** The message for a file that is not a looks file, or not JSON at all. */
 export const NOT_A_LOOKS_FILE =
-  'The file could not be read: it is not a Mockup Director looks file. Choose a file exported from the Looks tab.';
+  'The file could not be read: it is not a Mockup Director looks file. Choose a looks file saved from the Looks tab.';
 
 /** Validate one untrusted look. */
 export function sanitizeLook(raw: unknown): Look | null {
-  if (!isPlain(raw) || typeof raw.name !== 'string' || !raw.name.trim() || !isPlain(raw.scene)) return null;
+  if (!isPlain(raw) || typeof raw.name !== 'string' || !raw.name.trim() || !isPlain(raw.scene)) {
+    return null;
+  }
   const full = sanitizeScene(raw.scene);
   const { camera, ...rest } = full;
   const look: Look = { name: raw.name.trim().slice(0, MAX_LOOK_NAME).trimEnd(), scene: { ...rest } };
-  if (isPlain(raw.scene.camera)) look.scene.camera = camera;
+  if (isPlain(raw.scene.camera)) {
+    look.scene.camera = camera;
+  }
   return look;
 }
 
@@ -114,15 +119,21 @@ export function sanitizeLook(raw: unknown): Look | null {
  * skipped. Throws LooksError when the value is not a looks file or comes from a newer version.
  */
 export function parseLooksFile(json: unknown): Look[] {
-  if (!isPlain(json) || json.app !== 'mockup-director' || json.kind !== 'looks') throw new LooksError(NOT_A_LOOKS_FILE);
+  if (!isPlain(json) || json.app !== 'mockup-director' || json.kind !== 'looks') {
+    throw new LooksError(NOT_A_LOOKS_FILE);
+  }
   // The version comes before the shape: a newer version may store its looks in another shape.
   const { version } = json;
-  if (typeof version !== 'number' || !Number.isInteger(version) || version < 1)
+  if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
     throw new LooksError('The looks file could not be read: it is damaged. Choose another looks file.');
-  if (version > LOOKS_VERSION)
-    throw new LooksError('The looks come from a newer Mockup Director. Update Mockup Director to use them.', true);
-  if (!Array.isArray(json.looks)) throw new LooksError(NOT_A_LOOKS_FILE);
-  return json.looks.map(sanitizeLook).filter((l): l is Look => !!l);
+  }
+  if (version > LOOKS_VERSION) {
+    throw new NewerLooksError('The looks come from a newer Mockup Director. Update Mockup Director to use them.');
+  }
+  if (!Array.isArray(json.looks)) {
+    throw new LooksError(NOT_A_LOOKS_FILE);
+  }
+  return json.looks.map(sanitizeLook).filter((l): l is Look => Boolean(l));
 }
 
 /** The looks file holding `looks`. */
@@ -147,7 +158,9 @@ export interface UserLooks {
 
 /** What the stored value `raw` means: the looks it holds, and whether it could be read. */
 export function readStoredLooks(raw: string | null): UserLooks {
-  if (!raw) return { looks: [], stored: 'ok' };
+  if (!raw) {
+    return { looks: [], stored: 'ok' };
+  }
   let json: unknown;
   try {
     json = JSON.parse(raw);
@@ -157,8 +170,10 @@ export function readStoredLooks(raw: string | null): UserLooks {
   try {
     return { looks: parseLooksFile(json), stored: 'ok' };
   } catch (e) {
-    if (!(e instanceof LooksError)) throw e;
-    return { looks: [], stored: e.newer ? 'newer' : 'damaged' };
+    if (!(e instanceof LooksError)) {
+      throw e;
+    }
+    return { looks: [], stored: e instanceof NewerLooksError ? 'newer' : 'damaged' };
   }
 }
 
@@ -172,7 +187,9 @@ export type SaveLooksResult = 'saved' | 'kept' | 'failed';
 
 /** Write the user's looks to storage, unless the stored looks could not be read. */
 export function saveLooks(user: UserLooks, storage: KeyValueStorage): SaveLooksResult {
-  if (user.stored !== 'ok') return 'kept';
+  if (user.stored !== 'ok') {
+    return 'kept';
+  }
   return storage.set(LOOKS_KEY, JSON.stringify(toLooksFile(user.looks))) ? 'saved' : 'failed';
 }
 
@@ -181,10 +198,14 @@ export function saveLooks(user: UserLooks, storage: KeyValueStorage): SaveLooksR
  * When the write fails, the damaged looks stay and are still kept.
  */
 export function replaceDamagedLooks(user: UserLooks, storage: KeyValueStorage): SaveLooksResult {
-  if (user.stored !== 'damaged') throw new Error('Only damaged stored looks can be replaced.');
+  if (user.stored !== 'damaged') {
+    throw new Error('Only damaged stored looks can be replaced.');
+  }
   user.stored = 'ok';
   const result = saveLooks(user, storage);
-  if (result === 'failed') user.stored = 'damaged';
+  if (result === 'failed') {
+    user.stored = 'damaged';
+  }
   return result;
 }
 
@@ -200,9 +221,9 @@ export interface LooksSaver {
    * Save the looks. A failure warns once while saving keeps failing, and again only after a save has
    * worked in between; a save that was kept wrote nothing and changes neither.
    */
-  save(): LooksSave;
+  save: () => LooksSave;
   /** Replace damaged stored looks (`replaceDamagedLooks`); its failure is reported by the caller. */
-  replaceDamaged(): SaveLooksResult;
+  replaceDamaged: () => SaveLooksResult;
 }
 
 /** A LooksSaver for the user's looks of this run. */
@@ -212,7 +233,9 @@ export function createLooksSaver(user: UserLooks, storage: KeyValueStorage): Loo
     save() {
       const result = saveLooks(user, storage);
       const warn = result === 'failed' && !failing;
-      if (result !== 'kept') failing = result === 'failed';
+      if (result !== 'kept') {
+        failing = result === 'failed';
+      }
       return { result, warn };
     },
     replaceDamaged() {
@@ -224,10 +247,12 @@ export function createLooksSaver(user: UserLooks, storage: KeyValueStorage): Loo
 }
 
 /** Build a look from the current scene. */
-export function lookFromScene(name: string, scene: SceneSettings, includeCamera: boolean): Look {
+export function lookFromScene(name: string, scene: SceneSettings, { includeCamera }: { includeCamera: boolean }): Look {
   const { camera, ...rest } = cloneScene(scene);
   const look: Look = { name, scene: rest };
-  if (includeCamera) look.scene.camera = { ...camera };
+  if (includeCamera) {
+    look.scene.camera = { ...camera };
+  }
   return look;
 }
 
@@ -240,13 +265,17 @@ export function applyLook(current: SceneSettings, look: Look['scene']): SceneSet
 /** Make a name unique within the list ("Name", "Name 2", ...). */
 export function uniqueName(name: string, list: Look[], skipIndex = -1): string {
   const taken = new Set(list.filter((_, i) => i !== skipIndex).map((l) => l.name.toLowerCase()));
-  const base = name.slice(0, MAX_LOOK_NAME).trimEnd();
-  if (!taken.has(base.toLowerCase())) return base;
+  const stem = name.slice(0, MAX_LOOK_NAME).trimEnd();
+  if (!taken.has(stem.toLowerCase())) {
+    return stem;
+  }
   // The number replaces the end of a long name, so the result stays within MAX_LOOK_NAME.
-  const withSuffix = (suffix: string) => `${base.slice(0, MAX_LOOK_NAME - suffix.length - 1).trimEnd()} ${suffix}`;
+  const withSuffix = (suffix: string) => `${stem.slice(0, MAX_LOOK_NAME - suffix.length - 1).trimEnd()} ${suffix}`;
   for (let i = 2; i < 1000; i++) {
     const n = withSuffix(String(i));
-    if (!taken.has(n.toLowerCase())) return n;
+    if (!taken.has(n.toLowerCase())) {
+      return n;
+    }
   }
   return withSuffix(String(Date.now()));
 }

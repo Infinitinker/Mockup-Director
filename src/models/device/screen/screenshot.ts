@@ -7,16 +7,16 @@
  * then optionally BENT and finally tilted back and put on the ground.
  */
 import * as THREE from 'three';
-import type { ModelContext, ModelDefinition } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { icon } from '../../icon';
-import { num, str } from '../../params';
-import { addBody, EDGE_ROUND_MAX, finishPanel, type PanelDims } from './assembly';
-import { bendGeometry, bendOf } from './bend';
-import { columnXs, cornerDrop, faceStrip } from './faces';
-import { artMaterial, bodyMaterial, finishOf } from './finishes';
-import { commonParams, finishParams, G_MAT, widthParam } from './paramDefs';
-import { DEFAULT_ASPECT, imageAspect, screenSlot } from './slot';
+import type { ModelContext, ModelDefinition } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { icon } from '../../icon.ts';
+import { num, str } from '../../params.ts';
+import { addBody, EDGE_ROUND_MAX, finishPanel, type PanelDims } from './assembly.ts';
+import { bendGeometry, bendOf } from './bend.ts';
+import { columnXs, cornerDrop, faceStrip } from './faces.ts';
+import { artMaterial, bodyMaterial, finishOf } from './finishes.ts';
+import { commonParams, finishParams, G_MAT, widthParam } from './paramDefs.ts';
+import { DEFAULT_ASPECT, imageAspect, screenSlot } from './slot.ts';
 
 /** How far the screen overlay stands proud of a framed front face, mm. */
 const OVERLAY_OFFSET = 0.05;
@@ -70,11 +70,8 @@ function buildScreenshot(ctx: ModelContext): THREE.Object3D {
   const xs = columnXs(hw, rc, midSegs);
   const screenGeo = faceStrip(
     xs,
-    (x) => hh - cornerDrop(x, hw, rc),
-    (x) => -hh + cornerDrop(x, hw, rc),
-    hasFrame ? OVERLAY_OFFSET : 0,
-    1,
-    [-hw, -hh, hw, hh],
+    { top: (x) => hh - cornerDrop(x, hw, rc), bottom: (x) => -hh + cornerDrop(x, hw, rc) },
+    { z: hasFrame ? OVERLAY_OFFSET : 0, facing: 'front', uvRect: [-hw, -hh, hw, hh] },
   );
   bendGeometry(screenGeo, rho);
   const screenMat = artMaterial(ctx.getTexture('screen'), finish, glow);

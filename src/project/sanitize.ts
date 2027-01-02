@@ -1,18 +1,18 @@
 /**
  * Cleaning untrusted values read from project files and the stored looks: values of the wrong type
  * and unknown keys are left out and counted, numbers are clamped into their ranges, and settings
- * this engine cannot export fall back to ones it can.
+ * this engine cannot encode fall back to ones it can.
  */
-import type { ExportSettings } from '../core/types/export';
-import type { ParamValues } from '../core/types/model';
-import type { ProjectFile } from '../core/types/project';
-import type { SceneSettings } from '../core/types/scene';
-import { DEFAULT_ANIMATION, DEFAULT_EXPORT, DEFAULT_SCENE, MAX_EXPORT_SIZE, cloneScene } from '../core/defaults';
-import { clamp } from '../core/math';
-import { MODELS } from '../models/registry';
-import { sanitizeParam } from '../models/params';
-import { animationFormatSupport, supportsWebpEncoding } from '../export/formats';
-import { normalizeAnimationSettings } from '../export/animation/settings';
+import type { RenderSettings } from '../core/types/render.ts';
+import type { ParamValues } from '../core/types/model.ts';
+import type { ProjectFile } from '../core/types/project.ts';
+import type { SceneSettings } from '../core/types/scene.ts';
+import { DEFAULT_ANIMATION, DEFAULT_RENDER, DEFAULT_SCENE, MAX_RENDER_SIZE, cloneScene } from '../core/defaults.ts';
+import { clamp } from '../core/math.ts';
+import { MODELS } from '../models/registry.ts';
+import { sanitizeParam } from '../models/params.ts';
+import { animationFormatSupport, supportsWebpEncoding } from '../render/formats.ts';
+import { normalizeAnimationSettings } from '../render/animation/settings.ts';
 
 type Plain = Record<string, unknown>;
 
@@ -29,28 +29,43 @@ const sameType = (base: unknown, v: unknown): boolean =>
  * damaged or older file can never put garbage into the state.
  */
 function mergeKnown<T>(base: T, src: unknown): T {
-  if (!isPlain(base) || !isPlain(src)) return base;
+  if (!isPlain(base) || !isPlain(src)) {
+    return base;
+  }
   const out: Plain = { ...base };
   for (const [k, bv] of Object.entries(base)) {
     const sv = src[k];
-    if (sv === undefined) continue;
-    if (isPlain(bv)) out[k] = mergeKnown(bv, sv);
-    else if (sameType(bv, sv)) out[k] = sv;
+    if (sv === undefined) {
+      continue;
+    }
+    if (isPlain(bv)) {
+      out[k] = mergeKnown(bv, sv);
+    } else if (sameType(bv, sv)) {
+      out[k] = sv;
+    }
   }
   return out as T;
 }
 
 /** How many values of `src` mergeKnown leaves out: unknown keys and values of the wrong type. */
 function countUnread(base: unknown, src: unknown): number {
-  if (src === undefined || !isPlain(base)) return 0;
-  if (!isPlain(src)) return 1;
+  if (src === undefined || !isPlain(base)) {
+    return 0;
+  }
+  if (!isPlain(src)) {
+    return 1;
+  }
   // Not Object.hasOwn: Safari 15.0–15.3 lack it.
   const known = Object.keys(base);
   let n = 0;
   for (const [k, sv] of Object.entries(src)) {
-    if (!known.includes(k)) n += 1;
-    else if (isPlain(base[k])) n += countUnread(base[k], sv);
-    else if (!sameType(base[k], sv)) n += 1;
+    if (!known.includes(k)) {
+      n += 1;
+    } else if (isPlain(base[k])) {
+      n += countUnread(base[k], sv);
+    } else if (!sameType(base[k], sv)) {
+      n += 1;
+    }
   }
   return n;
 }
@@ -60,14 +75,18 @@ function allowedCounter(): { allowed: (ok: boolean) => boolean; count: () => num
   let n = 0;
   return {
     allowed: (ok) => {
-      if (!ok) n += 1;
+      if (!ok) {
+        n += 1;
+      }
       return ok;
     },
     count: () => n,
   };
 }
 
-const HEX = /^#[0-9a-f]{6}$/i;
+const HEX = /^#[0-9a-f]{6}$/iu;
+/** The head of an image's data URL. */
+const IMAGE_DATA_URL = /^data:image\//iu;
 
 /** A clean scene, and how many of the stored values were left out or replaced by their defaults. */
 export function readScene(raw: unknown): { scene: SceneSettings; dropped: number } {
@@ -81,23 +100,32 @@ export function readScene(raw: unknown): { scene: SceneSettings; dropped: number
   c.zoom = clamp(c.zoom, 0.05, 20);
   c.panX = clamp(c.panX, -2, 2);
   c.panY = clamp(c.panY, -2, 2);
-  if (!allowed(c.projection === 'perspective' || c.projection === 'orthographic'))
+  if (!allowed(c.projection === 'perspective' || c.projection === 'orthographic')) {
     c.projection = DEFAULT_SCENE.camera.projection;
+  }
   const l = s.light;
   l.intensity = clamp(l.intensity, 0, 3);
   l.ambient = clamp(l.ambient, 0, 2);
   l.environment = clamp(l.environment, 0, 2);
   l.elevation = clamp(l.elevation, -90, 90);
-  if (!allowed(HEX.test(l.color))) l.color = DEFAULT_SCENE.light.color;
+  if (!allowed(HEX.test(l.color))) {
+    l.color = DEFAULT_SCENE.light.color;
+  }
   s.shadow.opacity = clamp(s.shadow.opacity, 0, 1);
   s.shadow.softness = clamp(s.shadow.softness, 0, 1);
   s.reflection.opacity = clamp(s.reflection.opacity, 0, 1);
   s.reflection.falloff = clamp(s.reflection.falloff, 0, 1);
   s.reflection.gap = clamp(s.reflection.gap, 0, 100);
   const b = s.background;
-  if (!allowed(['transparent', 'color', 'gradient'].includes(b.mode))) b.mode = DEFAULT_SCENE.background.mode;
-  if (!allowed(HEX.test(b.color))) b.color = DEFAULT_SCENE.background.color;
-  if (!allowed(HEX.test(b.color2))) b.color2 = DEFAULT_SCENE.background.color2;
+  if (!allowed(['transparent', 'color', 'gradient'].includes(b.mode))) {
+    b.mode = DEFAULT_SCENE.background.mode;
+  }
+  if (!allowed(HEX.test(b.color))) {
+    b.color = DEFAULT_SCENE.background.color;
+  }
+  if (!allowed(HEX.test(b.color2))) {
+    b.color2 = DEFAULT_SCENE.background.color2;
+  }
   return { scene: s, dropped: countUnread(DEFAULT_SCENE, raw) + count() };
 }
 
@@ -106,28 +134,40 @@ export function sanitizeScene(raw: unknown): SceneSettings {
   return readScene(raw).scene;
 }
 
-/** Clean export settings, and how many of the stored values were left out or replaced by their defaults. */
-export function readExport(raw: unknown): { settings: ExportSettings; dropped: number } {
+/** Clean render settings, and how many of the stored values were left out or replaced by their defaults. */
+export function readRenderSettings(raw: unknown): { settings: RenderSettings; dropped: number } {
   const { allowed, count } = allowedCounter();
-  const e = mergeKnown({ ...DEFAULT_EXPORT }, raw);
-  e.width = Math.round(clamp(e.width, 16, MAX_EXPORT_SIZE));
-  e.height = Math.round(clamp(e.height, 16, MAX_EXPORT_SIZE));
+  const e = mergeKnown({ ...DEFAULT_RENDER }, raw);
+  e.width = Math.round(clamp(e.width, 16, MAX_RENDER_SIZE));
+  e.height = Math.round(clamp(e.height, 16, MAX_RENDER_SIZE));
   e.margin = Math.round(clamp(e.margin, 0, Math.floor(Math.min(e.width, e.height) / 2) - 1));
   e.quality = clamp(e.quality, 0.1, 1);
-  if (!allowed(['png', 'jpeg', 'webp'].includes(e.format))) e.format = DEFAULT_EXPORT.format;
+  if (!allowed(['png', 'jpeg', 'webp'].includes(e.format))) {
+    e.format = DEFAULT_RENDER.format;
+  }
   // A project saved in a browser that can encode WebP, opened where it cannot (Safari / WKWebView).
-  if (e.format === 'webp' && !supportsWebpEncoding()) e.format = 'png';
-  if (!allowed(e.sizing === 'canvas' || e.sizing === 'trim')) e.sizing = DEFAULT_EXPORT.sizing;
-  if (!allowed(e.background === 'transparent' || e.background === 'scene')) e.background = DEFAULT_EXPORT.background;
+  if (e.format === 'webp' && !supportsWebpEncoding()) {
+    e.format = 'png';
+  }
+  if (!allowed(e.sizing === 'canvas' || e.sizing === 'trim')) {
+    e.sizing = DEFAULT_RENDER.sizing;
+  }
+  if (!allowed(e.background === 'transparent' || e.background === 'scene')) {
+    e.background = DEFAULT_RENDER.background;
+  }
   // Animation settings are optional (older projects have none); mergeKnown() skips the key because
-  // DEFAULT_EXPORT has no animation – validate it separately (formats this engine cannot encode fall
+  // DEFAULT_RENDER has no animation – validate it separately (formats this engine cannot encode fall
   // back to GIF).
   const anim = isPlain(raw) ? raw.animation : undefined;
-  if (isPlain(anim)) e.animation = normalizeAnimationSettings(anim, animationFormatSupport());
-  else delete e.animation;
+  if (isPlain(anim)) {
+    e.animation = normalizeAnimationSettings(anim, animationFormatSupport());
+  } else {
+    // biome-ignore lint/performance/noDelete: with `exactOptionalPropertyTypes` the key can't be set to `undefined`, so it is deleted
+    delete e.animation;
+  }
   // Unknown keys and wrong types of the animation settings are counted too; values that
   // normalizeAnimationSettings replaces are not.
-  const unread = countUnread({ ...DEFAULT_EXPORT, animation: DEFAULT_ANIMATION }, raw);
+  const unread = countUnread({ ...DEFAULT_RENDER, animation: DEFAULT_ANIMATION }, raw);
   return { settings: e, dropped: unread + count() };
 }
 
@@ -137,8 +177,12 @@ const entriesIn = (v: unknown): number => (isPlain(v) ? Object.keys(v).length : 
 /** The parameters of the known models, each checked against its definition, and how many were left out. */
 export function readParams(raw: unknown): { params: Record<string, ParamValues>; dropped: number } {
   const params: Record<string, ParamValues> = {};
-  if (raw === undefined) return { params, dropped: 0 };
-  if (!isPlain(raw)) return { params, dropped: 1 };
+  if (raw === undefined) {
+    return { params, dropped: 0 };
+  }
+  if (!isPlain(raw)) {
+    return { params, dropped: 1 };
+  }
   let dropped = 0;
   for (const [mid, values] of Object.entries(raw)) {
     const model = MODELS.find((m) => m.id === mid);
@@ -150,8 +194,11 @@ export function readParams(raw: unknown): { params: Record<string, ParamValues>;
     const clean: ParamValues = {};
     for (const def of model.params) {
       const v = sanitizeParam(def, values[def.id]);
-      if (v !== undefined) clean[def.id] = v;
-      else if (values[def.id] !== undefined) dropped += 1;
+      if (v !== undefined) {
+        clean[def.id] = v;
+      } else if (values[def.id] !== undefined) {
+        dropped += 1;
+      }
     }
     params[mid] = clean;
   }
@@ -161,8 +208,12 @@ export function readParams(raw: unknown): { params: Record<string, ParamValues>;
 /** The artwork of known models and slots, and how many pieces were left out. */
 export function readArtwork(raw: unknown): { artwork: ProjectFile['artwork']; dropped: number } {
   const artwork: ProjectFile['artwork'] = {};
-  if (raw === undefined) return { artwork, dropped: 0 };
-  if (!isPlain(raw)) return { artwork, dropped: 1 };
+  if (raw === undefined) {
+    return { artwork, dropped: 0 };
+  }
+  if (!isPlain(raw)) {
+    return { artwork, dropped: 1 };
+  }
   let dropped = 0;
   for (const [mid, slots] of Object.entries(raw)) {
     const model = MODELS.find((m) => m.id === mid);
@@ -171,18 +222,23 @@ export function readArtwork(raw: unknown): { artwork: ProjectFile['artwork']; dr
       continue;
     }
     for (const [sid, art] of Object.entries(slots)) {
-      const known = model.slots.some((s) => s.id === sid);
-      if (!known || !isPlain(art) || typeof art.dataUrl !== 'string' || !/^data:image\//i.test(art.dataUrl)) {
+      const piece = model.slots.some((s) => s.id === sid) ? readPiece(sid, art) : null;
+      if (!piece) {
         dropped += 1;
         continue;
       }
       const forModel = artwork[mid] ?? {};
       artwork[mid] = forModel;
-      forModel[sid] = {
-        name: typeof art.name === 'string' ? art.name.slice(0, 255) : sid,
-        dataUrl: art.dataUrl,
-      };
+      forModel[sid] = piece;
     }
   }
   return { artwork, dropped };
+}
+
+/** One slot's stored artwork: an image data URL and a name (the slot's id when it has none), or null if invalid. */
+function readPiece(sid: string, art: unknown): ProjectFile['artwork'][string][string] | null {
+  if (!isPlain(art) || typeof art.dataUrl !== 'string' || !IMAGE_DATA_URL.test(art.dataUrl)) {
+    return null;
+  }
+  return { name: typeof art.name === 'string' ? art.name.slice(0, 255) : sid, dataUrl: art.dataUrl };
 }

@@ -13,7 +13,7 @@
  * geometry lies inside that box, so keeping the disc out of the box keeps it out of the case.
  */
 import * as THREE from 'three';
-import { DISC_DIAMETER } from '../disc/label';
+import { DISC_DIAMETER } from '../disc/label.ts';
 
 export type DiscPlacement = 'behind' | 'front' | 'flat';
 
@@ -68,7 +68,9 @@ function clipToStrip(poly: [number, number][], x0: number, x1: number): [number,
       const b = pts[(i + 1) % pts.length];
       const ia = inside(a[0]);
       const ib = inside(b[0]);
-      if (ia) out.push(a);
+      if (ia) {
+        out.push(a);
+      }
       if (ia !== ib) {
         const t = (xc - a[0]) / (b[0] - a[0]);
         out.push([xc, a[1] + t * (b[1] - a[1])]);
@@ -109,7 +111,7 @@ export function discPose(bounds: THREE.Box3, placement: DiscPlacement, overhang:
     // (widened by the gap): the disc just clears the front plane there.
     const x0 = bounds.min.x - GAP_BEHIND;
     const x1 = bounds.max.x + GAP_BEHIND;
-    const dx = cx < x0 ? x0 - cx : cx > x1 ? cx - x1 : 0;
+    const dx = Math.max(x0 - cx, cx - x1, 0);
     const reach = dx < DISC_R ? Math.sqrt(DISC_R * DISC_R - dx * dx) : 0;
     position.set(cx, 0, bounds.max.z + GAP_BEHIND + reach);
   } else if (placement === 'front') {
@@ -141,7 +143,7 @@ export function discPose(bounds: THREE.Box3, placement: DiscPlacement, overhang:
     ];
     const inStrip = clipToStrip(poly, bounds.min.x - GAP_BEHIND, bounds.max.x + GAP_BEHIND);
     // Entirely beside the case (very large overhang): just line its front up with the case back.
-    const zs = (inStrip.length ? inStrip : poly).map((p) => p[1]);
+    const zs = (inStrip.length > 0 ? inStrip : poly).map((p) => p[1]);
     const maxZ = Math.max(...zs);
     position.set(cx, -ey.lo, bounds.min.z - GAP_BEHIND - maxZ);
     // Note: the box spans y 0..H and the disc 0..120, so their heights always overlap; treating

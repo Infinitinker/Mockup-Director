@@ -1,18 +1,32 @@
 #!/usr/bin/env node
 /**
  * Checks the license of every npm package in package-lock.json against ALLOWED (npm run licenses),
- * and exits with code 1 when a package has a license outside it (e.g. GPL, AGPL, LGPL) or none that
+ * and exits with code 1 when a package has a license outside it (e.g. AGPL or GPL-2.0-only) or none that
  * BUILD_ONLY_EXCEPTIONS does not accept, or when an exception matches no installed package.
  * Rust crates are checked by cargo-deny (src-tauri/deny.toml); tools/notices.mjs writes the notices.
  */
 import { readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import process from 'node:process';
+
+/** The word AND in a license expression. */
+const AND = /\bAND\b/u;
+/** AND between the parts of a license expression. */
+const AND_SEPARATOR = /\s+AND\s+/u;
+/** OR between the choices of a license expression. */
+const OR_SEPARATOR = /\s+OR\s+/u;
+/** The `git+` before a repository's address. */
+const GIT_PREFIX = /^git\+/u;
+/** The `.git` after a repository's address. */
+const GIT_SUFFIX = /\.git$/u;
+/** A package's folder up to its name. */
+const NODE_MODULES_PATH = /^.*node_modules\//u;
 
 /**
  * An entry of package-lock.json's `packages`, keyed by its folder: the fields this check reads, and
  * the root entry's `name` (unread: the name comes from the folder), so a lock with it type-checks.
- * @typedef {{ name?: string, version?: string, license?: string, dev?: boolean }} LockEntry
+ * @typedef {{ name?: string, version?: string, license?: string, dev?: boolean, resolved?: string, integrity?: string }} LockEntry
  */
 
 /**
@@ -34,6 +48,8 @@ import { fileURLToPath } from 'node:url';
  * @property {string | null} license An SPDX expression, or null when the package names none.
  * @property {string | null} repository
  * @property {boolean} shipped Whether it is a production dependency, bundled into the app.
+ * @property {string | null} resolved The URL of its archive in the registry, from the lock.
+ * @property {string | null} integrity The archive's checksum, from the lock (`sha512-<base64>`).
  */
 
 /**
@@ -44,7 +60,10 @@ import { fileURLToPath } from 'node:url';
  * @property {string[]} stale The exceptions (`name@version`) that match no installed package.
  */
 
-/** Permissive licenses (plus MPL-2.0: weak, file-level copyleft that never extends to our code). */
+/**
+ * The licenses compatible with the app's GPL-3.0-or-later: permissive licenses, MPL-2.0, the LGPL 2.1 and
+ * 3.0, the GPL-2.0-or-later, and the GPL-3.0, only and or-later. Never AGPL or GPL-2.0-only.
+ */
 export const ALLOWED = new Set([
   'MIT',
   'MIT-0',
@@ -60,6 +79,13 @@ export const ALLOWED = new Set([
   'Python-2.0',
   'Unlicense',
   'MPL-2.0',
+  'LGPL-2.1-only',
+  'LGPL-2.1-or-later',
+  'LGPL-3.0-only',
+  'LGPL-3.0-or-later',
+  'GPL-2.0-or-later',
+  'GPL-3.0-only',
+  'GPL-3.0-or-later',
 ]);
 
 /**
@@ -77,15 +103,30 @@ export const BUILD_ONLY_EXCEPTIONS = new Map([
 ]);
 
 /**
- * Accepts SPDX expressions like "MIT", "(MIT OR Apache-2.0)", "MIT AND Zlib".
+ * Whether an SPDX expression like "MIT", "(MIT OR Apache-2.0)" or "MIT AND Zlib" can be met with the
+ * licenses `accepts` takes: a choice when one of them is taken, a combination only when all are.
+ * @param {string | null | undefined} expr
+ * @param {(id: string) => boolean} accepts
+ * @returns {boolean}
+ */
+export function satisfies(expr, accepts) {
+  if (!expr || typeof expr !== 'string') {
+    return false;
+  }
+  const clean = expr.replace(/[()]/gu, ' ').trim();
+  if (AND.test(clean)) {
+    return clean.split(AND_SEPARATOR).every((p) => satisfies(p, accepts));
+  }
+  return clean.split(OR_SEPARATOR).some((id) => accepts(id.trim()));
+}
+
+/**
+ * Accepts SPDX expressions like "MIT", "(MIT OR Apache-2.0)", "MIT AND Zlib" whose licenses ALLOWED holds.
  * @param {string | null} expr
  * @returns {boolean}
  */
 export function isAllowed(expr) {
-  if (!expr || typeof expr !== 'string') return false;
-  const clean = expr.replace(/[()]/g, ' ').trim();
-  if (/\bAND\b/.test(clean)) return clean.split(/\s+AND\s+/).every((p) => isAllowed(p));
-  return clean.split(/\s+OR\s+/).some((id) => ALLOWED.has(id.trim()));
+  return satisfies(expr, (id) => ALLOWED.has(id));
 }
 
 /**
@@ -117,9 +158,15 @@ function manifestOf(path) {
  * @returns {string | null}
  */
 function licenseOf(entry, manifest) {
-  if (typeof entry.license === 'string') return entry.license;
-  if (typeof manifest?.license === 'string') return manifest.license;
-  if (typeof manifest?.license?.type === 'string') return manifest.license.type;
+  if (typeof entry.license === 'string') {
+    return entry.license;
+  }
+  if (typeof manifest?.license === 'string') {
+    return manifest.license;
+  }
+  if (typeof manifest?.license?.type === 'string') {
+    return manifest.license.type;
+  }
   return null;
 }
 
@@ -131,7 +178,7 @@ function licenseOf(entry, manifest) {
 function repositoryOf(manifest) {
   const repo = manifest?.repository;
   const url = typeof repo === 'string' ? repo : repo?.url;
-  return url ? url.replace(/^git\+/, '').replace(/\.git$/, '') : null;
+  return url ? url.replace(GIT_PREFIX, '').replace(GIT_SUFFIX, '') : null;
 }
 
 /**
@@ -144,19 +191,23 @@ export function npmPackages(lock = /** @type {PackageLock} */ (readJson('package
   /** @type {NpmPackage[]} */
   const packages = [];
   for (const [path, entry] of Object.entries(lock.packages ?? {})) {
-    if (!path) continue; // the root project itself
+    if (!path) {
+      continue; // the root project itself
+    }
     const manifest = manifestOf(path);
     packages.push({
       path,
-      name: path.replace(/^.*node_modules\//, ''),
+      name: path.replace(NODE_MODULES_PATH, ''),
       version: entry.version,
       license: licenseOf(entry, manifest),
       repository: repositoryOf(manifest),
       shipped: !entry.dev,
+      resolved: entry.resolved ?? null,
+      integrity: entry.integrity ?? null,
     });
   }
   // Not localeCompare: the order must be the same on every machine.
-  return packages.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  return packages.sort((a, b) => Number(a.name > b.name) - Number(a.name < b.name));
 }
 
 /**
@@ -188,33 +239,79 @@ export function checkLicenses(packages, exceptions = BUILD_ONLY_EXCEPTIONS) {
 
 function main() {
   const packages = npmPackages();
-  const shipped = packages.filter((p) => p.shipped);
-  console.log(`npm packages checked: ${packages.length} (${shipped.length} shipped in the app)`);
-  for (const p of shipped) console.log(`  ${p.name}@${p.version}  ${p.license}`);
-
+  printChecked(packages);
   const { bad, excepted, stale } = checkLicenses(packages);
-  if (excepted.length) {
-    console.log(`\nBuild-only exceptions (${excepted.length}):`);
-    for (const p of excepted) console.log(`  ${keyOf(p)}  ${BUILD_ONLY_EXCEPTIONS.get(keyOf(p))}`);
+  printExceptions(excepted);
+  printBad(bad);
+  printStale(stale);
+  if (bad.length > 0 || stale.length > 0) {
+    process.exit(1);
   }
-  if (bad.length) {
-    console.error(`\nDisallowed or missing licenses (${bad.length}):`);
-    for (const p of bad)
-      console.error(`  ${p.name}@${p.version}  ${p.license ?? '(none)'}${p.shipped ? '  [shipped]' : ''}`);
-  }
-  if (stale.length) {
-    console.error(
-      `\nExceptions that match no installed package, to remove from BUILD_ONLY_EXCEPTIONS (${stale.length}):`,
-    );
-    for (const key of stale) console.error(`  ${key}`);
-  }
-  if (bad.length || stale.length) process.exit(1);
   console.log(
-    excepted.length
+    excepted.length > 0
       ? `All npm licenses are allowed, apart from ${excepted.length} build-only exceptions.`
       : 'All npm licenses are allowed.',
   );
 }
 
-// Run as a script, not imported (by tools/notices.mjs and the tests).
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+/**
+ * Prints how many packages were checked, and the license of each one the app ships.
+ * @param {NpmPackage[]} packages
+ */
+function printChecked(packages) {
+  const shipped = packages.filter((p) => p.shipped);
+  console.log(`npm packages checked: ${packages.length} (${shipped.length} shipped in the app)`);
+  for (const p of shipped) {
+    console.log(`  ${p.name}@${p.version}  ${p.license}`);
+  }
+}
+
+/**
+ * Prints the build-only exceptions in use, with their reasons.
+ * @param {NpmPackage[]} excepted
+ */
+function printExceptions(excepted) {
+  if (excepted.length === 0) {
+    return;
+  }
+  console.log(`
+Build-only exceptions (${excepted.length}):`);
+  for (const p of excepted) {
+    console.log(`  ${keyOf(p)}  ${BUILD_ONLY_EXCEPTIONS.get(keyOf(p))}`);
+  }
+}
+
+/**
+ * Prints the packages whose license is not allowed or missing.
+ * @param {NpmPackage[]} bad
+ */
+function printBad(bad) {
+  if (bad.length === 0) {
+    return;
+  }
+  console.error(`
+Disallowed or missing licenses (${bad.length}):`);
+  for (const p of bad) {
+    console.error(`  ${p.name}@${p.version}  ${p.license ?? '(none)'}${p.shipped ? '  [shipped]' : ''}`);
+  }
+}
+
+/**
+ * Prints the exceptions that match no installed package.
+ * @param {string[]} stale
+ */
+function printStale(stale) {
+  if (stale.length === 0) {
+    return;
+  }
+  console.error(`
+Exceptions that match no installed package, to remove from BUILD_ONLY_EXCEPTIONS (${stale.length}):`);
+  for (const key of stale) {
+    console.error(`  ${key}`);
+  }
+}
+
+// Run as a script, not imported (by tools/notices.mjs, tools/sources.mjs and the tests).
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main();
+}

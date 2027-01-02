@@ -10,7 +10,8 @@ src-tauri/gen
 .env.*
 .vscode/
 .idea/
-.claude/
+.claude/settings.local.json
+.claude/launch.json
 
 # System and log files
 .DS_Store

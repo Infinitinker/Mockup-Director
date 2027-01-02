@@ -7,11 +7,11 @@
  *   sleeveGloss (0..100 %), sideColor ('#rrggbb'), bandColor + bandEmboss (Blu-ray only).
  * Slot ids: 'cover' (wrap: back | spine | front), 'front', 'spine', 'back'.
  */
-import type { ModelDefinition, ParamDef } from '../../../core/types/model';
-import { icon } from '../../icon';
-import { buildKeepCase } from './build';
-import { makeSlots } from './insert';
-import { PLASTICS, SPECS, type KeepCaseVariant } from './specs';
+import type { ModelDefinition, ParamDef } from '../../../core/types/model.ts';
+import { icon } from '../../icon.ts';
+import { buildKeepCase } from './build.ts';
+import { makeSlots } from './insert.ts';
+import { PLASTICS, SPECS, type KeepCaseVariant } from './specs.ts';
 
 const G_DIM = 'Dimensions';
 const G_MAT = 'Material';

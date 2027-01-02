@@ -1,5 +1,5 @@
-//! The error the commands return to the web UI: what went wrong, as a short kind code, and the path
-//! it concerns. The web UI writes the message the user sees from these (`src/platform/commandErrors.ts`);
+//! The error the commands return to the page: what went wrong, as a short kind code, and the path
+//! it concerns. The page writes the message the user sees from these (`src/platform/commandErrors.ts`);
 //! the system's own error text goes along only as a detail for diagnostics.
 
 use std::io;
@@ -27,7 +27,7 @@ pub enum ErrorKind {
     AlreadyExists,
     /// Any other failure of the system.
     Io,
-    /// The web UI called the command wrongly: a bug, not something the user can fix.
+    /// The page called the command wrongly: a bug, not something the user can fix.
     InvalidRequest,
 }
 

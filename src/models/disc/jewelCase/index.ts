@@ -7,13 +7,13 @@
  *   showBooklet boolean, showDisc boolean, + discParams (discFinish, discInner, ...).
  * Slot ids: 'booklet' (primary), 'inlay', 'disc'.
  */
-import type { ImageSlotDef, ModelDefinition, ParamDef } from '../../../core/types/model';
-import { icon } from '../../icon';
-import { discParams, discSlot } from '../label';
-import { buildJewelCase } from './build';
-import { BOOKLET_TEMPLATE, IH, INLAY_TEMPLATE, IW } from './layout';
+import type { SlotDef, ModelDefinition, ParamDef } from '../../../core/types/model.ts';
+import { icon } from '../../icon.ts';
+import { discParams, discSlot } from '../label.ts';
+import { buildJewelCase } from './build.ts';
+import { BOOKLET_TEMPLATE, IH, INLAY_TEMPLATE, IW } from './layout.ts';
 
-const bookletSlot: ImageSlotDef = {
+const bookletSlot: SlotDef = {
   id: 'booklet',
   label: 'Booklet (cover)',
   hint: 'The booklet front, 120 × 120 mm + 3 mm bleed (a 126 × 126 mm file). It shows under the clear lid.',
@@ -21,7 +21,7 @@ const bookletSlot: ImageSlotDef = {
   template: BOOKLET_TEMPLATE,
 };
 
-const inlaySlot: ImageSlotDef = {
+const inlaySlot: SlotDef = {
   id: 'inlay',
   label: 'Back inlay (tray card)',
   hint: 'The tray card, 151 × 118 mm (spine 6.5 mm | back 138 mm | spine 6.5 mm) + 3 mm bleed (a 157 × 124 mm file). The template’s left spine ends up on the case’s right (opening) side, the right one on the hinge side. Slim cases show only the back, with a clear tray.',

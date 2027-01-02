@@ -1,15 +1,15 @@
 /**
- * The progress control of the batch export and the animation export: a status text read out by screen
+ * The progress control of the batch render and the animation render: a status text read out by screen
  * readers and a bar from 0 to 100 %.
  */
-import { clamp } from '../../core/math';
-import { h } from '../dom';
+import { clamp } from '../../core/math.ts';
+import { h } from '../dom.ts';
 
 export interface Progress {
   /** The control: the text, then the bar. */
   el: HTMLElement;
   /** Show how far it is (0..1, clamped) and what it is doing. */
-  set(fraction: number, text: string): void;
+  set: (fraction: number, text: string) => void;
 }
 
 /** A progress control at 0 %; `className` and `textClassName` are added to the control's and the text's classes. */

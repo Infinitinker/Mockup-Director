@@ -1,0 +1,345 @@
+/**
+ * Application state store with fine-grained change notifications and debounced undo/redo.
+ *
+ * Mutations go through `store.update(kinds, mutate)`. Listeners receive the set of change kinds
+ * plus the source of the change, so e.g. camera changes coming FROM the stage are not pushed back
+ * into it (no feedback loops).
+ *
+ * History: the first change of a "burst" (changes less than BURST_MS apart, e.g. dragging a slider)
+ * records ONE snapshot of the state before the burst. Artwork is shared by reference between
+ * snapshots; an artwork is disposed only when neither the state nor any snapshot references it.
+ *
+ * Tabs: every open project (a tab) is an OpenProject – its state, its undo history and the
+ * artwork it owns. The store works on one at a time; swap() puts another one in its place, and the
+ * listeners see that as a change of everything (source 'tab'). A project's `revision` changes
+ * with every edit and comes back with undo, so "changed since saved" is a revision comparison.
+ */
+import type { RenderSettings } from '../core/types/render.ts';
+import type { ParamValues } from '../core/types/model.ts';
+import type { Artwork, ArtworkMap, ProjectState } from '../core/types/project.ts';
+import type { SceneSettings } from '../core/types/scene.ts';
+import { disposeArtworks } from '../core/images.ts';
+import { log } from '../platform/log.ts';
+
+type ChangeKind = 'model' | 'params' | 'artwork' | 'scene' | 'camera' | 'render';
+type ChangeSource = 'ui' | 'stage' | 'history' | 'project' | 'init' | 'tab';
+
+export interface ChangeEvent {
+  kinds: ReadonlySet<ChangeKind>;
+  source: ChangeSource;
+}
+
+interface UpdateOptions {
+  source?: ChangeSource;
+}
+
+interface Snapshot {
+  modelId: string;
+  params: Record<string, ParamValues>;
+  artwork: ArtworkMap;
+  scene: SceneSettings;
+  render: RenderSettings;
+  revision: number;
+}
+
+/** One open project, as the store holds it: state, undo history and owned artwork. */
+export interface OpenProject {
+  readonly state: ProjectState;
+  readonly revision: number;
+  readonly undoStack: Snapshot[];
+  readonly redoStack: Snapshot[];
+  readonly tracked: Set<Artwork>;
+}
+
+/** Revisions are unique across all open projects, so two different states never share one. */
+let lastRevision = 0;
+const nextRevision = () => ++lastRevision;
+
+const ALL_KINDS: ChangeKind[] = ['model', 'params', 'artwork', 'scene', 'camera', 'render'];
+
+function collectArtwork(m: ArtworkMap, into: Set<Artwork>): void {
+  for (const slots of Object.values(m)) {
+    for (const a of Object.values(slots)) {
+      if (a) {
+        into.add(a);
+      }
+    }
+  }
+}
+
+const HISTORY_LIMIT = 80;
+const BURST_MS = 450;
+
+const jsonClone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+
+function cloneArtwork(m: ArtworkMap): ArtworkMap {
+  const out: ArtworkMap = {};
+  for (const [modelId, slots] of Object.entries(m)) {
+    out[modelId] = { ...slots };
+  }
+  return out;
+}
+
+function sameArtwork(a: ArtworkMap, b: ArtworkMap): boolean {
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  for (const k of keys) {
+    const sa = a[k] ?? {};
+    const sb = b[k] ?? {};
+    const slots = new Set([...Object.keys(sa), ...Object.keys(sb)]);
+    for (const s of slots) {
+      if (sa[s] !== sb[s]) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+export class Store {
+  private s: ProjectState;
+  private readonly listeners = new Set<(e: ChangeEvent) => void>();
+  private readonly historyListeners = new Set<() => void>();
+  private undoStack: Snapshot[] = [];
+  private redoStack: Snapshot[] = [];
+  private burstTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Every artwork that ever entered the state and has not been disposed yet. */
+  private tracked = new Set<Artwork>();
+  private rev = nextRevision();
+
+  constructor(initial: ProjectState) {
+    this.s = initial;
+    this.track();
+  }
+
+  /** A new open project holding `state` (its artwork becomes owned by it), ready for swap(). */
+  static createOpenProject(state: ProjectState): OpenProject {
+    const tracked = new Set<Artwork>();
+    collectArtwork(state.artwork, tracked);
+    return { state, revision: nextRevision(), undoStack: [], redoStack: [], tracked };
+  }
+
+  /** Frees an open project that was swapped out and will not come back (its tab was closed). */
+  static disposeOpenProject(open: OpenProject): void {
+    disposeArtworks(open.tracked);
+    open.tracked.clear();
+  }
+
+  /** Changes with every edit of the current project; undo brings back the earlier value. */
+  get revision(): number {
+    return this.rev;
+  }
+
+  /**
+   * Puts `next` in place of the current project and returns the current one (state, history and
+   * artwork move with it, nothing is disposed). Listeners get a change of everything.
+   */
+  swap(next: OpenProject): OpenProject {
+    this.endBurst();
+    const out: OpenProject = {
+      state: { ...this.s },
+      revision: this.rev,
+      undoStack: this.undoStack,
+      redoStack: this.redoStack,
+      tracked: this.tracked,
+    };
+    this.s = { ...next.state };
+    this.rev = next.revision;
+    this.undoStack = next.undoStack;
+    this.redoStack = next.redoStack;
+    this.tracked = next.tracked;
+    this.emitHistory();
+    this.emit(new Set<ChangeKind>(ALL_KINDS), 'tab');
+    return out;
+  }
+
+  /** Current state. Treat as read-only – mutate only inside update(). */
+  get state(): ProjectState {
+    return this.s;
+  }
+
+  subscribe(fn: (e: ChangeEvent) => void): () => void {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+
+  onHistoryChange(fn: () => void): () => void {
+    this.historyListeners.add(fn);
+    return () => this.historyListeners.delete(fn);
+  }
+
+  update(kinds: ChangeKind[], mutate: (s: ProjectState) => void, opts: UpdateOptions = {}): void {
+    const source = opts.source ?? 'ui';
+    this.checkpoint();
+    mutate(this.s);
+    this.rev = nextRevision();
+    this.track();
+    this.emit(new Set(kinds), source);
+  }
+
+  /** Replace the whole project (new / open project / reopen). Clears the undo history. */
+  replace(next: ProjectState, source: ChangeSource = 'project'): void {
+    this.endBurst();
+    this.undoStack = [];
+    this.redoStack = [];
+    this.s = { ...next };
+    this.rev = nextRevision();
+    this.track();
+    this.gc();
+    this.emitHistory();
+    this.emit(new Set<ChangeKind>(ALL_KINDS), source);
+  }
+
+  get canUndo(): boolean {
+    return this.undoStack.length > 0;
+  }
+  get canRedo(): boolean {
+    return this.redoStack.length > 0;
+  }
+
+  undo(): void {
+    this.endBurst();
+    const snap = this.undoStack.pop();
+    if (!snap) {
+      return;
+    }
+    this.redoStack.push(this.snapshot());
+    this.restore(snap);
+  }
+
+  redo(): void {
+    this.endBurst();
+    const snap = this.redoStack.pop();
+    if (!snap) {
+      return;
+    }
+    this.undoStack.push(this.snapshot());
+    this.restore(snap);
+  }
+
+  /** Close the current change burst so the next change starts a new undo step. */
+  endBurst(): void {
+    if (this.burstTimer !== null) {
+      clearTimeout(this.burstTimer);
+      this.burstTimer = null;
+    }
+  }
+
+  private checkpoint(): void {
+    if (this.burstTimer === null) {
+      this.undoStack.push(this.snapshot());
+      if (this.undoStack.length > HISTORY_LIMIT) {
+        this.undoStack.shift();
+      }
+      this.redoStack = [];
+      this.gc();
+      this.emitHistory();
+    } else {
+      clearTimeout(this.burstTimer);
+    }
+    this.burstTimer = setTimeout(() => {
+      this.burstTimer = null;
+    }, BURST_MS);
+  }
+
+  private snapshot(): Snapshot {
+    return {
+      modelId: this.s.modelId,
+      params: jsonClone(this.s.params),
+      artwork: cloneArtwork(this.s.artwork),
+      scene: jsonClone(this.s.scene),
+      render: jsonClone(this.s.render),
+      revision: this.rev,
+    };
+  }
+
+  private restore(snap: Snapshot): void {
+    const cur = this.s;
+    const kinds = new Set<ChangeKind>();
+    if (snap.modelId !== cur.modelId) {
+      kinds.add('model');
+    }
+    if (JSON.stringify(snap.params) !== JSON.stringify(cur.params)) {
+      kinds.add('params');
+    }
+    if (!sameArtwork(snap.artwork, cur.artwork)) {
+      kinds.add('artwork');
+    }
+    if (JSON.stringify(snap.scene.camera) !== JSON.stringify(cur.scene.camera)) {
+      kinds.add('camera');
+    }
+    // The scene without its camera, which the check above compares.
+    if (JSON.stringify({ ...snap.scene, camera: null }) !== JSON.stringify({ ...cur.scene, camera: null })) {
+      kinds.add('scene');
+    }
+    if (JSON.stringify(snap.render) !== JSON.stringify(cur.render)) {
+      kinds.add('render');
+    }
+    this.s = {
+      modelId: snap.modelId,
+      params: snap.params,
+      artwork: snap.artwork,
+      scene: snap.scene,
+      render: snap.render,
+    };
+    this.rev = snap.revision;
+    this.track();
+    this.gc();
+    this.emitHistory();
+    this.emit(kinds, 'history');
+  }
+
+  private track(): void {
+    for (const slots of Object.values(this.s.artwork)) {
+      for (const a of Object.values(slots)) {
+        if (a) {
+          this.tracked.add(a);
+        }
+      }
+    }
+  }
+
+  /** Dispose artwork no longer referenced by the state or by any history snapshot. */
+  private gc(): void {
+    const live = new Set<Artwork>();
+    collectArtwork(this.s.artwork, live);
+    for (const s of this.undoStack) {
+      collectArtwork(s.artwork, live);
+    }
+    for (const s of this.redoStack) {
+      collectArtwork(s.artwork, live);
+    }
+    const dead = [...this.tracked].filter((a) => !live.has(a));
+    for (const a of dead) {
+      this.tracked.delete(a);
+    }
+    disposeArtworks(dead);
+  }
+
+  private emit(kinds: ReadonlySet<ChangeKind>, source: ChangeSource): void {
+    if (kinds.size === 0) {
+      return;
+    }
+    const ev: ChangeEvent = { kinds, source };
+    for (const l of [...this.listeners]) {
+      try {
+        l(ev);
+      } catch (e) {
+        log.error('A state listener failed', e);
+      }
+    }
+  }
+
+  private emitHistory(): void {
+    for (const l of [...this.historyListeners]) {
+      try {
+        l();
+      } catch (e) {
+        log.error('A history listener failed', e);
+      }
+    }
+  }
+}
+
+export function hasAny(e: ChangeEvent, ...kinds: ChangeKind[]): boolean {
+  return kinds.some((k) => e.kinds.has(k));
+}

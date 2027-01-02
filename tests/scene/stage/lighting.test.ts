@@ -4,9 +4,9 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SCENE, cloneScene } from '../../../src/core/defaults';
-import type { LightSettings, SceneSettings } from '../../../src/core/types/scene';
-import { keyIntensity, keyLightDir } from '../../../src/scene/stage/lighting';
+import { DEFAULT_SCENE, cloneScene } from '../../../src/core/defaults.ts';
+import type { LightSettings, SceneSettings } from '../../../src/core/types/scene.ts';
+import { keyIntensity, keyLightDir } from '../../../src/scene/stage/lighting.ts';
 
 function sceneWith(light: Partial<LightSettings>): SceneSettings {
   const scene = cloneScene(DEFAULT_SCENE);
@@ -59,7 +59,7 @@ describe('keyLightDir', () => {
 
 describe('keyIntensity', () => {
   it('limits the intensity to 0 to 3 and takes 1 for values that are not finite numbers', () => {
-    const light = DEFAULT_SCENE.light;
+    const { light } = DEFAULT_SCENE;
     expect(keyIntensity({ ...light, intensity: 1.5 })).toBe(1.5);
     expect(keyIntensity({ ...light, intensity: 7 })).toBe(3);
     expect(keyIntensity({ ...light, intensity: -1 })).toBe(0);

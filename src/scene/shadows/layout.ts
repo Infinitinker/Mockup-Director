@@ -32,7 +32,7 @@ export interface LayerLayout {
 export interface ShadowLayout {
   /** World-space rectangle covered by the shadow plane / textures. */
   plane: ShadowRect;
-  /** Region where the shadow is visibly non-zero (used for framing exports). */
+  /** Region where the shadow is visibly non-zero (used for framing renders). */
   visible: ShadowRect;
   /** Region of the contact shadow only (used for framing the interactive preview, so the model
    *  does not jump around while the user drags the light direction). */
@@ -40,7 +40,7 @@ export interface ShadowLayout {
   contact: LayerLayout;
   key: LayerLayout;
   /** Stable string – when it changes the textures must be re-rendered. */
-  key_: string;
+  textureKey: string;
 }
 
 interface ShadowInput {
@@ -76,9 +76,9 @@ export function computeShadowLayout(input: ShadowInput): ShadowLayout {
   };
 
   const L = input.lightDir;
-  let kx = 0,
-    kz = 0,
-    keyWeight = 0;
+  let kx = 0;
+  let kz = 0;
+  let keyWeight = 0;
   if (L.y > 0.02) {
     // A studio key is a large soft box, not the sun: its shadow reads shorter and softer than
     // a point light's, so the geometric shadow length is scaled down (and clamped).
@@ -130,8 +130,8 @@ export function computeShadowLayout(input: ShadowInput): ShadowLayout {
       ? union(grow(foot, contact.sigma * 3.5), grow(proj, key.sigma * 3.5))
       : grow(foot, contact.sigma * 3.5);
 
-  const r = (v: number) => v.toFixed(3);
-  const key_ = [
+  const fixed = (v: number) => v.toFixed(3);
+  const textureKey = [
     plane.minX,
     plane.maxX,
     plane.minZ,
@@ -144,7 +144,7 @@ export function computeShadowLayout(input: ShadowInput): ShadowLayout {
     key.fade,
     keyWeight,
   ]
-    .map(r)
+    .map(fixed)
     .join('|');
-  return { plane, visible, contactVisible, contact, key, key_ };
+  return { plane, visible, contactVisible, contact, key, textureKey };
 }

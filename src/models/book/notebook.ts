@@ -4,16 +4,16 @@
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import type { ImageSlotDef, ModelContext, ModelDefinition, ParamDef } from '../../core/types/model';
-import { round1 } from '../../core/math';
-import { castShadows, placeOnGround, planarUVs, roundedRectShape } from '../geometry';
-import { icon } from '../icon';
-import { colorOf, mmParam, str } from '../params';
-import { buildCoil, coilMaterial } from './coil';
-import { coverMaterial, finishOf, finishParam, G_MAT } from './finish';
-import { holeCenter, noteGeom } from './notebookLayout';
-import { pageBlockUVs, pageMaterial } from './pageEdges';
-import { BLEED, noteTemplate } from './templates';
+import type { SlotDef, ModelContext, ModelDefinition, ParamDef } from '../../core/types/model.ts';
+import { round1 } from '../../core/math.ts';
+import { castShadows, placeOnGround, planarUVs, roundedRectShape } from '../geometry.ts';
+import { icon } from '../icon.ts';
+import { colorOf, mmParam, str } from '../params.ts';
+import { buildCoil, coilMaterial } from './coil.ts';
+import { coverMaterial, finishOf, finishParam, G_MAT } from './finish.ts';
+import { holeCenter, noteGeom } from './notebookLayout.ts';
+import { pageBlockUVs, pageMaterial } from './pageEdges.ts';
+import { BLEED, noteTemplate } from './templates.ts';
 
 const G_DIM = 'Dimensions';
 const G_ART = 'Artwork';
@@ -22,15 +22,21 @@ const G_ART = 'Artwork';
  * ExtrudeGeometry puts BOTH lids in group 0 (material 0). Regroup a (non-indexed, bevel-free)
  * extrusion of `depth` so only the OUTER lid uses material 0 and the inner lid joins the cut
  * edges in material 1 – otherwise the inside of a cover would show the artwork mirrored (it is
- * visible at grazing angles where the page block is inset).
+ * visible at grazing angles where the page block is inset). The front cover's outer lid is at the top
+ * (z = depth), the back cover's at z = 0.
  */
-function outerLidOnly(geo: THREE.BufferGeometry, depth: number, outerAtTop: boolean): void {
-  if (geo.index) return;
+function outerLidOnly(geo: THREE.BufferGeometry, depth: number, side: 'front' | 'back'): void {
+  const outerAtTop = side === 'front';
+  if (geo.index) {
+    return;
+  }
   const pos = geo.getAttribute('position') as THREE.BufferAttribute;
   const old = geo.groups.map((gr) => ({ ...gr }));
   const matOf = (vert: number): number => {
     const gr = old.find((x) => vert >= x.start && vert < x.start + x.count);
-    if (!gr || (gr.materialIndex ?? 0) !== 0) return 1;
+    if (!gr || (gr.materialIndex ?? 0) !== 0) {
+      return 1;
+    }
     const top = pos.getZ(vert) > depth / 2;
     return top === outerAtTop ? 0 : 1;
   };
@@ -40,12 +46,16 @@ function outerLidOnly(geo: THREE.BufferGeometry, depth: number, outerAtTop: bool
   for (let v = 0; v < pos.count; v += 3) {
     const m = matOf(v);
     if (m !== runMat) {
-      if (runMat >= 0) geo.addGroup(runStart, v - runStart, runMat);
+      if (runMat >= 0) {
+        geo.addGroup(runStart, v - runStart, runMat);
+      }
       runStart = v;
       runMat = m;
     }
   }
-  if (runMat >= 0) geo.addGroup(runStart, pos.count - runStart, runMat);
+  if (runMat >= 0) {
+    geo.addGroup(runStart, pos.count - runStart, runMat);
+  }
 }
 
 function buildNotebook(ctx: ModelContext): THREE.Object3D {
@@ -60,19 +70,24 @@ function buildNotebook(ctx: ModelContext): THREE.Object3D {
 
   // Covers.
   const coverShape = roundedRectShape(W, H, g.rc);
-  const coverGeo = (flipU: boolean) => {
+  const coverGeo = (side: 'front' | 'back') => {
+    const flipU = side === 'back';
     const geo = new THREE.ExtrudeGeometry(coverShape, { depth: tc, bevelEnabled: false, curveSegments: 6 });
     // Planar artwork mapping over the trim + bleed. Front (seen from +Z): u grows with x, v with y.
     // Back (seen from -Z): u grows with -x so the image reads normally from behind; v with y.
-    planarUVs(geo, 'x', 'y', flipU ? [W / 2 + b, -W / 2 - b] : [-W / 2 - b, W / 2 + b], [-H / 2 - b, H / 2 + b]);
+    planarUVs(
+      geo,
+      { u: 'x', v: 'y' },
+      { u: flipU ? [W / 2 + b, -W / 2 - b] : [-W / 2 - b, W / 2 + b], v: [-H / 2 - b, H / 2 + b] },
+    );
     // Front: the outer face is the lid at z = tc; back: the lid at z = 0 (before translation).
-    outerLidOnly(geo, tc, !flipU);
+    outerLidOnly(geo, tc, side);
     return geo;
   };
   const edgeMat = new THREE.MeshStandardMaterial({ color: '#ecebe6', roughness: 0.85, metalness: 0 });
 
   // Groups after outerLidOnly(): 0 = the outer face (artwork), 1 = cut edges + inner face.
-  const frontGeo = coverGeo(false);
+  const frontGeo = coverGeo('front');
   frontGeo.translate(0, 0, P / 2);
   const front = new THREE.Mesh(frontGeo, [coverMaterial(finish, { map: ctx.getTexture('front') }), edgeMat]);
   front.name = 'front-cover';
@@ -80,7 +95,7 @@ function buildNotebook(ctx: ModelContext): THREE.Object3D {
 
   const backColor = colorOf(p, 'backColor', '#8e8678');
   const hasBack = ctx.hasArtwork('back');
-  const backGeo = coverGeo(true);
+  const backGeo = coverGeo('back');
   backGeo.translate(0, 0, -P / 2 - tc);
   const backFace = hasBack
     ? coverMaterial(finish, { map: ctx.getTexture('back') })
@@ -125,9 +140,9 @@ function buildNotebook(ctx: ModelContext): THREE.Object3D {
     holeGeos.push(f, r);
   }
   const merged = mergeGeometries(holeGeos);
-  holeGeos.forEach((h) => {
+  for (const h of holeGeos) {
     h.dispose();
-  });
+  }
   if (merged) {
     const holes = new THREE.Mesh(
       merged,
@@ -146,17 +161,21 @@ function buildNotebook(ctx: ModelContext): THREE.Object3D {
 
   // Coil.
   const wire = buildCoil(g, coilMaterial(str(p, 'coilColor', 'silver')));
-  if (wire) root.add(wire);
+  if (wire) {
+    root.add(wire);
+  }
 
   castShadows(root);
   // The hole decals lie 0.03 mm above the covers – as shadow casters they would only add acne.
   const holeDecals = root.getObjectByName('holes');
-  if (holeDecals) holeDecals.castShadow = false;
+  if (holeDecals) {
+    holeDecals.castShadow = false;
+  }
   placeOnGround(root);
   return root;
 }
 
-function notebookSlots(): ImageSlotDef[] {
+function notebookSlots(): SlotDef[] {
   const g = noteGeom({});
   const aspect = (g.W + 2 * BLEED) / (g.H + 2 * BLEED);
   return [
@@ -183,11 +202,11 @@ function notebookSlots(): ImageSlotDef[] {
 
 function notebookParams(): ParamDef[] {
   return [
-    mmParam('width', 'Width', 148, 60, 420, 1, G_DIM),
-    mmParam('height', 'Height', 210, 60, 600, 1, G_DIM),
-    mmParam('thickness', 'Page block thickness', 10, 2, 40, 0.5, G_DIM),
-    mmParam('coverThickness', 'Cover thickness', 0.8, 0.2, 3, 0.1, G_DIM),
-    mmParam('cornerRadius', 'Corner radius', 3, 0, 15, 0.5, G_DIM),
+    mmParam('width', 'Width', { default: 148, min: 60, max: 420, step: 1, group: G_DIM }),
+    mmParam('height', 'Height', { default: 210, min: 60, max: 600, step: 1, group: G_DIM }),
+    mmParam('thickness', 'Page block thickness', { default: 10, min: 2, max: 40, step: 0.5, group: G_DIM }),
+    mmParam('coverThickness', 'Cover thickness', { default: 0.8, min: 0.2, max: 3, step: 0.1, group: G_DIM }),
+    mmParam('cornerRadius', 'Corner radius', { default: 3, min: 0, max: 15, step: 0.5, group: G_DIM }),
     {
       id: 'binding',
       type: 'select',

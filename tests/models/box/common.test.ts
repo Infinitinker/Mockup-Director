@@ -12,7 +12,7 @@ import {
   faceTemplate,
   finishOf,
   regionMapper,
-} from '../../../src/models/box/common';
+} from '../../../src/models/box/common.ts';
 
 describe('edgeRadius', () => {
   it('uses the bevel param, or its default of 0.8 mm', () => {

@@ -2,9 +2,9 @@
  * The greeting card ('print-greeting-card'): a card folded once (A6, square, DL, A5 or a custom
  * size), standing opened, the fold on the left or at the top. Slots 'outside' (primary) and 'inside'.
  */
-import type { ModelDefinition } from '../../../core/types/model';
-import { icon } from '../../icon';
-import { type CardVariant, cardModel } from './singleFold';
+import type { ModelDefinition } from '../../../core/types/model.ts';
+import { icon } from '../../icon.ts';
+import { type CardVariant, cardModel } from './singleFold.ts';
 
 const GREETING: CardVariant = {
   sizes: [

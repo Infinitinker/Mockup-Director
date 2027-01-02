@@ -4,10 +4,10 @@
  * proper rotation, so faces are never mirrored by it.
  */
 import * as THREE from 'three';
-import type { NumberParamDef, ParamValues, SelectParamDef } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { num, str } from '../../params';
-import type { Sheet } from './hingedSheet';
+import type { NumberParamDef, ParamValues, SelectParamDef } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { num, str } from '../../params.ts';
+import type { Sheet } from './hingedSheet.ts';
 
 const G_POSE = 'Pose';
 
@@ -54,17 +54,23 @@ export function orientSheet(sheet: Sheet, pose: PoseSpec): void {
     const g = deg(pose.frontYaw);
     Z = nf.multiplyScalar(Math.cos(g)).addScaledVector(hinge, Math.sin(g));
     Z.y = 0;
-    if (Z.lengthSq() < 1e-8) Z.set(0, 0, 1);
+    if (Z.lengthSq() < 1e-8) {
+      Z.set(0, 0, 1);
+    }
     Z.normalize();
   } else {
     const nf = dirOf(pose.front, 0, 0, 1);
     const nb = dirOf(pose.back, 0, 0, 1);
     Y = nf.clone().add(nb);
-    if (Y.lengthSq() < 1e-8) Y.set(0, 0, 1);
+    if (Y.lengthSq() < 1e-8) {
+      Y.set(0, 0, 1);
+    }
     Y.normalize();
     Z = nf.clone().addScaledVector(Y, -nf.dot(Y));
     // Fully flat (180°): lies outside up, the front's free edge toward the camera.
-    if (Z.lengthSq() < 1e-6) Z.set(1, 0, 0);
+    if (Z.lengthSq() < 1e-6) {
+      Z.set(1, 0, 0);
+    }
     Z.normalize();
   }
   const X = new THREE.Vector3().crossVectors(Y, Z).normalize();

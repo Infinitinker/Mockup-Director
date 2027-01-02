@@ -3,16 +3,22 @@
  * hand: every header that is cut off, damaged or of another format has no size, and no bytes make it throw.
  */
 import { describe, expect, it } from 'vitest';
-import { imageSize } from '../../src/core/imageSize';
-import { randomBytes, randomInt, seededRandom } from '../random';
+import { imageSize } from '../../src/core/imageSize.ts';
+import { randomBytes, randomInt, seededRandom } from '../random.ts';
 
 /** Bytes from numbers and ASCII strings, in order. */
 function bytes(...parts: (number | string | number[])[]): Uint8Array {
   const out: number[] = [];
   for (const p of parts) {
-    if (typeof p === 'number') out.push(p);
-    else if (Array.isArray(p)) out.push(...p);
-    else for (const c of p) out.push(c.charCodeAt(0));
+    if (typeof p === 'number') {
+      out.push(p);
+    } else if (Array.isArray(p)) {
+      out.push(...p);
+    } else {
+      for (const c of p) {
+        out.push(c.charCodeAt(0));
+      }
+    }
   }
   return new Uint8Array(out);
 }
@@ -101,7 +107,7 @@ const webp = (fourcc: string, data: number[]) => bytes('RIFF', u32le(100), 'WEBP
 
 /** A lossy WebP: the frame tag, the start code, then the 14-bit sizes, with scaling bits above them. */
 const vp8 = (w: number, h: number) =>
-  webp('VP8 ', [0x30, 0x01, 0x00, 0x9d, 0x01, 0x2a, ...u16le(w | 0x4000), ...u16le(h | 0x8000)]);
+  webp('VP8 ', [0x30, 0x01, 0x00, 0x9d, 0x01, 0x2a, ...u16le(w | 0x40_00), ...u16le(h | 0x80_00)]);
 
 /** A lossless WebP: the signature, then the width and height less one in 14 bits each. */
 function vp8l(w: number, h: number): Uint8Array {
@@ -118,10 +124,10 @@ const bmp = (w: number, h: number) => bytes('BM', u32le(1000), u32le(0), u32le(5
 /** A BMP with the old 12-byte core header, up to its height. */
 const bmpCore = (w: number, h: number) => bytes('BM', u32le(1000), u32le(0), u32le(26), u32le(12), u16le(w), u16le(h));
 
-describe('imageSize', () => {
+describe('imageSize of a PNG or JPEG', () => {
   it('reads the size of a PNG from its IHDR chunk', () => {
-    expect(imageSize(png(20000, 15000))).toEqual({ width: 20000, height: 15000 });
-    expect(imageSize(png(0x7fffffff, 1))).toEqual({ width: 0x7fffffff, height: 1 });
+    expect(imageSize(png(20_000, 15_000))).toEqual({ width: 20_000, height: 15_000 });
+    expect(imageSize(png(0x7f_ff_ff_ff, 1))).toEqual({ width: 0x7f_ff_ff_ff, height: 1 });
   });
 
   it('reads the size of a JPEG from its start of frame, walking the segments before it', () => {
@@ -131,7 +137,7 @@ describe('imageSize', () => {
     expect(imageSize(jpeg(640, 480, 0xcf))).toEqual({ width: 640, height: 480 });
     // A Huffman table (C4), an arithmetic coding table (CC) and a restart marker come before the frame.
     const tables = [0xff, 0xc4, ...u16be(4), 0, 0, 0xff, 0xcc, ...u16be(4), 0, 0, 0xff, 0xd0];
-    expect(imageSize(jpeg(65535, 2, 0xc0, tables))).toEqual({ width: 65535, height: 2 });
+    expect(imageSize(jpeg(65_535, 2, 0xc0, tables))).toEqual({ width: 65_535, height: 2 });
   });
 
   it('skips the fill bytes before a JPEG marker', () => {
@@ -149,32 +155,36 @@ describe('imageSize', () => {
       imageSize(bytes(0xff, 0xd8, 0xff, 0xe0, u16be(1), 0xff, 0xc0, u16be(17), 8, u16be(10), u16be(10))),
     ).toBeNull();
   });
+});
 
+describe('imageSize of a GIF', () => {
   it('reads the logical screen of a GIF whose first frame lies in it', () => {
     expect(imageSize(gif(320, 240))).toEqual({ width: 320, height: 240 });
     expect(imageSize(gif(320, 240, { frame: { left: 10, top: 20, width: 100, height: 50 } }))).toEqual({
       width: 320,
       height: 240,
     });
-    expect(imageSize(gif(65535, 65535, { version: '87a' }))).toEqual({ width: 65535, height: 65535 });
+    expect(imageSize(gif(65_535, 65_535, { version: '87a' }))).toEqual({ width: 65_535, height: 65_535 });
   });
 
   it('widens a GIF89a to its first frame, per side, where the frame reaches past the screen', () => {
-    expect(imageSize(gif(100, 100, { frame: { left: 0, top: 0, width: 20000, height: 50 } }))).toEqual({
-      width: 20000,
+    expect(imageSize(gif(100, 100, { frame: { left: 0, top: 0, width: 20_000, height: 50 } }))).toEqual({
+      width: 20_000,
       height: 100,
     });
-    expect(imageSize(gif(100, 100, { frame: { left: 65535, top: 90, width: 65535, height: 20 } }))).toEqual({
-      width: 131070,
+    expect(imageSize(gif(100, 100, { frame: { left: 65_535, top: 90, width: 65_535, height: 20 } }))).toEqual({
+      width: 131_070,
       height: 110,
     });
   });
 
   it('takes the first frame’s size for a GIF87a, as the decoders do', () => {
-    expect(imageSize(gif(100, 100, { version: '87a', frame: { left: 5, top: 5, width: 30000, height: 40 } }))).toEqual({
-      width: 30000,
-      height: 40,
-    });
+    expect(imageSize(gif(100, 100, { version: '87a', frame: { left: 5, top: 5, width: 30_000, height: 40 } }))).toEqual(
+      {
+        width: 30_000,
+        height: 40,
+      },
+    );
     expect(imageSize(gif(5000, 5000, { version: '87a', frame: { left: 0, top: 0, width: 10, height: 20 } }))).toEqual({
       width: 10,
       height: 20,
@@ -196,11 +206,11 @@ describe('imageSize', () => {
       ...extension(0xfe, new Array(600).fill(0x2c)),
       ...extension(0xf9, [4, 0, 0, 0]),
     ];
-    const frame = { left: 0, top: 0, width: 40000, height: 2500 };
-    expect(imageSize(gif(10, 10, { flags: 0x87, blocks, frame }))).toEqual({ width: 40000, height: 2500 });
+    const frame = { left: 0, top: 0, width: 40_000, height: 2500 };
+    expect(imageSize(gif(10, 10, { flags: 0x87, blocks, frame }))).toEqual({ width: 40_000, height: 2500 });
     // A small table (2 colors) too.
     expect(imageSize(gif(10, 10, { flags: 0x80, blocks: [0, 0, 0, 1, 1, 1], frame }))).toEqual({
-      width: 40000,
+      width: 40_000,
       height: 2500,
     });
   });
@@ -212,12 +222,14 @@ describe('imageSize', () => {
     // The color table the flags announce is not all there.
     expect(imageSize(bytes('GIF89a', u16le(10), u16le(10), 0x87, 0, 0, new Array(100).fill(0)))).toBeNull();
   });
+});
 
+describe('imageSize of a WebP or BMP', () => {
   it('reads the size of lossy, lossless and extended WebP', () => {
-    expect(imageSize(vp8(16383, 1000))).toEqual({ width: 16383, height: 1000 });
-    expect(imageSize(vp8l(16384, 16384))).toEqual({ width: 16384, height: 16384 });
+    expect(imageSize(vp8(16_383, 1000))).toEqual({ width: 16_383, height: 1000 });
+    expect(imageSize(vp8l(16_384, 16_384))).toEqual({ width: 16_384, height: 16_384 });
     expect(imageSize(vp8l(1, 9999))).toEqual({ width: 1, height: 9999 });
-    expect(imageSize(vp8x(16777216, 300))).toEqual({ width: 16777216, height: 300 });
+    expect(imageSize(vp8x(16_777_216, 300))).toEqual({ width: 16_777_216, height: 300 });
   });
 
   it('finds no size in a WebP with another first chunk or a damaged one', () => {
@@ -241,7 +253,9 @@ describe('imageSize', () => {
     odd[14] = 20;
     expect(imageSize(odd)).toBeNull();
   });
+});
 
+describe('imageSize of any bytes', () => {
   it('finds no size when a side is zero or negative', () => {
     expect(imageSize(png(0, 100))).toBeNull();
     expect(imageSize(gif(100, 0))).toBeNull();
@@ -264,7 +278,9 @@ describe('imageSize', () => {
     ];
     for (const header of headers) {
       expect(imageSize(header), 'the whole header').not.toBeNull();
-      for (let n = 0; n < header.length; n++) expect(imageSize(header.subarray(0, n)), `${n} bytes`).toBeNull();
+      for (let n = 0; n < header.length; n++) {
+        expect(imageSize(header.subarray(0, n)), `${n} bytes`).toBeNull();
+      }
     }
   });
 

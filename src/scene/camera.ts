@@ -3,9 +3,9 @@
  * before the stage uses it, wrapping the yaw into (-180, 180], and comparing two cameras within a given tolerance.
  */
 import * as THREE from 'three';
-import type { CameraSettings } from '../core/types/scene';
-import { DEFAULT_SCENE } from '../core/defaults';
-import { finite } from '../core/math';
+import type { CameraSettings } from '../core/types/scene.ts';
+import { DEFAULT_SCENE } from '../core/defaults.ts';
+import { finite } from '../core/math.ts';
 
 export const ZOOM_MIN = 0.2;
 export const ZOOM_MAX = 8;
@@ -14,7 +14,9 @@ export const PITCH_LIMIT = 89;
 /** Wrap an angle to (-180, 180]. */
 export function wrapDeg(a: number): number {
   let x = ((((a + 180) % 360) + 360) % 360) - 180;
-  if (x === -180) x = 180;
+  if (x === -180) {
+    x = 180;
+  }
   return x;
 }
 

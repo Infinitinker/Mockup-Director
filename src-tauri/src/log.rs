@@ -1,5 +1,5 @@
 //! The app's log: one line per entry, from the shell and from the page (`write_log`, called by
-//! `src/platform/log.ts`), in `mockup-director.log` in the log folder. A file that reaches about
+//! `src/platform/log.ts`), in `mockup-director.log` in the logs folder. A file that reaches about
 //! 1 MB is renamed `mockup-director.log.1` (the one before that `.log.2`, and the oldest is
 //! deleted), so the log takes at most about 3 MB. Panics are logged too.
 //!
@@ -11,12 +11,12 @@ use std::fmt::Display;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, OnceLock, TryLockError};
+use std::sync::{Mutex, OnceLock, PoisonError, TryLockError};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde::Deserialize;
 
-/// The name of the log file in the log folder.
+/// The name of the log file in the logs folder.
 pub const FILE_NAME: &str = "mockup-director.log";
 /// A log file is renamed once a write would take it past this size.
 pub const MAX_BYTES: u64 = 1024 * 1024;
@@ -212,9 +212,7 @@ fn log_file() -> &'static Mutex<Option<LogFile>> {
 fn write(level: Level, source: &str, message: &str) {
     let entry = format_entry(SystemTime::now(), level, source, message);
     // A panic while the lock is held must not stop later entries.
-    let mut log = log_file()
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    let mut log = log_file().lock().unwrap_or_else(PoisonError::into_inner);
     write_to(log.as_mut(), &entry);
 }
 
@@ -253,7 +251,7 @@ pub fn error(message: impl Display) {
     write(Level::Error, "shell", &message.to_string());
 }
 
-/// Opens the log in `dir` (None when the log folder is not known) and logs panics from now on.
+/// Opens the log in `dir` (None when the logs folder is not known) and logs panics from now on.
 /// Returns the folder of the log file, or None when entries only go to the standard error output.
 /// It does not log that the app started: a second launch on Windows and Linux runs this too, before
 /// it hands its files to the running app and exits.
@@ -266,14 +264,12 @@ pub fn start(dir: Option<PathBuf>) -> Option<PathBuf> {
                 dir.display()
             )
         }),
-        None => Err("The log folder is not known: the Tauri config names no data folder, or the system has no folder for logs. Entries go to the standard error output.".to_owned()),
+        None => Err("The logs folder is not known: the Tauri config names no data folder, or the system has no folder for logs. Entries go to the standard error output.".to_owned()),
     };
     let folder = match opened {
         Ok(file) => {
             let folder = file.path().parent().map(Path::to_path_buf);
-            *log_file()
-                .lock()
-                .unwrap_or_else(|poisoned| poisoned.into_inner()) = Some(file);
+            *log_file().lock().unwrap_or_else(PoisonError::into_inner) = Some(file);
             folder
         }
         Err(problem) => {
@@ -308,7 +304,7 @@ fn log_panics() {
                     break write_to(poisoned.into_inner().as_mut(), &entry)
                 }
                 Err(TryLockError::WouldBlock) if Instant::now() < deadline => {
-                    std::thread::sleep(Duration::from_millis(1))
+                    std::thread::sleep(Duration::from_millis(1));
                 }
                 Err(TryLockError::WouldBlock) => break write_to(None, &entry),
             }
@@ -317,8 +313,8 @@ fn log_panics() {
     }));
 }
 
-/// Logs an entry from the page (`src/platform/log.ts`). Messages longer than MAX_MESSAGE_BYTES are cut.
+/// Logs an entry from the page (`src/platform/log.ts`). Messages longer than `MAX_MESSAGE_BYTES` are cut.
 #[tauri::command]
-pub fn write_log(level: Level, message: String) {
-    write(level, "page", &shorten(&message, MAX_MESSAGE_BYTES));
+pub fn write_log(level: Level, message: &str) {
+    write(level, "page", &shorten(message, MAX_MESSAGE_BYTES));
 }

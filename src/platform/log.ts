@@ -5,7 +5,7 @@
  * quotes a file (such as a JSON parser's) is logged without it.
  */
 import { invoke } from '@tauri-apps/api/core';
-import { inDesktopApp } from './files';
+import { inDesktopApp } from './desktop.ts';
 
 export type LogLevel = 'info' | 'warn' | 'error';
 
@@ -20,7 +20,7 @@ type Sink = (level: LogLevel, text: string) => void;
 
 function toConsole(level: LogLevel, text: string): void {
   // biome-ignore lint/suspicious/noConsole: the console is where the log goes outside the desktop app.
-  (level === 'error' ? console.error : level === 'warn' ? console.warn : console.info)(text);
+  console[level](text);
 }
 
 function toShell(level: LogLevel, text: string): void {
@@ -28,7 +28,9 @@ function toShell(level: LogLevel, text: string): void {
     toConsole('error', `Cannot write to the log: ${describeError(e)}`);
     toConsole(level, text);
   });
-  if (import.meta.env.DEV) toConsole(level, text);
+  if (import.meta.env.DEV) {
+    toConsole(level, text);
+  }
 }
 
 let sink: Sink | null = null;
@@ -51,26 +53,37 @@ export function describeError(error: unknown): string {
 }
 
 function describeOne(error: unknown): string {
-  if (!(error instanceof Error)) return describeValue(error);
+  if (!(error instanceof Error)) {
+    return describeValue(error);
+  }
   // A SyntaxError's message may quote the text being parsed: a file's contents.
   const head = error instanceof SyntaxError ? error.name : `${error.name}: ${error.message}`;
   const frames = framesOf(error);
   return frames ? `${head}\n${frames}` : head;
 }
 
+/** A frame of a V8 stack: `    at …`. */
+const V8_FRAME = /^\s+at /u;
+
 /** The frames of an error's stack, without the name and message V8 puts before them. */
 function framesOf(error: Error): string {
   const lines = (error.stack ?? '').split('\n');
-  const v8 = lines.findIndex((line) => /^\s+at /.test(line));
-  if (v8 >= 0) return lines.slice(v8).join('\n');
+  const v8 = lines.findIndex((line) => V8_FRAME.test(line));
+  if (v8 >= 0) {
+    return lines.slice(v8).join('\n');
+  }
   // WebKit lists only the frames; a stack that holds the message is not one of those.
   const stack = lines.join('\n').trim();
   return error.message && stack.includes(error.message) ? '' : stack;
 }
 
 function describeValue(value: unknown): string {
-  if (typeof value === 'string') return value;
-  if (typeof value !== 'object' || value === null) return String(value);
+  if (typeof value === 'string') {
+    return value;
+  }
+  if (typeof value !== 'object' || value === null) {
+    return String(value);
+  }
   try {
     return JSON.stringify(value) ?? String(value);
   } catch {
@@ -81,10 +94,12 @@ function describeValue(value: unknown): string {
 /** The entry as written: the message, then the error if there is one, cut to MAX_ENTRY_LENGTH. */
 export function formatEntry(message: string, error?: unknown): string {
   const text = error === undefined ? message : `${message}\n${describeError(error)}`;
-  if (text.length <= MAX_ENTRY_LENGTH) return text;
+  if (text.length <= MAX_ENTRY_LENGTH) {
+    return text;
+  }
   // Never cut between the two halves of a character outside the BMP (an emoji): the shell refuses half a character.
   const last = text.charCodeAt(MAX_ENTRY_LENGTH - 1);
-  const end = last >= 0xd800 && last <= 0xdbff ? MAX_ENTRY_LENGTH - 1 : MAX_ENTRY_LENGTH;
+  const end = last >= 0xd8_00 && last <= 0xdb_ff ? MAX_ENTRY_LENGTH - 1 : MAX_ENTRY_LENGTH;
   return `${text.slice(0, end)} [${text.length - end} more characters left out]`;
 }
 
@@ -104,6 +119,6 @@ export const log = {
 
 /** Logs the errors no code catches: uncaught exceptions and rejected promises nobody handles. */
 export function logUncaughtErrors(): void {
-  window.addEventListener('error', (e) => log.error('Uncaught error', e.error ?? e.message));
-  window.addEventListener('unhandledrejection', (e) => log.error('Unhandled rejection', e.reason));
+  globalThis.addEventListener('error', (e) => log.error('Uncaught error', e.error ?? e.message));
+  globalThis.addEventListener('unhandledrejection', (e) => log.error('Unhandled rejection', e.reason));
 }

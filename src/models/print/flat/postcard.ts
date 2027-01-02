@@ -4,17 +4,17 @@
  * and 'back'.
  */
 import type * as THREE from 'three';
-import type { ModelContext, ModelDefinition, ParamValues } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { icon } from '../../icon';
-import { bool, mmParam, num, str } from '../../params';
-import { makeCanvas, modelTexture } from '../../textures';
-import { colorParam, CUSTOM_HEIGHT, CUSTOM_WIDTH, G_DIM, G_MAT, thicknessParam } from '../common';
-import { edgeMat, finishOf, finishParam, PAPER_FINISH, printedMat, solidMat } from '../finishes';
-import { FULL_RECT, trimRect } from '../templates';
-import { arrange, finishRoot, type Layout, layoutOf, layoutParam } from './arrangement';
-import { flatSheetGeometries, type SheetMaterials, sheetMeshes } from './sheet';
-import { orientationParam, trimSizeOf, twoSidedSlots } from './twoSided';
+import type { ModelContext, ModelDefinition, ParamValues } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { icon } from '../../icon.ts';
+import { bool, mmParam, num, str } from '../../params.ts';
+import { makeCanvas, modelTexture } from '../../textures.ts';
+import { colorParam, CUSTOM_HEIGHT, CUSTOM_WIDTH, G_DIM, G_MAT, thicknessParam } from '../common.ts';
+import { edgeMat, finishOf, finishParam, PAPER_FINISH, printedMat, solidMat } from '../finishes.ts';
+import { FULL_RECT, trimRect } from '../templates.ts';
+import { arrange, finishRoot, type Arrangement, arrangementOf, arrangementParam } from './arrangement.ts';
+import { flatSheetGeometries, type SheetMaterials, sheetMeshes } from './sheet.ts';
+import { orientationParam, trimSizeOf, twoSidedSlots } from './twoSided.ts';
 
 /** Landscape trim sizes, mm. */
 const POSTCARD_SIZES: Record<string, [number, number]> = {
@@ -22,7 +22,7 @@ const POSTCARD_SIZES: Record<string, [number, number]> = {
   us: [152.4, 101.6],
 };
 const postcardDims = (p: ParamValues) => trimSizeOf(p, POSTCARD_SIZES, 'a6', 'landscape', [60, 300]);
-const POSTCARD_LAYOUTS: Layout[] = ['flat', 'leaning', 'pair'];
+const POSTCARD_ARRANGEMENTS: Arrangement[] = ['flat', 'leaning', 'pair'];
 
 /**
  * Neutral generic postcard back (trim size, no bleed): stock color, a vertical divider, address
@@ -92,10 +92,10 @@ export const postcardModel: ModelDefinition = {
       default: 'a6',
     },
     orientationParam('landscape'),
-    mmParam('width', CUSTOM_WIDTH, 148, 60, 300, 0.5, G_DIM),
-    mmParam('height', CUSTOM_HEIGHT, 105, 60, 300, 0.5, G_DIM),
-    mmParam('cornerRadius', 'Corner radius', 0, 0, 8, 0.5, G_DIM),
-    thicknessParam(0.5, 0.25, 0.9, 0.05, 'Card thickness'),
+    mmParam('width', CUSTOM_WIDTH, { default: 148, min: 60, max: 300, step: 0.5, group: G_DIM }),
+    mmParam('height', CUSTOM_HEIGHT, { default: 105, min: 60, max: 300, step: 0.5, group: G_DIM }),
+    mmParam('cornerRadius', 'Corner radius', { default: 0, min: 0, max: 8, step: 0.5, group: G_DIM }),
+    thicknessParam({ default: 0.5, min: 0.25, max: 0.9, step: 0.05, label: 'Card thickness' }),
     finishParam('satin'),
     colorParam('paperColor', 'Card stock color (edges, empty back)', '#f6f3ec'),
     {
@@ -105,7 +105,7 @@ export const postcardModel: ModelDefinition = {
       group: G_MAT,
       default: true,
     },
-    layoutParam(POSTCARD_LAYOUTS, 'flat'),
+    arrangementParam(POSTCARD_ARRANGEMENTS, 'flat'),
   ],
   defaultCamera: { yaw: 18, pitch: 38, fov: 24 },
   build(ctx: ModelContext): THREE.Object3D {
@@ -118,15 +118,23 @@ export const postcardModel: ModelDefinition = {
     const rect = trimRect(w, h);
     let back: THREE.Material;
     let backRect = rect;
-    if (ctx.hasArtwork('back')) back = printedMat(ctx.getTexture('back'), f);
-    else if (bool(p, 'backPattern', true)) {
+    if (ctx.hasArtwork('back')) {
+      back = printedMat(ctx.getTexture('back'), f);
+    } else if (bool(p, 'backPattern', { fallback: true })) {
       // The generated back covers exactly the trim area (no bleed), so it maps onto the full 0..1.
       back = printedMat(genericPostcardBack(w, h, paper), f);
       backRect = FULL_RECT;
-    } else back = solidMat(paper, f);
-    const geos = flatSheetGeometries(w, h, t, r, rect, backRect);
+    } else {
+      back = solidMat(paper, f);
+    }
+    const geos = flatSheetGeometries({ w, h, t, r }, { front: rect, back: backRect });
     const mats: SheetMaterials = { front: printedMat(ctx.getTexture('front'), f), back, edge: edgeMat(paper) };
-    const root = arrange(() => sheetMeshes(geos, mats), layoutOf(p, POSTCARD_LAYOUTS, 'flat'), w, h, t, 1);
+    const root = arrange(
+      () => sheetMeshes(geos, mats),
+      arrangementOf(p, POSTCARD_ARRANGEMENTS, 'flat'),
+      { w, h, t },
+      { count: 1 },
+    );
     return finishRoot(root, 'Postcard');
   },
 };

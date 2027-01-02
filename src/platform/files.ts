@@ -16,10 +16,11 @@
  * A failed command rejects with a `CommandError`, which `fromCommandError` turns into a `UserError`
  * naming the file (a malformed call, `invalid-request`, becomes a plain `Error`).
  */
-import { isTauri, invoke } from '@tauri-apps/api/core';
-import { UserError } from '../core/errors';
-import { fromCommandError, isCommandError } from './commandErrors';
-import { log } from './log';
+import { invoke } from '@tauri-apps/api/core';
+import { UserError } from '../core/errors.ts';
+import { fromCommandError, isCommandError } from './commandErrors.ts';
+import { inDesktopApp } from './desktop.ts';
+import { log } from './log.ts';
 
 interface FileFilter {
   name: string;
@@ -32,23 +33,19 @@ export interface SavedFile {
   path: string | null;
 }
 
-/** How sure saveBlob must be of the write. */
+/** How sure saveBlob must be of the write, and which files it must not write. */
 interface SaveOptions {
   /** Only resolve with a name once the file is known to be written: never fall back to a download. */
   confirmed?: boolean;
+  /**
+   * Why the file the user picked, at `path` and named `name`, must not be written, or null to write it. A reason
+   * rejects with a `UserError` that says it, and nothing is written. Only the desktop app knows the path.
+   */
+  refuse?: (path: string, name: string) => string | null;
 }
 
 const UNCONFIRMED_SAVE =
   'This browser cannot confirm that the file was saved, so the copy is kept. Save it from the desktop app, or from a browser that has a save dialog.';
-
-/** True when running inside the Tauri desktop shell. */
-export function inDesktopApp(): boolean {
-  try {
-    return isTauri();
-  } catch {
-    return false;
-  }
-}
 
 /**
  * Asks where to save and writes the blob. Resolves with the saved file, whose name the user may have
@@ -63,7 +60,9 @@ export async function saveBlobAs(
   filters: FileFilter[],
   opts: SaveOptions = {},
 ): Promise<SavedFile | null> {
-  if (inDesktopApp()) return saveInDesktopApp(blob, suggestedName, filters);
+  if (inDesktopApp()) {
+    return saveInDesktopApp(blob, suggestedName, filters, opts);
+  }
   const name = await saveInBrowser(blob, suggestedName, filters, opts);
   return name === null ? null : { name, path: null };
 }
@@ -85,20 +84,25 @@ export async function saveBlob(
 export async function writeBlob(blob: Blob, path: string): Promise<string> {
   const name = fileNameOf(path);
   try {
-    await writeInDesktopApp(blob, path, name, true);
+    await writeInDesktopApp(blob, { path, name }, { replace: true });
   } catch (e) {
     throw fromCommandError(e, 'save');
   }
   return name;
 }
 
+/** The separator of a Windows or POSIX path. */
+const PATH_SEPARATOR = /[\\/]/u;
+/** What an extension may start with in a filter: `*.` or `.`. */
+const EXTENSION_PREFIX = /^\*?\./u;
+
 /** The last part of a path: the file name. */
 function fileNameOf(path: string): string {
-  return path.split(/[\\/]/).pop() ?? path;
+  return path.split(PATH_SEPARATOR).pop() ?? path;
 }
 
 /** Let the user pick file(s). `accept` like "image/*" or ".mdproj". */
-export function pickFiles(accept: string, multiple = false): Promise<File[]> {
+export function pickFiles(accept: string, { multiple = false }: { multiple?: boolean } = {}): Promise<File[]> {
   return new Promise<File[]>((resolve) => {
     const input = document.createElement('input');
     input.type = 'file';
@@ -110,11 +114,13 @@ export function pickFiles(accept: string, multiple = false): Promise<File[]> {
     input.setAttribute('aria-hidden', 'true');
 
     let settled = false;
-    let focusTimer = 0;
+    let focusTimer: ReturnType<typeof setTimeout> | undefined;
     const finish = (files: File[]) => {
-      if (settled) return;
+      if (settled) {
+        return;
+      }
       settled = true;
-      window.clearTimeout(focusTimer);
+      globalThis.clearTimeout(focusTimer);
       window.removeEventListener('focus', onFocus);
       input.remove();
       resolve(files);
@@ -127,14 +133,16 @@ export function pickFiles(accept: string, multiple = false): Promise<File[]> {
     // Fallback for older engines: the window regains focus when the panel closes. 'change'
     // may arrive slightly after 'focus', so give it a grace period before treating it as cancel.
     const onFocus = () => {
-      window.clearTimeout(focusTimer);
-      focusTimer = window.setTimeout(() => finish(current()), 1500);
+      globalThis.clearTimeout(focusTimer);
+      focusTimer = globalThis.setTimeout(() => finish(current()), 1500);
     };
 
     document.body.appendChild(input);
     // Register the focus fallback only after the panel had a chance to take focus.
-    window.setTimeout(() => {
-      if (!settled) window.addEventListener('focus', onFocus);
+    globalThis.setTimeout(() => {
+      if (!settled) {
+        window.addEventListener('focus', onFocus);
+      }
     }, 100);
     input.click();
   });
@@ -149,27 +157,41 @@ const SAVE_ID_HEADER = 'x-save-id';
 /** The `[start, end)` byte ranges that split a file of `size` bytes into chunks, in order; none for an empty file. */
 export function chunkRanges(size: number, chunkBytes = SAVE_CHUNK_BYTES): [number, number][] {
   const ranges: [number, number][] = [];
-  for (let start = 0; start < size; start += chunkBytes) ranges.push([start, Math.min(start + chunkBytes, size)]);
+  for (let start = 0; start < size; start += chunkBytes) {
+    ranges.push([start, Math.min(start + chunkBytes, size)]);
+  }
   return ranges;
 }
 
 /**
  * Shows the save dialog and writes the blob where the user chose. A name the dialog returned
  * without the extension gets it, and must not replace a file the dialog did not ask about: when a
- * file of the corrected name is there, the dialog is shown again with that name, so it asks.
+ * file of the corrected name is there, the dialog is shown again with that name, so it asks. A file that
+ * `opts.refuse` refuses is not written.
  */
-async function saveInDesktopApp(blob: Blob, suggestedName: string, filters: FileFilter[]): Promise<SavedFile | null> {
+async function saveInDesktopApp(
+  blob: Blob,
+  suggestedName: string,
+  filters: FileFilter[],
+  opts: SaveOptions,
+): Promise<SavedFile | null> {
   const { save } = await import('@tauri-apps/plugin-dialog');
   const dialogFilters = filters.map((f) => ({ name: f.name, extensions: f.extensions.map(stripDot) }));
   let defaultPath = suggestedName;
   for (;;) {
     const picked = await save({ defaultPath, filters: dialogFilters });
-    if (!picked) return null; // canceled
+    if (!picked) {
+      return null; // canceled
+    }
     const path = ensureExtension(picked, filters, suggestedName);
     const replace = path === picked;
     const name = fileNameOf(path) || suggestedName;
+    const refused = opts.refuse?.(path, name);
+    if (refused) {
+      throw new UserError(refused);
+    }
     try {
-      await writeInDesktopApp(blob, path, name, replace);
+      await writeInDesktopApp(blob, { path, name }, { replace });
       return { name, path };
     } catch (e) {
       if (!replace && isCommandError(e) && e.kind === 'already-exists') {
@@ -186,7 +208,11 @@ async function saveInDesktopApp(blob: Blob, suggestedName: string, filters: File
  * chunk is in memory besides the blob. When a chunk cannot be read or written, the save is aborted.
  * Unless `replace` is set, a file already at `path` is refused (`already-exists`).
  */
-async function writeInDesktopApp(blob: Blob, path: string, name: string, replace: boolean): Promise<void> {
+async function writeInDesktopApp(
+  blob: Blob,
+  { path, name }: { path: string; name: string },
+  { replace }: { replace: boolean },
+): Promise<void> {
   const id = await invoke<number>('save_open', { path, replace });
   try {
     for (const [start, end] of chunkRanges(blob.size)) {
@@ -223,11 +249,15 @@ async function readChunk(blob: Blob, start: number, end: number, name: string): 
  */
 function ensureExtension(path: string, filters: FileFilter[], suggestedName: string): string {
   const exts = filters.flatMap((f) => f.extensions.map((e) => stripDot(e).toLowerCase()));
-  if (exts.length === 0 || exts.includes('*')) return path;
-  const base = path.split(/[\\/]/).pop() ?? path;
+  if (exts.length === 0 || exts.includes('*')) {
+    return path;
+  }
+  const base = path.split(PATH_SEPARATOR).pop() ?? path;
   const dot = base.lastIndexOf('.');
   const ext = dot > 0 ? base.slice(dot + 1).toLowerCase() : '';
-  if (ext && exts.includes(ext)) return path;
+  if (ext && exts.includes(ext)) {
+    return path;
+  }
   const sugExt = suggestedName.includes('.')
     ? suggestedName.slice(suggestedName.lastIndexOf('.') + 1).toLowerCase()
     : '';
@@ -235,7 +265,7 @@ function ensureExtension(path: string, filters: FileFilter[], suggestedName: str
 }
 
 function stripDot(e: string): string {
-  return e.replace(/^\*?\./, '');
+  return e.replace(EXTENSION_PREFIX, '');
 }
 
 interface SavePickerWindow {
@@ -244,7 +274,7 @@ interface SavePickerWindow {
     types?: { description?: string; accept: Record<string, string[]> }[];
   }) => Promise<{
     name: string;
-    createWritable(): Promise<{ write(data: Blob): Promise<void>; close(): Promise<void> }>;
+    createWritable: () => Promise<{ write: (data: Blob) => Promise<void>; close: () => Promise<void> }>;
   }>;
 }
 
@@ -268,25 +298,31 @@ async function saveInBrowser(
   filters: FileFilter[],
   opts: SaveOptions,
 ): Promise<string | null> {
-  const w = window as unknown as SavePickerWindow;
-  if (typeof w.showSaveFilePicker !== 'function' && opts.confirmed) throw new UserError(UNCONFIRMED_SAVE);
+  const w = globalThis as unknown as SavePickerWindow;
+  if (typeof w.showSaveFilePicker !== 'function' && opts.confirmed) {
+    throw new UserError(UNCONFIRMED_SAVE);
+  }
   if (typeof w.showSaveFilePicker === 'function') {
     try {
       const types = filters
-        .filter((f) => f.extensions.length && !f.extensions.includes('*'))
+        .filter((f) => f.extensions.length > 0 && !f.extensions.includes('*'))
         .map((f) => {
           const exts = f.extensions.map((e) => `.${stripDot(e).toLowerCase()}`);
           const mime = blob.type || MIME_BY_EXT[exts[0].slice(1)] || 'application/octet-stream';
           return { description: f.name, accept: { [mime]: exts } };
         });
-      const handle = await w.showSaveFilePicker(types.length ? { suggestedName, types } : { suggestedName });
+      const handle = await w.showSaveFilePicker(types.length > 0 ? { suggestedName, types } : { suggestedName });
       const writable = await handle.createWritable();
       await writable.write(blob);
       await writable.close();
       return handle.name;
     } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') return null; // user canceled
-      if (opts.confirmed) throw new UserError(UNCONFIRMED_SAVE, { cause: err });
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        return null; // user canceled
+      }
+      if (opts.confirmed) {
+        throw new UserError(UNCONFIRMED_SAVE, { cause: err });
+      }
       // NotAllowedError/SecurityError (e.g. user activation expired after a long render),
       // unsupported types… → fall through to a classic download.
       log.warn('The save dialog could not save the file, so it is downloaded instead', err);
@@ -308,5 +344,5 @@ function downloadBlob(blob: Blob, name: string): void {
   a.click();
   a.remove();
   // Revoke later: revoking synchronously can abort the download in Safari.
-  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  globalThis.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }

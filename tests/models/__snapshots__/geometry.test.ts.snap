@@ -1,0 +1,599 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the models’ geometry > bluray-case builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 12, vertices 8006, b88cfc507c14f526",
+  "all at min": "meshes 12, vertices 8006, 18c1fca2124e6ecc",
+  "coverFinish glossy": "meshes 12, vertices 8006, 98a98f4813d7f546",
+  "coverFinish matte": "meshes 12, vertices 8006, 98a98f4813d7f546",
+  "coverFinish satin": "meshes 12, vertices 8006, 98a98f4813d7f546",
+  "defaults": "meshes 12, vertices 8006, 98a98f4813d7f546",
+  "defaults without artwork": "meshes 14, vertices 8014, aca8e12a9e411e54",
+  "plastic black": "meshes 11, vertices 7958, cfce977371678045",
+  "plastic blue": "meshes 12, vertices 8006, 98a98f4813d7f546",
+  "plastic clear": "meshes 12, vertices 8006, 98a98f4813d7f546",
+  "plastic green": "meshes 11, vertices 7958, cfce977371678045",
+  "plastic purple": "meshes 11, vertices 7958, cfce977371678045",
+  "plastic red": "meshes 11, vertices 7958, cfce977371678045",
+  "plastic smoke": "meshes 12, vertices 8006, 98a98f4813d7f546",
+  "plastic white": "meshes 11, vertices 7958, cfce977371678045",
+  "thickness 11": "meshes 12, vertices 8006, 0518370de002a967",
+  "thickness 12": "meshes 12, vertices 8006, 98a98f4813d7f546",
+  "thickness 7": "meshes 12, vertices 8006, 7e1de30656352e04",
+}
+`;
+
+exports[`the models’ geometry > bluray-case-disc builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 20, vertices 14285, 2257ff70d630a50e",
+  "all at min": "meshes 20, vertices 14285, 9c4b965be61be7d1",
+  "coverFinish glossy": "meshes 20, vertices 14285, 4251fa4d5fb75617",
+  "coverFinish matte": "meshes 20, vertices 14285, 4251fa4d5fb75617",
+  "coverFinish satin": "meshes 20, vertices 14285, 4251fa4d5fb75617",
+  "defaults": "meshes 20, vertices 14285, 4251fa4d5fb75617",
+  "defaults without artwork": "meshes 22, vertices 14293, 31a54383c988a951",
+  "discDataSide dark": "meshes 20, vertices 14285, 4251fa4d5fb75617",
+  "discDataSide gold": "meshes 20, vertices 14285, 4251fa4d5fb75617",
+  "discDataSide silver": "meshes 20, vertices 14285, 4251fa4d5fb75617",
+  "discDataSide violet": "meshes 20, vertices 14285, 4251fa4d5fb75617",
+  "discFinish glossy": "meshes 20, vertices 14285, 4251fa4d5fb75617",
+  "discFinish matte": "meshes 20, vertices 14285, 4251fa4d5fb75617",
+  "discLabelBase silver": "meshes 20, vertices 14285, 4251fa4d5fb75617",
+  "discLabelBase white": "meshes 21, vertices 14607, 23b36d88419dbcf2",
+  "discPlacement behind": "meshes 20, vertices 14285, 4251fa4d5fb75617",
+  "discPlacement flat": "meshes 20, vertices 14285, be975e2030e79782",
+  "discPlacement front": "meshes 20, vertices 14285, a2151ac3faca4a25",
+  "plastic black": "meshes 19, vertices 14237, 64ee37fa3dccca98",
+  "plastic blue": "meshes 20, vertices 14285, 4251fa4d5fb75617",
+  "plastic clear": "meshes 20, vertices 14285, 4251fa4d5fb75617",
+  "plastic green": "meshes 19, vertices 14237, 64ee37fa3dccca98",
+  "plastic purple": "meshes 19, vertices 14237, 64ee37fa3dccca98",
+  "plastic red": "meshes 19, vertices 14237, 64ee37fa3dccca98",
+  "plastic smoke": "meshes 20, vertices 14285, 4251fa4d5fb75617",
+  "plastic white": "meshes 19, vertices 14237, 64ee37fa3dccca98",
+  "thickness 11": "meshes 20, vertices 14285, 5699a0af1bdd3315",
+  "thickness 12": "meshes 20, vertices 14285, 4251fa4d5fb75617",
+  "thickness 7": "meshes 20, vertices 14285, 0bbb0b7a8d8e3968",
+}
+`;
+
+exports[`the models’ geometry > book-hardcover builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 5, vertices 1362, 603005bb6611551d",
+  "all at min": "meshes 5, vertices 1362, 8ecaf2ffa0c2d861",
+  "coverFinish gloss": "meshes 5, vertices 1362, 5f3b1707ef399f81",
+  "coverFinish matte": "meshes 5, vertices 1362, 5f3b1707ef399f81",
+  "coverFinish satin": "meshes 5, vertices 1362, 5f3b1707ef399f81",
+  "defaults": "meshes 5, vertices 1362, 5f3b1707ef399f81",
+  "defaults without artwork": "meshes 7, vertices 1374, 57b4650fa6340951",
+  "spine flat": "meshes 5, vertices 834, 5e6b7ecc5dbebeaa",
+  "spine rounded": "meshes 5, vertices 1362, 5f3b1707ef399f81",
+}
+`;
+
+exports[`the models’ geometry > book-paperback builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 3, vertices 356, 68f2246764296ced",
+  "all at min": "meshes 3, vertices 356, eef9cf972270012d",
+  "coverFinish gloss": "meshes 3, vertices 356, 76e6568b986dda69",
+  "coverFinish matte": "meshes 3, vertices 356, 76e6568b986dda69",
+  "coverFinish satin": "meshes 3, vertices 356, 76e6568b986dda69",
+  "defaults": "meshes 3, vertices 356, 76e6568b986dda69",
+  "defaults without artwork": "meshes 5, vertices 368, bca943e577f6a7d7",
+}
+`;
+
+exports[`the models’ geometry > box builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 1, vertices 384, 2929675e0d78a0b0",
+  "all at min": "meshes 1, vertices 24, 8771e6a5bd2627af",
+  "defaults": "meshes 1, vertices 216, 7fac17dd10573e9f",
+  "defaults without artwork": "meshes 1, vertices 216, cba833297c988403",
+  "finish glossy": "meshes 1, vertices 216, 7fac17dd10573e9f",
+  "finish matte": "meshes 1, vertices 216, 7fac17dd10573e9f",
+  "finish satin": "meshes 1, vertices 216, 7fac17dd10573e9f",
+}
+`;
+
+exports[`the models’ geometry > box-dieline builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 1, vertices 384, b6165c9de0dd4dd3",
+  "all at min": "meshes 1, vertices 24, 561a3dc612f1c42c",
+  "defaults": "meshes 1, vertices 216, d62e213a705a1038",
+  "defaults without artwork": "meshes 1, vertices 216, d62e213a705a1038",
+  "finish glossy": "meshes 1, vertices 216, d62e213a705a1038",
+  "finish matte": "meshes 1, vertices 216, d62e213a705a1038",
+  "finish satin": "meshes 1, vertices 216, d62e213a705a1038",
+}
+`;
+
+exports[`the models’ geometry > box-disc builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 9, vertices 6663, 36bf2dd6024df134",
+  "all at min": "meshes 9, vertices 6303, ec2b3d22997cd8fc",
+  "defaults": "meshes 9, vertices 6495, 6eecd9724b45de18",
+  "defaults without artwork": "meshes 9, vertices 6495, c7530c8e0d9f373c",
+  "discDataSide dark": "meshes 9, vertices 6495, 6eecd9724b45de18",
+  "discDataSide gold": "meshes 9, vertices 6495, 6eecd9724b45de18",
+  "discDataSide silver": "meshes 9, vertices 6495, 6eecd9724b45de18",
+  "discDataSide violet": "meshes 9, vertices 6495, 6eecd9724b45de18",
+  "discFinish glossy": "meshes 9, vertices 6495, 6eecd9724b45de18",
+  "discFinish matte": "meshes 9, vertices 6495, 6eecd9724b45de18",
+  "discLabelBase silver": "meshes 9, vertices 6495, 6eecd9724b45de18",
+  "discLabelBase white": "meshes 10, vertices 6817, a31ee32d1d5918cb",
+  "discPlacement behind": "meshes 9, vertices 6495, 6eecd9724b45de18",
+  "discPlacement flat": "meshes 9, vertices 6495, 49af1d032f3c5761",
+  "discPlacement front": "meshes 9, vertices 6495, e43e6f62e0ea11d8",
+  "finish glossy": "meshes 9, vertices 6495, 6eecd9724b45de18",
+  "finish matte": "meshes 9, vertices 6495, 6eecd9724b45de18",
+  "finish satin": "meshes 9, vertices 6495, 6eecd9724b45de18",
+}
+`;
+
+exports[`the models’ geometry > box-slim builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 1, vertices 384, 29242c72e7d16e0c",
+  "all at min": "meshes 2, vertices 44, 5644b5f4846ec7de",
+  "defaults": "meshes 2, vertices 396, 8f721b822f82ef70",
+  "defaults without artwork": "meshes 2, vertices 396, ad6d07a2db4ad6e8",
+  "finish glossy": "meshes 2, vertices 396, 8f721b822f82ef70",
+  "finish matte": "meshes 2, vertices 396, 8f721b822f82ef70",
+  "finish satin": "meshes 2, vertices 396, 8f721b822f82ef70",
+  "orientation flat": "meshes 2, vertices 396, 8f721b822f82ef70",
+  "orientation upright": "meshes 2, vertices 396, 790d0d6e282471b4",
+}
+`;
+
+exports[`the models’ geometry > cd-case builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 39, vertices 9408, fe15e53428202cb2",
+  "all at min": "meshes 39, vertices 9408, fe15e53428202cb2",
+  "defaults": "meshes 39, vertices 9408, fe15e53428202cb2",
+  "defaults without artwork": "meshes 39, vertices 9408, fe15e53428202cb2",
+  "discDataSide dark": "meshes 39, vertices 9408, fe15e53428202cb2",
+  "discDataSide gold": "meshes 39, vertices 9408, fe15e53428202cb2",
+  "discDataSide silver": "meshes 39, vertices 9408, fe15e53428202cb2",
+  "discDataSide violet": "meshes 39, vertices 9408, fe15e53428202cb2",
+  "discFinish glossy": "meshes 39, vertices 9408, fe15e53428202cb2",
+  "discFinish matte": "meshes 39, vertices 9408, fe15e53428202cb2",
+  "discLabelBase silver": "meshes 39, vertices 9408, fe15e53428202cb2",
+  "discLabelBase white": "meshes 39, vertices 9408, fe15e53428202cb2",
+  "paperFinish gloss": "meshes 39, vertices 9408, fe15e53428202cb2",
+  "paperFinish matte": "meshes 39, vertices 9408, fe15e53428202cb2",
+  "paperFinish satin": "meshes 39, vertices 9408, fe15e53428202cb2",
+  "trayColor black": "meshes 39, vertices 9408, fe15e53428202cb2",
+  "trayColor clear": "meshes 39, vertices 9408, fe15e53428202cb2",
+  "trayColor smoke": "meshes 39, vertices 9408, fe15e53428202cb2",
+  "trayColor white": "meshes 39, vertices 9408, fe15e53428202cb2",
+  "variant slim": "meshes 31, vertices 9336, c7e400e52c9ccee3",
+  "variant standard": "meshes 39, vertices 9408, fe15e53428202cb2",
+}
+`;
+
+exports[`the models’ geometry > cd-case-disc builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 47, vertices 15687, b5bd2b67e581a8b5",
+  "all at min": "meshes 47, vertices 15687, a84e6fc405eee05a",
+  "defaults": "meshes 47, vertices 15687, 957fd5815feda207",
+  "defaults without artwork": "meshes 47, vertices 15687, 957fd5815feda207",
+  "discDataSide dark": "meshes 47, vertices 15687, 957fd5815feda207",
+  "discDataSide gold": "meshes 47, vertices 15687, 957fd5815feda207",
+  "discDataSide silver": "meshes 47, vertices 15687, 957fd5815feda207",
+  "discDataSide violet": "meshes 47, vertices 15687, 957fd5815feda207",
+  "discFinish glossy": "meshes 47, vertices 15687, 957fd5815feda207",
+  "discFinish matte": "meshes 47, vertices 15687, 957fd5815feda207",
+  "discLabelBase silver": "meshes 47, vertices 15687, 957fd5815feda207",
+  "discLabelBase white": "meshes 48, vertices 16009, a66ed5f47899fdea",
+  "discPlacement behind": "meshes 47, vertices 15687, 957fd5815feda207",
+  "discPlacement flat": "meshes 47, vertices 15687, b29ced0362391b79",
+  "discPlacement front": "meshes 47, vertices 15687, 6b3666a794ffebb9",
+  "paperFinish gloss": "meshes 47, vertices 15687, 957fd5815feda207",
+  "paperFinish matte": "meshes 47, vertices 15687, 957fd5815feda207",
+  "paperFinish satin": "meshes 47, vertices 15687, 957fd5815feda207",
+  "trayColor black": "meshes 47, vertices 15687, 957fd5815feda207",
+  "trayColor clear": "meshes 47, vertices 15687, 957fd5815feda207",
+  "trayColor smoke": "meshes 47, vertices 15687, 957fd5815feda207",
+  "trayColor white": "meshes 47, vertices 15687, 957fd5815feda207",
+  "variant slim": "meshes 39, vertices 15615, 64fd827e7fcb67f0",
+  "variant standard": "meshes 47, vertices 15687, 957fd5815feda207",
+}
+`;
+
+exports[`the models’ geometry > device-browser builds the geometry in the snapshot 1`] = `
+{
+  "address app.example.com": "meshes 4, vertices 528, c152becad16d006c",
+  "address empty": "meshes 4, vertices 528, c152becad16d006c",
+  "address example.com": "meshes 4, vertices 528, c152becad16d006c",
+  "address localhost:3000": "meshes 4, vertices 528, c152becad16d006c",
+  "address none": "meshes 4, vertices 528, c152becad16d006c",
+  "address shop.example.com": "meshes 4, vertices 528, c152becad16d006c",
+  "address www.example.com": "meshes 4, vertices 528, c152becad16d006c",
+  "all at max": "meshes 4, vertices 3328, 332e9a75c834a43f",
+  "all at min": "meshes 4, vertices 1088, 8ac116599372a5c3",
+  "bodyFinish gloss": "meshes 4, vertices 528, c152becad16d006c",
+  "bodyFinish metal": "meshes 4, vertices 528, c152becad16d006c",
+  "bodyFinish plastic": "meshes 4, vertices 528, c152becad16d006c",
+  "buttons color": "meshes 4, vertices 528, c152becad16d006c",
+  "buttons gray": "meshes 4, vertices 528, c152becad16d006c",
+  "buttons none": "meshes 4, vertices 528, c152becad16d006c",
+  "defaults": "meshes 4, vertices 528, c152becad16d006c",
+  "defaults without artwork": "meshes 4, vertices 528, c152becad16d006c",
+  "finish printGloss": "meshes 4, vertices 528, c152becad16d006c",
+  "finish printMatte": "meshes 4, vertices 528, c152becad16d006c",
+  "finish screen": "meshes 4, vertices 528, c152becad16d006c",
+  "finish screenMatte": "meshes 4, vertices 528, c152becad16d006c",
+  "theme dark": "meshes 4, vertices 528, c152becad16d006c",
+  "theme light": "meshes 4, vertices 528, c152becad16d006c",
+}
+`;
+
+exports[`the models’ geometry > device-laptop builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 17, vertices 20659, 7ae9e0be967bbc78",
+  "all at min": "meshes 17, vertices 20659, 0dfb0564c832ed4a",
+  "color black": "meshes 17, vertices 20659, 1378bd16bcd95eb8",
+  "color darkGray": "meshes 17, vertices 20659, 1378bd16bcd95eb8",
+  "color silver": "meshes 17, vertices 20659, 1378bd16bcd95eb8",
+  "color white": "meshes 17, vertices 20659, 1378bd16bcd95eb8",
+  "defaults": "meshes 17, vertices 20659, 1378bd16bcd95eb8",
+  "defaults without artwork": "meshes 17, vertices 20659, 1378bd16bcd95eb8",
+  "fit fill": "meshes 17, vertices 20659, 1378bd16bcd95eb8",
+  "fit stretch": "meshes 17, vertices 20659, 1378bd16bcd95eb8",
+  "screenFinish glossy": "meshes 17, vertices 20659, 1378bd16bcd95eb8",
+  "screenFinish matte": "meshes 17, vertices 20659, 1378bd16bcd95eb8",
+  "size 13": "meshes 17, vertices 20659, b22b57e4df214312",
+  "size 14": "meshes 17, vertices 20659, 1378bd16bcd95eb8",
+  "size 16": "meshes 18, vertices 20668, 8c1a1e627ed23d00",
+}
+`;
+
+exports[`the models’ geometry > device-monitor builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 8, vertices 1962, 99fe023840758aba",
+  "all at min": "meshes 8, vertices 1962, db47c821c1aef063",
+  "color black": "meshes 8, vertices 1962, 81e514aff26d0385",
+  "color silver": "meshes 8, vertices 1962, 81e514aff26d0385",
+  "color white": "meshes 8, vertices 1962, 81e514aff26d0385",
+  "curve flat": "meshes 8, vertices 1962, 81e514aff26d0385",
+  "curve r1800": "meshes 8, vertices 1962, 81e514aff26d0385",
+  "curve r3800": "meshes 8, vertices 1962, 81e514aff26d0385",
+  "defaults": "meshes 8, vertices 1962, 81e514aff26d0385",
+  "defaults without artwork": "meshes 8, vertices 1962, 81e514aff26d0385",
+  "fit fill": "meshes 8, vertices 1962, 81e514aff26d0385",
+  "fit stretch": "meshes 8, vertices 1962, 81e514aff26d0385",
+  "screenFinish glossy": "meshes 8, vertices 1962, 81e514aff26d0385",
+  "screenFinish matte": "meshes 8, vertices 1962, 81e514aff26d0385",
+  "size 24": "meshes 8, vertices 1962, e7e4e7a8d3c8bc0a",
+  "size 27": "meshes 8, vertices 1962, 81e514aff26d0385",
+  "size 32": "meshes 8, vertices 1962, 44139fc5ca198da7",
+  "size 34": "meshes 8, vertices 3718, f52d7e5f71c02d4d",
+  "stand arm": "meshes 8, vertices 1962, 81e514aff26d0385",
+  "stand pedestal": "meshes 8, vertices 2080, 97cd0efb025f2109",
+}
+`;
+
+exports[`the models’ geometry > device-phone builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 17, vertices 4401, 5253ff53f7b61055",
+  "all at min": "meshes 17, vertices 4400, f05fba710beb47d7",
+  "defaults": "meshes 17, vertices 4400, 0145284f198da1fd",
+  "defaults without artwork": "meshes 17, vertices 4400, 0145284f198da1fd",
+  "frame black": "meshes 17, vertices 4400, 0145284f198da1fd",
+  "frame blue": "meshes 17, vertices 4400, 0145284f198da1fd",
+  "frame custom": "meshes 17, vertices 4400, 0145284f198da1fd",
+  "frame gold": "meshes 17, vertices 4400, 0145284f198da1fd",
+  "frame graphite": "meshes 17, vertices 4400, 0145284f198da1fd",
+  "frame silver": "meshes 17, vertices 4400, 0145284f198da1fd",
+  "frame white": "meshes 17, vertices 4400, 0145284f198da1fd",
+  "frontCamera none": "meshes 15, vertices 4340, eb7951daf43dff60",
+  "frontCamera punch": "meshes 17, vertices 4400, 0145284f198da1fd",
+  "orientation landscape": "meshes 17, vertices 4400, 35965e3ded0660c3",
+  "orientation portrait": "meshes 17, vertices 4400, 0145284f198da1fd",
+  "screenFinish glossy": "meshes 17, vertices 4400, 0145284f198da1fd",
+  "screenFinish matte": "meshes 17, vertices 4400, 0145284f198da1fd",
+}
+`;
+
+exports[`the models’ geometry > device-screenshot builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 3, vertices 3072, 9a581edfc2623585",
+  "all at min": "meshes 3, vertices 872, dba2da7f0e6acad5",
+  "bodyFinish gloss": "meshes 3, vertices 484, 6fb1426c1f8e890a",
+  "bodyFinish metal": "meshes 3, vertices 484, 6fb1426c1f8e890a",
+  "bodyFinish plastic": "meshes 3, vertices 484, 6fb1426c1f8e890a",
+  "defaults": "meshes 3, vertices 484, 6fb1426c1f8e890a",
+  "defaults without artwork": "meshes 3, vertices 484, 6fb1426c1f8e890a",
+  "finish printGloss": "meshes 3, vertices 484, 6fb1426c1f8e890a",
+  "finish printMatte": "meshes 3, vertices 484, 6fb1426c1f8e890a",
+  "finish screen": "meshes 3, vertices 484, 6fb1426c1f8e890a",
+  "finish screenMatte": "meshes 3, vertices 484, 6fb1426c1f8e890a",
+  "frame dark": "meshes 4, vertices 488, 648dd2e31b07dc75",
+  "frame light": "meshes 4, vertices 488, 648dd2e31b07dc75",
+  "frame none": "meshes 3, vertices 484, 6fb1426c1f8e890a",
+}
+`;
+
+exports[`the models’ geometry > device-tablet builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 13, vertices 3488, db582d18e46b69d6",
+  "all at min": "meshes 13, vertices 3488, cbceed9acc77e358",
+  "defaults": "meshes 13, vertices 3488, 3518a76f74341935",
+  "defaults without artwork": "meshes 13, vertices 3488, 3518a76f74341935",
+  "frame black": "meshes 13, vertices 3488, 3518a76f74341935",
+  "frame blue": "meshes 13, vertices 3488, 3518a76f74341935",
+  "frame custom": "meshes 13, vertices 3488, 3518a76f74341935",
+  "frame gold": "meshes 13, vertices 3488, 3518a76f74341935",
+  "frame graphite": "meshes 13, vertices 3488, 3518a76f74341935",
+  "frame silver": "meshes 13, vertices 3488, 3518a76f74341935",
+  "frame white": "meshes 13, vertices 3488, 3518a76f74341935",
+  "frontCamera none": "meshes 11, vertices 3428, 89c4ace04e1bc7c2",
+  "frontCamera punch": "meshes 13, vertices 3488, 3518a76f74341935",
+  "orientation landscape": "meshes 13, vertices 3488, 3518a76f74341935",
+  "orientation portrait": "meshes 13, vertices 3488, 9d95209eb2f72a08",
+  "screenFinish glossy": "meshes 13, vertices 3488, 3518a76f74341935",
+  "screenFinish matte": "meshes 13, vertices 3488, 3518a76f74341935",
+}
+`;
+
+exports[`the models’ geometry > disc builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 8, vertices 6279, 7eca2eeaef48e680",
+  "all at min": "meshes 8, vertices 6279, 273b8a374c515651",
+  "defaults": "meshes 8, vertices 6279, 3e606f2e334dede0",
+  "defaults without artwork": "meshes 8, vertices 6279, 3e606f2e334dede0",
+  "discDataSide dark": "meshes 8, vertices 6279, 3e606f2e334dede0",
+  "discDataSide gold": "meshes 8, vertices 6279, 3e606f2e334dede0",
+  "discDataSide silver": "meshes 8, vertices 6279, 3e606f2e334dede0",
+  "discDataSide violet": "meshes 8, vertices 6279, 3e606f2e334dede0",
+  "discFinish glossy": "meshes 8, vertices 6279, 3e606f2e334dede0",
+  "discFinish matte": "meshes 8, vertices 6279, 3e606f2e334dede0",
+  "discLabelBase silver": "meshes 8, vertices 6279, 3e606f2e334dede0",
+  "discLabelBase white": "meshes 9, vertices 6601, 54096550c126be62",
+  "pose flat": "meshes 8, vertices 6279, 8e9419ecc419cb7a",
+  "pose leaning": "meshes 8, vertices 6279, 637f5c3d52949d2f",
+  "pose tilted": "meshes 8, vertices 6279, 3e606f2e334dede0",
+  "pose upright": "meshes 8, vertices 6279, 84034f53cb2329f9",
+}
+`;
+
+exports[`the models’ geometry > dvd-case builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 8, vertices 850, 853763ea15780cd0",
+  "all at min": "meshes 8, vertices 850, 7f12e162dcc9f774",
+  "coverFinish glossy": "meshes 8, vertices 850, fc37cb93291c9495",
+  "coverFinish matte": "meshes 8, vertices 850, fc37cb93291c9495",
+  "coverFinish satin": "meshes 8, vertices 850, fc37cb93291c9495",
+  "defaults": "meshes 8, vertices 850, fc37cb93291c9495",
+  "defaults without artwork": "meshes 10, vertices 858, 97e1c7c175364847",
+  "plastic black": "meshes 8, vertices 850, fc37cb93291c9495",
+  "plastic blue": "meshes 9, vertices 898, 7b2c16c81a0a1206",
+  "plastic clear": "meshes 9, vertices 898, 7b2c16c81a0a1206",
+  "plastic green": "meshes 8, vertices 850, fc37cb93291c9495",
+  "plastic purple": "meshes 8, vertices 850, fc37cb93291c9495",
+  "plastic red": "meshes 8, vertices 850, fc37cb93291c9495",
+  "plastic smoke": "meshes 9, vertices 898, 7b2c16c81a0a1206",
+  "plastic white": "meshes 8, vertices 850, fc37cb93291c9495",
+  "thickness 14": "meshes 8, vertices 850, fc37cb93291c9495",
+  "thickness 7": "meshes 8, vertices 850, 8a9f6c3dff7522ef",
+  "thickness 9": "meshes 8, vertices 850, 1fae5801f07f7e53",
+}
+`;
+
+exports[`the models’ geometry > dvd-case-disc builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 16, vertices 7129, 91dc206129e28e5b",
+  "all at min": "meshes 16, vertices 7129, 1a9c43caca9b231c",
+  "coverFinish glossy": "meshes 16, vertices 7129, 08e7384fbd42e40d",
+  "coverFinish matte": "meshes 16, vertices 7129, 08e7384fbd42e40d",
+  "coverFinish satin": "meshes 16, vertices 7129, 08e7384fbd42e40d",
+  "defaults": "meshes 16, vertices 7129, 08e7384fbd42e40d",
+  "defaults without artwork": "meshes 18, vertices 7137, da4e86317538627b",
+  "discDataSide dark": "meshes 16, vertices 7129, 08e7384fbd42e40d",
+  "discDataSide gold": "meshes 16, vertices 7129, 08e7384fbd42e40d",
+  "discDataSide silver": "meshes 16, vertices 7129, 08e7384fbd42e40d",
+  "discDataSide violet": "meshes 16, vertices 7129, 08e7384fbd42e40d",
+  "discFinish glossy": "meshes 16, vertices 7129, 08e7384fbd42e40d",
+  "discFinish matte": "meshes 16, vertices 7129, 08e7384fbd42e40d",
+  "discLabelBase silver": "meshes 16, vertices 7129, 08e7384fbd42e40d",
+  "discLabelBase white": "meshes 17, vertices 7451, 2de29e432ba962dd",
+  "discPlacement behind": "meshes 16, vertices 7129, 08e7384fbd42e40d",
+  "discPlacement flat": "meshes 16, vertices 7129, 95cc5f47bae5b9d5",
+  "discPlacement front": "meshes 16, vertices 7129, ea38e986d2d30ef0",
+  "plastic black": "meshes 16, vertices 7129, 08e7384fbd42e40d",
+  "plastic blue": "meshes 17, vertices 7177, 2d60228ca9f30c06",
+  "plastic clear": "meshes 17, vertices 7177, 2d60228ca9f30c06",
+  "plastic green": "meshes 16, vertices 7129, 08e7384fbd42e40d",
+  "plastic purple": "meshes 16, vertices 7129, 08e7384fbd42e40d",
+  "plastic red": "meshes 16, vertices 7129, 08e7384fbd42e40d",
+  "plastic smoke": "meshes 17, vertices 7177, 2d60228ca9f30c06",
+  "plastic white": "meshes 16, vertices 7129, 08e7384fbd42e40d",
+  "thickness 14": "meshes 16, vertices 7129, 08e7384fbd42e40d",
+  "thickness 7": "meshes 16, vertices 7129, ea400714110043b2",
+  "thickness 9": "meshes 16, vertices 7129, 1ff0713fff6b6d95",
+}
+`;
+
+exports[`the models’ geometry > notebook-spiral builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 5, vertices 20806, 01274b135eec06e1",
+  "all at min": "meshes 5, vertices 2640, 8a3d949ef8f5dedc",
+  "binding left": "meshes 5, vertices 11100, 25c268626e0327d8",
+  "binding top": "meshes 5, vertices 8146, e1b80a02eeed2ebc",
+  "coil doubleLoop": "meshes 5, vertices 11100, 25c268626e0327d8",
+  "coil spiral": "meshes 5, vertices 10451, 771fa44668820230",
+  "coilColor black": "meshes 5, vertices 11100, 25c268626e0327d8",
+  "coilColor silver": "meshes 5, vertices 11100, 25c268626e0327d8",
+  "coilColor white": "meshes 5, vertices 11100, 25c268626e0327d8",
+  "coverFinish gloss": "meshes 5, vertices 11100, 25c268626e0327d8",
+  "coverFinish matte": "meshes 5, vertices 11100, 25c268626e0327d8",
+  "coverFinish satin": "meshes 5, vertices 11100, 25c268626e0327d8",
+  "defaults": "meshes 5, vertices 11100, 25c268626e0327d8",
+  "defaults without artwork": "meshes 5, vertices 11100, 25c268626e0327d8",
+}
+`;
+
+exports[`the models’ geometry > print-bifold builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 6, vertices 40, c2f27d76c2fefb6c",
+  "all at min": "meshes 6, vertices 112, e35ecd46d60c008c",
+  "defaults": "meshes 6, vertices 112, baca481ee8c759dc",
+  "defaults without artwork": "meshes 6, vertices 112, baca481ee8c759dc",
+  "finish gloss": "meshes 6, vertices 112, baca481ee8c759dc",
+  "finish matte": "meshes 6, vertices 112, baca481ee8c759dc",
+  "finish satin": "meshes 6, vertices 112, baca481ee8c759dc",
+  "orientation portrait": "meshes 6, vertices 112, baca481ee8c759dc",
+  "orientation top": "meshes 6, vertices 112, 02cdde7a0efe79f8",
+  "pose lying": "meshes 6, vertices 112, 3dcf8d3258b865b8",
+  "pose standing": "meshes 6, vertices 112, baca481ee8c759dc",
+  "size a4": "meshes 6, vertices 112, 9cd45406658307cc",
+  "size a5": "meshes 6, vertices 112, baca481ee8c759dc",
+  "size a6": "meshes 6, vertices 112, ea857f0a0cb36738",
+  "size custom": "meshes 6, vertices 112, baca481ee8c759dc",
+  "size dl": "meshes 6, vertices 112, b600d0eeea10353c",
+  "size letter": "meshes 6, vertices 112, 407425b25e4854c0",
+  "size square": "meshes 6, vertices 112, ee78bdcec01f3e34",
+}
+`;
+
+exports[`the models’ geometry > print-brochure builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 4, vertices 280, 1fe138f4f1b63f26",
+  "all at min": "meshes 4, vertices 280, 53262f48fefdb552",
+  "arrangement flat": "meshes 4, vertices 280, 0f368d442aa266d6",
+  "arrangement standing": "meshes 4, vertices 280, 18c505844c680f66",
+  "defaults": "meshes 4, vertices 280, 0f368d442aa266d6",
+  "defaults without artwork": "meshes 5, vertices 280, 9595223dbfcbd3cf",
+  "finish gloss": "meshes 4, vertices 280, 0f368d442aa266d6",
+  "finish matte": "meshes 4, vertices 280, 0f368d442aa266d6",
+  "finish satin": "meshes 4, vertices 280, 0f368d442aa266d6",
+  "paper 115": "meshes 4, vertices 280, 0f368d442aa266d6",
+  "paper 135": "meshes 4, vertices 280, e07166b04dab6bf2",
+  "paper 170": "meshes 4, vertices 280, ddb2f844687902f6",
+  "paper 200": "meshes 4, vertices 280, e6083bd4f9551856",
+  "paper 90": "meshes 4, vertices 280, 9767a88c282463be",
+  "size a4": "meshes 4, vertices 280, 0f368d442aa266d6",
+  "size a5": "meshes 4, vertices 280, a3c5e1dccb40cf06",
+  "size custom": "meshes 4, vertices 280, 0f368d442aa266d6",
+  "size letter": "meshes 4, vertices 280, d8ca7b34e942ef0e",
+}
+`;
+
+exports[`the models’ geometry > print-business-card builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 3, vertices 216, 3edbf162272a92f8",
+  "all at min": "meshes 3, vertices 24, 23fa7ec219de2dc8",
+  "arrangement flat": "meshes 3, vertices 24, e25086faadb7eff0",
+  "arrangement leaning": "meshes 3, vertices 24, 9e66d66e5b339f6c",
+  "arrangement pair": "meshes 6, vertices 48, 4f7ea411b36741c3",
+  "arrangement stack": "meshes 18, vertices 144, 8eb889ad62b4c5bf",
+  "defaults": "meshes 3, vertices 24, e25086faadb7eff0",
+  "defaults without artwork": "meshes 3, vertices 24, e25086faadb7eff0",
+  "finish gloss": "meshes 3, vertices 24, e25086faadb7eff0",
+  "finish matte": "meshes 3, vertices 24, e25086faadb7eff0",
+  "finish satin": "meshes 3, vertices 24, e25086faadb7eff0",
+  "orientation landscape": "meshes 3, vertices 24, e25086faadb7eff0",
+  "orientation portrait": "meshes 3, vertices 24, 71e68972fbac9748",
+  "size 85x55": "meshes 3, vertices 24, 3ff19ffada9b0890",
+  "size 89x51": "meshes 3, vertices 24, d117c57abdaef4c0",
+  "size 90x50": "meshes 3, vertices 24, e25086faadb7eff0",
+  "size custom": "meshes 3, vertices 24, e25086faadb7eff0",
+}
+`;
+
+exports[`the models’ geometry > print-flyer builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 3, vertices 648, 8b7e27b2f682c730",
+  "all at min": "meshes 3, vertices 24, 957a682a20ccba50",
+  "arrangement flat": "meshes 3, vertices 24, e91179329b52f4c8",
+  "arrangement leaning": "meshes 3, vertices 24, 279d58c21f8adf78",
+  "arrangement pair": "meshes 6, vertices 48, 3320a211f4cb7993",
+  "defaults": "meshes 3, vertices 24, e91179329b52f4c8",
+  "defaults without artwork": "meshes 3, vertices 24, e91179329b52f4c8",
+  "finish gloss": "meshes 3, vertices 24, e91179329b52f4c8",
+  "finish matte": "meshes 3, vertices 24, e91179329b52f4c8",
+  "finish satin": "meshes 3, vertices 24, e91179329b52f4c8",
+  "orientation landscape": "meshes 3, vertices 24, 12a8fa7279349eb8",
+  "orientation portrait": "meshes 3, vertices 24, e91179329b52f4c8",
+  "size a4": "meshes 3, vertices 24, 6ab3aa529792b2f8",
+  "size a5": "meshes 3, vertices 24, e91179329b52f4c8",
+  "size a6": "meshes 3, vertices 24, a3bcd356f08b55ec",
+  "size custom": "meshes 3, vertices 24, e91179329b52f4c8",
+  "size dl": "meshes 3, vertices 24, 73a02d1a805bbf50",
+}
+`;
+
+exports[`the models’ geometry > print-greeting-card builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 6, vertices 40, 88503bfefd0aeff4",
+  "all at min": "meshes 6, vertices 112, 7d5bc6da10f99e60",
+  "defaults": "meshes 6, vertices 112, 61027a8ebf3d480c",
+  "defaults without artwork": "meshes 6, vertices 112, 61027a8ebf3d480c",
+  "finish gloss": "meshes 6, vertices 112, 61027a8ebf3d480c",
+  "finish matte": "meshes 6, vertices 112, 61027a8ebf3d480c",
+  "finish satin": "meshes 6, vertices 112, 61027a8ebf3d480c",
+  "orientation portrait": "meshes 6, vertices 112, 61027a8ebf3d480c",
+  "orientation top": "meshes 6, vertices 112, ec462a52b6202fb8",
+  "pose lying": "meshes 6, vertices 112, 96e2c0a29d0a5fc8",
+  "pose standing": "meshes 6, vertices 112, 61027a8ebf3d480c",
+  "size a5": "meshes 6, vertices 112, f3a4873609e253d4",
+  "size a6": "meshes 6, vertices 112, 61027a8ebf3d480c",
+  "size custom": "meshes 6, vertices 112, 61027a8ebf3d480c",
+  "size dl": "meshes 6, vertices 112, 0a7b03e28a0f2578",
+  "size square": "meshes 6, vertices 112, 97cfffde84bf123c",
+}
+`;
+
+exports[`the models’ geometry > print-plastic-card builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 3, vertices 216, 8371a2dabc5fb5c0",
+  "all at min": "meshes 3, vertices 216, 8371a2dabc5fb5c0",
+  "arrangement flat": "meshes 3, vertices 216, 8371a2dabc5fb5c0",
+  "arrangement leaning": "meshes 3, vertices 216, 4933c81e43ad2114",
+  "arrangement pair": "meshes 6, vertices 432, 31ae26358917255f",
+  "arrangement stack": "meshes 15, vertices 1080, 37ff949a013a5ae0",
+  "chip gold": "meshes 5, vertices 524, 577d7dae5e075188",
+  "chip none": "meshes 3, vertices 216, 8371a2dabc5fb5c0",
+  "chip silver": "meshes 5, vertices 524, 577d7dae5e075188",
+  "defaults": "meshes 3, vertices 216, 8371a2dabc5fb5c0",
+  "defaults without artwork": "meshes 3, vertices 216, 8371a2dabc5fb5c0",
+  "finish gloss": "meshes 3, vertices 216, 8371a2dabc5fb5c0",
+  "finish matte": "meshes 3, vertices 216, 8371a2dabc5fb5c0",
+  "finish satin": "meshes 3, vertices 216, 8371a2dabc5fb5c0",
+}
+`;
+
+exports[`the models’ geometry > print-postcard builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 3, vertices 216, f03807ca1ffd4660",
+  "all at min": "meshes 3, vertices 24, ead687ead4c9d920",
+  "arrangement flat": "meshes 3, vertices 24, 8623dd028b34efe8",
+  "arrangement leaning": "meshes 3, vertices 24, 8f413efe724b0adc",
+  "arrangement pair": "meshes 6, vertices 48, 0cc716f1b710b8d3",
+  "defaults": "meshes 3, vertices 24, 8623dd028b34efe8",
+  "defaults without artwork": "meshes 3, vertices 24, f94c90a66e9e6c84",
+  "finish gloss": "meshes 3, vertices 24, 8623dd028b34efe8",
+  "finish matte": "meshes 3, vertices 24, 8623dd028b34efe8",
+  "finish satin": "meshes 3, vertices 24, 8623dd028b34efe8",
+  "orientation landscape": "meshes 3, vertices 24, 8623dd028b34efe8",
+  "orientation portrait": "meshes 3, vertices 24, 39eb7b6267181468",
+  "size a6": "meshes 3, vertices 24, 8623dd028b34efe8",
+  "size custom": "meshes 3, vertices 24, 8623dd028b34efe8",
+  "size us": "meshes 3, vertices 24, 6ccc9e3aff07bc60",
+}
+`;
+
+exports[`the models’ geometry > print-trifold builds the geometry in the snapshot 1`] = `
+{
+  "all at max": "meshes 9, vertices 56, 6075495a56282278",
+  "all at min": "meshes 9, vertices 200, d43f90ae3f817ed4",
+  "defaults": "meshes 9, vertices 200, 4e6bbdaa8c6c80c8",
+  "defaults without artwork": "meshes 9, vertices 200, 4e6bbdaa8c6c80c8",
+  "finish gloss": "meshes 9, vertices 200, 4e6bbdaa8c6c80c8",
+  "finish matte": "meshes 9, vertices 200, 4e6bbdaa8c6c80c8",
+  "finish satin": "meshes 9, vertices 200, 4e6bbdaa8c6c80c8",
+  "foldType roll": "meshes 9, vertices 200, ca75cb4a8f192120",
+  "foldType z": "meshes 9, vertices 200, 4e6bbdaa8c6c80c8",
+  "pose lying": "meshes 9, vertices 200, c3c91a1a32fb70e0",
+  "pose standing": "meshes 9, vertices 200, 4e6bbdaa8c6c80c8",
+}
+`;

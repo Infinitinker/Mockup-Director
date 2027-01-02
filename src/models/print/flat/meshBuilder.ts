@@ -38,13 +38,18 @@ export class MeshBuilder {
     const ib = this.push(b);
     const ic = this.push(c);
     const id = this.push(d);
-    if (face.dot(want) >= 0) this.idx.push(ia, ib, ic, ia, ic, id);
-    else this.idx.push(ia, ic, ib, ia, id, ic);
+    if (face.dot(want) >= 0) {
+      this.idx.push(ia, ib, ic, ia, ic, id);
+    } else {
+      this.idx.push(ia, ic, ib, ia, id, ic);
+    }
   }
 
   /** Band of quads between two parallel rows of vertices. */
   strip(rowA: Vtx[], rowB: Vtx[]): void {
-    for (let i = 0; i < rowA.length - 1; i++) this.quad(rowA[i], rowA[i + 1], rowB[i + 1], rowB[i]);
+    for (let i = 0; i < rowA.length - 1; i++) {
+      this.quad(rowA[i], rowA[i + 1], rowB[i + 1], rowB[i]);
+    }
   }
 
   build(): THREE.BufferGeometry {

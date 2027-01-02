@@ -5,15 +5,15 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import type { ModelContext, ParamValues } from '../../../../src/core/types/model';
+import type { ModelContext, ParamValues } from '../../../../src/core/types/model.ts';
 import {
   bezelMaterial,
   decal,
   SCREEN_PARAMS,
   screenMesh,
   screenSize,
-} from '../../../../src/models/device/computer/display';
-import { artworkTexture } from '../../fakeContext';
+} from '../../../../src/models/device/computer/display.ts';
+import { artworkTexture } from '../../fakeContext.ts';
 
 function context(params: ParamValues, texture: THREE.Texture = artworkTexture(1600, 1000)): ModelContext {
   return { params, getTexture: () => texture, hasArtwork: () => true };
@@ -24,7 +24,7 @@ function uvRange(mesh: THREE.Mesh): number[] {
   const uv = mesh.geometry.getAttribute('uv');
   const us = Array.from({ length: uv.count }, (_, i) => uv.getX(i));
   const vs = Array.from({ length: uv.count }, (_, i) => uv.getY(i));
-  return [Math.min(...us), Math.min(...vs), Math.max(...us), Math.max(...vs)].map((x) => +x.toFixed(6));
+  return [Math.min(...us), Math.min(...vs), Math.max(...us), Math.max(...vs)].map((x) => Number(x.toFixed(6)));
 }
 
 describe('screenSize', () => {

@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "disableBypassPermissionsMode": "disable",
+    "deny": [
+      "Read(//**/.env)",
+      "Edit(//**/.env)",
+      "Read(//**/.env.local)",
+      "Edit(//**/.env.local)",
+      "Read(//**/.env.*.local)",
+      "Edit(//**/.env.*.local)",
+      "Read(//**/config/*.env)",
+      "Edit(//**/config/*.env)",
+      "Read(//**/*.pem)",
+      "Edit(//**/*.pem)",
+      "Read(//**/*.key)",
+      "Edit(//**/*.key)",
+      "Read(//**/id_rsa*)",
+      "Edit(//**/id_rsa*)",
+      "Read(//**/id_ed25519*)",
+      "Edit(//**/id_ed25519*)",
+      "Read(//**/id_ecdsa*)",
+      "Edit(//**/id_ecdsa*)",
+      "Read(//**/credentials.json)",
+      "Edit(//**/credentials.json)",
+      "Read(//**/secrets.*)",
+      "Edit(//**/secrets.*)"
+    ]
+  }
+}

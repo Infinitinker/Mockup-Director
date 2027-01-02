@@ -40,10 +40,6 @@
 .gallery-item.active {
   background: var(--accent-soft);
 }
-.gallery-item.active .gallery-icon {
-  color: var(--accent);
-  background: var(--bg-card);
-}
 .gallery-icon {
   width: 36px;
   height: 36px;
@@ -53,6 +49,10 @@
   border-radius: 8px;
   background: var(--bg-seg);
   color: var(--text-2);
+}
+.gallery-item.active .gallery-icon {
+  color: var(--accent);
+  background: var(--bg-card);
 }
 .gallery-icon svg {
   width: 28px;

@@ -1,7 +1,7 @@
 /**
- * Tiny DOM helpers – the UI is vanilla TS, so this keeps element creation readable.
+ * Tiny DOM helpers – the interface is vanilla TS, so this keeps element creation readable.
  */
-import { isMac } from '../platform/os';
+import { isMac } from '../platform/system.ts';
 
 export type Child = Node | string | number | null | undefined | false;
 
@@ -27,36 +27,70 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   ...children: Child[]
 ): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag);
-  if (props.class) el.className = props.class;
-  if (props.html !== undefined) el.innerHTML = props.html;
-  if (props.text !== undefined) el.textContent = props.text;
-  if (props.title) el.title = props.title;
-  if (props.label) el.setAttribute('aria-label', props.label);
-  if (props.style) el.setAttribute('style', props.style);
+  setBasics(el, props);
   if (props.attrs) {
-    for (const [k, v] of Object.entries(props.attrs)) {
-      if (v === null || v === undefined || v === false) continue;
-      el.setAttribute(k, v === true ? '' : String(v));
-    }
+    setAttrs(el, props.attrs);
   }
   if (props.on) {
-    for (const [ev, fn] of Object.entries(props.on)) {
-      if (fn) el.addEventListener(ev, fn as EventListener);
-    }
+    addHandlers(el, props.on);
   }
   append(el, ...children);
   return el;
 }
 
+/** Set the class, content, title, aria-label and style that `props` names, in that order. */
+function setBasics(el: HTMLElement, props: Props): void {
+  if (props.class) {
+    el.className = props.class;
+  }
+  if (props.html !== undefined) {
+    el.innerHTML = props.html;
+  }
+  if (props.text !== undefined) {
+    el.textContent = props.text;
+  }
+  if (props.title) {
+    el.title = props.title;
+  }
+  if (props.label) {
+    el.setAttribute('aria-label', props.label);
+  }
+  if (props.style) {
+    el.setAttribute('style', props.style);
+  }
+}
+
+/** Set attributes: `true` sets an empty one, and null, undefined or `false` leave it out. */
+function setAttrs(el: HTMLElement, attrs: NonNullable<Props['attrs']>): void {
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === null || v === undefined || v === false) {
+      continue;
+    }
+    el.setAttribute(k, v === true ? '' : String(v));
+  }
+}
+
+function addHandlers(el: HTMLElement, on: Handlers): void {
+  for (const [ev, fn] of Object.entries(on)) {
+    if (fn) {
+      el.addEventListener(ev, fn as EventListener);
+    }
+  }
+}
+
 export function append(parent: Node, ...children: Child[]): void {
   for (const c of children) {
-    if (c === null || c === undefined || c === false) continue;
+    if (c === null || c === undefined || c === false) {
+      continue;
+    }
     parent.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
   }
 }
 
 export function clear(el: Element): void {
-  while (el.firstChild) el.removeChild(el.firstChild);
+  while (el.firstChild) {
+    el.removeChild(el.firstChild);
+  }
 }
 
 let uid = 0;
@@ -71,7 +105,9 @@ export function nextFrame(): Promise<void> {
   return new Promise((resolve) => {
     let done = false;
     const finish = () => {
-      if (done) return;
+      if (done) {
+        return;
+      }
       done = true;
       resolve();
     };
@@ -90,8 +126,8 @@ export function paintedFrame(): Promise<void> {
 
 /** Work coalesced to one run per animation frame: `schedule` asks for a run, `flush` runs a pending one now. */
 export interface Coalescer {
-  schedule(): void;
-  flush(): void;
+  schedule: () => void;
+  flush: () => void;
 }
 
 /**
@@ -101,9 +137,11 @@ export interface Coalescer {
 export function frameCoalescer(fn: () => void): Coalescer {
   let queued = false;
   let raf = 0;
-  let timer = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const run = () => {
-    if (!queued) return;
+    if (!queued) {
+      return;
+    }
     queued = false;
     cancelAnimationFrame(raf);
     clearTimeout(timer);
@@ -111,10 +149,12 @@ export function frameCoalescer(fn: () => void): Coalescer {
   };
   return {
     schedule() {
-      if (queued) return;
+      if (queued) {
+        return;
+      }
       queued = true;
       raf = requestAnimationFrame(run);
-      timer = window.setTimeout(run, 120);
+      timer = globalThis.setTimeout(run, 120);
     },
     flush: run,
   };
@@ -122,16 +162,20 @@ export function frameCoalescer(fn: () => void): Coalescer {
 
 /** Simple observable value. */
 export class Signal<T> {
-  private listeners = new Set<(v: T) => void>();
-  constructor(private v: T) {}
+  private readonly listeners = new Set<(v: T) => void>();
+  private v: T;
+
+  constructor(v: T) {
+    this.v = v;
+  }
   get value(): T {
     return this.v;
   }
   set(v: T): void {
     this.v = v;
-    this.listeners.forEach((l) => {
+    for (const l of this.listeners) {
       l(v);
-    });
+    }
   }
   subscribe(fn: (v: T) => void): () => void {
     this.listeners.add(fn);
@@ -140,16 +184,24 @@ export class Signal<T> {
 }
 
 /** Human-readable shortcut label: ⌘S on macOS, Ctrl+S elsewhere. */
-export function shortcutLabel(key: string, shift = false): string {
-  if (isMac) return `${shift ? '⇧' : ''}⌘${key}`;
+export function shortcutLabel(key: string, { shift = false }: { shift?: boolean } = {}): string {
+  if (isMac) {
+    return `${shift ? '⇧' : ''}⌘${key}`;
+  }
   return `Ctrl+${shift ? 'Shift+' : ''}${key}`;
 }
 
 /** True when keyboard focus is in a text-editing control. */
 export function isTextEditing(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  if (target.isContentEditable) return true;
-  if (target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return true;
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+  if (target.isContentEditable) {
+    return true;
+  }
+  if (target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) {
+    return true;
+  }
   if (target instanceof HTMLInputElement) {
     return !['range', 'checkbox', 'radio', 'button', 'color', 'submit', 'reset'].includes(target.type);
   }

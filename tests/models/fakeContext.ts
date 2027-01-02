@@ -5,20 +5,22 @@
  */
 import * as THREE from 'three';
 import { vi } from 'vitest';
-import type { ModelContext, ModelDefinition, ParamValues } from '../../src/core/types/model';
+import type { ModelContext, ModelDefinition, ParamValues } from '../../src/core/types/model.ts';
 
 /** A canvas element that only remembers its size and offers no 2D context. */
 export interface FakeCanvas {
   width: number;
   height: number;
-  getContext(kind: string): null;
+  getContext: (kind: string) => null;
 }
 
 /** Replaces `document` so `createElement('canvas')` gives a `FakeCanvas`, as models draw nothing without a 2D context. */
 export function stubCanvasDocument(): void {
   vi.stubGlobal('document', {
     createElement(tag: string): FakeCanvas {
-      if (tag !== 'canvas') throw new Error(`The fake document only creates canvases, not ${tag}.`);
+      if (tag !== 'canvas') {
+        throw new Error(`The fake document only creates canvases, not ${tag}.`);
+      }
       return { width: 300, height: 150, getContext: () => null };
     },
   });
@@ -34,7 +36,9 @@ export function recordingContext(record: (call: string) => void): CanvasRenderin
   };
   return new Proxy(state, {
     get(target, key) {
-      if (key in target) return target[key];
+      if (key in target) {
+        return target[key];
+      }
       return (...args: unknown[]) => {
         record(`${String(key)}(${args.join(',')})`);
       };
@@ -66,12 +70,18 @@ export interface FakeModelContext {
  * without it, `hasArtwork` is false and `getTexture` gives a stand-in for the placeholder. Either way
  * every slot id, also one the model does not list, gets a texture shaped like the slot's aspect.
  */
-export function fakeModelContext(model: ModelDefinition, params: ParamValues, withArtwork: boolean): FakeModelContext {
+export function fakeModelContext(
+  model: ModelDefinition,
+  params: ParamValues,
+  { withArtwork }: { withArtwork: boolean },
+): FakeModelContext {
   const textures = new Map<string, THREE.Texture>();
   const images = new Map<string, unknown>();
   const getTexture = (slotId: string): THREE.Texture => {
     const known = textures.get(slotId);
-    if (known) return known;
+    if (known) {
+      return known;
+    }
     const aspect = model.slots.find((s) => s.id === slotId)?.aspect ?? 1;
     const texture = artworkTexture(Math.round(1000 * aspect), 1000);
     textures.set(slotId, texture);

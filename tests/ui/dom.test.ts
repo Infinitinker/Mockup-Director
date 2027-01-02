@@ -1,14 +1,14 @@
 /** The DOM helpers that run without a document: unique ids, the observable value and work coalesced per frame. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Signal, frameCoalescer, nextId } from '../../src/ui/dom';
+import { Signal, frameCoalescer, nextId } from '../../src/ui/dom.ts';
 
 describe('nextId', () => {
   it('gives a new id with the prefix on every call', () => {
     const [a, b] = [nextId('field'), nextId('field')];
-    expect(a).toMatch(/^field-\d+$/);
-    expect(b).toMatch(/^field-\d+$/);
+    expect(a).toMatch(/^field-\d+$/u);
+    expect(b).toMatch(/^field-\d+$/u);
     expect(a).not.toBe(b);
-    expect(nextId()).toMatch(/^cb-\d+$/);
+    expect(nextId()).toMatch(/^cb-\d+$/u);
   });
 });
 
@@ -32,7 +32,6 @@ describe('frameCoalescer', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     frames = [];
-    vi.stubGlobal('window', globalThis);
     vi.stubGlobal('requestAnimationFrame', (fn: () => void) => frames.push(fn));
     vi.stubGlobal('cancelAnimationFrame', () => undefined);
   });
@@ -48,7 +47,9 @@ describe('frameCoalescer', () => {
     coalescer.schedule();
     coalescer.schedule();
     expect(fn).not.toHaveBeenCalled();
-    for (const frame of frames) frame();
+    for (const frame of frames) {
+      frame();
+    }
     expect(fn).toHaveBeenCalledTimes(1);
     vi.runAllTimers();
     expect(fn).toHaveBeenCalledTimes(1);
@@ -69,7 +70,9 @@ describe('frameCoalescer', () => {
     coalescer.schedule();
     coalescer.flush();
     expect(fn).toHaveBeenCalledTimes(1);
-    for (const frame of frames) frame();
+    for (const frame of frames) {
+      frame();
+    }
     expect(fn).toHaveBeenCalledTimes(1);
   });
 });

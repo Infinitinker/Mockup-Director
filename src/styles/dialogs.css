@@ -1,4 +1,4 @@
-/* Dialogs: the modal frame every dialog uses, the batch export dialog with the button that opens it, and the
+/* Dialogs: the modal frame every dialog uses, the batch render dialog with the button that opens it, and the
    recovery dialog. */
 .modal-backdrop {
   position: fixed;
@@ -243,6 +243,15 @@
   display: flex;
   align-items: center;
   gap: 6px;
+}
+/* The question before a copy is deleted: a line of its own, so a long name fits beside the buttons. */
+.recovery-actions.is-confirming {
+  flex-basis: 100%;
+}
+.recovery-confirm {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .recovery-status {
   flex-basis: 100%;

@@ -1,13 +1,13 @@
 /**
  * Tests the camera framing in src/scene/framing.ts: the camera basis for yaw, pitch and roll, the
  * exact fit of a point cloud in the view (perspective and orthographic), and that the streaming
- * union fit used by turntable animations gives the same framing as one fit of all the points.
+ * union fit used by animations gives the same framing as one fit of all the points.
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import type { CameraSettings } from '../../src/core/types/scene';
-import { UnionFit, cameraBasis, type FitResult, fitCamera } from '../../src/scene/framing';
-import { seededRandom } from '../random';
+import type { CameraSettings } from '../../src/core/types/scene.ts';
+import { UnionFit, cameraBasis, type FitResult, fitCamera } from '../../src/scene/framing.ts';
+import { seededRandom } from '../random.ts';
 
 type Camera = Pick<CameraSettings, 'yaw' | 'pitch' | 'roll' | 'fov' | 'projection'>;
 
@@ -19,10 +19,14 @@ function randomCloud(random: () => number): number[] {
   const half = [between(random, 1, 250), between(random, 1, 250), between(random, 1, 250)];
   const points: number[] = [];
   for (let corner = 0; corner < 8; corner++) {
-    for (let axis = 0; axis < 3; axis++) points.push(center[axis] + ((corner >> axis) & 1 ? half[axis] : -half[axis]));
+    for (let axis = 0; axis < 3; axis++) {
+      points.push(center[axis] + ((corner >> axis) & 1 ? half[axis] : -half[axis]));
+    }
   }
   for (let i = 0; i < 12; i++) {
-    for (let axis = 0; axis < 3; axis++) points.push(center[axis] + between(random, -half[axis], half[axis]));
+    for (let axis = 0; axis < 3; axis++) {
+      points.push(center[axis] + between(random, -half[axis], half[axis]));
+    }
   }
   return points;
 }
@@ -70,7 +74,7 @@ describe('cameraBasis', () => {
   });
 
   it('turns the camera counter-clockwise for positive roll', () => {
-    const right = cameraBasis({ yaw: 0, pitch: 0, roll: 90 }).right;
+    const { right } = cameraBasis({ yaw: 0, pitch: 0, roll: 90 });
     expect(right.distanceTo(new THREE.Vector3(0, 1, 0))).toBeLessThan(1e-12);
   });
 
@@ -82,7 +86,9 @@ describe('cameraBasis', () => {
         pitch: between(random, -89, 89),
         roll: between(random, -180, 180),
       });
-      for (const axis of [basis.right, basis.up, basis.back]) expect(axis.length()).toBeCloseTo(1, 12);
+      for (const axis of [basis.right, basis.up, basis.back]) {
+        expect(axis.length()).toBeCloseTo(1, 12);
+      }
       expect(basis.right.dot(basis.up)).toBeCloseTo(0, 12);
       expect(basis.up.dot(basis.back)).toBeCloseTo(0, 12);
       expect(basis.right.clone().cross(basis.up).distanceTo(basis.back)).toBeLessThan(1e-12);
@@ -126,10 +132,10 @@ describe('fitCamera, perspective', () => {
 
       const ty = Math.tan((cam.fov * Math.PI) / 360) / slack;
       const tx = ty * aspect;
-      let left = Infinity;
-      let right = Infinity;
-      let bottom = Infinity;
-      let top = Infinity;
+      let left = Number.POSITIVE_INFINITY;
+      let right = Number.POSITIVE_INFINITY;
+      let bottom = Number.POSITIVE_INFINITY;
+      let top = Number.POSITIVE_INFINITY;
       for (const p of inCameraFrame(points, fit)) {
         left = Math.min(left, tx * p.depth + p.x);
         right = Math.min(right, tx * p.depth - p.x);

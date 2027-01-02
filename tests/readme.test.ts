@@ -1,16 +1,30 @@
-/** Checks README.md against the code it describes: the number of models it states. */
+/** Checks README.md and README.pl.md against the code they describe: the number of models they state. */
 import { describe, expect, it } from 'vitest';
 import readme from '../README.md?raw';
-import { MODELS } from '../src/models/registry';
+import polishReadme from '../README.pl.md?raw';
+import { MODELS } from '../src/models/registry.ts';
 
-describe('README.md', () => {
+describe.each([
+  {
+    file: 'README.md',
+    text: readme,
+    sentence: 'Shows your artwork on N models',
+    pattern: /Shows your artwork on (?<count>\d+) models/u,
+  },
+  {
+    file: 'README.pl.md',
+    text: polishReadme,
+    sentence: 'Pokazuje Twoją grafikę na N modelach',
+    pattern: /Pokazuje Twoją grafikę na (?<count>\d+) modelach/u,
+  },
+])('$file', ({ file, text, sentence, pattern }) => {
   it('states the number of models in MODELS', () => {
-    const match = /Shows your artwork on (\d+) models/.exec(readme);
-    if (!match) {
+    const count = pattern.exec(text)?.groups?.count;
+    if (count === undefined) {
       throw new Error(
-        'README.md no longer says "Shows your artwork on N models": update this test to the sentence that states the number of models.',
+        `${file} no longer says "${sentence}": update this test to the sentence that states the number of models.`,
       );
     }
-    expect(Number(match[1]), 'the number of models in README.md').toBe(MODELS.length);
+    expect(Number(count), `the number of models in ${file}`).toBe(MODELS.length);
   });
 });

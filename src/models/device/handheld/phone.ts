@@ -1,10 +1,10 @@
 /** The smartphone model: its spec and its definition. */
-import type { ModelDefinition } from '../../../core/types/model';
-import { icon } from '../../icon';
-import { buildDevice } from './build';
-import { makeParams } from './paramDefs';
-import { makeSlot } from './slot';
-import { DEVICE_CAMERA, type DeviceSpec } from './spec';
+import type { ModelDefinition } from '../../../core/types/model.ts';
+import { icon } from '../../icon.ts';
+import { buildDevice } from './build.ts';
+import { makeParams } from './paramDefs.ts';
+import { makeSlot } from './slot.ts';
+import { DEVICE_CAMERA, type DeviceSpec } from './spec.ts';
 
 const PHONE_SPEC: DeviceSpec = {
   kind: 'phone',

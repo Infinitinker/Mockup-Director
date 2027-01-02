@@ -42,10 +42,9 @@ jobs:
       - name: Node.js
         uses: ./.github/actions/node
 
-      # Both macOS targets, for the universal binary.
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      # With both macOS targets, for the universal binary (rust-toolchain.toml).
+      - name: Rust
+        uses: ./.github/actions/rust
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: src-tauri -> target
@@ -86,7 +85,7 @@ jobs:
       - name: Build the app
         uses: tauri-apps/tauri-action@v1
         with:
-          args: --target universal-apple-darwin
+          args: --target universal-apple-darwin -- --locked
 
       # The licenses come with every copy (bundle.resources in tauri.conf.json).
       - name: Check the app

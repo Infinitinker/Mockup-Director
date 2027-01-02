@@ -3,8 +3,8 @@
  * the Tauri window; in a browser through the document and the page lifecycle events.
  */
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { inDesktopApp } from './files';
-import { log } from './log';
+import { inDesktopApp } from './desktop.ts';
+import { log } from './log.ts';
 
 /** How long closing the desktop window waits for the last save before it closes anyway. */
 const FLUSH_TIMEOUT_MS = 2000;
@@ -12,7 +12,9 @@ const FLUSH_TIMEOUT_MS = 2000;
 /** Sets the title of the document and, in the desktop app, of the native window. */
 export function setWindowTitle(title: string): void {
   document.title = title;
-  if (!inDesktopApp()) return;
+  if (!inDesktopApp()) {
+    return;
+  }
   getCurrentWindow()
     .setTitle(title)
     .catch((e: unknown) => log.error('Cannot set the window title', e));
@@ -31,14 +33,19 @@ export function onWindowClose(flush: () => Promise<void>): void {
     // never reject. A second close request while saving waits for the same save.
     let closing: Promise<void> | null = null;
     getCurrentWindow()
-      .onCloseRequested(() => (closing ??= settleWithin(flush, FLUSH_TIMEOUT_MS)))
+      .onCloseRequested(() => {
+        closing ??= settleWithin(flush, FLUSH_TIMEOUT_MS);
+        return closing;
+      })
       .catch((e: unknown) => log.error('Cannot save the session when the window closes', e));
     return;
   }
   const flushNow = () => void settle(flush);
   window.addEventListener('pagehide', flushNow);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') flushNow();
+    if (document.visibilityState === 'hidden') {
+      flushNow();
+    }
   });
 }
 
@@ -52,12 +59,12 @@ function settle(flush: () => Promise<void>): Promise<void> {
 /** Like settle(), but resolves after `ms` at the latest. */
 function settleWithin(flush: () => Promise<void>, ms: number): Promise<void> {
   return new Promise<void>((resolve) => {
-    const timer = window.setTimeout(() => {
+    const timer = globalThis.setTimeout(() => {
       log.warn(`Saving before closing took longer than ${ms} ms; closing without waiting.`);
       resolve();
     }, ms);
     void settle(flush).then(() => {
-      window.clearTimeout(timer);
+      globalThis.clearTimeout(timer);
       resolve();
     });
   });

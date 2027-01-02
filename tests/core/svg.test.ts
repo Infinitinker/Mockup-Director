@@ -3,7 +3,7 @@
  * attributes count, percentages fall back to the viewBox), and the root tag rewritten to a pixel size.
  */
 import { describe, expect, it } from 'vitest';
-import { sizeSvgRoot, svgIntrinsicSize } from '../../src/core/svg';
+import { sizeSvgRoot, svgIntrinsicSize } from '../../src/core/svg.ts';
 
 describe('svgIntrinsicSize', () => {
   it('reads a width and height in px or without a unit', () => {

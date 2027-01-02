@@ -4,12 +4,13 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import type { ParamValues } from '../../../../src/core/types/model';
-import { plasticCardModel } from '../../../../src/models/print/flat/plasticCard';
-import { resolveTemplate, slotFor } from '../../../../src/models/slots';
-import { fakeModelContext } from '../../fakeContext';
+import type { ParamValues } from '../../../../src/core/types/model.ts';
+import { plasticCardModel } from '../../../../src/models/print/flat/plasticCard.ts';
+import { resolveTemplate, slotFor } from '../../../../src/models/slots.ts';
+import { fakeModelContext } from '../../fakeContext.ts';
 
-const build = (params: ParamValues) => plasticCardModel.build(fakeModelContext(plasticCardModel, params, true).ctx);
+const build = (params: ParamValues) =>
+  plasticCardModel.build(fakeModelContext(plasticCardModel, params, { withArtwork: true }).ctx);
 
 describe('plasticCardModel', () => {
   it('takes ID-1 artwork with 3 mm bleed on both sides', () => {
@@ -29,7 +30,7 @@ describe('plasticCardModel', () => {
   });
 
   it('stacks five cards by default', () => {
-    const root = build({ layout: 'stack' });
+    const root = build({ arrangement: 'stack' });
     expect(root.children).toHaveLength(5);
     expect(root.name).toBe('Plastic card');
   });

@@ -13,12 +13,12 @@ use mockup_director_lib::files::{validate_target, AtomicWrite, TEMP_SUFFIX};
 #[test]
 fn accepts_an_absolute_file_path() {
     let dir = TempDir::new("files-valid");
-    assert!(validate_target(&dir.path().join("export.png")).is_ok());
+    assert!(validate_target(&dir.path().join("image.png")).is_ok());
 }
 
 #[test]
 fn rejects_empty_and_relative_paths_as_an_invalid_request() {
-    for path in [PathBuf::new(), PathBuf::from("export.png")] {
+    for path in [PathBuf::new(), PathBuf::from("image.png")] {
         assert_eq!(
             validate_target(&path).unwrap_err().kind,
             ErrorKind::InvalidRequest,
@@ -89,7 +89,7 @@ fn a_dropped_write_leaves_the_target_and_no_temporary_file() {
 #[test]
 fn a_failed_rename_leaves_the_target_and_no_temporary_file() {
     let dir = TempDir::new("files-rename");
-    let target = dir.path().join("export.zip");
+    let target = dir.path().join("batch.zip");
 
     let mut write = AtomicWrite::create(&target).unwrap();
     write.write(b"new").unwrap();
@@ -99,7 +99,7 @@ fn a_failed_rename_leaves_the_target_and_no_temporary_file() {
 
     assert!(write.commit().is_err());
     assert_eq!(fs::read(target.join("kept.txt")).unwrap(), b"kept");
-    assert_eq!(dir.names(), ["export.zip"]);
+    assert_eq!(dir.names(), ["batch.zip"]);
 }
 
 #[test]

@@ -4,16 +4,18 @@
  * another model, and snapping values to a parameter's step.
  */
 import { describe, expect, it } from 'vitest';
-import { defaultParams } from '../../src/core/defaults';
+import { defaultParams } from '../../src/core/defaults.ts';
 import type {
   BooleanParamDef,
   ColorParamDef,
+  ModelDefinition,
   NumberParamDef,
   ParamDef,
+  ParamValue,
   ParamValues,
   SelectParamDef,
-} from '../../src/core/types/model';
-import { MODELS, getModel } from '../../src/models/registry';
+} from '../../src/core/types/model.ts';
+import { MODELS, getModel } from '../../src/models/registry.ts';
 import {
   bool,
   colorOf,
@@ -24,8 +26,9 @@ import {
   sanitizeParam,
   snapToStep,
   str,
-} from '../../src/models/params';
-import { seededRandom } from '../random';
+} from '../../src/models/params.ts';
+import { seededRandom } from '../random.ts';
+import { byText } from '../byText.ts';
 
 const NUMBER: NumberParamDef = {
   id: 'width',
@@ -75,7 +78,7 @@ describe('num, bool and str', () => {
 
   it('read a value of their type', () => {
     expect(num(params, 'width', 1)).toBe(12.5);
-    expect(bool(params, 'gloss', true)).toBe(false);
+    expect(bool(params, 'gloss', { fallback: true })).toBe(false);
     expect(str(params, 'finish', 'glossy')).toBe('matte');
   });
 
@@ -83,7 +86,7 @@ describe('num, bool and str', () => {
     expect(num(params, 'missing', 7)).toBe(7);
     expect(num(params, 'finish', 7)).toBe(7);
     expect(num(params, 'nan', 7)).toBe(7);
-    expect(bool(params, 'width', true)).toBe(true);
+    expect(bool(params, 'width', { fallback: true })).toBe(true);
     expect(str(params, 'gloss', 'glossy')).toBe('glossy');
   });
 });
@@ -94,14 +97,15 @@ describe('colorOf', () => {
   });
 
   it('gives the fallback for a missing value, another type or a color that is not #rrggbb', () => {
-    for (const tint of [undefined, 12, true, 'red', '#fff', '#12345g', '#1234567', ' #123456', '123456'])
+    for (const tint of [undefined, 12, true, 'red', '#fff', '#12345g', '#1234567', ' #123456', '123456']) {
       expect(colorOf(tint === undefined ? {} : { tint }, 'tint', '#000000'), String(tint)).toBe('#000000');
+    }
   });
 });
 
 describe('mmParam', () => {
   it('makes a number parameter in millimeters, with a group only when one is given', () => {
-    expect(mmParam('width', 'Width', 100, 10, 500)).toEqual({
+    expect(mmParam('width', 'Width', { default: 100, min: 10, max: 500 })).toEqual({
       id: 'width',
       label: 'Width',
       type: 'number',
@@ -111,8 +115,11 @@ describe('mmParam', () => {
       default: 100,
       unit: 'mm',
     });
-    expect(mmParam('width', 'Width', 100, 10, 500, 0.5, 'Size')).toMatchObject({ step: 0.5, group: 'Size' });
-    expect(mmParam('width', 'Width', 100, 10, 500)).not.toHaveProperty('group');
+    expect(mmParam('width', 'Width', { default: 100, min: 10, max: 500, step: 0.5, group: 'Size' })).toMatchObject({
+      step: 0.5,
+      group: 'Size',
+    });
+    expect(mmParam('width', 'Width', { default: 100, min: 10, max: 500 })).not.toHaveProperty('group');
   });
 });
 
@@ -142,48 +149,71 @@ describe('sanitizeParam', () => {
   it('accepts only booleans for a switch', () => {
     expect(sanitizeParam(BOOLEAN, false)).toBe(false);
     expect(sanitizeParam(BOOLEAN, true)).toBe(true);
-    for (const v of [0, 1, 'true', null, undefined]) expect(sanitizeParam(BOOLEAN, v)).toBeUndefined();
+    for (const v of [0, 1, 'true', null, undefined]) {
+      expect(sanitizeParam(BOOLEAN, v)).toBeUndefined();
+    }
   });
 
   it('accepts only the values of the options for a select', () => {
     expect(sanitizeParam(SELECT, 'glossy')).toBe('glossy');
-    for (const v of ['Glossy', 'satin', '', 1, null]) expect(sanitizeParam(SELECT, v)).toBeUndefined();
+    for (const v of ['Glossy', 'satin', '', 1, null]) {
+      expect(sanitizeParam(SELECT, v)).toBeUndefined();
+    }
   });
 
   it('accepts six-digit hex colors and makes them lowercase', () => {
     expect(sanitizeParam(COLOR, '#A1b2C3')).toBe('#a1b2c3');
-    for (const v of ['#fff', 'a1b2c3', '#a1b2c3 ', '#a1b2c3ff', 'red', 0xffffff, null]) {
+    for (const v of ['#fff', 'a1b2c3', '#a1b2c3 ', '#a1b2c3ff', 'red', 0xff_ff_ff, null]) {
       expect(sanitizeParam(COLOR, v)).toBeUndefined();
     }
   });
 
   it('either rejects a value or gives a valid one, for every parameter type', () => {
-    const random = seededRandom(1);
-    const values = [...JUNK, 'matte', 'glossy', 'Glossy', '#A1B2C3', '#a1b2c3', '#ABCDEF'];
-    for (let i = 0; i < 200; i++) values.push((random() - 0.5) * 10 ** Math.floor(random() * 6));
+    const values = sanitizeSamples();
     for (const def of [NUMBER, BOOLEAN, SELECT, COLOR]) {
       let accepted = 0;
       for (const v of values) {
         const result = sanitizeParam(def, v);
-        if (result === undefined) continue;
-        accepted++;
-        expect(sanitizeParam(def, result)).toBe(result);
-        if (def.type === 'color') expect(result).toBe(String(v).toLowerCase());
-        if (def.type === 'number' && typeof result === 'number') {
-          expect(result).toBeGreaterThanOrEqual(def.min);
-          expect(result).toBeLessThanOrEqual(def.max);
+        if (result === undefined) {
+          continue;
         }
+        accepted++;
+        expectValidResult(def, v, result);
       }
       expect(accepted, def.id).toBeGreaterThan(0);
     }
   });
 });
 
+/** The junk values, option values, colors and 200 random numbers of many sizes. */
+function sanitizeSamples(): unknown[] {
+  const random = seededRandom(1);
+  const values = [...JUNK, 'matte', 'glossy', 'Glossy', '#A1B2C3', '#a1b2c3', '#ABCDEF'];
+  for (let i = 0; i < 200; i++) {
+    values.push((random() - 0.5) * 10 ** Math.floor(random() * 6));
+  }
+  return values;
+}
+
+/** Expects `result`, what sanitizeParam gave for `value`, to be valid for `def` and to come back unchanged. */
+function expectValidResult(def: ParamDef, value: unknown, result: ParamValue): void {
+  expect(sanitizeParam(def, result)).toBe(result);
+  if (def.type === 'color') {
+    expect(result).toBe(String(value).toLowerCase());
+  }
+  if (def.type === 'number' && typeof result === 'number') {
+    expect(result).toBeGreaterThanOrEqual(def.min);
+    expect(result).toBeLessThanOrEqual(def.max);
+  }
+}
+
 describe('completeParams', () => {
   it('gives the defaults when nothing is stored, and every default is valid', () => {
     for (const model of MODELS) {
       expect(completeParams(model, undefined)).toEqual(defaultParams(model));
-      for (const def of model.params) expect(sanitizeParam(def, def.default)).toBe(def.default);
+      for (const def of model.params) {
+        expect(sanitizeParam(def, def.default)).toBe(def.default);
+      }
     }
   });
 
@@ -191,13 +221,9 @@ describe('completeParams', () => {
     const random = seededRandom(2);
     for (const model of MODELS) {
       for (let run = 0; run < 20; run++) {
-        const stored: Record<string, unknown> = { 'no-such-param': 1 };
-        for (const def of model.params) {
-          stored[def.id] =
-            random() < 0.3 ? JUNK[Math.floor(random() * JUNK.length)] : validValue(def, random() * 1.4 - 0.2);
-        }
+        const stored = storedParams(model, random);
         const params = completeParams(model, stored as ParamValues);
-        expect(Object.keys(params).sort()).toEqual(model.params.map((def) => def.id).sort());
+        expect(Object.keys(params).sort(byText)).toEqual(model.params.map((def) => def.id).sort(byText));
         for (const def of model.params) {
           const expected = sanitizeParam(def, stored[def.id]) ?? def.default;
           expect(params[def.id]).toEqual(expected);
@@ -206,6 +232,15 @@ describe('completeParams', () => {
     }
   });
 });
+
+/** Stored values for `model`'s parameters, about a third of them junk, and one unknown id. */
+function storedParams(model: ModelDefinition, random: () => number): Record<string, unknown> {
+  const stored: Record<string, unknown> = { 'no-such-param': 1 };
+  for (const def of model.params) {
+    stored[def.id] = random() < 0.3 ? JUNK[Math.floor(random() * JUNK.length)] : validValue(def, random() * 1.4 - 0.2);
+  }
+  return stored;
+}
 
 /** A value of the parameter's type; numbers may lie a little outside the range. */
 function validValue(def: ParamDef, t: number): unknown {
@@ -223,7 +258,7 @@ function validValue(def: ParamDef, t: number): unknown {
 
 describe('snapToStep', () => {
   it('snaps without floating-point noise', () => {
-    expect(snapToStep(0.30000000000000004, 0.1, 0, 1)).toBe(0.3);
+    expect(snapToStep(0.300_000_000_000_000_04, 0.1, 0, 1)).toBe(0.3);
     expect(snapToStep(0.27, 0.1, 0, 1)).toBe(0.3);
     expect(snapToStep(12.3, 0.5, 0.25, 100)).toBe(12.25);
     expect(snapToStep(7, 5, 2, 100)).toBe(7);
@@ -242,7 +277,7 @@ describe('snapToStep', () => {
   });
 
   it('handles steps that print with an exponent', () => {
-    expect(snapToStep(0.0000012, 5e-7, 0, 1)).toBe(0.000001);
+    expect(snapToStep(0.000_001_2, 5e-7, 0, 1)).toBe(0.000_001);
   });
 
   it('always gives a value on the step grid within the range', () => {
@@ -258,7 +293,9 @@ describe('snapToStep', () => {
       expect(snapped).toBeLessThanOrEqual(max);
       const stepsFromMin = (snapped - min) / step;
       expect(Math.abs(stepsFromMin - Math.round(stepsFromMin))).toBeLessThan(1e-6);
-      if (v >= min && v <= max) expect(Math.abs(snapped - v)).toBeLessThanOrEqual(step / 2 + 1e-9);
+      if (v >= min && v <= max) {
+        expect(Math.abs(snapped - v)).toBeLessThanOrEqual(step / 2 + 1e-9);
+      }
     }
   });
 });

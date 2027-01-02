@@ -3,14 +3,14 @@
  * a `UserError`, and that anything else passes through unchanged.
  */
 import { describe, expect, it } from 'vitest';
-import { UserError } from '../../src/core/errors';
+import { UserError } from '../../src/core/errors.ts';
 import {
   type CommandError,
   type CommandErrorKind,
   commandErrorMessage,
   fromCommandError,
   isCommandError,
-} from '../../src/platform/commandErrors';
+} from '../../src/platform/commandErrors.ts';
 
 const USER_KINDS: CommandErrorKind[] = [
   'not-found',
@@ -42,10 +42,10 @@ describe('commandErrorMessage', () => {
       for (const kind of USER_KINDS) {
         const message = commandErrorMessage(error(kind), action);
         expect(message, `${action} ${kind}`).toMatch(
-          /^“Okładka\.mdproj” could not be (saved|opened)(: .+)?\. [A-Z].*\.$/,
+          /^“Okładka\.mdproj” could not be (?:saved|opened)(?:: .+)?\. [A-Z].*\.$/u,
         );
         expect(message).not.toContain('os error');
-        expect(message).not.toMatch(/Please|"|'/);
+        expect(message).not.toMatch(/Please|"|'/u);
       }
     }
   });

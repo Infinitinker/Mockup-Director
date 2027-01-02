@@ -1,0 +1,269 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": ["**/*.ts", "**/*.mjs", "**/*.css", "**/*.json", "**/*.jsonc", "!src-tauri/gen", "!src-tauri/target"]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 120,
+    "lineEnding": "lf"
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "trailingCommas": "all",
+      "semicolons": "always",
+      "arrowParentheses": "always"
+    }
+  },
+  "linter": {
+    "enabled": true,
+    // Every rule of these groups at error; the rules turned off or narrowed are in the first override.
+    "rules": {
+      "a11y": "error",
+      "complexity": "error",
+      "correctness": "error",
+      "performance": "error",
+      "security": "error",
+      "style": "error",
+      "suspicious": "error",
+      "nursery": "off"
+    },
+    "domains": {
+      "project": "all",
+      "test": "all",
+      "types": "all",
+      // Frameworks the app doesn't use; their rules misread its code, such as React's hook rules on capitalized
+      // constants and Qwik's on every closure.
+      "astro": "none",
+      "drizzle": "none",
+      "next": "none",
+      "playwright": "none",
+      "qwik": "none",
+      "react": "none",
+      "reactNative": "none",
+      "solid": "none",
+      "svelte": "none",
+      "tailwind": "none",
+      "tanstackQuery": "none",
+      "turborepo": "none",
+      "vue": "none"
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["**"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            // useSimplifiedLogicExpression: it asks for De Morgan forms such as `!(a && b)` in place of guard clauses
+            // like `if (!width || !height) return`, which read better.
+            "useSimplifiedLogicExpression": "off",
+            // noVoid: `void promise` marks a promise started on purpose and not awaited, in the event handlers.
+            "noVoid": "off",
+            // As the five positional arguments allowed in Python; options go in an options object.
+            "useMaxParams": { "level": "error", "options": { "max": 5 } },
+            "noExcessiveCognitiveComplexity": { "level": "error", "options": { "maxAllowedComplexity": 15 } },
+            "noExcessiveLinesPerFunction": { "level": "error", "options": { "maxLines": 100, "skipBlankLines": true } }
+          },
+          "performance": {
+            // noNamespaceImport: three.js is imported as a namespace, as its docs do, and the bundler tree-shakes
+            // static member access.
+            "noNamespaceImport": "off",
+            // noAwaitInLoops: the loops await one step at a time on purpose: frames in order, and one file or image in
+            // memory at a time.
+            "noAwaitInLoops": "off"
+          },
+          "security": {
+            // noSecrets: the app holds no keys, tokens or passwords; it flags SVG markup and test data.
+            "noSecrets": "off"
+          },
+          "style": {
+            // noMagicNumbers: the models' dimensions, the byte formats' offsets and signatures, and color and channel
+            // values are numbers explained where they stand; naming about 1,900 in `src/` and every expected value in
+            // the tests would not read better.
+            "noMagicNumbers": "off",
+            // noTernary: the conditional expression is the idiom for choosing a value; `noNestedTernary` stays on for
+            // the hard case.
+            "noTernary": "off",
+            // useExportsLast: modules put the exported function first and its helpers after it, to read from the top
+            // down.
+            "useExportsLast": "off",
+            // noContinue: `continue` skips an item early, which reads better than nesting the loop's body.
+            "noContinue": "off",
+            // useAtIndex: Safari 15.0 has no `Array.prototype.at`; `tsconfig.json`'s `lib` leaves it out on purpose.
+            "useAtIndex": "off",
+            // noHexColors: the palette's notation is hex.
+            "noHexColors": "off",
+            // useDefaultSwitchClause: switches over a union are exhaustive and tsc checks them; a `default` would hide
+            // a new member.
+            "useDefaultSwitchClause": "off",
+            // noIncrementDecrement: `++` and `--` are used only as statements and in the byte writers' `buf[pos++]`.
+            "noIncrementDecrement": "off",
+            // Objects only: an element by its index, such as a header's `b[10]`, reads better than a pattern with ten
+            // holes.
+            "useDestructuring": {
+              "level": "error",
+              "options": {
+                "variableDeclarator": { "array": false, "object": true },
+                "assignmentExpression": { "array": false, "object": true }
+              }
+            },
+            "noExcessiveLinesPerFile": { "level": "error", "options": { "maxLines": 500, "skipBlankLines": true } },
+            // A format's writer keeps its small helper class beside it (`gif.ts`, `quantize.ts`, `webp.ts`, `zip.ts`,
+            // `profile.ts`).
+            "noExcessiveClassesPerFile": { "level": "error", "options": { "maxClasses": 2 } },
+            // Consecutive capitals for UV, API and RGB; `THREE`, the math letters such as `W`, `H`, `P` and `R`, and
+            // local constants such as `TAU`.
+            "useNamingConvention": {
+              "level": "error",
+              "options": {
+                "strictCase": false,
+                "conventions": [
+                  {
+                    "selector": { "kind": "importNamespace" },
+                    "formats": ["camelCase", "PascalCase", "CONSTANT_CASE"]
+                  },
+                  {
+                    "selector": { "kind": "objectLiteralProperty" },
+                    "formats": ["camelCase", "PascalCase", "CONSTANT_CASE"]
+                  },
+                  {
+                    "selector": { "kind": "typeProperty" },
+                    "formats": ["camelCase", "PascalCase", "CONSTANT_CASE"]
+                  },
+                  {
+                    "selector": { "kind": "const" },
+                    "formats": ["camelCase", "PascalCase", "CONSTANT_CASE"]
+                  }
+                ]
+              }
+            }
+          },
+          "suspicious": {
+            // noUnnecessaryConditions: its type inference doesn't follow fields that other methods or callbacks change,
+            // so it flags live checks; tsc's strict checks cover the rest.
+            "noUnnecessaryConditions": "off",
+            // useAwait: an `async` function turns what it throws into a rejection, which its callers expect, and the
+            // test fakes are async to match their interfaces.
+            "useAwait": "off",
+            // Each `user-select` and `backdrop-filter` stands beside its `-webkit-` form for Safari 15 and WebKitGTK;
+            // an engine without `accent-color` or `scrollbar-width` shows its default.
+            "useBaseline": {
+              "level": "error",
+              "options": {
+                "allowProperties": ["user-select", "backdrop-filter", "accent-color", "scrollbar-width"],
+                "allowPropertyValues": { "word-break": ["break-word"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      // noNodejsModules and noProcessEnv: they run in Node, not in the app, and read CI's variables.
+      "includes": ["tools/**", "tests/e2e/**", "tests/tools/**", "**/*.config.ts"],
+      "linter": {
+        "rules": {
+          "correctness": { "noNodejsModules": "off" },
+          "style": { "noProcessEnv": "off" }
+        }
+      }
+    },
+    {
+      // noConsole: the tools are command-line scripts; the console is their output.
+      "includes": ["tools/**"],
+      "linter": {
+        "rules": {
+          "suspicious": { "noConsole": "off" }
+        }
+      }
+    },
+    {
+      // noDefaultExport: Vite, Vitest and WebdriverIO read the config's default export.
+      "includes": ["vite.config.ts", "vitest.config.ts", "tests/e2e/*.config.ts"],
+      "linter": {
+        "rules": {
+          "style": { "noDefaultExport": "off" }
+        }
+      }
+    },
+    {
+      "includes": ["tests/**"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            // noMisplacedAssertion and useExpect: the tests share assertion helpers, called inside `it()`.
+            "noMisplacedAssertion": "off",
+            "useExpect": "off",
+            // noConditionalExpect: table tests loop over every model or setting and check what applies to each; the
+            // end-to-end smoke test checks whichever of the 3D preview or the no-WebGL message appears.
+            "noConditionalExpect": "off"
+          },
+          "performance": {
+            // useTopLevelRegex: a test's pattern reads best where it is checked.
+            "useTopLevelRegex": "off"
+          }
+        }
+      }
+    },
+    {
+      // Mocha's globals.
+      "includes": ["tests/e2e/**"],
+      "javascript": {
+        "globals": ["describe", "it", "before", "after", "beforeEach", "afterEach"]
+      }
+    },
+    {
+      // noBitwiseOperators: they read and write PNG, GIF, WebP, ZIP and image headers, pack bits, and hash what tests pin by snapshot.
+      "includes": [
+        "src/core/imageSize.ts",
+        "src/render/animation/gif.ts",
+        "src/render/animation/lzw.ts",
+        "src/render/animation/quantize.ts",
+        "src/render/animation/settings.ts",
+        "src/render/animation/webp.ts",
+        "src/render/layout.ts",
+        "src/render/png.ts",
+        "src/render/zip.ts",
+        "src/models/book/pageEdges.ts",
+        "src/models/print/flat/arrangement.ts",
+        "src/scene/stage/orbit.ts",
+        "tests/core/imageSize.test.ts",
+        "tests/render/animation/gif.test.ts",
+        "tests/render/animation/gifReader.ts",
+        "tests/render/animation/lzw.test.ts",
+        "tests/render/animation/lzwDecoder.ts",
+        "tests/render/animation/quantize.test.ts",
+        "tests/render/animation/webp.test.ts",
+        "tests/render/animation/webpReader.ts",
+        "tests/render/png.test.ts",
+        "tests/render/pngChunks.ts",
+        "tests/render/zip.test.ts",
+        "tests/models/book/pageEdges.test.ts",
+        "tests/hash.ts",
+        "tests/random.ts",
+        "tests/scene/framing.test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": { "noBitwiseOperators": "off" }
+        }
+      }
+    }
+  ],
+  "assist": {
+    "enabled": true,
+    "actions": {
+      "source": {
+        "organizeImports": "off"
+      }
+    }
+  }
+}

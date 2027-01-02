@@ -1,9 +1,21 @@
 /**
  * Tests tools/notices.mjs: the names of the kept license texts, normalizing line ends and spaces, the license
- * texts of each npm package, and the order and form of THIRD-PARTY-NOTICES.md.
+ * texts of each npm package, the order and form of THIRD-PARTY-NOTICES.md, and cargo-about's configuration
+ * made from deny.toml.
  */
 import { describe, expect, it } from 'vitest';
-import { APPIMAGE, KEPT, keptFile, normalize, npmEntries, renderNotices } from '../../tools/notices.mjs';
+import { readFileSync } from 'node:fs';
+import {
+  APPIMAGE,
+  aboutConfig,
+  DENY,
+  KEPT,
+  keptFile,
+  normalize,
+  npmEntries,
+  renderNotices,
+  tomlStrings,
+} from '../../tools/notices.mjs';
 
 const mit = { file: 'LICENSE', text: 'MIT License\r\n\r\nCopyright (c) Someone  \r\n' };
 
@@ -86,5 +98,66 @@ describe('renderNotices', () => {
   it('keeps a license text with backticks inside its code block', () => {
     const text = renderNotices({ bundled, npm: [pkg('ticks', [{ file: 'LICENSE', text: 'see ```x```' }])], rust: '' });
     expect(text).toContain('````\nsee ```x```\n````');
+  });
+});
+
+const deny = [
+  '[graph]',
+  '# The platforms we ship.',
+  'targets = [',
+  '  "x86_64-pc-windows-gnu", # Windows',
+  '  "x86_64-unknown-linux-gnu",',
+  ']',
+  'features = ["e2e"]',
+  '',
+  '[licenses]',
+  'allow = ["MIT", "Apache-2.0 WITH LLVM-exception"]',
+  '',
+  '[licenses.private]',
+  'ignore = true',
+].join('\r\n');
+
+describe('tomlStrings', () => {
+  it('reads an array over several lines, without its comments', () => {
+    expect(tomlStrings(deny, 'graph', 'targets')).toEqual(['x86_64-pc-windows-gnu', 'x86_64-unknown-linux-gnu']);
+  });
+
+  it('reads an array on one line', () => {
+    expect(tomlStrings(deny, 'licenses', 'allow')).toEqual(['MIT', 'Apache-2.0 WITH LLVM-exception']);
+  });
+
+  it('reads the key only in its own table', () => {
+    expect(() => tomlStrings(deny, 'licenses', 'targets')).toThrow('has no `targets` in [licenses]');
+    expect(() => tomlStrings(deny, 'licenses', 'ignore')).toThrow('has no `ignore` in [licenses]');
+  });
+
+  it('fails on an empty array, an array not closed and a value that is not a plain string', () => {
+    expect(() => tomlStrings('[graph]\ntargets = []', 'graph', 'targets')).toThrow('is empty');
+    expect(() => tomlStrings('[graph]\ntargets = [\n"a",', 'graph', 'targets')).toThrow('is not closed');
+    expect(() => tomlStrings("[graph]\ntargets = ['a']", 'graph', 'targets')).toThrow('not a plain string');
+  });
+});
+
+describe('aboutConfig', () => {
+  it("gives cargo-about deny.toml's licenses and targets", () => {
+    const config = aboutConfig(deny);
+    expect(config).toContain('accepted = [\n  "MIT",\n  "Apache-2.0 WITH LLVM-exception",\n]');
+    expect(config).toContain('targets = [\n  "x86_64-pc-windows-gnu",\n  "x86_64-unknown-linux-gnu",\n]');
+    expect(config).toContain(
+      'ignore-dev-dependencies = true\nignore-build-dependencies = false\nprivate = { ignore = true }\n',
+    );
+  });
+
+  it('fails when deny.toml has no licenses or no targets', () => {
+    const noTargets = deny.replace('[graph]', '[other]');
+    const noLicenses = deny.replace('allow =', 'deny =');
+    expect(() => aboutConfig(noTargets)).toThrow('has no `targets` in [graph]');
+    expect(() => aboutConfig(noLicenses)).toThrow('has no `allow` in [licenses]');
+  });
+
+  it('reads the real deny.toml', () => {
+    const config = aboutConfig(readFileSync(DENY, 'utf8'));
+    expect(config).toContain('  "MPL-2.0",');
+    expect(config).toContain('  "aarch64-apple-darwin",');
   });
 });

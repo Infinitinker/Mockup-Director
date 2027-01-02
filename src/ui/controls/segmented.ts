@@ -2,8 +2,8 @@
  * The segmented control: a radio group of buttons, in which the arrow keys move the selection as in a native
  * radio group.
  */
-import { h, nextId } from '../dom';
-import type { Control } from './index';
+import { h, nextId } from '../dom.ts';
+import type { Control } from './index.ts';
 
 interface SegOption<T extends string> {
   value: T;
@@ -16,13 +16,13 @@ interface SegOption<T extends string> {
 interface SegmentedOpts<T extends string> {
   label?: string;
   options: SegOption<T>[];
-  get(): T;
-  set(v: T): void;
+  get: () => T;
+  set: (v: T) => void;
   /** Smaller variant without the label row. */
   compact?: boolean;
   /** Accessible name for controls without a visible label. */
   ariaLabel?: string;
-  disabled?(): boolean;
+  disabled?: () => boolean;
 }
 
 export function segmentedControl<T extends string>(o: SegmentedOpts<T>): Control {
@@ -45,7 +45,9 @@ export function segmentedControl<T extends string>(o: SegmentedOpts<T>): Control
         on: {
           click: () => {
             // Re-clicking the active option must not record a no-op undo step.
-            if (opt.disabled || opt.value === o.get()) return;
+            if (opt.disabled || opt.value === o.get()) {
+              return;
+            }
             o.set(opt.value);
             sync();
           },
@@ -59,7 +61,9 @@ export function segmentedControl<T extends string>(o: SegmentedOpts<T>): Control
   });
   // Arrow keys move the selection, like native radio groups.
   group.addEventListener('keydown', (e) => {
-    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+      return;
+    }
     e.preventDefault();
     const enabled = o.options.filter((x) => !x.disabled);
     const idx = enabled.findIndex((x) => x.value === o.get());
@@ -85,7 +89,7 @@ export function segmentedControl<T extends string>(o: SegmentedOpts<T>): Control
       b.classList.toggle('active', on);
       b.setAttribute('aria-checked', String(on));
       b.tabIndex = on ? 0 : -1;
-      b.disabled = dis || !!o.options[i].disabled;
+      b.disabled = dis || Boolean(o.options[i].disabled);
     });
     el.classList.toggle('is-disabled', dis);
   };

@@ -1,15 +1,17 @@
 /**
  * The collapsible inspector section, and which sections are collapsed (kept under `mockup-director.ui.collapsed`).
  */
-import { h, nextId } from '../dom';
-import { safeStorage } from '../../platform/storage';
-import { ICONS } from '../icons';
-import { log } from '../../platform/log';
+import { h, nextId } from '../dom.ts';
+import { safeStorage } from '../../platform/storage.ts';
+import { ICONS } from '../icons.ts';
+import { log } from '../../platform/log.ts';
 
 const SECTION_KEY = 'mockup-director.ui.collapsed';
 let collapsedCache: Set<string> | null = null;
 function collapsedSet(): Set<string> {
-  if (collapsedCache) return collapsedCache;
+  if (collapsedCache) {
+    return collapsedCache;
+  }
   try {
     const arr = JSON.parse(safeStorage.get(SECTION_KEY) ?? '[]') as unknown;
     collapsedCache = new Set(Array.isArray(arr) ? arr.filter((x): x is string => typeof x === 'string') : []);
@@ -42,7 +44,11 @@ export function section(
     h('span', { class: 'section-title', text: title }),
   );
   const body = h('div', { class: 'section-body', attrs: { id: bodyId } });
-  for (const c of children) if (c) body.appendChild(c);
+  for (const c of children) {
+    if (c) {
+      body.appendChild(c);
+    }
+  }
   const el = h(
     'section',
     { class: `section${collapsed ? ' collapsed' : ''}` },
@@ -54,8 +60,11 @@ export function section(
     const now = !el.classList.contains('collapsed');
     el.classList.toggle('collapsed', now);
     toggle.setAttribute('aria-expanded', String(!now));
-    if (now) set.add(key);
-    else set.delete(key);
+    if (now) {
+      set.add(key);
+    } else {
+      set.delete(key);
+    }
     safeStorage.set(SECTION_KEY, JSON.stringify([...set]));
   });
   return el;

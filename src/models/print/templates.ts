@@ -4,7 +4,7 @@
  * A one-panel template, a multi-panel spread with its fold lines, and that trim area as a UV
  * rectangle.
  */
-import type { PrintTemplate, TemplateGuide, TemplateRegion } from '../../core/types/model';
+import type { PrintTemplate, TemplateGuide, TemplateRegion } from '../../core/types/model.ts';
 
 /** Print bleed on every side of every template, mm. */
 export const BLEED = 3;

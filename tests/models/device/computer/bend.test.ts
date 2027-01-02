@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { bendGeometry, bendXZ } from '../../../../src/models/device/computer/bend';
+import { bendGeometry, bendXZ } from '../../../../src/models/device/computer/bend.ts';
 
 describe('bendXZ', () => {
   it('leaves a point where it is for a radius of 0', () => {

@@ -2,9 +2,9 @@
  * The bi-fold brochure ('print-bifold'): a sheet folded in half (A4 → A5 by default), lying flat or
  * standing slightly open. Slots 'outside' (primary) and 'inside'.
  */
-import type { ModelDefinition } from '../../../core/types/model';
-import { icon } from '../../icon';
-import { type CardVariant, cardModel } from './singleFold';
+import type { ModelDefinition } from '../../../core/types/model.ts';
+import { icon } from '../../icon.ts';
+import { type CardVariant, cardModel } from './singleFold.ts';
 
 const BIFOLD: CardVariant = {
   sizes: [
@@ -29,9 +29,6 @@ export const bifoldModel: ModelDefinition = cardModel(BIFOLD, {
   id: 'print-bifold',
   name: 'Bi-fold brochure',
   description: 'Brochure from a sheet folded in half (A4 → A5 by default), lying flat or standing slightly open.',
-  icon: icon(
-    '<path d="M18 8h34v48H18z"/><path d="M18 8l-8 5v47l8-4"/>' + '<path d="M25 20h20M25 27h20M25 34h13"/>',
-    2.5,
-  ),
+  icon: icon('<path d="M18 8h34v48H18z"/><path d="M18 8l-8 5v47l8-4"/><path d="M25 20h20M25 27h20M25 34h13"/>', 2.5),
   defaultCamera: { yaw: 20, pitch: 14 },
 });

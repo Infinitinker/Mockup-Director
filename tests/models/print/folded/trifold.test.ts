@@ -4,10 +4,10 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import type { ParamValues } from '../../../../src/core/types/model';
-import { trifoldModel } from '../../../../src/models/print/folded/trifold';
-import { resolveTemplate, slotFor } from '../../../../src/models/slots';
-import { fakeModelContext } from '../../fakeContext';
+import type { ParamValues } from '../../../../src/core/types/model.ts';
+import { trifoldModel } from '../../../../src/models/print/folded/trifold.ts';
+import { resolveTemplate, slotFor } from '../../../../src/models/slots.ts';
+import { fakeModelContext } from '../../fakeContext.ts';
 
 /** The regions of a slot's template as [label, width]. */
 function panels(slotId: string, params: ParamValues): [string, number][] {
@@ -44,7 +44,9 @@ describe('trifoldModel', () => {
   it('stands on the floor at every open angle, in both folds', () => {
     for (const foldType of ['roll', 'z']) {
       for (const openAngle of [0, 30, 77, 85, 89, 120, 180]) {
-        const root = trifoldModel.build(fakeModelContext(trifoldModel, { foldType, openAngle }, true).ctx);
+        const root = trifoldModel.build(
+          fakeModelContext(trifoldModel, { foldType, openAngle }, { withArtwork: true }).ctx,
+        );
         root.updateMatrixWorld(true);
         expect(new THREE.Box3().setFromObject(root).min.y).toBeCloseTo(0, 6);
       }

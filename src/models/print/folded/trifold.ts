@@ -4,22 +4,22 @@
  */
 import * as THREE from 'three';
 import type {
-  ImageSlotDef,
+  SlotDef,
   ModelContext,
   ModelDefinition,
   ParamDef,
   ParamValues,
   PrintTemplate,
-} from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { icon } from '../../icon';
-import { mmParam, num, str } from '../../params';
-import { G_DIM, thicknessParam } from '../common';
-import { finishParam } from '../finishes';
-import { BLEED, spreadTemplate } from '../templates';
-import { buildFolded, paperColorParam, paperOf } from './build';
-import { horizontalUV, LAYER_GAP } from './hingedSheet';
-import { openAngleParam, poseOf, poseParam } from './pose';
+} from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { icon } from '../../icon.ts';
+import { mmParam, num, str } from '../../params.ts';
+import { G_DIM, thicknessParam } from '../common.ts';
+import { finishParam } from '../finishes.ts';
+import { BLEED, spreadTemplate } from '../templates.ts';
+import { buildFolded, paperColorParam, paperOf } from './build.ts';
+import { horizontalUV, LAYER_GAP } from './hingedSheet.ts';
+import { openAngleParam, poseOf, poseParam } from './pose.ts';
 
 const deg = THREE.MathUtils.degToRad;
 
@@ -41,7 +41,9 @@ function trifoldLayout(p: ParamValues): TrifoldLayout {
   const type: TriFoldType = str(p, 'foldType', 'z') === 'roll' ? 'roll' : 'z';
   const pw = clamp(num(p, 'panelWidth', 99), 50, 200);
   const height = clamp(num(p, 'height', 210), 50, 400);
-  if (type === 'z') return { type, widths: [pw, pw, pw], height };
+  if (type === 'z') {
+    return { type, widths: [pw, pw, pw], height };
+  }
   const inset = clamp(num(p, 'flapInset', 3), 0, pw * 0.3);
   return { type, widths: [pw - (2 * inset) / 3, pw + inset / 3, pw + inset / 3], height };
 }
@@ -76,22 +78,26 @@ function trifoldTemplate(p: ParamValues, side: 'outside' | 'inside'): PrintTempl
  */
 function rollFlapOpen(coverOpen: number, wFlap: number, wBack: number, clearance: number): number {
   const desired = coverOpen <= 76 ? 0 : Math.min(180, ((coverOpen - 76) * 180) / 104);
-  if (desired <= 0 || coverOpen >= 90) return desired;
+  if (desired <= 0 || coverOpen >= 90) {
+    return desired;
+  }
   const k = (wBack * Math.sin(deg(coverOpen)) - clearance) / wFlap;
-  if (k >= 1) return desired;
+  if (k >= 1) {
+    return desired;
+  }
   const limit = THREE.MathUtils.radToDeg(Math.asin(clamp(k, -1, 1))) - coverOpen;
   return clamp(Math.min(desired, limit), 0, 180);
 }
 
 const TRI_ASPECT = (297 + 2 * BLEED) / (210 + 2 * BLEED);
 
-const trifoldSlots: ImageSlotDef[] = [
+const trifoldSlots: SlotDef[] = [
   {
     id: 'outside',
     label: 'Outside',
     hint:
       'The whole outside of the sheet, its 3 panels from left to right. Roll fold: Inner flap | Back | Front cover. ' +
-      'Z-fold: Panel 1 | Panel 2 | Front cover. For A4: 297 × 210 mm + 3 mm bleed, 303 × 216 mm in all (download the template).',
+      'Z-fold: Panel 1 | Panel 2 | Front cover. For A4: 297 × 210 mm + 3 mm bleed, 303 × 216 mm in all (see the print template).',
     aspect: TRI_ASPECT,
     template: (p) => trifoldTemplate(p, 'outside'),
   },
@@ -118,12 +124,18 @@ const trifoldParams: ParamDef[] = [
     ],
     default: 'z',
   },
-  mmParam('panelWidth', 'Panel width (a third of the sheet)', 99, 50, 200, 0.5, G_DIM),
-  mmParam('height', 'Height', 210, 50, 400, 0.5, G_DIM),
-  mmParam('flapInset', 'Narrower flap (roll fold)', 3, 0, 6, 0.5, G_DIM),
+  mmParam('panelWidth', 'Panel width (a third of the sheet)', {
+    default: 99,
+    min: 50,
+    max: 200,
+    step: 0.5,
+    group: G_DIM,
+  }),
+  mmParam('height', 'Height', { default: 210, min: 50, max: 400, step: 0.5, group: G_DIM }),
+  mmParam('flapInset', 'Narrower flap (roll fold)', { default: 3, min: 0, max: 6, step: 0.5, group: G_DIM }),
   poseParam('standing'),
   openAngleParam(60),
-  thicknessParam(0.15, 0.06, 0.8, 0.01),
+  thicknessParam({ default: 0.15, min: 0.06, max: 0.8, step: 0.01 }),
   finishParam('satin'),
   paperColorParam,
 ];
@@ -169,7 +181,6 @@ function buildTrifold(ctx: ModelContext): THREE.Object3D {
       outUV: uv.out,
       inUV: uv.inn,
       ...paper,
-      outsideAspect: TRI_ASPECT,
     },
     'Tri-fold leaflet',
   );

@@ -3,15 +3,17 @@
  * (private browsing, a locked-down system) nothing is read, and a value that cannot be written or
  * removed (storage full or blocked) is reported to the caller. The first failure for each key is logged.
  */
-import type { KeyValueStorage } from '../core/types/project';
-import { log } from './log';
+import type { KeyValueStorage } from '../core/types/project.ts';
+import { log } from './log.ts';
 
 /** The keys whose failure was logged in this run: interface choices are written on every click. */
 const logged = new Set<string>();
 
 /** Logs the first failure for a key (never its value). */
 function logOnce(action: 'read' | 'write' | 'remove', key: string, e: unknown): void {
-  if (logged.has(`${action} ${key}`)) return;
+  if (logged.has(`${action} ${key}`)) {
+    return;
+  }
   logged.add(`${action} ${key}`);
   log.warn(`Cannot ${action} the stored value ${key}`, e);
 }
@@ -19,7 +21,7 @@ function logOnce(action: 'read' | 'write' | 'remove', key: string, e: unknown): 
 export const safeStorage: KeyValueStorage = {
   get(key) {
     try {
-      return window.localStorage.getItem(key);
+      return globalThis.localStorage.getItem(key);
     } catch (e) {
       logOnce('read', key, e);
       return null;
@@ -27,7 +29,7 @@ export const safeStorage: KeyValueStorage = {
   },
   set(key, value) {
     try {
-      window.localStorage.setItem(key, value);
+      globalThis.localStorage.setItem(key, value);
       return true;
     } catch (e) {
       logOnce('write', key, e);
@@ -36,7 +38,7 @@ export const safeStorage: KeyValueStorage = {
   },
   remove(key) {
     try {
-      window.localStorage.removeItem(key);
+      globalThis.localStorage.removeItem(key);
       return true;
     } catch (e) {
       logOnce('remove', key, e);

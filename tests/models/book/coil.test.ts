@@ -4,8 +4,8 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { buildCoil, coilMaterial } from '../../../src/models/book/coil';
-import { noteGeom } from '../../../src/models/book/notebookLayout';
+import { buildCoil, coilMaterial } from '../../../src/models/book/coil.ts';
+import { noteGeom } from '../../../src/models/book/notebookLayout.ts';
 
 describe('coilMaterial', () => {
   it('is bare metal unless black or white', () => {

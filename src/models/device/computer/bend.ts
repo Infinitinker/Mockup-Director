@@ -11,7 +11,9 @@ import type * as THREE from 'three';
  * front surface is preserved (x = R·φ). R = 0 means flat.
  */
 export function bendXZ(x: number, z: number, R: number): [number, number] {
-  if (R <= 0) return [x, z];
+  if (R <= 0) {
+    return [x, z];
+  }
   const phi = x / R;
   const rr = R - z;
   return [rr * Math.sin(phi), R - rr * Math.cos(phi)];
@@ -19,7 +21,9 @@ export function bendXZ(x: number, z: number, R: number): [number, number] {
 
 /** Applies bendXZ() to a geometry's positions and rotates its normals by the local bend angle. */
 export function bendGeometry(geo: THREE.BufferGeometry, R: number): THREE.BufferGeometry {
-  if (R <= 0) return geo;
+  if (R <= 0) {
+    return geo;
+  }
   const pos = geo.getAttribute('position') as THREE.BufferAttribute;
   const nor = geo.getAttribute('normal') as THREE.BufferAttribute | undefined;
   for (let i = 0; i < pos.count; i++) {
@@ -38,7 +42,9 @@ export function bendGeometry(geo: THREE.BufferGeometry, R: number): THREE.Buffer
     }
   }
   pos.needsUpdate = true;
-  if (nor) nor.needsUpdate = true;
+  if (nor) {
+    nor.needsUpdate = true;
+  }
   geo.computeBoundingBox();
   geo.computeBoundingSphere();
   return geo;

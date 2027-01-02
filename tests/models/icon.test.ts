@@ -1,6 +1,6 @@
 /** Tests the gallery icon frame in src/models/icon.ts. */
 import { describe, expect, it } from 'vitest';
-import { icon } from '../../src/models/icon';
+import { icon } from '../../src/models/icon.ts';
 
 describe('icon', () => {
   it('wraps the body in a 64 × 64 line-art frame, 2.75 wide by default', () => {

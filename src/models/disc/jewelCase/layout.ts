@@ -15,7 +15,7 @@
  * hinge (-X) side. Both spines read like in the template when the case stands upright and the
  * side is viewed from outside (template top = up).
  */
-import type { PrintTemplate } from '../../../core/types/model';
+import type { PrintTemplate } from '../../../core/types/model.ts';
 
 export const W = 142;
 export const H = 125;

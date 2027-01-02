@@ -4,9 +4,9 @@
  *
  * Label print: Ø 118 outer, inner Ø configurable (typ. 36 / 38 / 46; hub-printable 22).
  */
-import type { ImageSlotDef, ParamDef, ParamValues } from '../../core/types/model';
-import { round1 } from '../../core/math';
-import { bool, num } from '../params';
+import type { SlotDef, ParamDef, ParamValues } from '../../core/types/model.ts';
+import { round1 } from '../../core/math.ts';
+import { bool, num } from '../params.ts';
 
 export const DISC_DIAMETER = 120;
 export const R_HOLE = 7.5;
@@ -17,12 +17,12 @@ const FULL_FACE_INNER = 22;
 const FULL_FACE_OUTER = 119.5;
 
 /** The disc-label image slot (id 'disc'), reused by composite "... with disc" models. */
-export const discSlot: ImageSlotDef = {
+export const discSlot: SlotDef = {
   id: 'disc',
   label: 'Disc label',
   hint: 'A 120 × 120 mm square whose center is the disc’s center. The print covers Ø 118 mm, from the label inner diameter (36 mm by default) outward. Extend the background to the 120 mm edge: it acts as bleed. Transparent PNG areas show the silver disc, or white when “Transparent label areas” is set to White base coat.',
   aspect: 1,
-  // A function of the params, so the downloaded template follows 'discInner' / 'discFullFace'
+  // A function of the params, so the rendered template follows 'discInner' / 'discFullFace'
   // exactly like the 3D label does (placeholder.ts resolves it with defaults for the round
   // placeholder).
   template: (params: ParamValues) => {
@@ -110,7 +110,9 @@ export const discParams: ParamDef[] = [
 
 /** Printable annulus (inner / outer DIAMETER, mm) for the current params. */
 export function discPrintArea(params: ParamValues): { inner: number; outer: number } {
-  if (bool(params, 'discFullFace', false)) return { inner: FULL_FACE_INNER, outer: FULL_FACE_OUTER };
+  if (bool(params, 'discFullFace', { fallback: false })) {
+    return { inner: FULL_FACE_INNER, outer: FULL_FACE_OUTER };
+  }
   const inner = Math.max(R_HOLE * 2, Math.min(46, num(params, 'discInner', 36)));
   return { inner, outer: PRINT_OUTER };
 }

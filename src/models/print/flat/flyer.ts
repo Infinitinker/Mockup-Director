@@ -3,16 +3,16 @@
  * bend along its long edge. Slots 'front' (primary) and 'back'.
  */
 import type * as THREE from 'three';
-import type { ModelContext, ModelDefinition, ParamValues } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { icon } from '../../icon';
-import { mmParam, num, str } from '../../params';
-import { colorParam, CUSTOM_HEIGHT, CUSTOM_WIDTH, G_DIM, thicknessParam } from '../common';
-import { edgeMat, finishOf, finishParam, PAPER_FINISH, printedMat, solidMat } from '../finishes';
-import { trimRect } from '../templates';
-import { arrange, finishRoot, type Layout, layoutOf, layoutParam } from './arrangement';
-import { bentSheetGeometries, type SheetMaterials, sheetMeshes } from './sheet';
-import { orientationParam, trimSizeOf, twoSidedSlots } from './twoSided';
+import type { ModelContext, ModelDefinition, ParamValues } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { icon } from '../../icon.ts';
+import { mmParam, num, str } from '../../params.ts';
+import { colorParam, CUSTOM_HEIGHT, CUSTOM_WIDTH, G_DIM, thicknessParam } from '../common.ts';
+import { edgeMat, finishOf, finishParam, PAPER_FINISH, printedMat, solidMat } from '../finishes.ts';
+import { trimRect } from '../templates.ts';
+import { arrange, finishRoot, type Arrangement, arrangementOf, arrangementParam } from './arrangement.ts';
+import { bentSheetGeometries, type SheetMaterials, sheetMeshes } from './sheet.ts';
+import { orientationParam, trimSizeOf, twoSidedSlots } from './twoSided.ts';
 
 /** Portrait trim sizes, mm. */
 const FLYER_SIZES: Record<string, [number, number]> = {
@@ -22,7 +22,7 @@ const FLYER_SIZES: Record<string, [number, number]> = {
   dl: [99, 210],
 };
 const flyerDims = (p: ParamValues) => trimSizeOf(p, FLYER_SIZES, 'a5', 'portrait', [50, 500]);
-const FLYER_LAYOUTS: Layout[] = ['flat', 'leaning', 'pair'];
+const FLYER_ARRANGEMENTS: Arrangement[] = ['flat', 'leaning', 'pair'];
 
 export const flyerModel: ModelDefinition = {
   id: 'print-flyer',
@@ -50,8 +50,8 @@ export const flyerModel: ModelDefinition = {
       default: 'a5',
     },
     orientationParam('portrait'),
-    mmParam('width', CUSTOM_WIDTH, 148, 50, 500, 1, G_DIM),
-    mmParam('height', CUSTOM_HEIGHT, 210, 50, 500, 1, G_DIM),
+    mmParam('width', CUSTOM_WIDTH, { default: 148, min: 50, max: 500, step: 1, group: G_DIM }),
+    mmParam('height', CUSTOM_HEIGHT, { default: 210, min: 50, max: 500, step: 1, group: G_DIM }),
     {
       id: 'bend',
       type: 'number',
@@ -63,10 +63,10 @@ export const flyerModel: ModelDefinition = {
       default: 0,
       unit: '%',
     },
-    thicknessParam(0.12, 0.06, 0.4, 0.01),
+    thicknessParam({ default: 0.12, min: 0.06, max: 0.4, step: 0.01 }),
     finishParam('satin'),
     colorParam('paperColor', 'Paper color (edges, empty back)', '#f7f6f2'),
-    layoutParam(FLYER_LAYOUTS, 'flat'),
+    arrangementParam(FLYER_ARRANGEMENTS, 'flat'),
   ],
   defaultCamera: { yaw: 15, pitch: 40, fov: 24 },
   build(ctx: ModelContext): THREE.Object3D {
@@ -76,13 +76,21 @@ export const flyerModel: ModelDefinition = {
     const f = finishOf(p, PAPER_FINISH, 'satin');
     const paper = str(p, 'paperColor', '#f7f6f2');
     const rect = trimRect(w, h);
-    const geos = bentSheetGeometries(w, h, t, clamp(num(p, 'bend', 0), 0, 100) / 100, rect, rect);
+    const geos = bentSheetGeometries(
+      { w, h, t, bend: clamp(num(p, 'bend', 0), 0, 100) / 100 },
+      { front: rect, back: rect },
+    );
     const mats: SheetMaterials = {
       front: printedMat(ctx.getTexture('front'), f),
       back: ctx.hasArtwork('back') ? printedMat(ctx.getTexture('back'), f) : solidMat(paper, f),
       edge: edgeMat(paper),
     };
-    const root = arrange(() => sheetMeshes(geos, mats), layoutOf(p, FLYER_LAYOUTS, 'flat'), w, h, t, 1);
+    const root = arrange(
+      () => sheetMeshes(geos, mats),
+      arrangementOf(p, FLYER_ARRANGEMENTS, 'flat'),
+      { w, h, t },
+      { count: 1 },
+    );
     return finishRoot(root, 'Flyer');
   },
 };

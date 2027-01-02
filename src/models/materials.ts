@@ -26,7 +26,7 @@ export function solidPlastic(color: THREE.ColorRepresentation, roughness = 0.35)
 
 /**
  * Clear (see-through) plastic film / case. Uses plain alpha blending (no transmission pass) so it
- * stays fast and works with transparent exports.
+ * stays fast and works with transparent renders.
  */
 export function clearPlastic(
   opts: { tint?: THREE.ColorRepresentation; opacity?: number; roughness?: number } = {},

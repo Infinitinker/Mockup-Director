@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 
 /** Generic round stylus (Ø 8.9 x 166 mm) lying along X, lowest point at y = 0. */
-export function buildStylus(dark: boolean): THREE.Object3D {
+export function buildStylus({ dark }: { dark: boolean }): THREE.Object3D {
   const R = 4.45;
   const len = 166;
   const g = new THREE.Group();

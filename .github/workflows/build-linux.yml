@@ -45,6 +45,10 @@ jobs:
       artifacts: ${{ steps.appimage.outputs.artifact-id }},${{ steps.deb.outputs.artifact-id }},${{ steps.libraries.outputs.artifact-id }}
     env:
       DEBIAN_FRONTEND: noninteractive # tzdata, which WebKitGTK pulls in, must not ask for a time zone
+      # rustup's installer, checked against the SHA-256 that
+      # https://static.rust-lang.org/rustup/archive/1.29.3/x86_64-unknown-linux-gnu/rustup-init.sha256 lists.
+      RUSTUP_VERSION: 1.29.3
+      RUSTUP_INIT_SHA256: b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55
     defaults:
       run:
         shell: bash
@@ -56,6 +60,18 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends \
             ca-certificates git curl wget file xz-utils pkg-config build-essential
+      # The bare container has no rustup, which the runners bring. This installs rustup alone, checked
+      # against its SHA-256; the rust action then installs the release rust-toolchain.toml names. The file
+      # must be named rustup-init: rustup tells by its name that it is to install itself.
+      - name: Install rustup
+        run: |
+          init="$RUNNER_TEMP/rustup-init"
+          curl --proto '=https' --tlsv1.2 -sSfo "$init" \
+            "https://static.rust-lang.org/rustup/archive/$RUSTUP_VERSION/x86_64-unknown-linux-gnu/rustup-init" \
+            && echo "$RUSTUP_INIT_SHA256  $init" | sha256sum -c - \
+            && chmod +x "$init" \
+            && "$init" -y --default-toolchain none --profile minimal --no-modify-path
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
       - uses: actions/checkout@v7
       # After the checkout, which brings the action.
       - name: Linux libraries
@@ -63,7 +79,8 @@ jobs:
       - name: Node.js
         uses: ./.github/actions/node
 
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Rust
+        uses: ./.github/actions/rust
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: src-tauri -> target
@@ -72,6 +89,8 @@ jobs:
         run: npm ci
       - name: Build the app
         uses: tauri-apps/tauri-action@v1
+        with:
+          args: -- --locked
 
       - name: Name the release files
         run: |

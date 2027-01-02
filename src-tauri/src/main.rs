@@ -4,5 +4,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    mockup_director_lib::run()
+    mockup_director_lib::run();
 }

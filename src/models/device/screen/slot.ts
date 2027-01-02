@@ -4,15 +4,17 @@
  * (falls back to 16:10 without artwork), so no print template is offered – the artwork itself
  * defines the size.
  */
-import type { ImageSlotDef, ModelContext } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
+import type { SlotDef, ModelContext } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
 
 /** Default content aspect (width / height) without an image. */
 export const DEFAULT_ASPECT = 16 / 10;
 
 /** Aspect ratio of the user's image in a slot (the placeholder / missing image -> fallback). */
 export function imageAspect(ctx: ModelContext, slotId: string, fallback: number): number {
-  if (!ctx.hasArtwork(slotId)) return fallback;
+  if (!ctx.hasArtwork(slotId)) {
+    return fallback;
+  }
   const img = ctx.getTexture(slotId).image as
     | { width?: number; height?: number; naturalWidth?: number; naturalHeight?: number }
     | null
@@ -26,7 +28,7 @@ export function imageAspect(ctx: ModelContext, slotId: string, fallback: number)
  * 'screen' accepts ANY aspect ratio – the panel height follows the image. `aspect` (16:10) is only
  * the placeholder shape used without an image.
  */
-export function screenSlot(hint: string): ImageSlotDef {
+export function screenSlot(hint: string): SlotDef {
   return {
     id: 'screen',
     label: 'Screen',

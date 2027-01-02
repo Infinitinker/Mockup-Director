@@ -25,8 +25,9 @@ describe('fromPackage', () => {
       'usr/share/doc/libgtk-3-0/copyright',
       'usr/lib/gio/modules/giomodule.cache',
       'usr/share/glib-2.0/schemas/gschemas.compiled',
-    ])
+    ]) {
       expect(fromPackage(path), path).toBe(false);
+    }
   });
 
   it('keeps the libraries, modules, helper programs and data of the packages', () => {
@@ -36,8 +37,9 @@ describe('fromPackage', () => {
       'usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKitWebProcess',
       'usr/lib/girepository-1.0/Gtk-3.0.typelib',
       'usr/share/glib-2.0/schemas/org.gtk.Settings.FileChooser.gschema.xml',
-    ])
+    ]) {
       expect(fromPackage(path), path).toBe(true);
+    }
   });
 });
 

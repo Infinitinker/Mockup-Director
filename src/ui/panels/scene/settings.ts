@@ -1,8 +1,8 @@
 /**
  * How the Scene tab's sections read and change the scene settings in the store.
  */
-import type { SceneSettings } from '../../../core/types/scene';
-import type { AppContext } from '../../context';
+import type { SceneSettings } from '../../../core/types/scene.ts';
+import type { AppContext } from '../../context.ts';
 
 /** The scene settings. */
 export const sceneOf = (ctx: AppContext): SceneSettings => ctx.store.state.scene;

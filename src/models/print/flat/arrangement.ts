@@ -1,15 +1,15 @@
 /**
- * How flat print items lie on the floor: the Arrangement parameter (saved as 'layout': lying flat,
+ * How flat print items lie on the floor: the Arrangement parameter (saved as 'arrangement': lying flat,
  * leaning, a stack, a front-and-back pair), arranging items built standing (lying flat is a
  * rotation of -90° about X, so the front faces up and the artwork's top points away from the
  * camera), and the final naming, shadows and grounding with placeOnGround().
  */
 import * as THREE from 'three';
-import type { NumberParamDef, ParamValues, SelectParamDef } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { castShadows, placeOnGround } from '../../geometry';
-import { str } from '../../params';
-import { G_LAY } from '../common';
+import type { NumberParamDef, ParamValues, SelectParamDef } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { castShadows, placeOnGround } from '../../geometry.ts';
+import { str } from '../../params.ts';
+import { G_ARR } from '../common.ts';
 
 const deg = THREE.MathUtils.degToRad;
 
@@ -17,31 +17,31 @@ const deg = THREE.MathUtils.degToRad;
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
+    a = (a + 0x6d_2b_79_f5) >>> 0;
     let t = a;
     t = Math.imul(t ^ (t >>> 15), t | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
   };
 }
 
-/** An arrangement: the saved values of the 'layout' parameter. */
-export type Layout = 'flat' | 'leaning' | 'stack' | 'pair';
+/** An arrangement: the saved values of the 'arrangement' parameter. */
+export type Arrangement = 'flat' | 'leaning' | 'stack' | 'pair';
 
-const LAYOUT_OPTIONS: Record<Layout, { value: Layout; label: string }> = {
+const ARRANGEMENT_OPTIONS: Record<Arrangement, { value: Arrangement; label: string }> = {
   flat: { value: 'flat', label: 'Lying flat' },
   leaning: { value: 'leaning', label: 'Standing, leaning slightly' },
   stack: { value: 'stack', label: 'Small stack' },
   pair: { value: 'pair', label: 'Two: front and back' },
 };
 
-export function layoutParam(kinds: Layout[], def: Layout): SelectParamDef {
+export function arrangementParam(kinds: Arrangement[], def: Arrangement): SelectParamDef {
   return {
-    id: 'layout',
+    id: 'arrangement',
     type: 'select',
     label: 'Arrangement',
-    group: G_LAY,
-    options: kinds.map((k) => LAYOUT_OPTIONS[k]),
+    group: G_ARR,
+    options: kinds.map((k) => ARRANGEMENT_OPTIONS[k]),
     default: def,
   };
 }
@@ -50,7 +50,7 @@ export const stackCountParam: NumberParamDef = {
   id: 'stackCount',
   type: 'number',
   label: 'Cards in the stack',
-  group: G_LAY,
+  group: G_ARR,
   min: 2,
   max: 12,
   step: 1,
@@ -58,15 +58,15 @@ export const stackCountParam: NumberParamDef = {
   unit: '',
 };
 
-export function layoutOf(params: ParamValues, kinds: Layout[], def: Layout): Layout {
-  const v = str(params, 'layout', def);
-  return (kinds as string[]).includes(v) ? (v as Layout) : def;
+export function arrangementOf(params: ParamValues, kinds: Arrangement[], def: Arrangement): Arrangement {
+  const v = str(params, 'arrangement', def);
+  return (kinds as string[]).includes(v) ? (v as Arrangement) : def;
 }
 
 /** The arrangements of the cards (business card, plastic card). */
-export const CARD_LAYOUTS: Layout[] = ['flat', 'leaning', 'stack', 'pair'];
+export const CARD_ARRANGEMENTS: Arrangement[] = ['flat', 'leaning', 'stack', 'pair'];
 
-/** Backwards lean of the "standing" layout. */
+/** Backwards lean of the "leaning" arrangement. */
 const LEAN = deg(12);
 
 /**
@@ -80,17 +80,17 @@ const LEAN = deg(12);
  */
 export function arrange(
   make: () => THREE.Object3D,
-  layout: Layout,
-  w: number,
-  h: number,
-  t: number,
-  count: number,
+  arrangement: Arrangement,
+  { w, h, t }: { w: number; h: number; t: number },
+  { count }: { count: number },
 ): THREE.Group {
   const root = new THREE.Group();
-  const lay = (flipped: boolean) => {
+  const lay = ({ flipped = false }: { flipped?: boolean } = {}) => {
     const flip = new THREE.Group();
     flip.add(make());
-    if (flipped) flip.rotation.y = Math.PI;
+    if (flipped) {
+      flip.rotation.y = Math.PI;
+    }
     const flat = new THREE.Group();
     flat.rotation.x = -Math.PI / 2; // front (+Z) -> up (+Y), artwork top (+Y) -> away (-Z)
     flat.add(flip);
@@ -100,10 +100,12 @@ export function arrange(
     // higher), so grounding only the whole group would leave the other item floating in the air.
     place.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(place, true);
-    if (!box.isEmpty()) flat.position.y = -box.min.y;
+    if (!box.isEmpty()) {
+      flat.position.y = -box.min.y;
+    }
     return place;
   };
-  switch (layout) {
+  switch (arrangement) {
     case 'leaning': {
       const g = new THREE.Group();
       g.add(make());
@@ -112,11 +114,11 @@ export function arrange(
       break;
     }
     case 'stack': {
-      const rnd = mulberry32(0x5eed1234);
+      const rnd = mulberry32(0x5e_ed_12_34);
       const n = clamp(Math.round(count), 2, 12);
       const jitter = clamp(0.015 * Math.max(w, h), 0.4, 1.8);
       for (let i = 0; i < n; i++) {
-        const p = lay(false);
+        const p = lay();
         const dx = (rnd() * 2 - 1) * jitter;
         const dz = (rnd() * 2 - 1) * jitter;
         const turn = (rnd() * 2 - 1) * deg(2.5);
@@ -137,17 +139,17 @@ export function arrange(
       const rb = deg(6);
       const d =
         (w / 2) * (Math.cos(ra) + Math.cos(rb)) + (h / 2) * (Math.sin(ra) + Math.sin(rb)) + Math.max(6, 0.06 * w);
-      const a = lay(false);
+      const a = lay();
       a.position.set(-d / 2, 0, -0.04 * h);
       a.rotation.y = ra;
-      const b = lay(true);
+      const b = lay({ flipped: true });
       b.position.set(d / 2, 0, 0.05 * h);
       b.rotation.y = -rb;
       root.add(a, b);
       break;
     }
     default:
-      root.add(lay(false));
+      root.add(lay());
   }
   return root;
 }

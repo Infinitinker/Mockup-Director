@@ -1,5 +1,5 @@
-//! The app's per-user folders, worked out in this one module: the name of the data folder from the
-//! Tauri config, the log folder in the folder where each system keeps logs (from the `dirs` crate,
+//! The app's folders, worked out in this one module: the name of the data folder from the
+//! Tauri config, the logs folder in the folder where each system keeps logs (from the `dirs` crate,
 //! since the log starts before Tauri's path resolver exists), and the web engine's data folder.
 
 use std::ffi::OsStr;
@@ -42,7 +42,7 @@ pub fn system_log_root() -> Option<PathBuf> {
     }
 }
 
-/// The log folder of the data folder named `folder` (see `data_folder`) inside the system's log folder
+/// The logs folder of the data folder named `folder` (see `data_folder`) inside the system's logs folder
 /// `root` (see `system_log_root`): `<root>\<folder>\logs` on Windows, `<root>/<folder>/log` on Linux and
 /// `<root>/<folder>` on macOS, where each system keeps an app's logs.
 pub fn log_dir(root: &Path, folder: &OsStr) -> PathBuf {

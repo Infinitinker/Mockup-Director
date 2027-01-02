@@ -5,21 +5,21 @@
  */
 import type * as THREE from 'three';
 import type {
-  ImageSlotDef,
+  SlotDef,
   ModelContext,
   ModelDefinition,
   ParamDef,
   ParamValues,
   PrintTemplate,
-} from '../../../core/types/model';
-import { clamp, round1 } from '../../../core/math';
-import { mmParam, num, str } from '../../params';
-import { G_DIM, thicknessParam } from '../common';
-import { type Finish, finishParam } from '../finishes';
-import { BLEED, spreadTemplate } from '../templates';
-import { buildFolded, paperColorParam, paperOf } from './build';
-import { horizontalUV, LAYER_GAP, type UVFn } from './hingedSheet';
-import { openAngleParam, poseOf, poseParam } from './pose';
+} from '../../../core/types/model.ts';
+import { clamp, round1 } from '../../../core/math.ts';
+import { mmParam, num, str } from '../../params.ts';
+import { G_DIM, thicknessParam } from '../common.ts';
+import { type Finish, finishParam } from '../finishes.ts';
+import { BLEED, spreadTemplate } from '../templates.ts';
+import { buildFolded, paperColorParam, paperOf } from './build.ts';
+import { horizontalUV, LAYER_GAP, type UVFn } from './hingedSheet.ts';
+import { openAngleParam, poseOf, poseParam } from './pose.ts';
 
 interface PaperSize {
   value: string;
@@ -94,7 +94,7 @@ function cardTemplate(p: ParamValues, v: CardVariant, side: 'outside' | 'inside'
   );
 }
 
-function cardSlots(v: CardVariant): ImageSlotDef[] {
+function cardSlots(v: CardVariant): SlotDef[] {
   const def = v.sizes.find((s) => s.value === v.defaultSize) ?? v.sizes[0];
   const w = Math.min(def.w, def.h);
   const h = Math.max(def.w, def.h);
@@ -140,17 +140,17 @@ function cardParams(v: CardVariant): ParamDef[] {
       ],
       default: 'portrait',
     },
-    mmParam('customWidth', 'Width (custom size)', v.customW, 30, 500, 0.5, G_DIM),
-    mmParam('customHeight', 'Height (custom size)', v.customH, 30, 500, 0.5, G_DIM),
+    mmParam('customWidth', 'Width (custom size)', { default: v.customW, min: 30, max: 500, step: 0.5, group: G_DIM }),
+    mmParam('customHeight', 'Height (custom size)', { default: v.customH, min: 30, max: 500, step: 0.5, group: G_DIM }),
     poseParam(v.defaultPose),
     openAngleParam(v.defaultAngle),
-    thicknessParam(v.defaultThickness, 0.06, 0.8, 0.01),
+    thicknessParam({ default: v.defaultThickness, min: 0.06, max: 0.8, step: 0.01 }),
     finishParam(v.defaultFinish),
     paperColorParam,
   ];
 }
 
-function buildCard(ctx: ModelContext, v: CardVariant, aspect: number): THREE.Object3D {
+function buildCard(ctx: ModelContext, v: CardVariant): THREE.Object3D {
   const p = ctx.params;
   const { pw, ph, tent } = cardLayout(p, v);
   const { lying, angle } = poseOf(p, v.defaultPose, v.defaultAngle);
@@ -159,14 +159,7 @@ function buildCard(ctx: ModelContext, v: CardVariant, aspect: number): THREE.Obj
   let height: number;
   let outUV: UVFn;
   let inUV: UVFn;
-  if (!tent) {
-    // Sheet X across [Back | Front], Y up the card.
-    widths = [pw, pw];
-    height = ph;
-    const uv = horizontalUV(2 * pw, ph);
-    outUV = uv.out;
-    inUV = uv.inn;
-  } else {
+  if (tent) {
     // Tent: sheet X runs DOWN the vertical print spread (X = 0 at the back's free edge = image
     // top, X = ph at the fold, X = 2 ph at the front's free edge = image bottom); Y runs left to
     // right across the card. Outside seen from +Z with image-up = -X: u grows with Y, v with -X.
@@ -179,6 +172,13 @@ function buildCard(ctx: ModelContext, v: CardVariant, aspect: number): THREE.Obj
     const th = 2 * ph + 2 * BLEED;
     outUV = (X, Y) => [(BLEED + Y) / tw, 1 - (BLEED + X) / th];
     inUV = (X, Y) => [(BLEED + Y) / tw, (BLEED + X) / th];
+  } else {
+    // Sheet X across [Back | Front], Y up the card.
+    widths = [pw, pw];
+    height = ph;
+    const uv = horizontalUV(2 * pw, ph);
+    outUV = uv.out;
+    inUV = uv.inn;
   }
   return buildFolded(
     ctx,
@@ -199,7 +199,6 @@ function buildCard(ctx: ModelContext, v: CardVariant, aspect: number): THREE.Obj
       outUV,
       inUV,
       ...paper,
-      outsideAspect: aspect,
     },
     v.name,
   );
@@ -210,12 +209,11 @@ export function cardModel(
   def: Pick<ModelDefinition, 'id' | 'name' | 'description' | 'icon' | 'defaultCamera'>,
 ): ModelDefinition {
   const slots = cardSlots(v);
-  const aspect = slots[0].aspect;
   return {
     ...def,
     category: 'print',
     slots,
     params: cardParams(v),
-    build: (ctx) => buildCard(ctx, v, aspect),
+    build: (ctx) => buildCard(ctx, v),
   };
 }

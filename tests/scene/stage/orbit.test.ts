@@ -3,7 +3,7 @@
  * cursor and resetting, and the gestures on a fake canvas (pointers, wheel, Safari's gesture events, double-click).
  */
 import { describe, expect, it } from 'vitest';
-import type { CameraSettings } from '../../../src/core/types/scene';
+import type { CameraSettings } from '../../../src/core/types/scene.ts';
 import {
   attachOrbit,
   orbitCamera,
@@ -13,7 +13,7 @@ import {
   screenPoint,
   wheelZoomFactor,
   zoomCameraAt,
-} from '../../../src/scene/stage/orbit';
+} from '../../../src/scene/stage/orbit.ts';
 
 const camera = (changes: Partial<CameraSettings> = {}): CameraSettings => ({
   yaw: 0,
@@ -55,9 +55,9 @@ describe('panCamera', () => {
 
   it('limits the pan to ±1', () => {
     const cam = camera({ panX: 0.5, panY: -0.5 });
-    panCamera(cam, 10000, 10000, 800, 600);
+    panCamera(cam, 10_000, 10_000, 800, 600);
     expect([cam.panX, cam.panY]).toEqual([1, -1]);
-    panCamera(cam, -10000, -10000, 800, 600);
+    panCamera(cam, -10_000, -10_000, 800, 600);
     expect([cam.panX, cam.panY]).toEqual([-1, 1]);
   });
 });
@@ -124,19 +124,19 @@ describe('zoomCameraAt', () => {
 
 describe('wheelZoomFactor', () => {
   it('zooms out when scrolling down and in when scrolling up', () => {
-    expect(wheelZoomFactor(100, 0, false, 600)).toBeCloseTo(Math.exp(-0.15), 12);
-    expect(wheelZoomFactor(-100, 0, false, 600)).toBeCloseTo(Math.exp(0.15), 12);
+    expect(wheelZoomFactor({ deltaY: 100, deltaMode: 0, ctrlKey: false }, 600)).toBeCloseTo(Math.exp(-0.15), 12);
+    expect(wheelZoomFactor({ deltaY: -100, deltaMode: 0, ctrlKey: false }, 600)).toBeCloseTo(Math.exp(0.15), 12);
   });
 
   it('counts lines as 16 pixels and pages as the view height', () => {
-    expect(wheelZoomFactor(3, 1, false, 600)).toBeCloseTo(Math.exp(-48 * 0.0015), 12);
-    expect(wheelZoomFactor(0.5, 2, false, 100)).toBeCloseTo(Math.exp(-50 * 0.0015), 12);
+    expect(wheelZoomFactor({ deltaY: 3, deltaMode: 1, ctrlKey: false }, 600)).toBeCloseTo(Math.exp(-48 * 0.0015), 12);
+    expect(wheelZoomFactor({ deltaY: 0.5, deltaMode: 2, ctrlKey: false }, 100)).toBeCloseTo(Math.exp(-50 * 0.0015), 12);
   });
 
   it('zooms faster for a trackpad pinch (ctrl) and limits a delta to 200', () => {
-    expect(wheelZoomFactor(10, 0, true, 600)).toBeCloseTo(Math.exp(-0.1), 12);
-    expect(wheelZoomFactor(1000, 0, false, 600)).toBeCloseTo(Math.exp(-0.3), 12);
-    expect(wheelZoomFactor(-5, 2, true, 600)).toBeCloseTo(Math.exp(2), 12);
+    expect(wheelZoomFactor({ deltaY: 10, deltaMode: 0, ctrlKey: true }, 600)).toBeCloseTo(Math.exp(-0.1), 12);
+    expect(wheelZoomFactor({ deltaY: 1000, deltaMode: 0, ctrlKey: false }, 600)).toBeCloseTo(Math.exp(-0.3), 12);
+    expect(wheelZoomFactor({ deltaY: -5, deltaMode: 2, ctrlKey: true }, 600)).toBeCloseTo(Math.exp(2), 12);
   });
 });
 
@@ -162,8 +162,9 @@ class FakeCanvas extends EventTarget {
   releasePointerCapture(id: number): void {
     this.captured.delete(id);
   }
+  readonly rect = { left: 0, top: 0, width: 800, height: 600 };
   getBoundingClientRect() {
-    return { left: 0, top: 0, width: 800, height: 600 };
+    return this.rect;
   }
 }
 

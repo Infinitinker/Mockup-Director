@@ -3,15 +3,22 @@
  * contact chip and magnetic stripe. Slots 'front' (primary) and 'back'.
  */
 import * as THREE from 'three';
-import type { ModelContext, ModelDefinition } from '../../../core/types/model';
-import { clamp } from '../../../core/math';
-import { icon } from '../../icon';
-import { bool, num, str } from '../../params';
-import { colorParam, G_MAT } from '../common';
-import { edgeMat, finishOf, finishParam, PLASTIC_FINISH, printedMat, solidMat } from '../finishes';
-import { BLEED, panelTemplate, trimRect } from '../templates';
-import { arrange, CARD_LAYOUTS, finishRoot, layoutOf, layoutParam, stackCountParam } from './arrangement';
-import { flatSheetGeometries, type SheetMaterials, sheetMeshes } from './sheet';
+import type { ModelContext, ModelDefinition } from '../../../core/types/model.ts';
+import { clamp } from '../../../core/math.ts';
+import { icon } from '../../icon.ts';
+import { bool, num, str } from '../../params.ts';
+import { colorParam, G_MAT } from '../common.ts';
+import { edgeMat, finishOf, finishParam, PLASTIC_FINISH, printedMat, solidMat } from '../finishes.ts';
+import { BLEED, panelTemplate, trimRect } from '../templates.ts';
+import {
+  arrange,
+  CARD_ARRANGEMENTS,
+  finishRoot,
+  arrangementOf,
+  arrangementParam,
+  stackCountParam,
+} from './arrangement.ts';
+import { flatSheetGeometries, type SheetMaterials, sheetMeshes } from './sheet.ts';
 
 /** Rounded rectangle given by its corners (XY plane). */
 function roundedRectAt(x0: number, y0: number, x1: number, y1: number, r: number): THREE.Shape {
@@ -19,13 +26,21 @@ function roundedRectAt(x0: number, y0: number, x1: number, y1: number, r: number
   const s = new THREE.Shape();
   s.moveTo(x0 + rr, y0);
   s.lineTo(x1 - rr, y0);
-  if (rr > 0) s.absarc(x1 - rr, y0 + rr, rr, -Math.PI / 2, 0, false);
+  if (rr > 0) {
+    s.absarc(x1 - rr, y0 + rr, rr, -Math.PI / 2, 0, false);
+  }
   s.lineTo(x1, y1 - rr);
-  if (rr > 0) s.absarc(x1 - rr, y1 - rr, rr, 0, Math.PI / 2, false);
+  if (rr > 0) {
+    s.absarc(x1 - rr, y1 - rr, rr, 0, Math.PI / 2, false);
+  }
   s.lineTo(x0 + rr, y1);
-  if (rr > 0) s.absarc(x0 + rr, y1 - rr, rr, Math.PI / 2, Math.PI, false);
+  if (rr > 0) {
+    s.absarc(x0 + rr, y1 - rr, rr, Math.PI / 2, Math.PI, false);
+  }
   s.lineTo(x0, y0 + rr);
-  if (rr > 0) s.absarc(x0 + rr, y0 + rr, rr, Math.PI, Math.PI * 1.5, false);
+  if (rr > 0) {
+    s.absarc(x0 + rr, y0 + rr, rr, Math.PI, Math.PI * 1.5, false);
+  }
   return s;
 }
 
@@ -145,7 +160,7 @@ export const plasticCardModel: ModelDefinition = {
     },
     finishParam('gloss', 'Print finish'),
     colorParam('coreColor', 'Core color (edges, empty back)', '#f3f3f0'),
-    layoutParam(CARD_LAYOUTS, 'flat'),
+    arrangementParam(CARD_ARRANGEMENTS, 'flat'),
     { ...stackCountParam, default: 5 },
   ],
   defaultCamera: { yaw: 20, pitch: 35, fov: 24 },
@@ -155,7 +170,7 @@ export const plasticCardModel: ModelDefinition = {
     const f = finishOf(p, PLASTIC_FINISH, 'gloss');
     const core = str(p, 'coreColor', '#f3f3f0');
     const rect = trimRect(w, h);
-    const geos = flatSheetGeometries(w, h, t, r, rect, rect);
+    const geos = flatSheetGeometries({ w, h, t, r }, { front: rect, back: rect });
     const mats: SheetMaterials = {
       front: printedMat(ctx.getTexture('front'), f),
       back: ctx.hasArtwork('back') ? printedMat(ctx.getTexture('back'), f) : solidMat(core, f),
@@ -167,7 +182,7 @@ export const plasticCardModel: ModelDefinition = {
     // Magnetic stripe (ISO 7811): 12.7 mm wide, its top edge 5.54 mm below the card's top edge,
     // over the full width of the BACK (faces -Z).
     let stripe: THREE.Mesh | null = null;
-    if (bool(p, 'magstripe', false)) {
+    if (bool(p, 'magstripe', { fallback: false })) {
       const sh = 12.7;
       const geo = new THREE.PlaneGeometry(w - 0.02, sh);
       geo.rotateY(Math.PI);
@@ -187,11 +202,20 @@ export const plasticCardModel: ModelDefinition = {
 
     const make = () => {
       const g = sheetMeshes(geos, mats);
-      if (chip) g.add(chip.clone()); // clone() shares geometry + materials
-      if (stripe) g.add(stripe.clone());
+      if (chip) {
+        g.add(chip.clone()); // clone() shares geometry + materials
+      }
+      if (stripe) {
+        g.add(stripe.clone());
+      }
       return g;
     };
-    const root = arrange(make, layoutOf(p, CARD_LAYOUTS, 'flat'), w, h, t, num(p, 'stackCount', 5));
+    const root = arrange(
+      make,
+      arrangementOf(p, CARD_ARRANGEMENTS, 'flat'),
+      { w, h, t },
+      { count: num(p, 'stackCount', 5) },
+    );
     return finishRoot(root, 'Plastic card');
   },
 };

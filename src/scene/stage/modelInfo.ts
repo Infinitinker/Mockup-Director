@@ -4,10 +4,10 @@
  * shadow).
  */
 import * as THREE from 'three';
-import type { ShadowLayout } from '../shadows/layout';
+import type { ShadowLayout } from '../shadows/layout.ts';
 
 /** Max model vertices used for exact framing (subsampled above that). */
-const MAX_FIT_POINTS = 24000;
+const MAX_FIT_POINTS = 24_000;
 
 export interface ModelInfo {
   bounds: THREE.Box3;
@@ -21,13 +21,15 @@ export interface ModelInfo {
 function boxCorners(b: THREE.Box3): Float32Array {
   const out = new Float32Array(24);
   let i = 0;
-  for (const x of [b.min.x, b.max.x])
-    for (const y of [b.min.y, b.max.y])
+  for (const x of [b.min.x, b.max.x]) {
+    for (const y of [b.min.y, b.max.y]) {
       for (const z of [b.min.z, b.max.z]) {
         out[i++] = x;
         out[i++] = y;
         out[i++] = z;
       }
+    }
+  }
   return out;
 }
 
@@ -41,7 +43,9 @@ export const EMPTY_INFO: ModelInfo = (() => {
 export function computeModelInfo(model: THREE.Object3D): ModelInfo {
   model.updateMatrixWorld(true);
   const bounds = new THREE.Box3().setFromObject(model);
-  if (bounds.isEmpty()) return EMPTY_INFO;
+  if (bounds.isEmpty()) {
+    return EMPTY_INFO;
+  }
 
   const meshes: THREE.Mesh[] = [];
   let total = 0;
@@ -75,7 +79,7 @@ export function computeModelInfo(model: THREE.Object3D): ModelInfo {
       }
     }
   }
-  const samples = pts.length ? new Float32Array(pts) : boxCorners(bounds);
+  const samples = pts.length > 0 ? new Float32Array(pts) : boxCorners(bounds);
   const height = Math.max(bounds.max.y, bounds.max.y - bounds.min.y, 1e-3);
   const sz = bounds.getSize(new THREE.Vector3());
   return {
@@ -104,7 +108,9 @@ export class FitPoints {
     const s = samples;
     const n = s.length / 3;
     const need = s.length * 2 + 12;
-    if (this.buffer.length < need) this.buffer = new Float32Array(need);
+    if (this.buffer.length < need) {
+      this.buffer = new Float32Array(need);
+    }
     const out = this.buffer;
     out.set(s, 0);
     let k = s.length;

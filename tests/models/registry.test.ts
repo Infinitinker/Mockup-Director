@@ -6,15 +6,17 @@
  */
 import * as THREE from 'three';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { ModelDefinition, NumberParamDef, ParamDef, ParamValues, PrintTemplate } from '../../src/core/types/model';
-import { MODELS, getModel } from '../../src/models/registry';
-import { disposeObject } from '../../src/scene/dispose';
-import { seededRandom } from '../random';
-import { artworkTexture, fakeModelContext, stubCanvasDocument, textureState } from './fakeContext';
+import type { ModelDefinition, ParamDef, ParamValues, PrintTemplate } from '../../src/core/types/model.ts';
+import { MODELS, getModel } from '../../src/models/registry.ts';
+import { disposeObject } from '../../src/scene/dispose.ts';
+import { seededRandom } from '../random.ts';
+import { artworkTexture, fakeModelContext, stubCanvasDocument, textureState } from './fakeContext.ts';
+import { numberParams, type ParamSet, paramValues, selectChoices } from './paramSets.ts';
+import { byText } from '../byText.ts';
 
-const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const CAMEL = /^[a-z][a-zA-Z0-9]*$/;
-const HEX = /^#[0-9a-f]{6}$/i;
+const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
+const CAMEL = /^[a-z][a-zA-Z0-9]*$/u;
+const HEX = /^#[0-9a-f]{6}$/iu;
 const CATEGORIES = ['box', 'disc', 'book', 'print', 'device'];
 
 /**
@@ -72,38 +74,12 @@ const FRONT_EXCEPTIONS: Record<string, { axis: 'y'; reason: string }> = {
  */
 const FACING = 0.9;
 
-type ParamSet = 'defaults' | 'all at min' | 'all at max';
-
-function numberParams(model: ModelDefinition): NumberParamDef[] {
-  return model.params.filter((p): p is NumberParamDef => p.type === 'number');
-}
-
-function paramValues(model: ModelDefinition, set: ParamSet): ParamValues {
-  const out: ParamValues = {};
-  for (const p of model.params) out[p.id] = p.default;
-  if (set === 'defaults') return out;
-  for (const p of numberParams(model)) out[p.id] = set === 'all at min' ? p.min : p.max;
-  return out;
-}
-
 /** For each number parameter, the defaults with that parameter at its min and at its max. */
 function singleLimits(model: ModelDefinition): [string, ParamValues][] {
   return numberParams(model).flatMap((p): [string, ParamValues][] => [
     [`${p.id} at min`, { ...paramValues(model, 'defaults'), [p.id]: p.min }],
     [`${p.id} at max`, { ...paramValues(model, 'defaults'), [p.id]: p.max }],
   ]);
-}
-
-/** For each option of each select parameter, the defaults with that parameter set to it. */
-function selectChoices(model: ModelDefinition): [string, ParamValues][] {
-  return model.params.flatMap((p): [string, ParamValues][] =>
-    p.type === 'select'
-      ? p.options.map((o): [string, ParamValues] => [
-          `${p.id} ${o.value}`,
-          { ...paramValues(model, 'defaults'), [p.id]: o.value },
-        ])
-      : [],
-  );
 }
 
 /** Valid values for every parameter: numbers on their step grid, any option, any switch state. */
@@ -138,9 +114,13 @@ function hasNaNPosition(root: THREE.Object3D): boolean {
   let found = false;
   root.traverse((o) => {
     const position = (o as THREE.Mesh).geometry?.getAttribute('position');
-    if (!position) return;
+    if (!position) {
+      return;
+    }
     for (let i = 0; i < position.count * position.itemSize; i++) {
-      if (Number.isNaN(position.array[i])) found = true;
+      if (Number.isNaN(position.array[i])) {
+        found = true;
+      }
     }
   });
   return found;
@@ -152,45 +132,72 @@ function preciseBounds(root: THREE.Object3D): THREE.Box3 {
   return new THREE.Box3().setFromObject(root, true);
 }
 
-/** The largest component along `axis` of the world normal of any triangle that shows `texture`. */
-function maxFacing(root: THREE.Object3D, texture: THREE.Texture, axis: 'y' | 'z'): number {
-  let best = -Infinity;
+/** A run of a mesh's vertex indices (from its index, if it has one) that makes whole triangles. */
+interface TriangleRange {
+  start: number;
+  end: number;
+}
+
+/** The ranges of `mesh`'s triangles drawn with a material that shows `texture`. */
+function textureRanges(mesh: THREE.Mesh, texture: THREE.Texture): TriangleRange[] {
+  const { geometry } = mesh;
+  const index = geometry.getIndex();
+  const count = index ? index.count : geometry.getAttribute('position').count;
+  const grouped = Array.isArray(mesh.material) && geometry.groups.length > 0;
+  const groups = grouped ? geometry.groups : [{ start: 0, count, materialIndex: 0 }];
+  const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+  return groups
+    .filter((group) => (materials[group.materialIndex ?? 0] as THREE.MeshStandardMaterial | undefined)?.map === texture)
+    .map((group) => ({ start: group.start, end: Math.min(count, group.start + group.count) }));
+}
+
+/** The largest component along `axis` of the world normal of the triangles in `range`, leaving out degenerate ones. */
+function maxNormal(mesh: THREE.Mesh, range: TriangleRange, axis: 'y' | 'z'): number {
+  const position = mesh.geometry.getAttribute('position');
+  const index = mesh.geometry.getIndex();
+  const vertex = (k: number) => (index ? index.getX(k) : k);
   const a = new THREE.Vector3();
   const b = new THREE.Vector3();
   const c = new THREE.Vector3();
   const triangle = new THREE.Triangle();
   const normal = new THREE.Vector3();
+  let best = Number.NEGATIVE_INFINITY;
+  for (let i = range.start; i + 2 < range.end; i += 3) {
+    a.fromBufferAttribute(position, vertex(i)).applyMatrix4(mesh.matrixWorld);
+    b.fromBufferAttribute(position, vertex(i + 1)).applyMatrix4(mesh.matrixWorld);
+    c.fromBufferAttribute(position, vertex(i + 2)).applyMatrix4(mesh.matrixWorld);
+    if (triangle.set(a, b, c).getArea() < 1e-9) {
+      continue;
+    }
+    triangle.getNormal(normal);
+    best = Math.max(best, normal[axis]);
+  }
+  return best;
+}
+
+/** The largest component along `axis` of the world normal of any triangle that shows `texture`. */
+function maxFacing(root: THREE.Object3D, texture: THREE.Texture, axis: 'y' | 'z'): number {
+  let best = Number.NEGATIVE_INFINITY;
   root.updateMatrixWorld(true);
   root.traverse((o) => {
     const mesh = o as THREE.Mesh;
-    if (!mesh.isMesh) return;
-    const geometry = mesh.geometry;
-    const position = geometry.getAttribute('position');
-    const index = geometry.getIndex();
-    const count = index ? index.count : position.count;
-    const vertex = (k: number) => (index ? index.getX(k) : k);
-    const grouped = Array.isArray(mesh.material) && geometry.groups.length > 0;
-    const groups = grouped ? geometry.groups : [{ start: 0, count, materialIndex: 0 }];
-    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-    for (const group of groups) {
-      if ((materials[group.materialIndex ?? 0] as THREE.MeshStandardMaterial | undefined)?.map !== texture) continue;
-      const end = Math.min(count, group.start + group.count);
-      for (let i = group.start; i + 2 < end; i += 3) {
-        a.fromBufferAttribute(position, vertex(i)).applyMatrix4(mesh.matrixWorld);
-        b.fromBufferAttribute(position, vertex(i + 1)).applyMatrix4(mesh.matrixWorld);
-        c.fromBufferAttribute(position, vertex(i + 2)).applyMatrix4(mesh.matrixWorld);
-        if (triangle.set(a, b, c).getArea() < 1e-9) continue;
-        triangle.getNormal(normal);
-        best = Math.max(best, normal[axis]);
-      }
+    if (!mesh.isMesh) {
+      return;
+    }
+    for (const range of textureRanges(mesh, texture)) {
+      best = Math.max(best, maxNormal(mesh, range, axis));
     }
   });
   return best;
 }
 
 /** Builds the model and checks the 3D conventions: no NaN, lowest point on the floor, centered. */
-function expectPlaced(model: ModelDefinition, params: ParamValues, withArtwork: boolean, label: string): void {
-  const { ctx } = fakeModelContext(model, params, withArtwork);
+function expectPlaced(
+  model: ModelDefinition,
+  params: ParamValues,
+  { withArtwork, label }: { withArtwork: boolean; label: string },
+): void {
+  const { ctx } = fakeModelContext(model, params, { withArtwork });
   const root = model.build(ctx);
   expect(root, label).toBeInstanceOf(THREE.Object3D);
   expect(hasNaNPosition(root), `${label}: NaN position`).toBe(false);
@@ -207,7 +214,9 @@ function expectPlaced(model: ModelDefinition, params: ParamValues, withArtwork: 
   ];
   for (const [axis, offset, what] of offsets) {
     const fraction = exception?.tolerance[axis];
-    if (fraction === null) continue;
+    if (fraction === null) {
+      continue;
+    }
     const tolerance = Math.max(PLACEMENT_TOLERANCE_MM, (fraction ?? 0) * largest);
     expect(Math.abs(offset), `${label}: ${what}`).toBeLessThanOrEqual(tolerance);
   }
@@ -217,10 +226,9 @@ function expectPlaced(model: ModelDefinition, params: ParamValues, withArtwork: 
 function expectTexturesUntouched(
   model: ModelDefinition,
   params: ParamValues,
-  withArtwork: boolean,
-  label: string,
+  { withArtwork, label }: { withArtwork: boolean; label: string },
 ): void {
-  const { ctx, textures, images } = fakeModelContext(model, params, withArtwork);
+  const { ctx, textures, images } = fakeModelContext(model, params, { withArtwork });
   const untouched = textureState(artworkTexture(1, 1));
   const disposed: string[] = [];
   for (const slot of model.slots) {
@@ -235,20 +243,26 @@ function expectTexturesUntouched(
 }
 
 /** The ids of the slots whose texture is on any material of the model built at the defaults, sorted. */
-function shownSlots(model: ModelDefinition, withArtwork: boolean): string[] {
-  const { ctx, textures } = fakeModelContext(model, paramValues(model, 'defaults'), withArtwork);
+function shownSlots(model: ModelDefinition, options: { withArtwork: boolean }): string[] {
+  const { ctx, textures } = fakeModelContext(model, paramValues(model, 'defaults'), options);
   const root = model.build(ctx);
   const shown = new Set<string>();
   root.traverse((o) => {
-    const material = (o as THREE.Mesh).material;
-    if (!material) return;
+    const { material } = o as THREE.Mesh;
+    if (!material) {
+      return;
+    }
     for (const m of Array.isArray(material) ? material : [material]) {
       const values = new Set<unknown>(Object.values(m));
-      for (const [id, t] of textures) if (values.has(t)) shown.add(id);
+      for (const [id, t] of textures) {
+        if (values.has(t)) {
+          shown.add(id);
+        }
+      }
     }
   });
   disposeObject(root);
-  return [...shown].sort();
+  return [...shown].sort(byText);
 }
 
 beforeAll(() => {
@@ -263,18 +277,25 @@ describe('the registry', () => {
   it('lists every model once, under a unique kebab-case id', () => {
     const ids = MODELS.map((m) => m.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const id of ids) expect(id).toMatch(KEBAB);
+    for (const id of ids) {
+      expect(id).toMatch(KEBAB);
+    }
   });
 
   it('finds models by id and falls back to the first one', () => {
-    for (const m of MODELS) expect(getModel(m.id)).toBe(m);
+    for (const m of MODELS) {
+      expect(getModel(m.id)).toBe(m);
+    }
     expect(getModel('no-such-model')).toBe(MODELS[0]);
   });
 
   it('shows the slots in the snapshot at the defaults, with and without artwork', () => {
     const all: Record<string, { withArtwork: string[]; withoutArtwork: string[] }> = {};
     for (const model of MODELS) {
-      all[model.id] = { withArtwork: shownSlots(model, true), withoutArtwork: shownSlots(model, false) };
+      all[model.id] = {
+        withArtwork: shownSlots(model, { withArtwork: true }),
+        withoutArtwork: shownSlots(model, { withArtwork: false }),
+      };
     }
     expect(all).toMatchSnapshot();
   });
@@ -289,7 +310,9 @@ describe.each(MODELS.map((m) => [m.id, m] as const))('%s', (_id, model) => {
   it('has unique camelCase parameter ids', () => {
     const ids = model.params.map((p) => p.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const id of ids) expect(id).toMatch(CAMEL);
+    for (const id of ids) {
+      expect(id).toMatch(CAMEL);
+    }
   });
 
   it.each(model.params.map((p) => [p.id, p] as const))('parameter %s has a valid default', (_paramId, p: ParamDef) => {
@@ -350,7 +373,7 @@ describe.each(MODELS.map((m) => [m.id, m] as const))('%s', (_id, model) => {
   if (model.slots.length > 0) {
     const front = FRONT_EXCEPTIONS[model.id]?.axis ?? 'z';
     it(`shows the primary artwork facing +${front.toUpperCase()} at the defaults`, () => {
-      const { ctx } = fakeModelContext(model, paramValues(model, 'defaults'), true);
+      const { ctx } = fakeModelContext(model, paramValues(model, 'defaults'), { withArtwork: true });
       const root = model.build(ctx);
       expect(maxFacing(root, ctx.getTexture(model.slots[0].id), front)).toBeGreaterThan(FACING);
       disposeObject(root);
@@ -366,11 +389,11 @@ describe.each(MODELS.map((m) => [m.id, m] as const))('%s', (_id, model) => {
     ['all at max', false],
   ])('built with %s (artwork: %s)', (set, withArtwork) => {
     it('stands on the floor, centered, without NaN', () => {
-      expectPlaced(model, paramValues(model, set), withArtwork, set);
+      expectPlaced(model, paramValues(model, set), { withArtwork, label: set });
     });
 
     it('leaves the shared textures and their images unchanged and undisposed', () => {
-      expectTexturesUntouched(model, paramValues(model, set), withArtwork, set);
+      expectTexturesUntouched(model, paramValues(model, set), { withArtwork, label: set });
     });
   });
 
@@ -379,20 +402,24 @@ describe.each(MODELS.map((m) => [m.id, m] as const))('%s', (_id, model) => {
     it.each([true, false])(
       'leaves the shared textures unchanged with each select option (artwork: %s)',
       (withArtwork) => {
-        for (const [label, params] of choices) expectTexturesUntouched(model, params, withArtwork, label);
+        for (const [label, params] of choices) {
+          expectTexturesUntouched(model, params, { withArtwork, label });
+        }
       },
     );
   }
 
   it('stands on the floor with each number parameter at its min and at its max', () => {
-    for (const [label, params] of singleLimits(model)) expectPlaced(model, params, true, label);
+    for (const [label, params] of singleLimits(model)) {
+      expectPlaced(model, params, { withArtwork: true, label });
+    }
   });
 
   it('stands on the floor with seeded random parameters', () => {
-    const random = seededRandom(0x5eed);
+    const random = seededRandom(0x5e_ed);
     for (let i = 0; i < 20; i++) {
       const params = randomParams(model, random);
-      expectPlaced(model, params, i % 2 === 0, `sample ${i} ${JSON.stringify(params)}`);
+      expectPlaced(model, params, { withArtwork: i % 2 === 0, label: `sample ${i} ${JSON.stringify(params)}` });
     }
   });
 });

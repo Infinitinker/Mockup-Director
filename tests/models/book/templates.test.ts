@@ -4,10 +4,10 @@
  * notebook covers with the hole zone on the binding side.
  */
 import { describe, expect, it } from 'vitest';
-import type { PrintTemplate } from '../../../src/core/types/model';
-import { bookGeom } from '../../../src/models/book/cover';
-import { noteGeom } from '../../../src/models/book/notebookLayout';
-import { BLEED, bookPanelTemplate, bookWrapTemplate, noteTemplate } from '../../../src/models/book/templates';
+import type { PrintTemplate } from '../../../src/core/types/model.ts';
+import { bookGeom } from '../../../src/models/book/cover.ts';
+import { noteGeom } from '../../../src/models/book/notebookLayout.ts';
+import { BLEED, bookPanelTemplate, bookWrapTemplate, noteTemplate } from '../../../src/models/book/templates.ts';
 
 const guides = (t: PrintTemplate, label: string) => (t.guides ?? []).filter((g) => g.label === label);
 const regions = (t: PrintTemplate) => t.regions ?? [];
@@ -59,7 +59,7 @@ describe('bookPanelTemplate', () => {
     const back = bookPanelTemplate({}, 'hard', 'back');
     const [gF] = positions(front, 'Hinge groove');
     const [gB] = positions(back, 'Hinge groove');
-    expect(3 < gF && gF < front.widthMm / 2).toBe(true);
+    expect(gF > 3 && gF < front.widthMm / 2).toBe(true);
     expect(back.widthMm / 2 < gB && gB < back.widthMm - 3).toBe(true);
     expect(guides(bookPanelTemplate({}, 'hard', 'spine'), 'Hinge groove')).toEqual([]);
     expect(guides(bookPanelTemplate({}, 'soft', 'front'), 'Hinge groove')).toEqual([]);
@@ -87,9 +87,10 @@ describe('noteTemplate', () => {
   it('marks the hole zone along the top of both covers for a top binding', () => {
     const g = noteGeom({ binding: 'top' });
     const width = g.hd + g.holeAcross / 2 + 1.5;
-    for (const face of ['front', 'back'] as const)
+    for (const face of ['front', 'back'] as const) {
       expect(zone(noteTemplate({ binding: 'top' }, face))).toEqual([
         { orientation: 'h', posMm: 3 + width, label: 'Hole zone' },
       ]);
+    }
   });
 });

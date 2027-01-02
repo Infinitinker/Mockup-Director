@@ -29,7 +29,7 @@ jobs:
       matrix:
         include:
           - name: Windows
-            os: windows-latest
+            os: windows-2025
           - name: Linux
             os: ubuntu-26.04
           - name: macOS
@@ -57,12 +57,8 @@ jobs:
       - name: Windows toolchain
         if: runner.os == 'Windows'
         uses: ./.github/actions/windows-toolchain
-        with:
-          components: clippy
-      - uses: dtolnay/rust-toolchain@stable
-        if: runner.os != 'Windows'
-        with:
-          components: clippy
+      - name: Rust
+        uses: ./.github/actions/rust
       # The feature changes the build, so this cache stays apart from the Checks one. It holds the e2e
       # build's own target folder (src-tauri/target/e2e) too. Saved also when the test fails, so that a
       # re-run of a failing system starts from a cached build.
@@ -87,8 +83,8 @@ jobs:
       - name: Graphics environment (macOS)
         if: runner.os == 'macOS'
         run: sw_vers; system_profiler SPDisplaysDataType || true
-      # The shell embeds the web UI from dist/ when it is compiled, so the UI is built first.
-      - name: Build the web UI
+      # The shell embeds the interface from dist/ when it is compiled, so the interface is built first.
+      - name: Build the interface
         run: npm run build
       # The code behind #[cfg(feature = "e2e")], which the Checks never compile.
       - name: Clippy with the e2e feature
@@ -100,7 +96,7 @@ jobs:
       - name: Run the smoke test
         if: runner.os != 'Linux'
         run: npm run e2e
-      # Never set WEBKIT_DISABLE_COMPOSITING_MODE: it turns WebGL off.
+      # Never set WEBKIT_DISABLE_COMPOSITING_MODE: it disables WebGL.
       - name: Run the smoke test (Linux)
         if: runner.os == 'Linux'
         env:

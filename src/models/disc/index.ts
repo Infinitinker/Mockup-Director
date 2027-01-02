@@ -3,11 +3,11 @@
  * standing, leaning or lying, with its label turned.
  */
 import * as THREE from 'three';
-import type { ModelContext, ModelDefinition } from '../../core/types/model';
-import { icon } from '../icon';
-import { num, str } from '../params';
-import { buildDisc } from './build';
-import { discParams, discSlot } from './label';
+import type { ModelContext, ModelDefinition } from '../../core/types/model.ts';
+import { icon } from '../icon.ts';
+import { num, str } from '../params.ts';
+import { buildDisc } from './build.ts';
+import { discParams, discSlot } from './label.ts';
 
 /** Tilt of the label normal from vertical (deg) per pose: 0 = lying flat, 90 = standing upright. */
 const POSE_TILT: Record<string, number> = { tilted: 72, upright: 90, flat: 0, leaning: 50 };
@@ -16,7 +16,9 @@ const POSE_TILT: Record<string, number> = { tilted: 72, upright: 90, flat: 0, le
 function placeOnGroundPrecise(obj: THREE.Object3D): void {
   obj.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(obj, true);
-  if (box.isEmpty()) return;
+  if (box.isEmpty()) {
+    return;
+  }
   const c = box.getCenter(new THREE.Vector3());
   obj.position.x -= c.x;
   obj.position.z -= c.z;

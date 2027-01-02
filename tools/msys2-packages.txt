@@ -1,0 +1,27 @@
+# The MSYS2 MINGW64 packages Mockup Director is built with on Windows, from MSYS2's package
+# database of 2026-11-12: the roots, marked "root", and every package they depend on, one per line as
+# pacman -Q prints it. CI installs exactly these files from MSYS2's repository and fails on any other
+# version.
+#
+# Refreshed by hand, in a build: commit of its own, before each release, as "Pinned toolchains" in
+# docs/development.md describes:
+#     node tools/msys2-packages.mjs write
+mingw-w64-x86_64-binutils 2.47-4
+mingw-w64-x86_64-cc-libs 16.2.0-6
+mingw-w64-x86_64-crt 14.0.0.r598.ge3d18511f-1
+mingw-w64-x86_64-gcc 16.2.0-6 root
+mingw-w64-x86_64-gettext-runtime 1.0-1
+mingw-w64-x86_64-gmp 6.3.0-2
+mingw-w64-x86_64-headers 14.0.0.r598.ge3d18511f-1
+mingw-w64-x86_64-isl 0.28-1
+mingw-w64-x86_64-libgcc 16.2.0-6
+mingw-w64-x86_64-libiconv 1.19.1-1
+mingw-w64-x86_64-libstdc++ 16.2.0-6
+mingw-w64-x86_64-libwinpthread 14.0.0.r598.ge3d18511f-1
+mingw-w64-x86_64-mpc 1.4.1-1
+mingw-w64-x86_64-mpfr 4.2.2-3
+mingw-w64-x86_64-tzdata 2026f-1
+mingw-w64-x86_64-windows-default-manifest 20260815-1
+mingw-w64-x86_64-winpthreads 14.0.0.r598.ge3d18511f-1
+mingw-w64-x86_64-zlib 1.4-2
+mingw-w64-x86_64-zstd 1.5.7-2

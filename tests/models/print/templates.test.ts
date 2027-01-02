@@ -4,7 +4,14 @@
  * rectangle.
  */
 import { describe, expect, it } from 'vitest';
-import { BLEED, FULL_RECT, panelTemplate, spreadTemplate, TRIM, trimRect } from '../../../src/models/print/templates';
+import {
+  BLEED,
+  FULL_RECT,
+  panelTemplate,
+  spreadTemplate,
+  TRIM,
+  trimRect,
+} from '../../../src/models/print/templates.ts';
 
 describe('panelTemplate', () => {
   it('adds 3 mm of bleed on every side, with four trim guides and one region for the trim', () => {
