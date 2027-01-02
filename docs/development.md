@@ -139,14 +139,20 @@ The **Checks** workflow (`.github/workflows/checks.yml`) runs all of these for e
 The security advisories of the dependencies, the npm registry's for the npm packages and the [RustSec](https://rustsec.org/) database's for the Rust crates:
 
 ```bash
-npm audit
+npm audit --omit=dev
+```
+
+```bash
+npm audit --audit-level=critical
 ```
 
 ```bash
 cargo deny --manifest-path src-tauri/Cargo.toml --config src-tauri/deny.toml check advisories
 ```
 
-They fail on any npm advisory, on any Rust vulnerability and on a yanked crate. An unmaintained or unsound Rust crate fails only when the app depends on it directly: the ones deep in Tauri's dependencies move only with Tauri (`[advisories]` in `src-tauri/deny.toml`, which says how to accept an advisory that does not affect the app). The advisory databases change every day, so these are not part of the Checks: the **Advisories** workflow (`.github/workflows/advisories.yml`) runs them every Monday, for pushes and pull requests that change `package-lock.json`, `src-tauri/Cargo.lock` or `deny.toml`, and before every release. When it fails, update the dependency the advisory names (for one deep in another package's dependencies, `npm update <package>` or `cargo update -p <crate>` within the versions the lockfile allows), or accept the advisory with a reason.
+The first `npm audit` checks the packages that reach users and fails on any advisory. The second checks every npm package and fails only on a critical advisory: the code of a package used only to develop, test or build the app is not in the app that users get. It lists the lesser ones, which need no exception; update the package once a fixed version works. The first command leaves out `devDependencies`, so a package whose code reaches users, also through the build that bundles it, is always in `dependencies`.
+
+`cargo deny` fails on any Rust vulnerability and on a yanked crate. An unmaintained or unsound Rust crate fails only when the app depends on it directly: the ones deep in Tauri's dependencies move only with Tauri (`[advisories]` in `src-tauri/deny.toml`, which says how to accept an advisory that does not affect the app). The advisory databases change every day, so these are not part of the Checks: the **Advisories** workflow (`.github/workflows/advisories.yml`) runs them every Monday, for pushes and pull requests that change `package-lock.json`, `src-tauri/Cargo.lock` or `deny.toml`, and before every release. When it fails, update the dependency the advisory names (for one deep in another package's dependencies, `npm update <package>` or `cargo update -p <crate>` within the versions the lockfile allows). `npm audit` has no list of exceptions: when a package asks for a version with a flaw that fails the check, give it a fixed one with `overrides` in `package.json`. A Rust advisory that does not affect the app can be accepted in `deny.toml` with a reason. Remove a malicious package at once.
 
 ## End-to-end tests
 
@@ -170,7 +176,7 @@ On Linux without a desktop, run the test in a virtual screen: `xvfb-run -a -s "-
 - **Overrides in `package.json`:** three packages of the test setup still ask for versions with known security flaws, and `overrides` gives them fixed ones. None ships with the app. Remove an entry once its package asks for a fixed version itself.
   - mocha 12 (through `@wdio/mocha-framework`) asks for glob 13 and minimatch 10. It gets glob 15 and minimatch 11, the pair glob 15 is made for, because glob 14 and older have no fix for two of their flaws. mocha uses only glob's `hasMagic` and `sync`, which are unchanged.
   - readdir-glob 3 (through webdriverio's archiver) asks for minimatch 10. It gets minimatch 11, whose `Minimatch` and `match` it uses are unchanged.
-  - cheerio 1.2.0 (through webdriverio, which loads it only for `getHTML`) asks for css-what 6, parse5 7 and parse5-parser-stream 7. It gets the next major versions with the fixes, whose functions it uses are unchanged. domutils stays at 3, although its flaws are fixed only in 4.1.0: domutils 4 no longer exports `isTag`, which cheerio-select 2.1.0 calls, so every cheerio selector would fail. `npm audit` reports it until a cheerio release asks for domutils 4.
+  - cheerio 1.2.0 (through webdriverio, which loads it only for `getHTML`) asks for css-what 6, parse5 7 and parse5-parser-stream 7. It gets the next major versions with the fixes, whose functions it uses are unchanged. domutils stays at 3, although its flaws are fixed only in 4.1.0: domutils 4 no longer exports `isTag`, which cheerio-select 2.1.0 calls, so every cheerio selector would fail. `npm audit` lists it without failing, because its flaws are not critical and it never ships; update it once a cheerio release asks for domutils 4.
 - **The output**, in `E2E_OUTPUT` or else `mockup-director-e2e` in the temp folder: `report.json` (the steps that passed, their durations and what the WebGL check found), `app.png` (a screenshot of the window's page) and the WebdriverIO logs. The app's own log is in its logs folder (see [Log](architecture.md#log)): `%LOCALAPPDATA%\Mockup Director E2E\logs` on Windows, `~/.local/state/Mockup Director E2E/log` on Linux and `~/Library/Logs/Mockup Director E2E` on macOS; `report.json` names it (`appLog`).
 
 The **E2E tests** workflow (`.github/workflows/e2e.yml`) runs the test for every push to `main` and `dev` and for every pull request, like the Checks, on three systems: `Windows E2E tests`, `Linux E2E tests` (Xvfb with software OpenGL) and `macOS E2E tests`. Each job also runs clippy with the `e2e` feature, which the Checks never compile, and keeps the output folder and the app's log as an artifact, with the report in the job summary. You need not run the test before every commit; run it after changes to how the app starts, switches models or saves, and after updating WebdriverIO or the Tauri plugins.

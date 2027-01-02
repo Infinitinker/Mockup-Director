@@ -122,7 +122,7 @@ jobs:
           archive: false
           if-no-files-found: error
 
-  # No release is drafted while a dependency has an open security advisory.
+  # No release is drafted while a dependency has a security advisory that fails the Advisories workflow.
   advisories:
     name: Advisories
     uses: ./.github/workflows/advisories.yml
