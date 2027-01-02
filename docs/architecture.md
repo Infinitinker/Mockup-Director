@@ -282,6 +282,8 @@ tools/msys2-packages.mjs    keeps tools/msys2-packages.txt from MSYS2's package 
                             files' URLs and checks a machine against it
 tools/draw-icon.mjs         draws the app icon and writes the icon files in use: src-tauri/icons/,
                             src/ui/app-logo.svg and docs/images/icon.png (npm run icons)
+tools/icon-drawing.mjs      the icon's picture as SVG: the detailed and the small drawing, and the
+                            rule for their size on the badge
 start.bat, start.sh         run the desktop app from source (npm run app:dev), see docs/development.md
 README.md, README.pl.md     for users, in English and in Polish
 CONTRIBUTING.md, SECURITY.md how to contribute, and how to report a security problem

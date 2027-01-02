@@ -1,73 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <defs>
-    <linearGradient id="mdlogo-bg1" gradientUnits="userSpaceOnUse" x1="150" y1="80" x2="880" y2="980">
-      <stop offset="0" stop-color="#62b2ff"/>
-      <stop offset="0.5" stop-color="#2f86f0"/>
-      <stop offset="1" stop-color="#1a52ad"/>
-    </linearGradient>
-    <radialGradient id="mdlogo-glow2" gradientUnits="userSpaceOnUse" cx="500" cy="470" r="430">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.30"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
-    </radialGradient><clipPath id="mdlogo-clip14"><circle cx="512" cy="512" r="500"/></clipPath></defs>
-  <g clip-path="url(#mdlogo-clip14)">
-    <circle cx="512" cy="512" r="500" fill="url(#mdlogo-bg1)"/><circle cx="512" cy="512" r="500" fill="url(#mdlogo-glow2)"/>
-    <g transform="translate(6.0 -8.1)">
-  <defs>
-    <clipPath id="mdlogo-band3"><polygon points="214.0,360.0 566.0,479.7 566.0,564.2 214.0,444.5"/></clipPath>
-    <clipPath id="mdlogo-arm4"><polygon points="168.5,277.0 469.1,176.5 511.6,254.0 211.0,354.5"/></clipPath>
-  </defs>
-  <polygon points="214.0,360.0 566.0,479.7 566.0,863.7 214.0,744.0" fill="#16181e"/>
-  <polygon points="566.0,479.7 798.0,387.7 798.0,771.7 566.0,863.7" fill="#0c0d11"/>
-  <polygon points="214.0,360.0 446.0,268.0 798.0,387.7 566.0,479.7" fill="#b8c7dc"/>
-  
-  <polygon points="214.0,360.0 566.0,479.7 566.0,564.2 214.0,444.5" fill="#eef3fa"/>
-  <g clip-path="url(#mdlogo-band3)"><polygon points="113.4,325.8 163.7,342.9 83.5,400.1 33.2,383.0" fill="#14161c"/><polygon points="214.0,360.0 264.3,377.1 184.0,434.3 133.7,417.2" fill="#14161c"/><polygon points="314.6,394.2 364.9,411.3 284.6,468.5 234.3,451.4" fill="#14161c"/><polygon points="415.1,428.4 465.4,445.5 385.2,502.7 334.9,485.6" fill="#14161c"/><polygon points="515.7,462.6 566.0,479.7 485.7,536.9 435.5,519.8" fill="#14161c"/><polygon points="616.3,496.8 666.6,513.9 586.3,571.1 536.0,554.0" fill="#14161c"/><polygon points="716.9,531.0 767.1,548.1 686.9,605.3 636.6,588.2" fill="#14161c"/></g>
-  
-  <defs>
-    <clipPath id="mdlogo-rc5"><path d="M214.0 360.0 L446.0 268.0 L798.0 387.7 L798.0 771.7 L566.0 863.7 L214.0 744.0 Z"/></clipPath>
-    <linearGradient id="mdlogo-rg7" gradientUnits="userSpaceOnUse" x1="0" y1="268.0" x2="0" y2="536.1">
-      <stop offset="0" stop-color="#fff" stop-opacity="1"/>
-      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
-    </linearGradient>
-    <mask id="mdlogo-rm6" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
-      <rect x="0" y="0" width="1024" height="1024" fill="url(#mdlogo-rg7)"/>
-    </mask>
-  </defs>
-  <g clip-path="url(#mdlogo-rc5)" mask="url(#mdlogo-rm6)">
-    <path d="M214.0 360.0 L446.0 268.0 L798.0 387.7 L798.0 771.7 L566.0 863.7 L214.0 744.0 Z" fill="none" stroke="#e3f2ff" stroke-opacity="1" stroke-width="32" stroke-linejoin="round"/>
-  </g>
-  
-  <defs>
-    <clipPath id="mdlogo-rc8"><path d="M214.0 360.0 L446.0 268.0 L798.0 387.7 L566.0 479.7 Z"/></clipPath>
-    <linearGradient id="mdlogo-rg10" gradientUnits="userSpaceOnUse" x1="0" y1="268.0" x2="0" y2="479.7">
-      <stop offset="0" stop-color="#fff" stop-opacity="1"/>
-      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
-    </linearGradient>
-    <mask id="mdlogo-rm9" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
-      <rect x="0" y="0" width="1024" height="1024" fill="url(#mdlogo-rg10)"/>
-    </mask>
-  </defs>
-  <g clip-path="url(#mdlogo-rc8)" mask="url(#mdlogo-rm9)">
-    <path d="M214.0 360.0 L446.0 268.0 L798.0 387.7 L566.0 479.7 Z" fill="none" stroke="#e3f2ff" stroke-opacity="0.5" stroke-width="20" stroke-linejoin="round"/>
-  </g>
-  <polygon points="168.5,277.0 469.1,176.5 511.6,254.0 211.0,354.5" fill="#eef3fa"/>
-  <g clip-path="url(#mdlogo-arm4)"><polygon points="85.1,304.9 126.8,291.0 109.4,388.5 67.7,402.4" fill="#14161c"/><polygon points="168.5,277.0 210.2,263.1 192.8,360.6 151.1,374.6" fill="#14161c"/><polygon points="251.9,249.1 293.5,235.2 276.2,332.7 234.5,346.7" fill="#14161c"/><polygon points="335.2,221.3 376.9,207.3 359.6,304.8 317.9,318.8" fill="#14161c"/><polygon points="418.6,193.4 460.3,179.4 442.9,276.9 401.2,290.9" fill="#14161c"/><polygon points="502.0,165.5 543.7,151.5 526.3,249.0 484.6,263.0" fill="#14161c"/><polygon points="585.4,137.6 627.1,123.6 609.7,221.2 568.0,235.1" fill="#14161c"/></g>
-  
-  <defs>
-    <clipPath id="mdlogo-rc11"><path d="M168.5 277.0 L469.1 176.5 L511.6 254.0 L211.0 354.5 Z"/></clipPath>
-    <linearGradient id="mdlogo-rg13" gradientUnits="userSpaceOnUse" x1="0" y1="176.5" x2="0" y2="318.9">
-      <stop offset="0" stop-color="#fff" stop-opacity="1"/>
-      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
-    </linearGradient>
-    <mask id="mdlogo-rm12" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
-      <rect x="0" y="0" width="1024" height="1024" fill="url(#mdlogo-rg13)"/>
-    </mask>
-  </defs>
-  <g clip-path="url(#mdlogo-rc11)" mask="url(#mdlogo-rm12)">
-    <path d="M168.5 277.0 L469.1 176.5 L511.6 254.0 L211.0 354.5 Z" fill="none" stroke="#e3f2ff" stroke-opacity="0.9" stroke-width="16" stroke-linejoin="round"/>
-  </g>
-  <circle cx="224.4" cy="304.2" r="20" fill="#14161c" stroke="#e3f2ff" stroke-opacity="0.85" stroke-width="6"/>
-  </g>
-  </g>
-  <circle cx="512" cy="512" r="493" fill="none" stroke="#123f86" stroke-opacity="0.85" stroke-width="14"/>
+<defs>
+<radialGradient id="mdlogo-1" gradientUnits="userSpaceOnUse" cx="452" cy="352" r="650"><stop offset="0" stop-color="#a9d5ff"/><stop offset="0.25" stop-color="#6cb8ff"/><stop offset="0.6" stop-color="#3b93f7"/><stop offset="0.7" stop-color="#3990f5"/><stop offset="0.8" stop-color="#3588ed"/><stop offset="0.9" stop-color="#2d7be1"/><stop offset="1" stop-color="#2268cf"/></radialGradient>
+<clipPath id="mdlogo-2"><path d="M214 376L214.5 372L216.1 368.7L218.7 366.3L222 364.9L444 274.9L447.9 274.6L452 275.4L782 387.6L786.1 389.6L790 392.5L793.3 396.2L795.9 400.4L797.5 404.8L798 409.1L798 769.1L797.5 773L795.9 776.4L793.3 778.8L790 780.2L568 870.2L564.1 870.5L560 869.6L230 757.4L225.9 755.5L222 752.6L218.7 748.9L216.1 744.7L214.5 740.3L214 736Z"/></clipPath>
+<linearGradient id="mdlogo-3" gradientUnits="userSpaceOnUse" x1="0" y1="401.1" x2="0" y2="870.1"><stop stop-color="#1e212a"/><stop offset="1" stop-color="#090a0d"/></linearGradient>
+<linearGradient id="mdlogo-4" gradientUnits="userSpaceOnUse" x1="0" y1="272.7" x2="0" y2="486.4"><stop stop-color="#4a5061"/><stop offset="1" stop-color="#2e323e"/></linearGradient>
+<linearGradient id="mdlogo-5" gradientUnits="userSpaceOnUse" x1="0" y1="364.6" x2="0" y2="870.5"><stop stop-color="#2c303c"/><stop offset="1" stop-color="#111217"/></linearGradient>
+<linearGradient id="mdlogo-6" gradientUnits="userSpaceOnUse" x1="0" y1="364.6" x2="0" y2="581.1"><stop stop-color="#262934"/><stop offset="1" stop-color="#0c0d12"/></linearGradient>
+<clipPath id="mdlogo-7"><path d="M560 477.6L564.1 479.6L568 482.5L571.3 486.2L573.9 490.4L575.5 494.8L576 499.1L576 581.1L214 458L214 376L214.5 372L216.1 368.7L218.7 366.3L222 364.9L225.9 364.6L230 365.4Z"/></clipPath>
+<linearGradient id="mdlogo-8" gradientUnits="userSpaceOnUse" x1="0" y1="364.6" x2="0" y2="581.1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#ced6e4"/></linearGradient>
+<filter id="mdlogo-9" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="22"/></filter>
+<linearGradient id="mdlogo-10" gradientUnits="userSpaceOnUse" x1="0" y1="274.6" x2="0" y2="512.9"><stop stop-color="#e3f2ff"/><stop offset="1" stop-color="#e3f2ff" stop-opacity="0"/></linearGradient>
+<clipPath id="mdlogo-11"><path d="M214 376L214.5 372L216.1 368.7L218.7 366.3L222 364.9L444 274.9L447.9 274.6L452 275.4L782 387.6L786.1 389.6L790 392.5L793.3 396.2L795.9 400.4L797.5 404.8L798 409.1L798 769.1L797.5 773L795.9 776.4L793.3 778.8L790 780.2L568 870.2L564.1 870.5L560 869.6L230 757.4L225.9 755.5L222 752.6L218.7 748.9L216.1 744.7L214.5 740.3L214 736Z"/></clipPath>
+<linearGradient id="mdlogo-12" gradientUnits="userSpaceOnUse" x1="0" y1="156.5" x2="0" y2="345"><stop stop-color="#262934"/><stop offset="1" stop-color="#0c0d12"/></linearGradient>
+<clipPath id="mdlogo-13"><path d="M465.5 156.9L468.3 156.5L471.4 157L474.5 158.3L477.5 160.3L480 163L482.1 166L519.7 236.8L521.1 240.1L521.6 243.4L521.4 246.4L520.3 249L518.6 251L516.2 252.2L217.5 344.6L214.7 345L211.6 344.5L208.5 343.2L205.5 341.2L203 338.5L200.9 335.4L163.3 264.7L161.9 261.4L161.4 258.1L161.6 255.1L162.7 252.5L164.4 250.5L166.8 249.3Z"/></clipPath>
+<linearGradient id="mdlogo-14" gradientUnits="userSpaceOnUse" x1="0" y1="156.5" x2="0" y2="345"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#ced6e4"/></linearGradient>
+</defs>
+<circle cx="512" cy="512" r="493" fill="url(#mdlogo-1)" stroke="#123f86" stroke-width="14"/>
+<g transform="translate(512 512) scale(1.0193) translate(-478.6 -513.7)">
+<path d="M214 376L214.5 372L216.1 368.7L218.7 366.3L222 364.9L444 274.9L447.9 274.6L452 275.4L782 387.6L786.1 389.6L790 392.5L793.3 396.2L795.9 400.4L797.5 404.8L798 409.1L798 769.1L797.5 773L795.9 776.4L793.3 778.8L790 780.2L568 870.2L564.1 870.5L560 869.6L230 757.4L225.9 755.5L222 752.6L218.7 748.9L216.1 744.7L214.5 740.3L214 736Z" fill="#08090d" stroke="#08090d" stroke-width="20" stroke-linejoin="round"/>
+<path d="M214 376L214.5 372L216.1 368.7L218.7 366.3L222 364.9L444 274.9L447.9 274.6L452 275.4L782 387.6L786.1 389.6L790 392.5L793.3 396.2L795.9 400.4L797.5 404.8L798 409.1L798 769.1L797.5 773L795.9 776.4L793.3 778.8L790 780.2L568 870.2L564.1 870.5L560 869.6L230 757.4L225.9 755.5L222 752.6L218.7 748.9L216.1 744.7L214.5 740.3L214 736Z" fill="#0b0c10"/>
+<g clip-path="url(#mdlogo-2)">
+<path d="M573 490.1L798 401.1L798 775.1L573 870.1Z" fill="url(#mdlogo-3)"/>
+<path d="M218 363.4L444 272.7L792 391L574 486.4Z" fill="url(#mdlogo-4)"/>
+</g>
+<path d="M560 477.6L564.1 479.6L568 482.5L571.3 486.2L573.9 490.4L575.5 494.8L576 499.1L576 859.1L575.5 863L573.9 866.4L571.3 868.8L568 870.2L564.1 870.5L560 869.6L230 757.4L225.9 755.5L222 752.6L218.7 748.9L216.1 744.7L214.5 740.3L214 736L214 376L214.5 372L216.1 368.7L218.7 366.3L222 364.9L225.9 364.6L230 365.4Z" fill="url(#mdlogo-5)"/>
+<path d="M560 477.6L564.1 479.6L568 482.5L571.3 486.2L573.9 490.4L575.5 494.8L576 499.1L576 581.1L214 458L214 376L214.5 372L216.1 368.7L218.7 366.3L222 364.9L225.9 364.6L230 365.4Z" fill="url(#mdlogo-6)"/>
+<path clip-path="url(#mdlogo-7)" d="M162.3 342.4L214 360L120.9 426.3L69.2 408.8ZM265.7 377.6L317.4 395.2L224.3 461.5L172.6 443.9ZM369.1 412.7L420.9 430.3L327.8 496.7L276 479.1ZM472.6 447.9L524.3 465.5L431.2 531.8L379.5 514.3ZM576 483.1L627.7 500.7L534.6 567L482.9 549.4Z" fill="url(#mdlogo-8)"/>
+<g opacity="0.8" filter="url(#mdlogo-9)"><circle r="69" transform="matrix(1 0.34 0 1 395 671.5)" fill="#ff463a"/></g>
+<circle r="62" transform="matrix(1 0.34 0 1 395 671.5)" fill="#ff5e54"/>
+<path clip-path="url(#mdlogo-11)" fill="url(#mdlogo-10)" fill-rule="evenodd" d="M214 376L214.5 372L216.1 368.7L218.7 366.3L222 364.9L444 274.9L447.9 274.6L452 275.4L782 387.6L786.1 389.6L790 392.5L793.3 396.2L795.9 400.4L797.5 404.8L798 409.1L798 769.1L797.5 773L795.9 776.4L793.3 778.8L790 780.2L568 870.2L564.1 870.5L560 869.6L230 757.4L225.9 755.5L222 752.6L218.7 748.9L216.1 744.7L214.5 740.3L214 736ZM214 392L214.5 388L216.1 384.7L218.7 382.3L222 380.9L444 290.9L447.9 290.6L452 291.4L782 403.6L786.1 405.6L790 408.5L793.3 412.2L795.9 416.4L797.5 420.8L798 425.1L798 785.1L797.5 789L795.9 792.4L793.3 794.8L790 796.2L568 886.2L564.1 886.5L560 885.6L230 773.4L225.9 771.5L222 768.6L218.7 764.9L216.1 760.7L214.5 756.3L214 752Z"/>
+<path d="M465.5 156.9L468.3 156.5L471.4 157L474.5 158.3L477.5 160.3L480 163L482.1 166L519.7 236.8L521.1 240.1L521.6 243.4L521.4 246.4L520.3 249L518.6 251L516.2 252.2L217.5 344.6L214.7 345L211.6 344.5L208.5 343.2L205.5 341.2L203 338.5L200.9 335.4L163.3 264.7L161.9 261.4L161.4 258.1L161.6 255.1L162.7 252.5L164.4 250.5L166.8 249.3Z" fill="#08090d" stroke="#08090d" stroke-width="24" stroke-linejoin="round"/>
+<path d="M465.5 156.9L468.3 156.5L471.4 157L474.5 158.3L477.5 160.3L480 163L482.1 166L519.7 236.8L521.1 240.1L521.6 243.4L521.4 246.4L520.3 249L518.6 251L516.2 252.2L217.5 344.6L214.7 345L211.6 344.5L208.5 343.2L205.5 341.2L203 338.5L200.9 335.4L163.3 264.7L161.9 261.4L161.4 258.1L161.6 255.1L162.7 252.5L164.4 250.5L166.8 249.3Z" fill="url(#mdlogo-12)"/>
+<path clip-path="url(#mdlogo-13)" d="M113.4 265.8L156.8 252.4L133.3 370.7L89.9 384.1ZM200.1 239L243.5 225.6L220 343.8L176.7 357.2ZM286.9 212.1L330.2 198.7L306.8 317L263.4 330.4ZM373.6 185.3L417 171.9L393.5 290.1L350.1 303.6ZM460.4 158.5L503.7 145L480.3 263.3L436.9 276.7ZM547.1 131.6L590.5 118.2L567 236.5L523.6 249.9Z" fill="url(#mdlogo-14)"/>
+</g>
 </svg>

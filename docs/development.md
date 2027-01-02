@@ -330,13 +330,13 @@ Take them again when the interface they show changes, and keep the descriptions 
 
 ## The app icon
 
-The icon is drawn by `tools/draw-icon.mjs` (a product box whose front is a film clapperboard). This writes the icons that `bundle.icon` in `src-tauri/tauri.conf.json` lists, in `src-tauri/icons/`: `32x32.png`, `128x128.png` and `128x128@2x.png` (round) for Linux, the first of them also the window icon, a round `icon.ico` for Windows and its installer, and a rounded-square `icon.icns` for macOS. It also writes the small toolbar logo `src/ui/app-logo.svg` and `docs/images/icon.png`, the icon at the top of the README:
+The icon is a product box whose front is a film clapperboard, closed with a strip of tape, on a blue badge. `tools/icon-drawing.mjs` draws it as SVG and `tools/draw-icon.mjs` renders it. This writes the icons that `bundle.icon` in `src-tauri/tauri.conf.json` lists, in `src-tauri/icons/`: `32x32.png`, `128x128.png` and `128x128@2x.png` (round) for Linux, the first of them also the window icon, a round `icon.ico` for Windows and its installer, and a rounded-square `icon.icns` for macOS. It also writes the small toolbar logo `src/ui/app-logo.svg` and `docs/images/icon.png`, the icon at the top of the README:
 
 ```bash
 npm run icons
 ```
 
-Sizes up to 32 px use a simplified drawing. To also write a preview sheet:
+Sizes up to 32 px, and the toolbar logo, use a small drawing with a bolder outline, fewer and wider stripes, and one large red dot. Both drawings follow one size rule: the smallest circle around the drawing is centered on the badge and reaches 86% of its radius (on the macOS shape a fixed number of pixels). The scale is computed from the drawing, so it holds after a change; `tests/tools/icon-drawing.test.ts` measures it. To also write a preview sheet:
 
 ```bash
 npm run icons -- --preview preview.png
